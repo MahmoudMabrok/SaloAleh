@@ -46,6 +46,10 @@ import tools.mo3ta.salo.data.ahladhikr.AhlAdhikrRemote
 import tools.mo3ta.salo.data.ahladhikr.AhlAdhikrRemoteDataSource
 import tools.mo3ta.salo.data.ahladhikr.AhlAdhikrRepository
 import tools.mo3ta.salo.data.ahladhikr.AhlAdhikrStore
+import tools.mo3ta.salo.data.ahlalfadl.AhlAlfadlRemote
+import tools.mo3ta.salo.data.ahlalfadl.AhlAlfadlRemoteDataSource
+import tools.mo3ta.salo.data.ahlalfadl.AhlAlfadlRepository
+import tools.mo3ta.salo.data.ahlalfadl.AhlAlfadlStore
 import tools.mo3ta.salo.data.community.CommunityExperiences
 import tools.mo3ta.salo.data.community.ExperiencesIntroStore
 import tools.mo3ta.salo.data.community.ExperiencesApiOrigin
@@ -85,6 +89,7 @@ import tools.mo3ta.salo.presentation.KalimatChallengeViewModel
 import tools.mo3ta.salo.presentation.HawqalaChallengeViewModel
 import tools.mo3ta.salo.presentation.ExperiencesViewModel
 import tools.mo3ta.salo.presentation.AhlAdhikrViewModel
+import tools.mo3ta.salo.presentation.AhlAlfadlViewModel
 import tools.mo3ta.salo.presentation.HadithListViewModel
 import tools.mo3ta.salo.presentation.MohamedLoversViewModel
 import tools.mo3ta.salo.presentation.TakbeerSessionViewModel
@@ -167,6 +172,9 @@ val appModule = module {
     single { AhlAdhikrStore(get()) }
     single<AhlAdhikrRemote> { AhlAdhikrRemoteDataSource(get()) }
     single { AhlAdhikrRepository(get(), get()) }
+    single { AhlAlfadlStore(get()) }
+    single<AhlAlfadlRemote> { AhlAlfadlRemoteDataSource(get()) }
+    single { AhlAlfadlRepository(get(), get()) }
     viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { DhikrChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { IstighfarChallengeViewModel(get(), get(), get(), get(), get()) }
@@ -187,6 +195,7 @@ val appModule = module {
     }
     viewModel { HadithListViewModel(get()) }
     viewModel { AhlAdhikrViewModel(get()) }
+    viewModel { AhlAlfadlViewModel(get()) }
     viewModel { ExperiencesViewModel(get()) }
     single { TenDaysStore(get()) }
     single { TenDaysFirebaseClient(get(), get(), get()) }

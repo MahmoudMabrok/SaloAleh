@@ -46,6 +46,7 @@ import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.ui.AchievementCelebrationDialog
 import tools.mo3ta.salo.ui.AchievementsScreen
 import tools.mo3ta.salo.ui.AhlAdhikrScreen
+import tools.mo3ta.salo.ui.AhlAlfadlScreen
 import tools.mo3ta.salo.ui.AlKahfReminderDialog
 import tools.mo3ta.salo.ui.AutoClickDetectedDialog
 import tools.mo3ta.salo.ui.baqiyat.BaqiyatScreen
@@ -197,6 +198,7 @@ fun App(
         var showKalimatChallenge by remember { mutableStateOf(false) }
         var showHawqalaChallenge by remember { mutableStateOf(false) }
         var showAhlAdhikr by remember { mutableStateOf(false) }
+        var showAhlAlfadl by remember { mutableStateOf(false) }
         // Set when a challenge push is tapped: the just-opened challenge screen auto-opens
         // its leaderboard sheet once, then clears the flag.
         var openChallengeLeaderboard by remember { mutableStateOf(false) }
@@ -234,6 +236,7 @@ fun App(
                 showKalimatChallenge ||
                 showHawqalaChallenge ||
                 showAhlAdhikr ||
+                showAhlAlfadl ||
                 showTakbeerSession ||
                 showTenDays ||
                 showExtensionQr ||
@@ -257,6 +260,7 @@ fun App(
                 showKalimatChallenge -> showKalimatChallenge = false
                 showHawqalaChallenge -> showHawqalaChallenge = false
                 showAhlAdhikr -> showAhlAdhikr = false
+                showAhlAlfadl -> showAhlAlfadl = false
                 showTakbeerSession -> showTakbeerSession = false
                 showTenDays -> showTenDays = false
                 showExtensionQr -> showExtensionQr = false
@@ -420,6 +424,9 @@ fun App(
             showAhlAdhikr -> AhlAdhikrScreen(
                 onBack = { showAhlAdhikr = false },
             )
+            showAhlAlfadl -> AhlAlfadlScreen(
+                onBack = { showAhlAlfadl = false },
+            )
             else -> SaloTabScaffold(
                 selectedTab = selectedTab,
                 onTabSelected = { selectedTab = it },
@@ -451,6 +458,7 @@ fun App(
                                 onOpenKalimatChallenge = { showKalimatChallenge = true },
                                 onOpenHawqalaChallenge = { showHawqalaChallenge = true },
                                 onOpenAhlAdhikr = { showAhlAdhikr = true },
+                                onOpenAhlAlfadl = { showAhlAlfadl = true },
                             )
                             SaloTab.Achievements -> AchievementsScreen(
                                 onBack = { selectedTab = SaloTab.MohamedLovers },

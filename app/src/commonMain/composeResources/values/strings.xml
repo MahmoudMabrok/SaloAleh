@@ -1139,4 +1139,13 @@
     <string name="ahl_adhikr_milestone_days">%1$d يومًا</string>
     <string name="ahl_adhikr_entry_streak">%1$d يوم متواصل</string>
     <string name="ahl_adhikr_challenge_salawat">الصلاة على النبي ﷺ</string>
+
+    <string name="ahl_alfadl_title">أهل الفضل</string>
+    <string name="ahl_alfadl_subtitle">من دعوا غيرهم للتطبيق — مرتّبون بعدد المدعوّين ثم بمجموع صلواتهم</string>
+    <string name="ahl_alfadl_empty">لا يوجد أهل فضل بعد. ادعُ غيرك للتطبيق لتكون أولهم.</string>
+    <string name="ahl_alfadl_summary">%1$d أهل فضل · بيانات %2$s</string>
+    <string name="ahl_alfadl_stale">يُعرض آخر ملف صالح (%1$s). تعذّر جلب التحديث الآن.</string>
+    <string name="ahl_alfadl_stale_undated">يُعرض آخر ملف صالح. تعذّر جلب التحديث الآن.</string>
+    <string name="ahl_alfadl_entry_referrals">%1$d مدعوّون</string>
+    <string name="ahl_alfadl_entry_salawat">%1$s صلاة</string>
 </resources>
