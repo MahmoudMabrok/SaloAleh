@@ -2,5 +2,97 @@
   "generatedAt": "2026-11-28T12:00:00Z",
   "date": "2026-11-28",
   "source": "firebase-rtdb",
-  "referrers": []
+  "referrers": [
+    {
+      "id": "52D994",
+      "name": "52D994",
+      "countryCode": "",
+      "referralCount": 47,
+      "salawatTotal": 393239
+    },
+    {
+      "id": "2FD00B",
+      "name": "محمود",
+      "countryCode": "EG",
+      "referralCount": 23,
+      "salawatTotal": 8040
+    },
+    {
+      "id": "D8A444",
+      "name": "D8A444",
+      "countryCode": "",
+      "referralCount": 3,
+      "salawatTotal": 6213
+    },
+    {
+      "id": "F80305",
+      "name": "يونس",
+      "countryCode": "EG",
+      "referralCount": 2,
+      "salawatTotal": 0
+    },
+    {
+      "id": "9849A8",
+      "name": "ايه",
+      "countryCode": "EG",
+      "referralCount": 1,
+      "salawatTotal": 2918
+    },
+    {
+      "id": "BFA346",
+      "name": "BFA346",
+      "countryCode": "",
+      "referralCount": 1,
+      "salawatTotal": 960
+    },
+    {
+      "id": "54BE4A",
+      "name": "54BE4A",
+      "countryCode": "",
+      "referralCount": 1,
+      "salawatTotal": 213
+    },
+    {
+      "id": "ED7B0D",
+      "name": "ED7B0D",
+      "countryCode": "",
+      "referralCount": 1,
+      "salawatTotal": 51
+    },
+    {
+      "id": "089972",
+      "name": "وأغفر لأبــي 🤍🤲🏼",
+      "countryCode": "EG",
+      "referralCount": 1,
+      "salawatTotal": 10
+    },
+    {
+      "id": "F706BA",
+      "name": "MF1979",
+      "countryCode": "SA",
+      "referralCount": 1,
+      "salawatTotal": 10
+    },
+    {
+      "id": "439200",
+      "name": "439200",
+      "countryCode": "",
+      "referralCount": 1,
+      "salawatTotal": 0
+    },
+    {
+      "id": "5239C7",
+      "name": "5239C7",
+      "countryCode": "",
+      "referralCount": 1,
+      "salawatTotal": 0
+    },
+    {
+      "id": "607058",
+      "name": "607058",
+      "countryCode": "",
+      "referralCount": 1,
+      "salawatTotal": 0
+    }
+  ]
 }
