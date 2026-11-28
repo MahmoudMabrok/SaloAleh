@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -23,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.AutoStories
@@ -97,6 +100,7 @@ import tools.mo3ta.salo.generated.resources.challenges_subtitle
 import tools.mo3ta.salo.generated.resources.challenges_title
 import tools.mo3ta.salo.generated.resources.heroes_chip_label
 import tools.mo3ta.salo.generated.resources.ahl_adhikr_title
+import tools.mo3ta.salo.generated.resources.ahl_alfadl_title
 import tools.mo3ta.salo.generated.resources.takbeer_session_title
 import tools.mo3ta.salo.generated.resources.tendays_title
 import tools.mo3ta.salo.domain.ChallengeType
@@ -153,6 +157,7 @@ fun ChallengesScreen(
     onOpenKalimatChallenge: () -> Unit,
     onOpenHawqalaChallenge: () -> Unit,
     onOpenAhlAdhikr: () -> Unit,
+    onOpenAhlAlfadl: () -> Unit,
 ) {
     val analyticsManager: AnalyticsManager = koinInject()
     val viewModel: ChallengesViewModel = koinViewModel()
@@ -403,9 +408,12 @@ fun ChallengesScreen(
                     fontSize = 11.sp,
                 )
                 Spacer(Modifier.height(10.dp))
-                // Compact top-left chips: remaining time + yesterday's hero
+                // Compact chips: countdown + heroes + أهل الذكر + أهل الفضل.
+                // Horizontally scrollable so adding chips never squeezes on small screens.
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -415,6 +423,7 @@ fun ChallengesScreen(
                         HeroOfYesterdayChip(onClick = { viewModel.openHeroesSheet() })
                     }
                     AhlAdhikrChip(onClick = onOpenAhlAdhikr)
+                    AhlAlfadlChip(onClick = onOpenAhlAlfadl)
                 }
                 Spacer(Modifier.height(8.dp))
             }
@@ -542,6 +551,38 @@ private fun AhlAdhikrChip(onClick: () -> Unit) {
             )
             Text(
                 text = stringResource(Res.string.ahl_adhikr_title),
+                color = accent,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+/** Compact shortcut to the أهل الفضل referral leaderboard. */
+@Composable
+private fun AhlAlfadlChip(onClick: () -> Unit) {
+    val accent = Color(0xFFFBBF24)
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(999.dp),
+        color = accent.copy(alpha = 0.12f),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.3f)),
+        tonalElevation = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Default.PersonAdd,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                text = stringResource(Res.string.ahl_alfadl_title),
                 color = accent,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,

@@ -1079,4 +1079,13 @@
     <string name="experiences_intro_overlay_body">阅读并分享关于应用和赞念的简短故事。内容经审核后才会出现在列表中。</string>
     <string name="experiences_intro_overlay_cta">打开体验</string>
     <string name="experiences_intro_overlay_dismiss">暂不</string>
+
+    <string name="ahl_alfadl_title">有德之人</string>
+    <string name="ahl_alfadl_subtitle">邀请他人使用应用的人——按邀请人数排序，其次为被邀请者的总赞词数</string>
+    <string name="ahl_alfadl_empty">尚无推荐记录。邀请他人使用应用，即可成为第一位。</string>
+    <string name="ahl_alfadl_summary">%1$d 位推荐者 · 数据日期 %2$s</string>
+    <string name="ahl_alfadl_stale">正在显示上次有效文件（%1$s）。暂时无法刷新。</string>
+    <string name="ahl_alfadl_stale_undated">正在显示上次有效文件。暂时无法刷新。</string>
+    <string name="ahl_alfadl_entry_referrals">邀请 %1$d 人</string>
+    <string name="ahl_alfadl_entry_salawat">%1$s 次赞词</string>
 </resources>

@@ -1117,4 +1117,13 @@
     <string name="experiences_intro_overlay_body">Read and share short stories about the app and about dhikr. A story appears in the list only after it is reviewed.</string>
     <string name="experiences_intro_overlay_cta">Open experiences</string>
     <string name="experiences_intro_overlay_dismiss">Not now</string>
+
+    <string name="ahl_alfadl_title">People of Merit</string>
+    <string name="ahl_alfadl_subtitle">Those who invited others to the app — ranked by referrals, then by their invitees’ total salawat</string>
+    <string name="ahl_alfadl_empty">No referrers yet. Invite someone to the app to be the first.</string>
+    <string name="ahl_alfadl_summary">%1$d referrers · data from %2$s</string>
+    <string name="ahl_alfadl_stale">Showing the last valid file (%1$s). Could not refresh now.</string>
+    <string name="ahl_alfadl_stale_undated">Showing the last valid file. Could not refresh now.</string>
+    <string name="ahl_alfadl_entry_referrals">%1$d invited</string>
+    <string name="ahl_alfadl_entry_salawat">%1$s salawat</string>
 </resources>
