@@ -254,7 +254,7 @@
     <string name="khatma_number">第 %1$d 次通读</string>
     <string name="khatma_started">始于 %1$s • 第 %2$d 天</string>
     <string name="khatma_progress">%1$d / %2$d</string>
-    <string name="khatma_percent">%1$d%%</string>
+    <string name="khatma_percent">%1$d٪</string>
     <string name="khatma_remaining">还剩 %1$d 页</string>
     <string name="khatma_place">第 %1$d 卷 · 第 %2$d 组 · %3$s</string>
     <string name="khatma_place_none">尚未阅读</string>

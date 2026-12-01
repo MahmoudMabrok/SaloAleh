@@ -37,15 +37,17 @@ class QuranChallengeViewModel(
     private val mushafLastPage: MushafLastPageReader,
 ) : ViewModel() {
 
+    // Property initializers run in source order, and init blocks run as they
+    // are reached. today() and refreshKhatma() need the zone and the state
+    // flow already assigned; reading either before that throws on open.
+    private val cairoZone = TimeZone.of("Africa/Cairo")
+    private val syncMutex = Mutex()
+    private val _state = MutableStateFlow(QuranChallengeUiState())
+    val state: StateFlow<QuranChallengeUiState> = _state.asStateFlow()
+
     init {
         refreshKhatma(today())
     }
-
-    private val cairoZone = TimeZone.of("Africa/Cairo")
-    private val syncMutex = Mutex()
-
-    private val _state = MutableStateFlow(QuranChallengeUiState())
-    val state: StateFlow<QuranChallengeUiState> = _state.asStateFlow()
 
     fun onLeaderboardOpened() {
         _state.update { it.copy(showLeaderboard = true) }

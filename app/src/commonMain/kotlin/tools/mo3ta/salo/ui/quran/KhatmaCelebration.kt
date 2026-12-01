@@ -48,7 +48,7 @@ internal fun KhatmaCelebration(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(QuranColors.Ink.copy(alpha = 0.94f))
+            .background(QuranColors.Ink)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp, vertical = 36.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

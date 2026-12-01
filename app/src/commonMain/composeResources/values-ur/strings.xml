@@ -254,7 +254,7 @@
     <string name="khatma_number">ختم %1$d</string>
     <string name="khatma_started">%1$s کو شروع • %2$d دن</string>
     <string name="khatma_progress">%1$d / %2$d</string>
-    <string name="khatma_percent">%1$d%%</string>
+    <string name="khatma_percent">%1$d٪</string>
     <string name="khatma_remaining">%1$d صفحات باقی</string>
     <string name="khatma_place">پارہ %1$d · حزب %2$d · %3$s</string>
     <string name="khatma_place_none">ابھی کوئی صفحہ نہیں پڑھا</string>

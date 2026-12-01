@@ -279,7 +279,7 @@
     <string name="khatma_number">الختمة %1$d</string>
     <string name="khatma_started">بدأت يوم %1$s • من %2$d يوم</string>
     <string name="khatma_progress">%1$d / %2$d</string>
-    <string name="khatma_percent">%1$d%%</string>
+    <string name="khatma_percent">%1$d٪</string>
     <string name="khatma_remaining">باقي %1$d صفحة</string>
     <string name="khatma_place">الجزء %1$d · الحزب %2$d · %3$s</string>
     <string name="khatma_place_none">لم تبدأ القراءة بعد</string>

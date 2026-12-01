@@ -279,7 +279,7 @@
     <string name="khatma_number">Khatma %1$d</string>
     <string name="khatma_started">Started %1$s • day %2$d</string>
     <string name="khatma_progress">%1$d / %2$d</string>
-    <string name="khatma_percent">%1$d%%</string>
+    <string name="khatma_percent">%1$d٪</string>
     <string name="khatma_remaining">%1$d pages left</string>
     <string name="khatma_place">Juz %1$d · Hizb %2$d · %3$s</string>
     <string name="khatma_place_none">No pages read yet</string>
