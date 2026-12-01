@@ -2,6 +2,7 @@ package tools.mo3ta.salo.data.session
 
 import com.russhwolf.settings.MapSettings
 import tools.mo3ta.salo.data.home.RankStripPulseStore
+import tools.mo3ta.salo.data.quran.KhatmaStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -38,6 +39,8 @@ class LocalAccountResetTest {
         settings.putString("app_language", "en")
         settings.putString("mushaf_style", "cairo")
         settings.putBoolean("mushaf_page_curl", true)
+        settings.putBoolean(KhatmaStore.KEY_SEED, true)
+        settings.putString(KhatmaStore.KEY_PAGES, "1,2,3")
         settings.putInt("salawat_variant_index", 3)
         settings.putBoolean("notif_daily_enabled", false)
         settings.putBoolean("show_rank_chip", false)
@@ -52,6 +55,8 @@ class LocalAccountResetTest {
         assertEquals("en", settings.getStringOrNull("app_language"))
         assertEquals("cairo", settings.getStringOrNull("mushaf_style"))
         assertTrue(settings.getBoolean("mushaf_page_curl", false))
+        assertTrue(settings.getBoolean(KhatmaStore.KEY_SEED, false))
+        assertNull(settings.getStringOrNull(KhatmaStore.KEY_PAGES))
         assertEquals(3, settings.getIntOrNull("salawat_variant_index"))
         assertFalse(settings.getBoolean("notif_daily_enabled", true))
         assertFalse(settings.getBoolean("show_rank_chip", true))

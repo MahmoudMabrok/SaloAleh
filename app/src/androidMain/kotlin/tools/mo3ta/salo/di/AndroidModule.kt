@@ -12,6 +12,8 @@ import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.billing.SaloBillingClient
 import tools.mo3ta.salo.data.billing.AndroidBillingManager
 import tools.mo3ta.salo.data.billing.BillingManager
+import tools.mo3ta.salo.data.quran.AndroidMushafLastPageReader
+import tools.mo3ta.salo.data.quran.MushafLastPageReader
 import tools.mo3ta.salo.data.time.KronosNetworkTimeProvider
 import tools.mo3ta.salo.data.time.NetworkTimeProvider
 
@@ -19,6 +21,7 @@ val androidModule = module {
     single<AnalyticsManager> { FirebaseAnalyticsManager(androidContext()) }
     single<NetworkTimeProvider> { KronosNetworkTimeProvider(androidContext()) }
     single<CountryCodeProvider> { AndroidCountryCodeProvider(androidContext()) }
+    single<MushafLastPageReader> { AndroidMushafLastPageReader(androidContext()) }
     single { SaloBillingClient(androidContext()) }
     single<BillingManager> { AndroidBillingManager(get(), get()) }
     single<Settings> {

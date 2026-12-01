@@ -47,6 +47,8 @@ internal object QuranColors {
     val Muted = Color(0xFF688A7A)
     val Star = Color(0xFF78C4A0)
     val StarStem = Color(0xFF5CA882)
+    val Gold = Color(0xFFC4A265)
+    val GoldDeep = Color(0xFF8A6A32)
 }
 
 internal object QuranBrushes {

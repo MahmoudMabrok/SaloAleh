@@ -1,6 +1,5 @@
 package tools.mo3ta.salo.ui.quran
 
-import android.content.Context
 import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +38,7 @@ import io.github.sherifshabans.mushaf.rememberMushafPagerState
 import io.github.sherifshabans.mushaf.toArabicDigits
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
+import tools.mo3ta.salo.data.quran.MushafLastPagePrefs
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
 import tools.mo3ta.salo.data.quran.PageDwellCounter
 
@@ -60,7 +60,7 @@ actual fun QuranMushafReader(
     val context = LocalContext.current
     val prefs: MushafReaderPreferences = koinInject()
     val startPage = remember(initialPage) {
-        (initialPage ?: MushafReaderPrefs.lastPage(context)).coerceIn(1, Quran.PAGE_COUNT)
+        (initialPage ?: MushafLastPagePrefs.lastPage(context) ?: 1).coerceIn(1, Quran.PAGE_COUNT)
     }
     val decoration = remember(prefs.style, prefs.divisionMarks, prefs.pageNumberSize, prefs.frameSpacing) {
         mushafDecoration(prefs.style, prefs.divisionMarks, prefs.pageNumberSize, prefs.frameSpacing)
@@ -79,7 +79,7 @@ actual fun QuranMushafReader(
     // A page counts after it has been on screen for a while (PageDwellCounter).
     LaunchedEffect(state, counter) {
         snapshotFlow { state.currentPage + 1 }.collect { page ->
-            MushafReaderPrefs.setLastPage(context, page)
+            MushafLastPagePrefs.setLastPage(context, page)
             counter.onPageRendered(page, SystemClock.elapsedRealtime())?.let(credit)
         }
     }
@@ -148,15 +148,3 @@ private fun ReaderRunningHeader(page: Int, colors: MushafColors) {
     }
 }
 
-/** Remembers the last page read so "continue" opens it again. */
-private object MushafReaderPrefs {
-    private const val FILE = "mushaf_text_reader"
-    private const val KEY_LAST_PAGE = "last_page"
-
-    fun lastPage(context: Context): Int =
-        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getInt(KEY_LAST_PAGE, 1)
-
-    fun setLastPage(context: Context, page: Int) {
-        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putInt(KEY_LAST_PAGE, page).apply()
-    }
-}

@@ -20,7 +20,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -95,6 +97,10 @@ import tools.mo3ta.salo.generated.resources.quran_rank_subtitle
 import tools.mo3ta.salo.generated.resources.quran_rank_unranked
 import tools.mo3ta.salo.generated.resources.quran_today
 import tools.mo3ta.salo.generated.resources.quran_tap_hint
+import tools.mo3ta.salo.generated.resources.khatma_seed_body
+import tools.mo3ta.salo.generated.resources.khatma_seed_no
+import tools.mo3ta.salo.generated.resources.khatma_seed_title
+import tools.mo3ta.salo.generated.resources.khatma_seed_yes
 import tools.mo3ta.salo.generated.resources.quran_view_rewards
 import tools.mo3ta.salo.presentation.QuranChallengeViewModel
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
@@ -103,6 +109,10 @@ import tools.mo3ta.salo.ui.quran.QuranLeaderboardSheet
 import tools.mo3ta.salo.ui.quran.QuranMilestoneCelebration
 import tools.mo3ta.salo.ui.quran.QuranRewardsSheet
 import tools.mo3ta.salo.ui.quran.QuranSpacing
+import tools.mo3ta.salo.ui.quran.KhatmaCelebration
+import tools.mo3ta.salo.ui.quran.KhatmaHistoryScreen
+import tools.mo3ta.salo.ui.quran.KhatmaHomeCard
+import tools.mo3ta.salo.ui.quran.KhatmaPageMap
 import tools.mo3ta.salo.ui.quran.ManualQuranSheet
 import tools.mo3ta.salo.ui.quran.MushafStatus
 import tools.mo3ta.salo.ui.quran.QuranMushafReader
@@ -161,12 +171,22 @@ fun QuranChallengeScreen(
     // The virtues live behind a button now — the sheet opens on demand instead of filling the screen.
     var showRewardsSheet by remember { mutableStateOf(false) }
     var showMushaf by remember { mutableStateOf(false) }
+    var showKhatmaMap by remember { mutableStateOf(false) }
+    var showKhatmaHistory by remember { mutableStateOf(false) }
     var askPage by remember { mutableStateOf(false) }
     var pageDraft by remember { mutableStateOf("") }
     var pageError by remember { mutableStateOf(false) }
     var initialPage by remember { mutableStateOf<Int?>(null) }
     val mushaf = rememberMushafAccess()
     val mushafReady = mushaf.status == MushafStatus.Ready
+    fun openMushaf(page: Int) {
+        if (!mushafReady) return
+        initialPage = page
+        showKhatmaMap = false
+        showKhatmaHistory = false
+        analyticsManager.logAction(AppAnalytics.OPEN_MUSHAF)
+        showMushaf = true
+    }
     val mushafDownloading = mushaf.status == MushafStatus.Downloading
     val offerMushaf = mushafReaderAvailable && mushaf.status != MushafStatus.Unavailable
     val primaryLabel = when {
@@ -230,6 +250,24 @@ fun QuranChallengeScreen(
                 onViewRewards = { showRewardsSheet = true },
                 modifier = Modifier.fillMaxWidth().weight(1f),
             )
+            Column(
+                modifier = Modifier
+                    .weight(1.15f)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+            KhatmaHomeCard(
+                khatma = state.khatma,
+                mushafReady = mushafReady,
+                onContinueUnread = { state.khatma.firstUnread?.let { page -> openMushaf(page) } },
+                onContinueLast = { state.khatma.lastPage?.let { page -> openMushaf(page) } },
+                onLog = {
+                    analyticsManager.logAction(AppAnalytics.OPEN_MANUAL_QURAN)
+                    viewModel.showManualQuranSheet()
+                },
+                onOpenMap = { showKhatmaMap = true },
+                onOpenHistory = { showKhatmaHistory = true },
+                onStartNext = { viewModel.startNewKhatma() },
+            )
             ChallengeCountSheet(
                 todayCount = state.todayCount,
                 dailyGoal = state.dailyGoal,
@@ -263,6 +301,7 @@ fun QuranChallengeScreen(
                     )
                 } else null,
             )
+            }
         }
 
         if (showMushaf) {
@@ -352,6 +391,46 @@ fun QuranChallengeScreen(
             )
         }
 
+        if (showKhatmaMap) {
+            KhatmaPageMap(
+                khatma = state.khatma,
+                mushafReady = mushafReady,
+                onBack = { showKhatmaMap = false },
+                onOpenPage = { page -> openMushaf(page) },
+            )
+        }
+        if (showKhatmaHistory) {
+            KhatmaHistoryScreen(
+                khatma = state.khatma,
+                onBack = { showKhatmaHistory = false },
+            )
+        }
+        if (state.showKhatmaCelebration) {
+            KhatmaCelebration(
+                khatma = state.khatma,
+                onStartNext = { viewModel.startNewKhatma() },
+                onDismiss = { viewModel.dismissKhatmaCelebration() },
+            )
+        }
+        val seedPage = state.khatmaSeedPage
+        if (seedPage != null) {
+            AlertDialog(
+                onDismissRequest = { viewModel.declineKhatmaSeed() },
+                title = { Text(stringResource(Res.string.khatma_seed_title)) },
+                text = { Text(stringResource(Res.string.khatma_seed_body, seedPage)) },
+                confirmButton = {
+                    TextButton(onClick = { viewModel.declineKhatmaSeed() }) {
+                        Text(stringResource(Res.string.khatma_seed_no))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { viewModel.acceptKhatmaSeed() }) {
+                        Text(stringResource(Res.string.khatma_seed_yes))
+                    }
+                },
+            )
+        }
+
         QuranMilestoneCelebration(
             milestone = state.celebrationMilestone,
             visible = state.showCelebration,
@@ -379,8 +458,10 @@ fun QuranChallengeScreen(
     ManualQuranSheet(
         isOpen = state.showManualQuranSheet,
         remaining = state.manualRemainingToday,
+        lastPage = state.khatma.lastPage,
+        readPages = state.khatma.pages,
         onDismiss = { viewModel.dismissManualQuranSheet() },
-        onSubmit = { count -> viewModel.submitManualQuran(count) },
+        onSubmitPages = { pages -> viewModel.submitKhatmaPages(pages) },
         onSubtract = { count -> viewModel.subtractManualQuran(count) },
     )
 }

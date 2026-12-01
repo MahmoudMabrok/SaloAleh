@@ -18,10 +18,14 @@ import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
 import tools.mo3ta.salo.domain.ChallengeManualCap
 import tools.mo3ta.salo.domain.ChallengeType
 import tools.mo3ta.salo.domain.QuranLeaderboardEntry
+import tools.mo3ta.salo.data.quran.KhatmaStore
+import tools.mo3ta.salo.data.quran.MushafLastPageReader
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
+import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
 import tools.mo3ta.salo.domain.QURAN_CHALLENGE_DAILY_GOAL
+import tools.mo3ta.salo.domain.planKhatmaLog
 
 class QuranChallengeViewModel(
     private val store: QuranChallengeStore,
@@ -29,7 +33,13 @@ class QuranChallengeViewModel(
     private val sessionStore: MohamedLoversSessionStore,
     private val countryCodeProvider: CountryCodeProvider,
     private val challengeBadgeStore: ChallengeBadgeStore,
+    private val khatmaStore: KhatmaStore,
+    private val mushafLastPage: MushafLastPageReader,
 ) : ViewModel() {
+
+    init {
+        refreshKhatma(today())
+    }
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
     private val syncMutex = Mutex()
@@ -67,6 +77,7 @@ class QuranChallengeViewModel(
         publishLifetimeTotal()
         loadLeaderboard()
         val today = today()
+        refreshKhatma(today)
         viewModelScope.launch {
             val uid = sessionStore.getOrCreateUid()
 
@@ -120,7 +131,9 @@ class QuranChallengeViewModel(
     fun onMushafPageQualified(page: Int) {
         val today = today()
         val updated = store.countRenderedPage(today, page) ?: return
+        val mark = khatmaStore.markPages(today, listOf(page))
         publishPageCount(today, updated)
+        refreshKhatma(today, celebrate = mark.newlyCompleted)
     }
 
     private fun publishPageCount(today: LocalDate, updated: Int) {
@@ -150,6 +163,70 @@ class QuranChallengeViewModel(
 
     fun dismissManualQuranSheet() {
         _state.update { it.copy(showManualQuranSheet = false) }
+    }
+
+    /**
+     * Log an explicit page list. Every accepted page counts toward today's
+     * challenge; only pages new to this khatma advance it.
+     */
+    fun submitKhatmaPages(pages: List<Int>) {
+        if (pages.isEmpty()) return
+        val today = today()
+        val cap = manualCapToday(today)
+        val plan = planKhatmaLog(
+            pages,
+            khatmaStore.current(today).pages,
+            store.manualRemainingToday(today, cap),
+        )
+        if (plan.challengeCount <= 0) {
+            _state.update { it.copy(showManualQuranSheet = false) }
+            return
+        }
+        val before = store.todayCount(today)
+        val updated = store.addToday(today, plan.challengeCount, cap)
+        val applied = (updated - before).coerceAtLeast(0)
+        val mark = khatmaStore.markPages(today, plan.pages.take(applied))
+        maybeRecordWin(today, updated)
+        val crossedMilestone = before < QURAN_CHALLENGE_DAILY_GOAL && updated >= QURAN_CHALLENGE_DAILY_GOAL
+        _state.update {
+            it.copy(
+                dateKey = today.toString(),
+                todayCount = updated,
+                lifetimeCount = store.lifetimeCount(),
+                manualRemainingToday = store.manualRemainingToday(today, cap),
+                showManualQuranSheet = false,
+                isSubmittingManualQuran = true,
+                errorMessage = null,
+                showCelebration = crossedMilestone || it.showCelebration,
+                celebrationMilestone = if (crossedMilestone) QURAN_CHALLENGE_DAILY_GOAL else it.celebrationMilestone,
+            )
+        }
+        refreshKhatma(today, celebrate = mark.newlyCompleted)
+        recalculateLocalLeaderboard()
+        syncManualToday(today)
+    }
+
+    fun acceptKhatmaSeed() {
+        val page = _state.value.khatmaSeedPage ?: return
+        val today = today()
+        val mark = khatmaStore.seedThrough(today, page)
+        refreshKhatma(today, celebrate = mark.newlyCompleted)
+    }
+
+    fun declineKhatmaSeed() {
+        khatmaStore.resolveSeed()
+        _state.update { it.copy(khatmaSeedPage = null) }
+    }
+
+    fun startNewKhatma() {
+        val today = today()
+        khatmaStore.startNext(today)
+        _state.update { it.copy(showKhatmaCelebration = false) }
+        refreshKhatma(today)
+    }
+
+    fun dismissKhatmaCelebration() {
+        _state.update { it.copy(showKhatmaCelebration = false) }
     }
 
     fun submitManualQuran(count: Int) {
@@ -313,6 +390,53 @@ class QuranChallengeViewModel(
             .onFailure { error ->
                 _state.update { it.copy(errorMessage = error.message) }
             }
+    }
+
+    private fun refreshKhatma(today: LocalDate, celebrate: Boolean = false) {
+        _state.update {
+            it.copy(
+                khatma = khatmaStore.toKhatmaUi(today),
+                showKhatmaCelebration = it.showKhatmaCelebration || celebrate,
+                khatmaSeedPage = offerKhatmaSeed(today),
+            )
+        }
+    }
+
+    private fun offerKhatmaSeed(today: LocalDate): Int? {
+        if (khatmaStore.seedResolved()) return null
+        val current = khatmaStore.current(today)
+        if (current.number != 1 || current.pages.isNotEmpty() || khatmaStore.archived().isNotEmpty()) return null
+        return mushafLastPage.lastOpenedPage()?.takeIf { it in 1..KHATMA_PAGE_COUNT }
+    }
+
+    private fun syncManualToday(today: LocalDate) {
+        viewModelScope.launch {
+            syncMutex.withLock {
+                if (!firebaseClient.isConfigured()) {
+                    _state.update { it.copy(isSubmittingManualQuran = false) }
+                    return@withLock
+                }
+                val total = store.todayCount(today)
+                val uid = sessionStore.getOrCreateUid()
+                val countryCode = countryCodeProvider.get()
+                val result = firebaseClient.writeUserDay(
+                    today.toString(),
+                    uid,
+                    total,
+                    countryCode,
+                    sessionStore.getPublishedName(),
+                    challengeBadgeStore.getCurrentStreak(ChallengeType.QURAN, today),
+                )
+                if (result.isSuccess) store.onSyncSuccess(today, total)
+                refreshStats(today.toString(), uid)
+                _state.update {
+                    it.copy(
+                        isSubmittingManualQuran = false,
+                        errorMessage = result.exceptionOrNull()?.message,
+                    )
+                }
+            }
+        }
     }
 
     private fun maybeRecordWin(today: LocalDate, total: Int) {
