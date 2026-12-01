@@ -12,8 +12,12 @@ name: Ahl Adhikr Snapshot
 # day nodes the snapshot reads from. The snapshot step also runs inside
 # "Update Landing Page Stats" for the same reason.
 #
-# Read-only on RTDB: salawat streaks come straight from the client-published
-# roundStreak field on the current round's players (what the leaderboard shows).
+# Salawat streaks come straight from the client-published roundStreak field on
+# the current round's players (what the leaderboard shows). After that read,
+# the script sends one FCM broadcast per exact streak milestone (7, 30, 90)
+# to the "general" topic and records the send under ahl_adhikr_notifs so a
+# same-day re-run does not send it again. --dry-run skips both the files and
+# the notifications.
 on:
   workflow_dispatch:
     inputs:
@@ -22,7 +26,7 @@ on:
         required: false
         type: string
       dry_run:
-        description: 'Build and validate only — no files, no ledger update, no commit.'
+        description: 'Build and validate only — no files, no milestone notifications, no commit.'
         required: false
         type: boolean
         default: false

@@ -17,6 +17,13 @@
 // (tmp + rename) and only after validateSnapshot passes — on any failure the last
 // valid snapshot stays untouched. Same day + same data = same bytes (idempotent).
 //
+// After the streaks are computed, users whose streak is exactly 7, 30, or 90
+// get one broadcast each (topic "general", the same audience as the other
+// app-wide pushes). A milestone with nobody new is skipped. Claims are written
+// to ahl_adhikr_notifs/{date}/{days}/{uid} before the send and removed if the
+// send fails, so re-running the same Cairo day does not congratulate the same
+// person twice. --dry-run logs the messages and writes nothing.
+//
 // Usage:
 //   node scripts/generate-ahl-adhikr.js [--dry-run] [--date YYYY-MM-DD]
 //   Env: FIREBASE_SERVICE_ACCOUNT, FIREBASE_DATABASE_URL
@@ -26,10 +33,12 @@ const path = require('path');
 
 const {
   CHALLENGE_KEYS,
-  cairoDateStr,
   buildSnapshot,
   salawatStreaksFromPlayers,
   validateSnapshot,
+  exactMilestoneHits,
+  buildMilestoneMessages,
+  milestoneNotifPath,
 } = require('./ahl-adhikr-utils');
 const {
   DHIKR_CHALLENGE_ROOT,
@@ -142,6 +151,82 @@ async function readSalawatStreaks(db, dateStr) {
   return streaks;
 }
 
+// Claim the per-user/day/milestone marker. Returns false when this run (or an
+// earlier one today) already owns it, so the caller leaves that person out.
+async function claimMilestoneRecipient(db, dateStr, days, uid) {
+  const ref = db.ref(milestoneNotifPath(dateStr, days, uid));
+  const result = await ref.transaction(current => {
+    if (current) return;
+    return true;
+  });
+  return result.committed === true;
+}
+
+async function releaseMilestoneRecipients(db, dateStr, days, uids) {
+  if (!uids.length) return;
+  const updates = {};
+  for (const uid of uids) updates[milestoneNotifPath(dateStr, days, uid)] = null;
+  await db.ref('/').update(updates);
+}
+
+// Sends at most one topic message per milestone. People already claimed today
+// are left out; if that empties the list, the milestone is skipped. A failed
+// send releases the claims this attempt took so the next run can retry.
+// Snapshot writing does not depend on this — a messaging failure is logged.
+async function dispatchMilestoneNotifications(db, dateStr, hits, { dryRun, send }) {
+  const planned = buildMilestoneMessages(hits);
+  if (planned.length === 0) {
+    console.log('[milestone] nobody at exactly 7, 30, or 90 — no notifications');
+    return;
+  }
+  for (const plannedMessage of planned) {
+    if (dryRun) {
+      console.log(
+        `[milestone ${plannedMessage.days}] dry-run: would notify ${plannedMessage.uids.length} name(s), omitted=${plannedMessage.omitted}`,
+      );
+      continue;
+    }
+    const claimed = [];
+    for (const uid of plannedMessage.uids) {
+      try {
+        if (await claimMilestoneRecipient(db, dateStr, plannedMessage.days, uid)) claimed.push(uid);
+      } catch (error) {
+        console.error(`[milestone ${plannedMessage.days}] claim failed: ${error.message}`);
+      }
+    }
+    if (claimed.length === 0) {
+      console.log(`[milestone ${plannedMessage.days}] already sent today — skip`);
+      continue;
+    }
+    const claimedSet = new Set(claimed);
+    const people = (hits[plannedMessage.days] || []).filter(person => claimedSet.has(person.uid));
+    const message = buildMilestoneMessages({ [plannedMessage.days]: people })[0];
+    if (!message) continue;
+    try {
+      const messageId = await send({
+        topic: message.topic,
+        notification: message.notification,
+        data: message.data,
+        // Distinct tag per milestone so the three tray notifications stay
+        // separate, and a same-day retry replaces only that milestone.
+        android: { notification: { tag: `ahl_adhikr_streak_${message.days}` } },
+      });
+      console.log(
+        `[milestone ${message.days}] sent ${message.uids.length} name(s) topic=${message.topic} msgId=${messageId}`,
+      );
+    } catch (error) {
+      console.error(
+        `[milestone ${message.days}] send failed: ${error.message} — releasing claims so a re-run can retry`,
+      );
+      try {
+        await releaseMilestoneRecipients(db, dateStr, message.days, message.uids);
+      } catch (releaseError) {
+        console.error(`[milestone ${message.days}] could not release claims: ${releaseError.message}`);
+      }
+    }
+  }
+}
+
 // Atomic write: latest.json is staged in a sibling tmp dir and renamed into
 // place only after validation, so a reader never sees a partial file. The app
 // fetches only latest.json — the Cairo date it covers travels inside the file
@@ -192,12 +277,21 @@ async function main() {
     console.log(`  ${key}: 30=${c['30_days']} 60=${c['60_days']} 90=${c['90_days']}`);
   }
 
+  // Same in-memory streaks the snapshot just validated — not the range buckets.
+  const hits = exactMilestoneHits({ challenges, salawatStreaks });
+  await dispatchMilestoneNotifications(db, dateStr, hits, {
+    dryRun: args.dryRun,
+    send: payload => admin.messaging().send(payload),
+  });
+
   if (args.dryRun) {
-    console.log('Dry-run: not writing files.');
+    console.log('Dry-run: not writing files or sending notifications.');
     console.log('--- SNAPSHOT BEGIN ---');
     console.log(JSON.stringify(snapshot, null, 2));
     console.log('--- SNAPSHOT END ---');
-    return;
+    // The RTDB connection would keep this process alive, and the workflow would
+    // never finish. Same exit the real run uses after the snapshot is written.
+    process.exit(0);
   }
 
   const json = writeSnapshotFiles(snapshot);

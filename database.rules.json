@@ -957,6 +957,11 @@
           }
         }
       }
+    },
+
+    "ahl_adhikr_notifs": {
+      ".read": false,
+      ".write": false
     }
   }
 }

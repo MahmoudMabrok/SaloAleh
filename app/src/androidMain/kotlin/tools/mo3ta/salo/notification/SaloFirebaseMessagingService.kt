@@ -16,6 +16,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import tools.mo3ta.salo.MainActivity
 import tools.mo3ta.salo.R
+import tools.mo3ta.salo.domain.STREAK_MILESTONE_NOTIFICATION_TYPE
 import tools.mo3ta.salo.analytics.FirebaseAnalyticsManager
 import tools.mo3ta.salo.data.firebase.FirestoreMirror
 import tools.mo3ta.salo.data.firebase.MohamedLoversFirebaseClient
@@ -57,14 +58,35 @@ class SaloFirebaseMessagingService : FirebaseMessagingService() {
             message.data["notification_action"]?.let {
                 putExtra(MainActivity.EXTRA_NOTIF_ACTION, it)
             }
+            message.data[MainActivity.EXTRA_MILESTONE_DAYS]?.let {
+                putExtra(MainActivity.EXTRA_MILESTONE_DAYS, it)
+            }
+            message.data[MainActivity.EXTRA_MILESTONE_NAMES]?.let {
+                putExtra(MainActivity.EXTRA_MILESTONE_NAMES, it)
+            }
+            message.data[MainActivity.EXTRA_MILESTONE_NAMES_OMITTED]?.let {
+                putExtra(MainActivity.EXTRA_MILESTONE_NAMES_OMITTED, it)
+            }
+        }
+        // The three milestone pushes can arrive together. A shared id would
+        // keep only the last one, and a shared request code would point every
+        // tap at the latest extras.
+        val milestoneDays = message.data[MainActivity.EXTRA_MILESTONE_DAYS]?.toIntOrNull()
+        val notifId = if (
+            message.data[MainActivity.EXTRA_NOTIFICATION_TYPE] == STREAK_MILESTONE_NOTIFICATION_TYPE &&
+            milestoneDays != null
+        ) {
+            NotificationChannels.NOTIF_ID_PUSH + milestoneDays
+        } else {
+            NotificationChannels.NOTIF_ID_PUSH
         }
         val pendingIntent = PendingIntent.getActivity(
-            this, NotificationChannels.NOTIF_ID_PUSH,
+            this, notifId,
             launchIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         NotificationManagerCompat.from(this).notify(
-            NotificationChannels.NOTIF_ID_PUSH,
+            notifId,
             NotificationCompat.Builder(this, NotificationChannels.CHANNEL_PUSH)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle(title)

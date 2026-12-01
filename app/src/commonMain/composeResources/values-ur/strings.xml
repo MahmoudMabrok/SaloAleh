@@ -1080,6 +1080,10 @@
     <string name="experiences_intro_overlay_cta">تجربات کھولیں</string>
     <string name="experiences_intro_overlay_dismiss">ابھی نہیں</string>
 
+    <string name="ahl_adhikr_milestone_notif_title">اہل الذکر — %1$d دن</string>
+    <string name="ahl_adhikr_milestone_notif_body">جنہوں نے یہ لگاتار دن مکمل کیے انہیں مبارک ہو۔ آج کے اہل الذکر یہ ہیں:</string>
+    <string name="ahl_adhikr_milestone_notif_more">اور %1$d مزید جن کے نام پیغام میں نہ آ سکے</string>
+
     <string name="ahl_alfadl_title">اہل الفضل</string>
     <string name="ahl_alfadl_subtitle">جنہوں نے دوسروں کو ایپ کی دعوت دی — دعوتوں کی تعداد پھر مدعوؤں کی کل صلوات کے مطابق</string>
     <string name="ahl_alfadl_empty">ابھی کوئی اہل فضل نہیں۔ کسی کو ایپ کی دعوت دیں تاکہ آپ پہلے ہوں۔</string>

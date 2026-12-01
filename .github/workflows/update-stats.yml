@@ -25,7 +25,9 @@ jobs:
       # per-challenge day nodes at their freshest (end of Cairo day), and that
       # script deletes them afterwards. Also before it re-stamps
       # yesterdayTotalScore — the salawat streak ledger derives today's activity
-      # from totalCount - yesterdayTotalScore.
+      # from totalCount - yesterdayTotalScore. The same script then broadcasts
+      # the exact 7/30/90 streak milestones (topic "general"); a same-day re-run
+      # does not send them again.
       - name: Generate ahl-adhikr snapshot
         run: node scripts/generate-ahl-adhikr.js
         env:
