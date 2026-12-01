@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -49,7 +50,9 @@ internal fun KhatmaHomeCard(
     onOpenMap: () -> Unit,
     onOpenHistory: () -> Unit,
     onStartNext: () -> Unit,
+    logVisible: Boolean = true,
     modifier: Modifier = Modifier,
+    footer: @Composable ColumnScope.() -> Unit = {},
 ) {
     QuranPanel(modifier = modifier, contentPadding = 14.dp) {
         Row(
@@ -178,12 +181,14 @@ internal fun KhatmaHomeCard(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            KhatmaAction(
-                label = stringResource(Res.string.khatma_log),
-                filled = false,
-                onClick = onLog,
-                modifier = Modifier.weight(1f),
-            )
+            if (logVisible) {
+                KhatmaAction(
+                    label = stringResource(Res.string.khatma_log),
+                    filled = false,
+                    onClick = onLog,
+                    modifier = Modifier.weight(1f),
+                )
+            }
             KhatmaAction(
                 label = stringResource(Res.string.khatma_map),
                 filled = false,
@@ -191,6 +196,7 @@ internal fun KhatmaHomeCard(
                 modifier = Modifier.weight(1f),
             )
         }
+        footer()
     }
 }
 

@@ -2,7 +2,6 @@ package tools.mo3ta.salo.domain
 
 import kotlinx.datetime.LocalDate
 import tools.mo3ta.salo.data.quran.MushafPageIndex
-import tools.mo3ta.salo.data.quran.MushafSurah
 
 const val KHATMA_PAGE_COUNT = MushafPageIndex.PAGE_COUNT
 
@@ -70,31 +69,41 @@ data class KhatmaLogPlan(
     val alreadyRead: Int,
 )
 
-data class KhatmaGap(
-    val surahName: String,
-    val surahNumber: Int,
+data class UnreadRange(
     val fromPage: Int,
     val toPage: Int,
-)
+    val startSurah: String,
+    val endSurah: String,
+) {
+    val pageCount: Int get() = toPage - fromPage + 1
+}
 
-/** Unread runs inside each surah, in mushaf order. A shared page is listed for every surah on it. */
-fun unreadGaps(read: Set<Int>, surahs: List<MushafSurah> = MushafPageIndex.surahs): List<KhatmaGap> {
-    val gaps = ArrayList<KhatmaGap>()
-    for (surah in surahs) {
-        var runStart = 0
-        for (page in surah.startPage..surah.endPage) {
-            val unread = page !in read
-            if (unread && runStart == 0) runStart = page
-            if (!unread && runStart != 0) {
-                gaps += KhatmaGap(surah.nameArabic, surah.number, runStart, page - 1)
-                runStart = 0
-            }
-        }
-        if (runStart != 0) {
-            gaps += KhatmaGap(surah.nameArabic, surah.number, runStart, surah.endPage)
+/**
+ * Contiguous unread stretches across the whole mushaf. Pages 1–49 and 300–340
+ * read leaves two rows: 50–299 and 341–604, not one row per surah inside them.
+ */
+fun unreadRanges(read: Set<Int>): List<UnreadRange> {
+    val ranges = ArrayList<UnreadRange>()
+    var start = 0
+    fun close(end: Int) {
+        if (start == 0) return
+        ranges += UnreadRange(
+            fromPage = start,
+            toPage = end,
+            startSurah = MushafPageIndex.surahOf(start).nameArabic,
+            endSurah = MushafPageIndex.surahs.last { end in it.startPage..it.endPage }.nameArabic,
+        )
+        start = 0
+    }
+    for (page in 1..KHATMA_PAGE_COUNT) {
+        if (page !in read) {
+            if (start == 0) start = page
+        } else if (start != 0) {
+            close(page - 1)
         }
     }
-    return gaps
+    if (start != 0) close(KHATMA_PAGE_COUNT)
+    return ranges
 }
 
 data class KhatmaPace(

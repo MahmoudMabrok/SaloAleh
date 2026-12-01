@@ -2,14 +2,19 @@ package tools.mo3ta.salo.ui.quran
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,32 +26,33 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.data.quran.MushafPageIndex
-import tools.mo3ta.salo.domain.KhatmaGap
-import tools.mo3ta.salo.domain.unreadGaps
+import tools.mo3ta.salo.domain.UnreadRange
+import tools.mo3ta.salo.domain.unreadRanges
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.khatma_back
-import tools.mo3ta.salo.generated.resources.khatma_gap
-import tools.mo3ta.salo.generated.resources.khatma_gap_one
 import tools.mo3ta.salo.generated.resources.khatma_gap_read
+import tools.mo3ta.salo.generated.resources.khatma_range
+import tools.mo3ta.salo.generated.resources.khatma_range_one
+import tools.mo3ta.salo.generated.resources.khatma_range_same
+import tools.mo3ta.salo.generated.resources.khatma_range_span
 import tools.mo3ta.salo.generated.resources.khatma_gaps_none
 import tools.mo3ta.salo.generated.resources.khatma_gaps_title
 import tools.mo3ta.salo.generated.resources.khatma_juz
-import tools.mo3ta.salo.generated.resources.khatma_legend_first
-import tools.mo3ta.salo.generated.resources.khatma_legend_last
-import tools.mo3ta.salo.generated.resources.khatma_legend_read
-import tools.mo3ta.salo.generated.resources.khatma_legend_today
-import tools.mo3ta.salo.generated.resources.khatma_legend_unread
+import tools.mo3ta.salo.generated.resources.khatma_juz_count
+import tools.mo3ta.salo.generated.resources.khatma_juz_done
 import tools.mo3ta.salo.generated.resources.khatma_map_jump
 import tools.mo3ta.salo.generated.resources.khatma_map_title
 import tools.mo3ta.salo.presentation.KhatmaUi
@@ -60,7 +66,10 @@ internal fun KhatmaPageMap(
     onOpenPage: (Int) -> Unit,
 ) {
     PlatformBackHandler(enabled = true, onBack = onBack)
-    val gaps = remember(khatma.pages) { unreadGaps(khatma.pages) }
+    val gaps = remember(khatma.pages) { unreadRanges(khatma.pages) }
+    var expandedJuz by remember(khatma.firstUnread) {
+        mutableStateOf(khatma.firstUnread?.let { MushafPageIndex.juzOf(it) })
+    }
     Column(
         modifier = Modifier.fillMaxSize().background(QuranColors.Cream).statusBarsPadding(),
     ) {
@@ -80,11 +89,11 @@ internal fun KhatmaPageMap(
             )
         }
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+            modifier = Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item {
-                LegendRow()
                 val first = khatma.firstUnread
                 if (mushafReady && first != null) {
                     TextButton(onClick = { onOpenPage(first) }) {
@@ -97,7 +106,13 @@ internal fun KhatmaPageMap(
                 }
             }
             items(MushafPageIndex.JUZ_COUNT) { index ->
-                JuzRow(juz = index + 1, khatma = khatma)
+                val juz = index + 1
+                JuzRow(
+                    juz = juz,
+                    khatma = khatma,
+                    expanded = expandedJuz == juz,
+                    onToggle = { expandedJuz = if (expandedJuz == juz) null else juz },
+                )
             }
             item {
                 Text(
@@ -116,61 +131,90 @@ internal fun KhatmaPageMap(
                     )
                 }
             }
-            items(gaps, key = { "${it.surahNumber}-${it.fromPage}" }) { gap ->
-                GapRow(gap = gap, mushafReady = mushafReady, onOpenPage = onOpenPage)
+            items(gaps, key = { it.fromPage }) { gap ->
+                RangeRow(range = gap, mushafReady = mushafReady, onOpenPage = onOpenPage)
             }
         }
     }
 }
 
 @Composable
-private fun LegendRow() {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LegendChip(QuranColors.Teal, stringResource(Res.string.khatma_legend_read))
-            LegendChip(QuranColors.Gold, stringResource(Res.string.khatma_legend_today))
-            LegendChip(QuranColors.Track.copy(alpha = 0.45f), stringResource(Res.string.khatma_legend_unread))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LegendChip(QuranColors.Card, stringResource(Res.string.khatma_legend_first), QuranColors.Gold)
-            LegendChip(QuranColors.Teal, stringResource(Res.string.khatma_legend_last), QuranColors.Ink)
-        }
+private fun JuzRow(
+    juz: Int,
+    khatma: KhatmaUi,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+) {
+    val pages = MushafPageIndex.juzPages(juz).toList()
+    val read = pages.count { it in khatma.pages }
+    val total = pages.size
+    val done = read == total && total > 0
+    val untouched = read == 0
+    val titleColor = when {
+        done -> QuranColors.Teal
+        untouched -> QuranColors.Muted
+        else -> QuranColors.Ink
     }
-}
-
-@Composable
-private fun LegendChip(fill: Color, label: String, border: Color = Color.Transparent) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier
-                .size(14.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(fill)
-                .border(1.dp, border, RoundedCornerShape(3.dp)),
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (untouched) QuranColors.Track.copy(alpha = 0.18f) else QuranColors.Card)
+            .clickable(onClick = onToggle)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(Res.string.khatma_juz, juz),
+                color = titleColor,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = if (done) {
+                    stringResource(Res.string.khatma_juz_done)
+                } else {
+                    stringResource(Res.string.khatma_juz_count, read, total)
+                },
+                color = titleColor,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+        QuranLinearProgress(
+            fraction = if (total == 0) 0f else read.toFloat() / total,
+            modifier = Modifier.fillMaxWidth(),
         )
-        Text(text = label, color = QuranColors.Muted, fontSize = 9.sp, textAlign = TextAlign.Center)
-    }
-}
-
-@Composable
-private fun JuzRow(juz: Int, khatma: KhatmaUi) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = stringResource(Res.string.khatma_juz, juz),
-            color = QuranColors.Teal,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        MushafPageIndex.juzPages(juz).toList().chunked(15).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                row.forEach { page -> PageCell(page = page, khatma = khatma) }
+        if (expanded) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val gap = 3.dp
+                val columns = 10
+                val cellWidth = (maxWidth - gap * (columns - 1)) / columns
+                Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                    pages.chunked(columns).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            row.forEach { page ->
+                                PageCell(
+                                    page = page,
+                                    khatma = khatma,
+                                    modifier = Modifier.width(cellWidth),
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun PageCell(page: Int, khatma: KhatmaUi) {
+private fun PageCell(page: Int, khatma: KhatmaUi, modifier: Modifier = Modifier) {
     val read = page in khatma.pages
     val readToday = page in khatma.readToday
     val first = page == khatma.firstUnread
@@ -188,20 +232,20 @@ private fun PageCell(page: Int, khatma: KhatmaUi) {
     }
     val ink = if ((read || readToday) && !first) Color.White else QuranColors.Ink
     Box(
-        modifier = Modifier
-            .size(width = 22.dp, height = 18.dp)
+        modifier = modifier
+            .height(20.dp)
             .clip(RoundedCornerShape(3.dp))
             .background(fill)
             .border(1.dp, border, RoundedCornerShape(3.dp)),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = page.toString(), color = ink, fontSize = 7.sp, fontWeight = FontWeight.Medium)
+        Text(text = page.toString(), color = ink, fontSize = 9.sp, fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
-private fun GapRow(
-    gap: KhatmaGap,
+private fun RangeRow(
+    range: UnreadRange,
     mushafReady: Boolean,
     onOpenPage: (Int) -> Unit,
 ) {
@@ -209,18 +253,34 @@ private fun GapRow(
         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = if (gap.fromPage == gap.toPage) {
-                stringResource(Res.string.khatma_gap_one, gap.surahName, gap.fromPage)
-            } else {
-                stringResource(Res.string.khatma_gap, gap.surahName, gap.fromPage, gap.toPage)
-            },
-            color = QuranColors.Ink,
-            fontSize = 14.sp,
-            modifier = Modifier.weight(1f),
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = if (range.fromPage == range.toPage) {
+                    stringResource(Res.string.khatma_range_one, range.fromPage)
+                } else {
+                    stringResource(Res.string.khatma_range, range.fromPage, range.toPage)
+                },
+                color = QuranColors.Ink,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = if (range.startSurah == range.endSurah) {
+                    stringResource(Res.string.khatma_range_same, range.startSurah, range.pageCount)
+                } else {
+                    stringResource(
+                        Res.string.khatma_range_span,
+                        range.startSurah,
+                        range.endSurah,
+                        range.pageCount,
+                    )
+                },
+                color = QuranColors.Muted,
+                fontSize = 12.sp,
+            )
+        }
         if (mushafReady) {
-            TextButton(onClick = { onOpenPage(gap.fromPage) }) {
+            TextButton(onClick = { onOpenPage(range.fromPage) }) {
                 Text(
                     text = stringResource(Res.string.khatma_gap_read),
                     color = QuranColors.Teal,

@@ -101,6 +101,7 @@ fun ChallengeCountSheet(
     extraContent: @Composable ColumnScope.() -> Unit = {},
     primaryAction: ChallengeSheetAction? = null,
     secondaryAction: ChallengeSheetAction? = null,
+    embedded: Boolean = false,
 ) {
     val todayCount by todayCountFlow.collectAsStateWithLifecycle()
     val fallbackLifetime = remember { MutableStateFlow(lifetimeCount ?: 0) }
@@ -120,6 +121,7 @@ fun ChallengeCountSheet(
         extraContent = extraContent,
         primaryAction = primaryAction,
         secondaryAction = secondaryAction,
+        embedded = embedded,
     )
 }
 
@@ -138,6 +140,7 @@ fun ChallengeCountSheet(
     extraContent: @Composable ColumnScope.() -> Unit = {},
     primaryAction: ChallengeSheetAction? = null,
     secondaryAction: ChallengeSheetAction? = null,
+    embedded: Boolean = false,
 ) {
     val progress = if (dailyGoal > 0) {
         (todayCount.toFloat() / dailyGoal.toFloat()).coerceIn(0f, 1f)
@@ -145,14 +148,17 @@ fun ChallengeCountSheet(
         0f
     }
 
-    Column(
-        modifier = modifier
+    val chrome = if (embedded) {
+        Modifier.fillMaxWidth().padding(top = 16.dp)
+    } else {
+        Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp))
             .background(colors.background)
             .navigationBarsPadding()
-            .padding(start = 22.dp, end = 22.dp, top = 16.dp),
-    ) {
+            .padding(start = 22.dp, end = 22.dp, top = 16.dp)
+    }
+    Column(modifier = modifier.then(chrome)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
                 Text(

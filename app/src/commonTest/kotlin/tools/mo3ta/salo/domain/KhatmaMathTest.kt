@@ -4,7 +4,6 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class KhatmaMathTest {
 
@@ -63,31 +62,41 @@ class KhatmaMathTest {
     }
 
     @Test
-    fun unreadGapsCollapseRunsPerSurah() {
-        val read = (1..39).toSet() + (50..KHATMA_PAGE_COUNT).toSet()
-        val baqara = unreadGaps(read).filter { it.surahName == "البقرة" }
-        assertEquals(listOf(KhatmaGap("البقرة", 2, 40, 49)), baqara)
+    fun unreadRangesMergeAcrossSurahs() {
+        val read = (1..49).toSet() + (300..340).toSet()
+        val ranges = unreadRanges(read)
+        assertEquals(listOf(50 to 299, 341 to 604), ranges.map { it.fromPage to it.toPage })
+        assertEquals(250, ranges[0].pageCount)
+        assertEquals(264, ranges[1].pageCount)
+        assertEquals("آل عمران", ranges[0].startSurah)
+        assertEquals("الكهف", ranges[0].endSurah)
+        assertEquals("الحج", ranges[1].startSurah)
+        assertEquals("الناس", ranges[1].endSurah)
     }
 
     @Test
-    fun aHoleInsideASurahIsItsOwnGap() {
-        val read = (2..39).toSet() + (45..49).toSet()
-        val baqara = unreadGaps(read).filter { it.surahNumber == 2 }
-        assertEquals(40, baqara.single().fromPage)
-        assertEquals(44, baqara.single().toPage)
-    }
-
-    @Test
-    fun aSharedPageIsListedForBothSurahs() {
+    fun aSingleUnreadPageIsOneRange() {
         val read = (1..KHATMA_PAGE_COUNT).toSet() - 106
-        val gaps = unreadGaps(read).filter { it.fromPage == 106 }
-        assertEquals(setOf(4, 5), gaps.map { it.surahNumber }.toSet())
-        assertTrue(gaps.all { it.toPage == 106 })
+        val range = unreadRanges(read).single()
+        assertEquals(106, range.fromPage)
+        assertEquals(106, range.toPage)
+        assertEquals(1, range.pageCount)
+        assertEquals("النساء", range.startSurah)
+        assertEquals("المائدة", range.endSurah)
     }
 
     @Test
-    fun noGapsWhenEveryPageIsRead() {
-        assertEquals(emptyList(), unreadGaps((1..KHATMA_PAGE_COUNT).toSet()))
+    fun noRangesWhenEveryPageIsRead() {
+        assertEquals(emptyList(), unreadRanges((1..KHATMA_PAGE_COUNT).toSet()))
+    }
+
+    @Test
+    fun nothingReadIsOneRangeCoveringTheMushaf() {
+        val range = unreadRanges(emptySet()).single()
+        assertEquals(1, range.fromPage)
+        assertEquals(KHATMA_PAGE_COUNT, range.toPage)
+        assertEquals("الفاتحة", range.startSurah)
+        assertEquals("الناس", range.endSurah)
     }
 
     @Test
