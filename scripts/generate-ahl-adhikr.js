@@ -17,12 +17,14 @@
 // (tmp + rename) and only after validateSnapshot passes — on any failure the last
 // valid snapshot stays untouched. Same day + same data = same bytes (idempotent).
 //
-// After the streaks are computed, users whose streak is exactly 7, 30, or 90
-// get one broadcast each (topic "general", the same audience as the other
-// app-wide pushes). A milestone with nobody new is skipped. Claims are written
-// to ahl_adhikr_notifs/{date}/{days}/{uid} before the send and removed if the
-// send fails, so re-running the same Cairo day does not congratulate the same
-// person twice. --dry-run logs the messages and writes nothing.
+// After the streaks are computed, each exact milestone (7, 30, 90) produces
+// one FCM message on topic "general" — the same all-users broadcast the other
+// app-wide pushes use. Every subscriber receives it. The body names the people
+// who just landed on that streak; those names are not the recipient list.
+// A milestone with nobody new is skipped. The per-uid claim under
+// ahl_adhikr_notifs/{date}/{days}/{uid} only remembers who was already named
+// today, so a re-run does not broadcast those names again. The claim is
+// removed if the send fails. --dry-run logs the messages and writes nothing.
 //
 // Usage:
 //   node scripts/generate-ahl-adhikr.js [--dry-run] [--date YYYY-MM-DD]
@@ -151,9 +153,10 @@ async function readSalawatStreaks(db, dateStr) {
   return streaks;
 }
 
-// Claim the per-user/day/milestone marker. Returns false when this run (or an
-// earlier one today) already owns it, so the caller leaves that person out.
-async function claimMilestoneRecipient(db, dateStr, days, uid) {
+// Remember that this person was already named in today's broadcast for this
+// milestone. This is not who receives the push — the push goes to topic
+// "general". Returns false when a previous run today already named them.
+async function claimCelebratedUser(db, dateStr, days, uid) {
   const ref = db.ref(milestoneNotifPath(dateStr, days, uid));
   const result = await ref.transaction(current => {
     if (current) return;
@@ -162,17 +165,18 @@ async function claimMilestoneRecipient(db, dateStr, days, uid) {
   return result.committed === true;
 }
 
-async function releaseMilestoneRecipients(db, dateStr, days, uids) {
+async function releaseCelebratedUsers(db, dateStr, days, uids) {
   if (!uids.length) return;
   const updates = {};
   for (const uid of uids) updates[milestoneNotifPath(dateStr, days, uid)] = null;
   await db.ref('/').update(updates);
 }
 
-// Sends at most one topic message per milestone. People already claimed today
-// are left out; if that empties the list, the milestone is skipped. A failed
-// send releases the claims this attempt took so the next run can retry.
-// Snapshot writing does not depend on this — a messaging failure is logged.
+// One broadcast per milestone, to every subscriber of topic "general".
+// People already named today are left out of the text; if that empties the
+// list, the milestone is skipped. A failed send forgets the names this
+// attempt claimed so the next run can retry. Snapshot writing does not
+// depend on this — a messaging failure is logged.
 async function dispatchMilestoneNotifications(db, dateStr, hits, { dryRun, send }) {
   const planned = buildMilestoneMessages(hits);
   if (planned.length === 0) {
@@ -182,14 +186,14 @@ async function dispatchMilestoneNotifications(db, dateStr, hits, { dryRun, send 
   for (const plannedMessage of planned) {
     if (dryRun) {
       console.log(
-        `[milestone ${plannedMessage.days}] dry-run: would notify ${plannedMessage.uids.length} name(s), omitted=${plannedMessage.omitted}`,
+        `[milestone ${plannedMessage.days}] dry-run: would broadcast ${plannedMessage.uids.length} name(s) to topic "${plannedMessage.topic}", omitted=${plannedMessage.omitted}`,
       );
       continue;
     }
     const claimed = [];
     for (const uid of plannedMessage.uids) {
       try {
-        if (await claimMilestoneRecipient(db, dateStr, plannedMessage.days, uid)) claimed.push(uid);
+        if (await claimCelebratedUser(db, dateStr, plannedMessage.days, uid)) claimed.push(uid);
       } catch (error) {
         console.error(`[milestone ${plannedMessage.days}] claim failed: ${error.message}`);
       }
@@ -203,6 +207,9 @@ async function dispatchMilestoneNotifications(db, dateStr, hits, { dryRun, send 
     const message = buildMilestoneMessages({ [plannedMessage.days]: people })[0];
     if (!message) continue;
     try {
+      if (message.token || message.tokens) {
+        throw new Error('milestone notifications are a broadcast to topic "general", not a per-device send');
+      }
       const messageId = await send({
         topic: message.topic,
         notification: message.notification,
@@ -212,14 +219,14 @@ async function dispatchMilestoneNotifications(db, dateStr, hits, { dryRun, send 
         android: { notification: { tag: `ahl_adhikr_streak_${message.days}` } },
       });
       console.log(
-        `[milestone ${message.days}] sent ${message.uids.length} name(s) topic=${message.topic} msgId=${messageId}`,
+        `[milestone ${message.days}] broadcast ${message.uids.length} name(s) to topic=${message.topic} msgId=${messageId}`,
       );
     } catch (error) {
       console.error(
         `[milestone ${message.days}] send failed: ${error.message} — releasing claims so a re-run can retry`,
       );
       try {
-        await releaseMilestoneRecipients(db, dateStr, message.days, message.uids);
+        await releaseCelebratedUsers(db, dateStr, message.days, message.uids);
       } catch (releaseError) {
         console.error(`[milestone ${message.days}] could not release claims: ${releaseError.message}`);
       }

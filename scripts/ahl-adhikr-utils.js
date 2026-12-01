@@ -185,16 +185,18 @@ function validateSnapshot(snap) {
 }
 
 // Streak-milestone broadcasts. The snapshot buckets are ranges (7+ lives in
-// 7_days until 30); a notification fires only when the streak is exactly one
-// of these values, which is the day it was reached. 60 is a snapshot tier and
-// is intentionally not a notification.
+// 7_days until 30); a name is included only when the streak is exactly one of
+// these values, which is the day it was reached. 60 is a snapshot tier and is
+// intentionally not announced. Each milestone is one message to every
+// subscriber of MILESTONE_NOTIF_TOPIC ("general", the all-users broadcast).
+// The people below are who the message congratulates, not who receives it.
 const NOTIFY_STREAK_DAYS = [7, 30, 90];
 const MILESTONE_NOTIF_TYPE = 'ahl_adhikr_streak_milestone';
 const MILESTONE_NOTIF_TOPIC = 'general';
 // Server-only RTDB ledger: ahl_adhikr_notifs/{Cairo date}/{7|30|90}/{uid}.
-// One claim per user per day per milestone, so a same-day re-run does not send
-// that person again. The uid is the account backup code, so the node is not
-// client-readable (see database.rules.json).
+// Remembers who was already named today so a re-run does not broadcast them
+// again. It is not a recipient list. The uid is the account backup code, so
+// the node is not client-readable (see database.rules.json).
 const MILESTONE_NOTIF_ROOT = 'ahl_adhikr_notifs';
 // FCM data payloads cap at 4096 bytes, and `notification` repeats title/body.
 // Stay under this for the data map alone.

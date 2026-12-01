@@ -413,11 +413,27 @@ describe('milestone notifications — payload and idempotency', () => {
     salawatStreaks: {},
   });
 
+  it('sends one broadcast per milestone to every subscriber, naming the people who reached it', () => {
+    const messages = milestoneMessagesToSend(hits, {});
+    // Two people at 7 share a single message. Nothing here is a device token.
+    assert.equal(messages.length, 3);
+    assert.equal(messages[0].uids.length, 2);
+    for (const message of messages) {
+      assert.equal(message.topic, 'general');
+      assert.equal(Object.hasOwn(message, 'token'), false);
+      assert.equal(Object.hasOwn(message, 'tokens'), false);
+      assert.ok(JSON.parse(message.data.names).length >= 1);
+    }
+  });
+
   it('builds one message per reached milestone and skips the empty ones', () => {
     const messages = milestoneMessagesToSend(hits, {});
     assert.deepEqual(messages.map(message => message.days), [7, 30, 90]);
     const week = messages[0];
+    assert.equal(week.topic, 'general');
     assert.equal(week.topic, MILESTONE_NOTIF_TOPIC);
+    assert.equal(week.token, undefined);
+    assert.equal(week.tokens, undefined);
     assert.equal(week.data.notification_type, MILESTONE_NOTIF_TYPE);
     assert.equal(week.data.milestone_days, '7');
     assert.deepEqual(JSON.parse(week.data.names), ['Amina', 'Zayd']);

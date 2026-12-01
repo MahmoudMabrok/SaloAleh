@@ -15,9 +15,11 @@ name: Ahl Adhikr Snapshot
 # Salawat streaks come straight from the client-published roundStreak field on
 # the current round's players (what the leaderboard shows). After that read,
 # the script sends one FCM broadcast per exact streak milestone (7, 30, 90)
-# to the "general" topic and records the send under ahl_adhikr_notifs so a
-# same-day re-run does not send it again. --dry-run skips both the files and
-# the notifications.
+# to the "general" topic, which every notified install subscribes to. The
+# message names the people who reached that streak; it is not sent only to
+# them. ahl_adhikr_notifs records who was already named so a same-day re-run
+# does not broadcast those names again. --dry-run skips the files and the
+# notifications.
 on:
   workflow_dispatch:
     inputs:

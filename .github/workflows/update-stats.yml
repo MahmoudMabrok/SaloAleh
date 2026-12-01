@@ -26,8 +26,9 @@ jobs:
       # script deletes them afterwards. Also before it re-stamps
       # yesterdayTotalScore — the salawat streak ledger derives today's activity
       # from totalCount - yesterdayTotalScore. The same script then broadcasts
-      # the exact 7/30/90 streak milestones (topic "general"); a same-day re-run
-      # does not send them again.
+      # each exact 7/30/90 milestone to every subscriber of topic "general"
+      # (the all-users topic), naming the people who reached it. A same-day
+      # re-run does not broadcast those names again.
       - name: Generate ahl-adhikr snapshot
         run: node scripts/generate-ahl-adhikr.js
         env:
