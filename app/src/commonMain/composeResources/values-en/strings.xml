@@ -1118,6 +1118,10 @@
     <string name="experiences_intro_overlay_cta">Open experiences</string>
     <string name="experiences_intro_overlay_dismiss">Not now</string>
 
+    <string name="ahl_adhikr_milestone_notif_title">Ahl Adhikr — %1$d days</string>
+    <string name="ahl_adhikr_milestone_notif_body">Congratulations to everyone who just completed this streak. These are the people of dhikr today:</string>
+    <string name="ahl_adhikr_milestone_notif_more">and %1$d more who did not fit in the message</string>
+
     <string name="ahl_alfadl_title">People of Merit</string>
     <string name="ahl_alfadl_subtitle">Those who invited others to the app — ranked by referrals, then by their invitees’ total salawat</string>
     <string name="ahl_alfadl_empty">No referrers yet. Invite someone to the app to be the first.</string>

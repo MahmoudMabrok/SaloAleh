@@ -12,6 +12,12 @@ const {
   salawatStreaksFromPlayers,
   buildSnapshot,
   validateSnapshot,
+  MILESTONE_NOTIF_TYPE,
+  MILESTONE_NOTIF_TOPIC,
+  MILESTONE_DATA_BUDGET_BYTES,
+  exactMilestoneHits,
+  milestoneMessagesToSend,
+  milestoneNotifPath,
 } = require('./ahl-adhikr-utils');
 const { parseArgs, roundKeyForDate, writeSnapshotFiles, withRetry } = require('./generate-ahl-adhikr');
 const { DHIKR_CHALLENGE_ROOT, readChallengeRankedUsers } = require('./leaderboard-utils');
@@ -314,5 +320,172 @@ describe('readChallengeRankedUsers — streak propagation', () => {
     );
     // And the milestone bucketing sees those streaks.
     assert.equal(bucketByMilestone(ranked)['30_days'].length, 1);
+  });
+});
+
+describe('exact streak milestones — 7, 30, 90 only', () => {
+  const challenges = {
+    dhikr: [
+      user('uid-secret-week-0007', 7, '  أسبوع  '),
+      user('uid-secret-almost-0006', 6, 'ستة'),
+      user('uid-secret-eight-0008', 8, 'ثمانية'),
+      user('uid-secret-nine-0009', 9, 'تسعة'),
+      user('uid-secret-month-0030', 30, 'ثلاثون'),
+      user('uid-secret-past-0031', 31, 'واحد وثلاثون'),
+      user('uid-secret-sixty-0060', 60, 'ستون'),
+      user('uid-secret-ninety-0090', 90, 'تسعون'),
+      user('uid-secret-past-0091', 91, 'واحد وتسعون'),
+      user('uid-secret-float-0007', 7.5, 'كسر'),
+      user('uid-secret-text-0007', '7', 'نص'),
+      user('uid-secret-both-0007', 7, ''),
+    ],
+    salawat: [],
+  };
+  const salawatStreaks = {
+    'uid-secret-both-0007': { streak: 7, nickname: 'من الصلاة' },
+    'uid-secret-salawat-30': 30,
+    'uid-secret-salawat-29': { streak: 29, nickname: 'تسعة وعشرون' },
+    'uid-secret-named-0090': { streak: 90, nickname: '' },
+  };
+
+  const hits = exactMilestoneHits({ challenges, salawatStreaks });
+
+  it('keeps only streaks that are exactly 7, 30, or 90', () => {
+    const ids = day => hits[day].map(person => person.uid).sort();
+    assert.deepEqual(ids(7), ['uid-secret-both-0007', 'uid-secret-week-0007']);
+    assert.deepEqual(ids(30), ['uid-secret-month-0030', 'uid-secret-salawat-30']);
+    assert.deepEqual(ids(90), ['uid-secret-named-0090', 'uid-secret-ninety-0090']);
+  });
+
+  it('does not notify 6, 8, 9, 29, 31, 60, 91, or a non-integer streak', () => {
+    const notified = new Set(NOTIFY_ALL(hits));
+    for (const uid of [
+      'uid-secret-almost-0006',
+      'uid-secret-eight-0008',
+      'uid-secret-nine-0009',
+      'uid-secret-salawat-29',
+      'uid-secret-past-0031',
+      'uid-secret-sixty-0060',
+      'uid-secret-past-0091',
+      'uid-secret-float-0007',
+      'uid-secret-text-0007',
+    ]) {
+      assert.equal(notified.has(uid), false, uid);
+    }
+  });
+
+  it('lists a person once per milestone and prefers a real nickname', () => {
+    const week = hits[7].find(person => person.uid === 'uid-secret-both-0007');
+    assert.equal(hits[7].filter(person => person.uid === 'uid-secret-both-0007').length, 1);
+    assert.equal(week.name, 'من الصلاة');
+    assert.equal(hits[7].find(person => person.uid === 'uid-secret-week-0007').name, 'أسبوع');
+    assert.equal(hits[90].find(person => person.uid === 'uid-secret-named-0090').name, publicId('uid-secret-named-0090'));
+  });
+
+  it('puts the same person on two milestones when two challenges land on different exact days', () => {
+    const split = exactMilestoneHits({
+      challenges: { dhikr: [user('uid-secret-split-0001', 7, 'سبعة')] },
+      salawatStreaks: { 'uid-secret-split-0001': { streak: 30, nickname: 'ثلاثون' } },
+    });
+    assert.equal(split[7][0].name, 'سبعة');
+    assert.equal(split[30][0].name, 'ثلاثون');
+    assert.deepEqual(split[90], []);
+  });
+});
+
+function NOTIFY_ALL(hits) {
+  return [7, 30, 90].flatMap(day => hits[day].map(person => person.uid));
+}
+
+describe('milestone notifications — payload and idempotency', () => {
+  const hits = exactMilestoneHits({
+    challenges: {
+      dhikr: [
+        user('uid-secret-aaaa-0007', 7, 'Zayd'),
+        user('uid-secret-bbbb-0007', 7, 'Amina'),
+        user('uid-secret-cccc-0008', 8, 'Already'),
+        user('uid-secret-dddd-0030', 30, 'Month'),
+        user('uid-secret-eeee-0060', 60, 'Skipped'),
+        user('uid-secret-ffff-0090', 90, 'Quarter'),
+        user('uid-secret-gggg-0091', 91, 'Past'),
+      ],
+    },
+    salawatStreaks: {},
+  });
+
+  it('sends one broadcast per milestone to every subscriber, naming the people who reached it', () => {
+    const messages = milestoneMessagesToSend(hits, {});
+    // Two people at 7 share a single message. Nothing here is a device token.
+    assert.equal(messages.length, 3);
+    assert.equal(messages[0].uids.length, 2);
+    for (const message of messages) {
+      assert.equal(message.topic, 'general');
+      assert.equal(Object.hasOwn(message, 'token'), false);
+      assert.equal(Object.hasOwn(message, 'tokens'), false);
+      assert.ok(JSON.parse(message.data.names).length >= 1);
+    }
+  });
+
+  it('builds one message per reached milestone and skips the empty ones', () => {
+    const messages = milestoneMessagesToSend(hits, {});
+    assert.deepEqual(messages.map(message => message.days), [7, 30, 90]);
+    const week = messages[0];
+    assert.equal(week.topic, 'general');
+    assert.equal(week.topic, MILESTONE_NOTIF_TOPIC);
+    assert.equal(week.token, undefined);
+    assert.equal(week.tokens, undefined);
+    assert.equal(week.data.notification_type, MILESTONE_NOTIF_TYPE);
+    assert.equal(week.data.milestone_days, '7');
+    assert.deepEqual(JSON.parse(week.data.names), ['Amina', 'Zayd']);
+    assert.match(week.notification.body, /Amina/);
+    assert.match(week.notification.body, /Zayd/);
+    assert.match(week.notification.title, /أهل الذكر/);
+    for (const value of Object.values(week.data)) assert.equal(typeof value, 'string');
+    assert.equal(JSON.stringify(week.data).includes('uid-secret'), false);
+    assert.equal(week.omitted, 0);
+    assert.equal(week.data.names_omitted, undefined);
+  });
+
+  it('does not send again for people already claimed today, and sends nothing when all are claimed', () => {
+    const first = milestoneMessagesToSend(hits, {});
+    const sent = {};
+    for (const message of first) sent[message.days] = message.uids;
+    assert.deepEqual(milestoneMessagesToSend(hits, sent), []);
+
+    const onlyWeekClaimed = { 7: ['uid-secret-aaaa-0007'] };
+    const second = milestoneMessagesToSend(hits, onlyWeekClaimed);
+    const week = second.find(message => message.days === 7);
+    assert.deepEqual(week.uids, ['uid-secret-bbbb-0007']);
+    assert.deepEqual(JSON.parse(week.data.names), ['Amina']);
+    assert.ok(second.some(message => message.days === 30));
+    assert.ok(second.some(message => message.days === 90));
+  });
+
+  it('accepts a sent map keyed by the RTDB child name', () => {
+    const messages = milestoneMessagesToSend(hits, { '30': { 'uid-secret-dddd-0030': true } });
+    assert.equal(messages.some(message => message.days === 30), false);
+    assert.equal(messages.some(message => message.days === 7), true);
+  });
+
+  it('keeps the data payload inside the FCM budget and reports names that did not fit', () => {
+    const many = Array.from({ length: 400 }, (_, index) => ({
+      uid: `uid-secret-bulk-${String(index).padStart(4, '0')}`,
+      name: `N${String(index).padStart(4, '0')}-${'x'.repeat(12)}`,
+    }));
+    const [message] = milestoneMessagesToSend({ 7: many, 30: [], 90: [] }, {});
+    assert.ok(message.omitted > 0);
+    assert.equal(message.uids.length, JSON.parse(message.data.names).length);
+    assert.equal(message.data.names_omitted, String(message.omitted));
+    const bytes = Object.entries(message.data)
+      .reduce((total, [key, value]) => total + Buffer.byteLength(key) + Buffer.byteLength(value), 0);
+    assert.ok(bytes <= MILESTONE_DATA_BUDGET_BYTES, `payload ${bytes} exceeds budget`);
+    assert.equal(JSON.stringify(message.data).includes('uid-secret-bulk'), false);
+  });
+
+  it('records a claim path per user, Cairo date, and milestone', () => {
+    assert.equal(
+      milestoneNotifPath('2026-11-14', 7, 'uid-secret-aaaa-0007'),
+      'ahl_adhikr_notifs/2026-11-14/7/uid-secret-aaaa-0007',
+    );
   });
 });

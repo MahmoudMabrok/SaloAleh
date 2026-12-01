@@ -1139,6 +1139,9 @@
     <string name="ahl_adhikr_milestone_days">%1$d يومًا</string>
     <string name="ahl_adhikr_entry_streak">%1$d يوم متواصل</string>
     <string name="ahl_adhikr_challenge_salawat">الصلاة على النبي ﷺ</string>
+    <string name="ahl_adhikr_milestone_notif_title">أهل الذكر — %1$d يومًا</string>
+    <string name="ahl_adhikr_milestone_notif_body">تهانينا لمن أتمّ هذه الأيام المتواصلة. هؤلاء أهل الذكر اليوم:</string>
+    <string name="ahl_adhikr_milestone_notif_more">و%1$d آخرين لم تسعهم الرسالة</string>
 
     <string name="ahl_alfadl_title">أهل الفضل</string>
     <string name="ahl_alfadl_subtitle">من دعوا غيرهم للتطبيق — مرتّبون بعدد المدعوّين ثم بمجموع صلواتهم</string>

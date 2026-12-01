@@ -110,6 +110,7 @@ import tools.mo3ta.salo.analytics.BillingAnalytics
 import tools.mo3ta.salo.presentation.MohamedLoversViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
+import tools.mo3ta.salo.domain.StreakMilestoneNotice
 import tools.mo3ta.salo.notification.NotificationAction
 import tools.mo3ta.salo.notification.NotificationMessage
 import tools.mo3ta.salo.generated.resources.Res
@@ -119,6 +120,7 @@ import tools.mo3ta.salo.generated.resources.bottom_nav_challenges
 import tools.mo3ta.salo.generated.resources.bottom_nav_mohamed_lovers
 import tools.mo3ta.salo.generated.resources.bottom_nav_settings
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
+import tools.mo3ta.salo.ui.AhlAdhikrMilestoneDialog
 import tools.mo3ta.salo.ui.NotificationMessageDialog
 import tools.mo3ta.salo.ui.QuranChallengeScreen
 import tools.mo3ta.salo.ui.tendays.TenDaysScreen
@@ -150,6 +152,8 @@ fun App(
     onNotificationPermissionRequest: (() -> Unit)? = null,
     newVersionAvailable: String? = null,
     notificationMessage: NotificationMessage? = null,
+    // Set when the user opens an Ahl Adhikr streak-milestone push (exactly 7, 30, or 90).
+    streakMilestone: StreakMilestoneNotice? = null,
     referralCode: String? = null,
     // Set when a challenge bubble is dragged onto "open app": jump straight to that
     // challenge's screen (no dialog, no leaderboard). Cleared via [onOpenChallengeHandled].
@@ -179,6 +183,9 @@ fun App(
         var selectedTab by remember { mutableStateOf(SaloTab.MohamedLovers) }
         var pendingNotificationMessage by remember(notificationMessage) {
             mutableStateOf(notificationMessage)
+        }
+        var pendingStreakMilestone by remember(streakMilestone) {
+            mutableStateOf(streakMilestone)
         }
         val settings = koinInject<Settings>()
         val analyticsManager = koinInject<AnalyticsManager>()
@@ -757,6 +764,13 @@ fun App(
             LaunchedEffect(Unit) {
                 analyticsManager.logAction(AppAnalytics.REVIEW_DIALOG_SHOWN)
             }
+        }
+
+        pendingStreakMilestone?.let { notice ->
+            AhlAdhikrMilestoneDialog(
+                notice = notice,
+                onDismiss = { pendingStreakMilestone = null },
+            )
         }
 
         pendingNotificationMessage?.let { msg ->

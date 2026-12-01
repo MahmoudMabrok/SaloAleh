@@ -32,6 +32,8 @@ import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.data.referral.InstallReferrerHelper
 import tools.mo3ta.salo.data.referral.ReferralStore
 import tools.mo3ta.salo.data.security.AutoClickGuardStore
+import tools.mo3ta.salo.domain.StreakMilestoneNotice
+import tools.mo3ta.salo.domain.parseStreakMilestoneNotice
 import tools.mo3ta.salo.input.isSyntheticTap
 import tools.mo3ta.salo.notification.NotificationAction
 import tools.mo3ta.salo.notification.NotificationChannels
@@ -56,6 +58,7 @@ class MainActivity : ComponentActivity() {
     private val analyticsManager: AnalyticsManager by inject()
 
     private val notificationMessageState = mutableStateOf<NotificationMessage?>(null)
+    private val streakMilestoneState = mutableStateOf<StreakMilestoneNotice?>(null)
     private val newVersionState = mutableStateOf<String?>(null)
     private val referralCodeState = mutableStateOf<String?>(null)
     // Challenge screen requested by dragging a challenge bubble onto "open app".
@@ -110,7 +113,7 @@ class MainActivity : ComponentActivity() {
 
         InstallReferrerHelper.checkInstallReferrer(this, referralStore)
         newVersionState.value = extractNewVersionFromIntent(intent)
-        notificationMessageState.value = extractNotificationMessageFromIntent(intent)
+        applyNotificationIntent(intent)
         openChallengeState.value = extractOpenChallengeFromIntent(intent)
         handleReferralIntent(intent)
 
@@ -122,6 +125,7 @@ class MainActivity : ComponentActivity() {
                 },
                 newVersionAvailable = newVersionState.value,
                 notificationMessage = notificationMessageState.value,
+                streakMilestone = streakMilestoneState.value,
                 referralCode = referralCodeState.value,
                 openChallenge = openChallengeState.value,
                 onOpenChallengeHandled = { openChallengeState.value = null },
@@ -135,9 +139,32 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         newVersionState.value = extractNewVersionFromIntent(intent)
-        notificationMessageState.value = extractNotificationMessageFromIntent(intent)
+        applyNotificationIntent(intent)
         openChallengeState.value = extractOpenChallengeFromIntent(intent)
         handleReferralIntent(intent)
+    }
+
+    /**
+     * A streak-milestone push carries its own name list, so it opens that dialog
+     * instead of the generic title/body message. Both delivery paths are covered:
+     * the foreground service copies the data keys, and a background tap leaves
+     * the raw FCM data keys on the launch intent.
+     */
+    private fun applyNotificationIntent(intent: Intent?) {
+        val milestone = extractStreakMilestone(intent)
+        streakMilestoneState.value = milestone
+        notificationMessageState.value =
+            if (milestone != null) null else extractNotificationMessageFromIntent(intent)
+    }
+
+    private fun extractStreakMilestone(intent: Intent?): StreakMilestoneNotice? {
+        if (intent == null) return null
+        return parseStreakMilestoneNotice(
+            type = intent.getStringExtra(EXTRA_NOTIFICATION_TYPE),
+            milestoneDays = intent.getStringExtra(EXTRA_MILESTONE_DAYS),
+            namesJson = intent.getStringExtra(EXTRA_MILESTONE_NAMES),
+            namesOmitted = intent.getStringExtra(EXTRA_MILESTONE_NAMES_OMITTED),
+        )
     }
 
     private fun extractOpenChallengeFromIntent(intent: Intent?): NotificationAction? {
@@ -174,6 +201,9 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_NOTIF_TITLE = "notif_title"
         const val EXTRA_NOTIF_BODY = "notif_body"
         const val EXTRA_NOTIF_ACTION = "notif_action"
+        const val EXTRA_MILESTONE_DAYS = "milestone_days"
+        const val EXTRA_MILESTONE_NAMES = "names"
+        const val EXTRA_MILESTONE_NAMES_OMITTED = "names_omitted"
 
         // Raw FCM `data` keys copied onto the launch intent when the system tray
         // handles the notification (app in background/killed).

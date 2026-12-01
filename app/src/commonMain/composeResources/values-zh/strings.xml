@@ -1080,6 +1080,10 @@
     <string name="experiences_intro_overlay_cta">打开体验</string>
     <string name="experiences_intro_overlay_dismiss">暂不</string>
 
+    <string name="ahl_adhikr_milestone_notif_title">记念之人 — %1$d 天</string>
+    <string name="ahl_adhikr_milestone_notif_body">祝贺刚刚完成这段连续记念的人。今天的记念之人是：</string>
+    <string name="ahl_adhikr_milestone_notif_more">另有 %1$d 人未能写入这条消息</string>
+
     <string name="ahl_alfadl_title">有德之人</string>
     <string name="ahl_alfadl_subtitle">邀请他人使用应用的人——按邀请人数排序，其次为被邀请者的总赞词数</string>
     <string name="ahl_alfadl_empty">尚无推荐记录。邀请他人使用应用，即可成为第一位。</string>
