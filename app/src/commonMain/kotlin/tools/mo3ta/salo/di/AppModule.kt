@@ -18,6 +18,7 @@ import tools.mo3ta.salo.data.zabad.ZabadChallengeFirebaseClient
 import tools.mo3ta.salo.data.zabad.ZabadChallengeStore
 import tools.mo3ta.salo.data.ghars.GharsChallengeFirebaseClient
 import tools.mo3ta.salo.data.ghars.GharsChallengeStore
+import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
@@ -121,6 +122,7 @@ val appModule = module {
     single { GharsChallengeStore(get()) }
     single { GharsChallengeFirebaseClient(get(), get()) }
     single { QuranChallengeStore(get()) }
+    single { KhatmaStore(get()) }
     single { MushafReaderPreferences(get()) }
     single { QuranChallengeFirebaseClient(get(), get()) }
     single { AlfHasanaChallengeStore(get()) }
@@ -181,7 +183,7 @@ val appModule = module {
     viewModel { AlBaqaraChallengeViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { ZabadChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { GharsChallengeViewModel(get(), get(), get(), get(), get()) }
-    viewModel { QuranChallengeViewModel(get(), get(), get(), get(), get()) }
+    viewModel { QuranChallengeViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { AlfHasanaChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { KalimatChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { HawqalaChallengeViewModel(get(), get(), get(), get(), get()) }

@@ -2,6 +2,7 @@ package tools.mo3ta.salo.data.session
 
 import com.russhwolf.settings.Settings
 import tools.mo3ta.salo.data.billing.ProductRegistry
+import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.community.ExperiencesIntroStore
 import tools.mo3ta.salo.data.home.RankStripPulseStore
 
@@ -56,6 +57,9 @@ class LocalAccountReset(private val settings: Settings) {
             "use_daily_leaderboard",
             "hadith_show_startup",
             "mushaf_dark",
+            // One-time "seed the khatma from the last Mushaf page?" answer. A restore must
+            // not ask again and stamp this device's reading position onto the other account.
+            KhatmaStore.KEY_SEED,
             "mushaf_page_curl",
             "mushaf_spread",
             "mushaf_division_marks",
