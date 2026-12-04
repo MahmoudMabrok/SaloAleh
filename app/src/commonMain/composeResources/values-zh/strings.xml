@@ -269,7 +269,7 @@
     <string name="khatma_juz_strip_start">第 1 卷</string>
     <string name="khatma_juz_strip_center">三十卷全貌</string>
     <string name="khatma_juz_strip_end">第 30 卷</string>
-    <string name="khatma_continue_last_page">从上次继续（第 %1$d 页）</string>
+    <string name="khatma_continue_last_page">从上次继续\n（第 %1$d 页）</string>
     <string name="khatma_map_link">已读与未读页地图 ←</string>
     <string name="khatma_repeat_note">重复阅读的页计入今日挑战，但不增加通读进度。</string>
     <string name="khatma_local_note">所有数据仅保存在你的手机上。</string>

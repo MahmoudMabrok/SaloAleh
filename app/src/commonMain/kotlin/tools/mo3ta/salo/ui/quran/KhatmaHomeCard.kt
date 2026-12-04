@@ -65,8 +65,10 @@ internal fun KhatmaHomeCard(
     onOpenMap: () -> Unit,
     onOpenHistory: () -> Unit,
     onStartNext: () -> Unit,
+    onOpenGoalSheet: () -> Unit = {},
     logVisible: Boolean = true,
     modifier: Modifier = Modifier,
+    phase2Section: @Composable ColumnScope.() -> Unit = {},
     footer: @Composable ColumnScope.() -> Unit = {},
 ) {
     QuranPanel(modifier = modifier.padding(horizontal = 14.dp), contentPadding = 16.dp) {
@@ -212,6 +214,7 @@ internal fun KhatmaHomeCard(
             }
             KhatmaJuzProgressStrip(khatma.pages, modifier = Modifier.padding(top = 12.dp))
         }
+        phase2Section()
         Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             if (khatma.isComplete) {
                 KhatmaPrimaryButton(
@@ -228,10 +231,11 @@ internal fun KhatmaHomeCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
                     if (khatma.lastPage != null) {
                         KhatmaPrimaryButton(
-                            label = stringResource(Res.string.khatma_continue_last_page, khatma.lastPage + 1),
+                            label = stringResource(Res.string.khatma_continue_last_page, khatma.lastPage),
                             onClick = onContinueLast,
                             modifier = Modifier.weight(1f),
                             gold = false,
+                            multiline = true,
                         )
                     }
                     if (logVisible) {

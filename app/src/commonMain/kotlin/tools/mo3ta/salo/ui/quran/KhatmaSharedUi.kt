@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -121,10 +122,16 @@ internal fun KhatmaPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     gold: Boolean = false,
+    multiline: Boolean = false,
 ) {
+    val minHeight = when {
+        gold -> 50.dp
+        multiline -> 54.dp
+        else -> 46.dp
+    }
     Surface(
         onClick = onClick,
-        modifier = modifier.height(if (gold) 50.dp else 46.dp),
+        modifier = modifier.heightIn(min = minHeight),
         shape = RoundedCornerShape(16.dp),
         color = if (gold) Color.Transparent else QuranColors.Ink,
     ) {
@@ -134,15 +141,21 @@ internal fun KhatmaPrimaryButton(
                 .then(
                     if (gold) Modifier.background(QuranBrushes.GoldButton) else Modifier.background(QuranColors.Ink),
                 )
-                .padding(horizontal = 12.dp, vertical = 12.dp),
+                .padding(horizontal = 10.dp, vertical = if (multiline) 8.dp else 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = label,
                 color = if (gold) QuranColors.GoldBrown else Color.White,
-                fontSize = if (gold) 15.sp else 14.sp,
+                fontSize = when {
+                    gold -> 15.sp
+                    multiline -> 12.5.sp
+                    else -> 14.sp
+                },
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
+                lineHeight = if (multiline) 17.sp else 18.sp,
+                maxLines = if (multiline) 2 else 1,
             )
         }
     }

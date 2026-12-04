@@ -294,7 +294,7 @@
     <string name="khatma_juz_strip_start">الجزء ١</string>
     <string name="khatma_juz_strip_center">الأجزاء الثلاثين</string>
     <string name="khatma_juz_strip_end">الجزء ٣٠</string>
-    <string name="khatma_continue_last_page">كمّل من آخر صفحة (ص %1$d)</string>
+    <string name="khatma_continue_last_page">أكمل من آخر صفحة\n(ص %1$d)</string>
     <string name="khatma_map_link">خريطة الصفحات المقروءة والناقصة ←</string>
     <string name="khatma_repeat_note">الصفحة المكررة في نفس الختمة بتتحسب في التحدي عادي، لكن مش بتزوّد الختمة.</string>
     <string name="khatma_local_note">كل البيانات محفوظة على موبايلك بس.</string>

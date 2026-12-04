@@ -269,7 +269,7 @@
     <string name="khatma_juz_strip_start">پارہ ۱</string>
     <string name="khatma_juz_strip_center">تمام پارے</string>
     <string name="khatma_juz_strip_end">پارہ ۳۰</string>
-    <string name="khatma_continue_last_page">آخری صفحے سے جاری (ص %1$d)</string>
+    <string name="khatma_continue_last_page">آخری صفحے سے جاری\n(ص %1$d)</string>
     <string name="khatma_map_link">پڑھے اور باقی صفحات کا نقشہ ←</string>
     <string name="khatma_repeat_note">دہرایا ہوا صفحہ آج کے چیلنج میں شمار ہوتا ہے، مگر ختم آگے نہیں بڑھتا۔</string>
     <string name="khatma_local_note">سارا ڈیٹا صرف آپ کے فون پر ہے۔</string>
