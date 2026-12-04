@@ -15,6 +15,9 @@ import tools.mo3ta.salo.domain.khatmaDays
  * - `khatma_today_date`, `khatma_today_pages` — pages marked today (map highlight)
  * - `khatma_history` — finished khatmas, `number|start|end` joined by `;`
  * - `khatma_seed_resolved` — device flag, kept across an account restore
+ * - `khatma_log_{n}` — per-khatma daily log of NEW unique pages: `date:count,…`
+ * - `khatma_goal_date`, `khatma_goal_number` — optional finish target for the open khatma
+ * - `khatma_wird_reminder_*` — optional local daily reminder time + toggle
  */
 class KhatmaStore(private val settings: Settings) {
 
@@ -48,8 +51,10 @@ class KhatmaStore(private val settings: Settings) {
         val current = ensureCurrent(today)
         val valid = pages.filter { it in 1..KHATMA_PAGE_COUNT }
         if (valid.isEmpty()) return KhatmaMarkResult(current, newlyCompleted = false)
-        val before = current.pages.size
-        val merged = applyUniquePages(current.pages, valid)
+        val beforePages = current.pages
+        val before = beforePages.size
+        val merged = applyUniquePages(beforePages, valid)
+        val newUnique = (merged - beforePages).size
         val completedNow = before < KHATMA_PAGE_COUNT && merged.size == KHATMA_PAGE_COUNT
         val updated = current.copy(
             pages = merged,
@@ -58,7 +63,10 @@ class KhatmaStore(private val settings: Settings) {
         )
         save(updated)
         val fresh = merged.size - before
-        if (countAsToday) addReadToday(today, valid.toSet(), fresh)
+        if (countAsToday) {
+            addReadToday(today, valid.toSet(), fresh)
+            if (newUnique > 0) addDailyLog(current.number, today, newUnique)
+        }
         return KhatmaMarkResult(updated, newlyCompleted = completedNow)
     }
 
@@ -93,7 +101,58 @@ class KhatmaStore(private val settings: Settings) {
         settings.remove(KEY_TODAY)
         settings.remove(KEY_TODAY_PAGES)
         settings.remove(KEY_TODAY_NEW)
+        clearGoal()
         return next
+    }
+
+    fun dailyLog(khatmaNumber: Int): Map<LocalDate, Int> =
+        decodeDailyLog(settings.getStringOrNull(logKey(khatmaNumber)))
+
+    fun newUniquePagesOn(khatmaNumber: Int, day: LocalDate): Int =
+        dailyLog(khatmaNumber)[day] ?: 0
+
+    fun goalDate(khatmaNumber: Int): LocalDate? {
+        val forNumber = settings.getInt(KEY_GOAL_NUMBER, 0)
+        if (forNumber != khatmaNumber) return null
+        return settings.getStringOrNull(KEY_GOAL_DATE).toDate()
+    }
+
+    fun setGoal(khatmaNumber: Int, date: LocalDate?) {
+        if (date == null) {
+            clearGoal()
+            return
+        }
+        settings.putInt(KEY_GOAL_NUMBER, khatmaNumber)
+        settings.putString(KEY_GOAL_DATE, date.toString())
+    }
+
+    fun clearGoal() {
+        settings.remove(KEY_GOAL_DATE)
+        settings.remove(KEY_GOAL_NUMBER)
+    }
+
+    fun wirdReminderEnabled(): Boolean = settings.getBoolean(KEY_WIRD_REMINDER, false)
+
+    fun setWirdReminderEnabled(enabled: Boolean) {
+        settings.putBoolean(KEY_WIRD_REMINDER, enabled)
+    }
+
+    /** Hour and minute in Cairo-local wall time; default 20:00. */
+    fun wirdReminderTime(): Pair<Int, Int> {
+        val raw = settings.getStringOrNull(KEY_WIRD_REMINDER_TIME) ?: DEFAULT_WIRD_TIME
+        val parts = raw.split(':')
+        val hour = parts.getOrNull(0)?.toIntOrNull()?.coerceIn(0, 23) ?: 20
+        val minute = parts.getOrNull(1)?.toIntOrNull()?.coerceIn(0, 59) ?: 0
+        return hour to minute
+    }
+
+    fun setWirdReminderTime(hour: Int, minute: Int) {
+        val h = hour.coerceIn(0, 23)
+        val m = minute.coerceIn(0, 59)
+        settings.putString(
+            KEY_WIRD_REMINDER_TIME,
+            "${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}",
+        )
     }
 
     private fun ensureCurrent(today: LocalDate): Khatma {
@@ -132,7 +191,16 @@ class KhatmaStore(private val settings: Settings) {
         }
     }
 
+    private fun addDailyLog(khatmaNumber: Int, day: LocalDate, delta: Int) {
+        if (delta <= 0) return
+        val key = logKey(khatmaNumber)
+        val map = decodeDailyLog(settings.getStringOrNull(key)).toMutableMap()
+        map[day] = (map[day] ?: 0) + delta
+        settings.putString(key, encodeDailyLog(map))
+    }
+
     companion object {
+        private const val DEFAULT_WIRD_TIME = "20:00"
         const val KEY_NUMBER = "khatma_number"
         const val KEY_START = "khatma_start"
         const val KEY_END = "khatma_end"
@@ -143,8 +211,31 @@ class KhatmaStore(private val settings: Settings) {
         const val KEY_TODAY_NEW = "khatma_today_new"
         const val KEY_HISTORY = "khatma_history"
         const val KEY_SEED = "khatma_seed_resolved"
+        const val KEY_GOAL_DATE = "khatma_goal_date"
+        const val KEY_GOAL_NUMBER = "khatma_goal_number"
+        const val KEY_WIRD_REMINDER = "khatma_wird_reminder_enabled"
+        const val KEY_WIRD_REMINDER_TIME = "khatma_wird_reminder_time"
+
+        fun logKey(khatmaNumber: Int): String = "khatma_log_$khatmaNumber"
     }
 }
+
+internal fun encodeDailyLog(map: Map<LocalDate, Int>): String =
+    map.entries
+        .sortedBy { it.key }
+        .joinToString(",") { "${it.key}:${it.value}" }
+
+internal fun decodeDailyLog(raw: String?): Map<LocalDate, Int> =
+    raw.orEmpty()
+        .split(',')
+        .mapNotNull { entry ->
+            val parts = entry.split(':')
+            if (parts.size != 2) return@mapNotNull null
+            val date = parts[0].toDate() ?: return@mapNotNull null
+            val count = parts[1].toIntOrNull() ?: return@mapNotNull null
+            date to count
+        }
+        .toMap()
 
 data class Khatma(
     val number: Int,

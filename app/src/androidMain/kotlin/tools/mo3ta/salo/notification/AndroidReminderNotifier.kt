@@ -62,6 +62,28 @@ object AndroidReminderNotifier {
         )
     }
 
+    fun postKhatmaWird(context: Context, hasGoal: Boolean, wirdTarget: Int, newToday: Int) {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+        val title = "ورد الختمة 📖"
+        val body = if (hasGoal && wirdTarget > 0) {
+            val left = (wirdTarget - newToday).coerceAtLeast(0)
+            if (left == 0) "أحسنت! أكملت ورد اليوم — واصل بإذن الله"
+            else "باقي $left صفحة لورد اليوم — افتح المصحف وواصل"
+        } else {
+            "حان وقت القراءة — افتح ختمتك واقرأ ولو صفحة"
+        }
+        NotificationManagerCompat.from(context).notify(
+            NotificationChannels.NOTIF_ID_KHATMA_WIRD,
+            NotificationCompat.Builder(context, NotificationChannels.CHANNEL_KHATMA_WIRD)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setAutoCancel(true)
+                .setContentIntent(openAppIntent(context, NotificationChannels.NOTIF_ID_KHATMA_WIRD, title, body))
+                .build(),
+        )
+    }
+
     fun postRetention(context: Context, missedDays: Int) {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
 

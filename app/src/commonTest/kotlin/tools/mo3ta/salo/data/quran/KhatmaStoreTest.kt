@@ -103,6 +103,27 @@ class KhatmaStoreTest {
     }
 
     @Test
+    fun dailyLogRecordsOnlyNewUniquePagesPerDay() {
+        val store = KhatmaStore(MapSettings())
+        store.markPages(today, listOf(1, 2, 3))
+        assertEquals(3, store.newUniquePagesOn(1, today))
+        store.markPages(today, listOf(2, 3, 4))
+        assertEquals(4, store.newUniquePagesOn(1, today))
+        store.markPages(later, listOf(5))
+        assertEquals(1, store.newUniquePagesOn(1, later))
+    }
+
+    @Test
+    fun goalClearsWhenStartingNextKhatma() {
+        val store = KhatmaStore(MapSettings())
+        store.setGoal(1, later)
+        assertEquals(later, store.goalDate(1))
+        store.markPages(today, (1..KHATMA_PAGE_COUNT).toList())
+        store.startNext(later)
+        assertNull(store.goalDate(2))
+    }
+
+    @Test
     fun readTodayResetsOnTheNextDayWhileTheKhatmaKeepsItsPages() {
         val store = KhatmaStore(MapSettings())
         store.markPages(today, listOf(3))

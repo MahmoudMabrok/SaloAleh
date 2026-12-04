@@ -26,6 +26,7 @@ import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
 import tools.mo3ta.salo.domain.QURAN_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.planKhatmaLog
+import tools.mo3ta.salo.notification.KhatmaReminderScheduler
 
 class QuranChallengeViewModel(
     private val store: QuranChallengeStore,
@@ -47,6 +48,7 @@ class QuranChallengeViewModel(
 
     init {
         refreshKhatma(today())
+        rescheduleKhatmaReminder()
     }
 
     fun onLeaderboardOpened() {
@@ -395,13 +397,30 @@ class QuranChallengeViewModel(
     }
 
     private fun refreshKhatma(today: LocalDate, celebrate: Boolean = false) {
+        val khatma = khatmaStore.toKhatmaUi(today)
         _state.update {
             it.copy(
-                khatma = khatmaStore.toKhatmaUi(today),
+                khatma = khatma,
                 showKhatmaCelebration = it.showKhatmaCelebration || celebrate,
                 khatmaSeedPage = offerKhatmaSeed(today),
             )
         }
+    }
+
+    fun saveKhatmaGoalSettings(goalDate: LocalDate?, reminderEnabled: Boolean, hour: Int, minute: Int) {
+        val today = today()
+        val number = khatmaStore.current(today).number
+        khatmaStore.setGoal(number, goalDate)
+        khatmaStore.setWirdReminderEnabled(reminderEnabled)
+        khatmaStore.setWirdReminderTime(hour, minute)
+        rescheduleKhatmaReminder()
+        refreshKhatma(today)
+    }
+
+    private fun rescheduleKhatmaReminder() {
+        val enabled = khatmaStore.wirdReminderEnabled()
+        val (hour, minute) = khatmaStore.wirdReminderTime()
+        KhatmaReminderScheduler.apply(enabled, hour, minute)
     }
 
     private fun offerKhatmaSeed(today: LocalDate): Int? {

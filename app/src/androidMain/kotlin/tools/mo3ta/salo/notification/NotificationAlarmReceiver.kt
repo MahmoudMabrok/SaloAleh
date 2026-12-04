@@ -6,6 +6,10 @@ import android.content.Intent
 
 class NotificationAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        NotificationScheduler.onExactAlarmTriggered(context, intent.action)
+        if (intent.action == KhatmaReminderScheduler.ACTION_KHATMA_WIRD_EXACT) {
+            KhatmaReminderScheduler.onExactAlarmTriggered(context, intent.action)
+        } else {
+            NotificationScheduler.onExactAlarmTriggered(context, intent.action)
+        }
     }
 }

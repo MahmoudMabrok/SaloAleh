@@ -11,7 +11,10 @@ class NotificationRescheduleReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
-            -> NotificationScheduler.reapplyStoredSettings(context)
+            -> {
+                NotificationScheduler.reapplyStoredSettings(context)
+                KhatmaReminderScheduler.reapplyStored(context)
+            }
         }
     }
 }
