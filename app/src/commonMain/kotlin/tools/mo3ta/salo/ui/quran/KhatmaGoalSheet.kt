@@ -14,9 +14,13 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -33,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.generated.resources.backup_restore_cancel
 import tools.mo3ta.salo.generated.resources.khatma_goal_clear
 import tools.mo3ta.salo.generated.resources.khatma_goal_custom_days
 import tools.mo3ta.salo.generated.resources.khatma_goal_preset_days
@@ -68,6 +73,7 @@ internal fun KhatmaGoalSheet(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun KhatmaGoalSheetContent(
     phase2: KhatmaPhase2Ui,
@@ -112,15 +118,6 @@ internal fun KhatmaGoalSheetContent(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        TextButton(
-            onClick = {
-                val days = customDays.toIntOrNull()
-                if (days != null && days > 0) pickedGoal = today.plusDays(days)
-            },
-            modifier = Modifier.align(Alignment.End),
-        ) {
-            Text(stringResource(Res.string.khatma_goal_save))
-        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -132,31 +129,28 @@ internal fun KhatmaGoalSheetContent(
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
             )
-            Switch(checked = reminderOn, onCheckedChange = { reminderOn = it })
+            Switch(
+                checked = reminderOn,
+                onCheckedChange = { reminderOn = it },
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = Color.White,
+                    checkedTrackColor = QuranColors.Teal,
+                    checkedBorderColor = QuranColors.Teal,
+                    uncheckedThumbColor = Color.White,
+                    uncheckedTrackColor = QuranColors.Track,
+                    uncheckedBorderColor = QuranColors.Stroke,
+                ),
+            )
         }
         if (reminderOn) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = hour.toString(),
-                    onValueChange = {
-                        hour = it.filter { ch -> ch.isDigit() }.take(2).toIntOrNull()?.coerceIn(0, 23) ?: hour
-                    },
-                    label = { Text(stringResource(Res.string.khatma_reminder_time)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
-                OutlinedTextField(
-                    value = minute.toString(),
-                    onValueChange = {
-                        minute = it.filter { ch -> ch.isDigit() }.take(2).toIntOrNull()?.coerceIn(0, 59) ?: minute
-                    },
-                    label = { Text(":") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            KhatmaReminderTimePickerRow(
+                hour = hour,
+                minute = minute,
+                onTimePicked = { h, m ->
+                    hour = h
+                    minute = m
+                },
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (pickedGoal != null) {
@@ -174,12 +168,75 @@ internal fun KhatmaGoalSheetContent(
                 label = stringResource(Res.string.khatma_goal_save),
                 filled = true,
                 onClick = {
-                    onSave(pickedGoal, reminderOn, hour, minute)
+                    val days = customDays.toIntOrNull()
+                    val goal = if (days != null && days > 0) today.plusDays(days) else pickedGoal
+                    onSave(goal, reminderOn, hour, minute)
                     onDismiss()
                 },
                 modifier = Modifier.weight(1f),
             )
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun KhatmaReminderTimePickerRow(
+    hour: Int,
+    minute: Int,
+    onTimePicked: (Int, Int) -> Unit,
+) {
+    var showPicker by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = stringResource(Res.string.khatma_reminder_time),
+            color = QuranColors.Muted,
+            fontSize = 12.sp,
+        )
+        Surface(
+            onClick = { showPicker = true },
+            shape = RoundedCornerShape(12.dp),
+            color = QuranColors.Card,
+            border = BorderStroke(1.dp, QuranColors.Stroke),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = formatKhatmaReminderTime(hour, minute),
+                color = QuranColors.Ink,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            )
+        }
+    }
+    if (showPicker) {
+        val state = rememberTimePickerState(
+            initialHour = hour,
+            initialMinute = minute,
+            is24Hour = false,
+        )
+        AlertDialog(
+            onDismissRequest = { showPicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onTimePicked(state.hour, state.minute)
+                        showPicker = false
+                    },
+                ) {
+                    Text(stringResource(Res.string.khatma_goal_save), color = QuranColors.Teal)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPicker = false }) {
+                    Text(stringResource(Res.string.backup_restore_cancel), color = QuranColors.Muted)
+                }
+            },
+            containerColor = QuranColors.Cream,
+            text = { TimePicker(state = state) },
+        )
     }
 }
 

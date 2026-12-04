@@ -12,6 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
@@ -94,6 +97,13 @@ class KhatmaPhase2ScreenshotTest {
         waitForIdle()
         onNodeWithText("اقرأ من موضع").assertIsDisplayed()
         onNodeWithText("سجّل صفحات", substring = true).assertIsDisplayed()
+        val track = onNodeWithTag(KhatmaWirdProgressBarTrackTag).getUnclippedBoundsInRoot()
+        val fill = onNodeWithTag(KhatmaWirdProgressBarFillTag).getUnclippedBoundsInRoot()
+        val trackMid = (track.left + track.right) / 2
+        assertTrue(
+            "Wird fill should anchor on the physical right (RTL start)",
+            fill.right >= track.right - 2.dp && fill.left > trackMid,
+        )
         activity!!.capturePng("phase2-card-goal-forecast")
     }
 
@@ -197,6 +207,8 @@ class KhatmaPhase2ScreenshotTest {
         onNodeWithText("هدف الختمة والتذكير").assertIsDisplayed()
         onNodeWithText("30 يومًا").assertIsDisplayed()
         onNodeWithText("تذكير ورد يومي").assertIsDisplayed()
+        onNodeWithText("٨:٠٠ م").assertIsDisplayed()
+        onNodeWithText("توقيت القاهرة", substring = true).assertIsDisplayed()
         activity!!.capturePng("phase2-goal-sheet")
     }
 

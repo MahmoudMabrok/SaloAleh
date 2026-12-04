@@ -14,9 +14,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -127,7 +131,7 @@ internal fun KhatmaPhase2Section(
     }
 }
 
-/** Single rounded track; fill grows from the physical right (start side in RTL). */
+/** Single rounded track; fill grows from the physical right (leading edge in Arabic RTL). */
 @Composable
 internal fun KhatmaWirdProgressBar(
     progress: Float,
@@ -135,20 +139,28 @@ internal fun KhatmaWirdProgressBar(
 ) {
     val fraction = progress.coerceIn(0f, 1f)
     val shape = RoundedCornerShape(4.dp)
-    Box(
-        modifier
-            .height(6.dp)
-            .clip(shape)
-            .background(QuranColors.Track),
-    ) {
-        if (fraction > 0f) {
-            Box(
-                Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(fraction)
-                    .align(Alignment.CenterEnd)
-                    .background(QuranColors.GoldDeep, shape),
-            )
+    // LTR + CenterEnd pins the fill to the physical right (Arabic reading start).
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(
+            modifier
+                .testTag(KhatmaWirdProgressBarTrackTag)
+                .height(6.dp)
+                .clip(shape)
+                .background(QuranColors.Track),
+        ) {
+            if (fraction > 0f) {
+                Box(
+                    Modifier
+                        .testTag(KhatmaWirdProgressBarFillTag)
+                        .fillMaxHeight()
+                        .fillMaxWidth(fraction)
+                        .align(Alignment.CenterEnd)
+                        .background(QuranColors.GoldDeep, shape),
+                )
+            }
         }
     }
 }
+
+internal const val KhatmaWirdProgressBarTrackTag = "khatma_wird_bar_track"
+internal const val KhatmaWirdProgressBarFillTag = "khatma_wird_bar_fill"
