@@ -16,7 +16,6 @@ import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.io.File
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.compose.KoinContext
@@ -26,8 +25,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.data.ramadan.RamadanDiaryStore
-import tools.mo3ta.salo.domain.ramadan.RamadanDebugOverride
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
+import tools.mo3ta.salo.ui.ramadanPreviewDebugMenu
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h1400dp-xhdpi")
@@ -35,19 +34,17 @@ import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
 @OptIn(ExperimentalTestApi::class)
 class RamadanPhase1ScreenshotTest {
 
-    @Before
-    fun forcePreview() {
-        GlobalContext.get().get<RamadanDiaryStore>().setDebugOverride(RamadanDebugOverride.ForceRamadanMid)
-    }
+    private fun store(): RamadanDiaryStore = GlobalContext.get().get()
 
     private fun vm(): RamadanDiaryViewModel = GlobalContext.get().get()
 
     @Test
     fun homeScreen() = runAndroidComposeUiTest<ComponentActivity> {
+        RamadanScreenshotSeed.applyRichDemo(store(), vm())
         setContent {
             KoinContext {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    Box(Modifier.width(411.dp).height(900.dp)) {
+                    Box(Modifier.width(411.dp).height(1400.dp)) {
                         RamadanDiaryHost(onBack = {})
                     }
                 }
@@ -55,16 +52,35 @@ class RamadanPhase1ScreenshotTest {
         }
         waitForIdle()
         onNodeWithText("برنامج النهارده", substring = true).assertIsDisplayed()
+        onNodeWithText("🔥", substring = true).assertIsDisplayed()
         captureToRepo(activity, "home")
     }
 
     @Test
+    fun homeEmpty() = runAndroidComposeUiTest<ComponentActivity> {
+        RamadanScreenshotSeed.applyEmptyDay(store(), vm())
+        setContent {
+            KoinContext {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(Modifier.width(411.dp).height(1400.dp)) {
+                        RamadanDiaryHost(onBack = {})
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("برنامج النهارده", substring = true).assertIsDisplayed()
+        captureToRepo(activity, "home-empty")
+    }
+
+    @Test
     fun calendarScreen() = runAndroidComposeUiTest<ComponentActivity> {
+        RamadanScreenshotSeed.applyRichDemo(store(), vm())
         vm().refresh()
         setContent {
             KoinContext {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    Box(Modifier.width(411.dp).height(1200.dp)) {
+                    Box(Modifier.width(411.dp).height(1400.dp)) {
                         RamadanCalendarScreen(viewModel = vm(), onBack = {})
                     }
                 }
@@ -93,23 +109,29 @@ class RamadanPhase1ScreenshotTest {
 
     @Test
     fun settingsScreen() = runAndroidComposeUiTest<ComponentActivity> {
-        setContent {
-            KoinContext {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    Box(Modifier.width(411.dp).height(900.dp)) {
-                        RamadanSettingsScreen(viewModel = vm(), onBack = {})
+        ramadanPreviewDebugMenu = false
+        try {
+            setContent {
+                KoinContext {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Box(Modifier.width(411.dp).height(900.dp)) {
+                            RamadanSettingsScreen(viewModel = vm(), onBack = {})
+                        }
                     }
                 }
             }
+            waitForIdle()
+            onNodeWithText("إعدادات يوميات رمضان", substring = true).assertIsDisplayed()
+            onNodeWithText("رسمي", substring = true).assertIsDisplayed()
+            captureToRepo(activity, "start-day-setting")
+        } finally {
+            ramadanPreviewDebugMenu = null
         }
-        waitForIdle()
-        onNodeWithText("إعدادات يوميات رمضان", substring = true).assertIsDisplayed()
-        captureToRepo(activity, "start-day-setting")
     }
 
     @Test
     fun eidCard() = runAndroidComposeUiTest<ComponentActivity> {
-        GlobalContext.get().get<RamadanDiaryStore>().setDebugOverride(RamadanDebugOverride.ForceEid)
+        store().setDebugOverride(tools.mo3ta.salo.domain.ramadan.RamadanDebugOverride.ForceEid)
         vm().refresh()
         setContent {
             KoinContext {

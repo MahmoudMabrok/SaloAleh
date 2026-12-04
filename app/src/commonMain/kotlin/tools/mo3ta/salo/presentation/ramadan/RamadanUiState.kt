@@ -25,6 +25,7 @@ data class RamadanKhatmaSnapshot(
 data class RamadanTodayUi(
     val sectionPhase: RamadanSectionPhase,
     val window: RamadanWindow?,
+    val heroDateLine: String,
     val today: LocalDate,
     val dayKey: String,
     val coreMask: Int,
@@ -37,6 +38,8 @@ data class RamadanTodayUi(
 
 data class RamadanCalendarUi(
     val window: RamadanWindow,
+    val hijriYear: Int,
+    val completedDays: Int,
     val todayIndex: Int?,
     val scores: List<RamadanDayScores>,
     val streak: Int,
@@ -75,6 +78,7 @@ data class RamadanSettingsUi(
     val offsetDays: Int,
     val explicitStart: LocalDate?,
     val officialStart: LocalDate?,
+    val adjustedStart: LocalDate?,
     val debugOverrideOrdinal: Int,
 )
 

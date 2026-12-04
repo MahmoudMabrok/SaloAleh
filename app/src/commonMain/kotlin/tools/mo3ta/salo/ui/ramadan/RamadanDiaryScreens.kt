@@ -1,5 +1,6 @@
 package tools.mo3ta.salo.ui.ramadan
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -27,12 +28,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -98,7 +96,14 @@ import tools.mo3ta.salo.generated.resources.ramadan_settings_debug
 import tools.mo3ta.salo.generated.resources.ramadan_settings_offset
 import tools.mo3ta.salo.generated.resources.ramadan_settings_title
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
+import tools.mo3ta.salo.ui.isDebugBuild
 import tools.mo3ta.salo.ui.shareBitmap
+import tools.mo3ta.salo.generated.resources.ramadan_settings_offset_before
+import tools.mo3ta.salo.generated.resources.ramadan_settings_offset_official
+import tools.mo3ta.salo.generated.resources.ramadan_settings_offset_after
+import tools.mo3ta.salo.generated.resources.ramadan_settings_first_start
+import tools.mo3ta.salo.generated.resources.ramadan_settings_offset_help
+import kotlinx.datetime.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -106,112 +111,26 @@ internal fun RamadanCalendarScreen(viewModel: RamadanDiaryViewModel, onBack: () 
     val calendar by viewModel.calendar.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     val data = calendar ?: return
-    Scaffold(
-        topBar = {
-            RamadanTopBar(
-                title = stringResource(Res.string.ramadan_calendar_title),
-                subtitle = stringResource(Res.string.ramadan_calendar_subtitle),
-                onBack = onBack,
-            )
-        },
-        containerColor = RamadanPalette.Cream,
-    ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item {
-                Card(colors = CardDefaults.cardColors(containerColor = RamadanPalette.Card)) {
-                    Column(Modifier.padding(14.dp)) {
-                        Text(stringResource(Res.string.ramadan_calendar_heatmap_hint), fontSize = 12.sp, color = RamadanPalette.Muted)
-                        Spacer(Modifier.height(12.dp))
-                        FlowRow(maxItemsInEachRow = 7, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            data.scores.forEach { day ->
-                                val level = ramadanHeatLevel(day.score ?: 0)
-                                val color = when (level) {
-                                    0 -> RamadanPalette.Cream
-                                    1 -> RamadanPalette.HeatLow
-                                    2 -> RamadanPalette.HeatMid
-                                    else -> RamadanPalette.HeatHigh
-                                }
-                                val isToday = day.dayIndex == data.todayIndex
-                                val isLastTen = day.dayIndex >= data.window.length - 9
-                                Box(
-                                    Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape)
-                                        .background(color)
-                                        .border(
-                                            width = if (isToday) 2.dp else 1.dp,
-                                            color = when {
-                                                isToday -> RamadanPalette.Gold
-                                                isLastTen -> RamadanPalette.Gold.copy(alpha = 0.45f)
-                                                else -> RamadanPalette.Stroke
-                                            },
-                                            shape = CircleShape,
-                                        ),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(formatRamadanNumber(day.dayIndex), fontSize = 12.sp)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatCard(
-                        stringResource(Res.string.ramadan_calendar_stats_streak),
-                        formatRamadanNumber(data.streak),
-                        Modifier.weight(1f),
-                    )
-                    StatCard(
-                        stringResource(Res.string.ramadan_calendar_stats_avg),
-                        formatRamadanDecimal(data.averageScore),
-                        Modifier.weight(1f),
-                    )
-                    StatCard(
-                        stringResource(Res.string.ramadan_calendar_stats_khatma),
-                        "${formatRamadanNumber(data.khatmaPercent)}٪",
-                        Modifier.weight(1f),
-                    )
-                }
-            }
-            item {
-                Text(stringResource(Res.string.ramadan_footer_note), fontSize = 11.sp, color = RamadanPalette.Muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatCard(title: String, value: String, modifier: Modifier = Modifier) {
-    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = RamadanPalette.Card)) {
-        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(title, fontSize = 11.sp, color = RamadanPalette.Muted, textAlign = TextAlign.Center)
-            Text(value, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = RamadanPalette.Forest)
-        }
-    }
+    RamadanCalendarScaffold(data = data, onBack = onBack)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RamadanRemindersScreen(viewModel: RamadanDiaryViewModel, onBack: () -> Unit) {
     val ui by viewModel.reminders.collectAsStateWithLifecycle()
-    Scaffold(
-        topBar = {
+    Scaffold(containerColor = RamadanPalette.Cream) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
             RamadanTopBar(
                 title = stringResource(Res.string.ramadan_reminders_title),
                 subtitle = stringResource(Res.string.ramadan_reminders_subtitle),
                 onBack = onBack,
             )
-        },
-        containerColor = RamadanPalette.Cream,
-    ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = RamadanPalette.Card)) {
                     Row(Modifier.padding(14.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(Res.string.ramadan_reminders_master))
-                        Switch(checked = ui.masterEnabled, onCheckedChange = viewModel::setRemindersMaster, colors = SwitchDefaults.colors(checkedTrackColor = RamadanPalette.Teal))
+                        RamadanGreenSwitch(checked = ui.masterEnabled, onCheckedChange = viewModel::setRemindersMaster)
                     }
                 }
             }
@@ -230,12 +149,11 @@ internal fun RamadanRemindersScreen(viewModel: RamadanDiaryViewModel, onBack: ()
                                     Text(title, fontWeight = FontWeight.SemiBold)
                                     Text(subtitle, fontSize = 12.sp, color = RamadanPalette.Muted)
                                 }
-                                Switch(
+                                RamadanGreenSwitch(
                                     checked = row.enabled,
                                     onCheckedChange = { enabled ->
                                         viewModel.setReminder(type, enabled, row.hour, row.minute)
                                     },
-                                    colors = SwitchDefaults.colors(checkedTrackColor = RamadanPalette.Teal),
                                 )
                             }
                             TextButton(onClick = {
@@ -250,6 +168,7 @@ internal fun RamadanRemindersScreen(viewModel: RamadanDiaryViewModel, onBack: ()
             }
             item {
                 Text(stringResource(Res.string.ramadan_disclaimer), fontSize = 11.sp, color = RamadanPalette.Muted)
+            }
             }
         }
     }
@@ -270,46 +189,87 @@ private fun reminderCopy(type: RamadanReminderType): Pair<String, String> = when
 @Composable
 internal fun RamadanSettingsScreen(viewModel: RamadanDiaryViewModel, onBack: () -> Unit) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    Scaffold(
-        topBar = {
+    Scaffold(containerColor = RamadanPalette.Cream) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
             RamadanTopBar(
                 title = stringResource(Res.string.ramadan_settings_title),
                 subtitle = stringResource(Res.string.ramadan_settings_offset),
                 onBack = onBack,
             )
-        },
-        containerColor = RamadanPalette.Cream,
-    ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(Res.string.ramadan_settings_offset), fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(-1, 0, 1).forEach { offset ->
-                    FilterChip(
-                        selected = settings.offsetDays == offset && settings.explicitStart == null,
-                        onClick = { viewModel.setStartOffset(offset) },
-                        label = {
-                            Text(
-                                when (offset) {
-                                    -1 -> "−١ يوم"
-                                    1 -> "+١ يوم"
-                                    else -> "٠ رسمي"
-                                },
-                            )
-                        },
+            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(stringResource(Res.string.ramadan_settings_offset), fontWeight = FontWeight.Bold, color = RamadanPalette.Forest)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RamadanOffsetSegment(
+                        label = stringResource(Res.string.ramadan_settings_offset_before),
+                        selected = settings.offsetDays == -1 && settings.explicitStart == null,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.setStartOffset(-1) },
+                    )
+                    RamadanOffsetSegment(
+                        label = stringResource(Res.string.ramadan_settings_offset_official),
+                        selected = settings.offsetDays == 0 && settings.explicitStart == null,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.setStartOffset(0) },
+                    )
+                    RamadanOffsetSegment(
+                        label = stringResource(Res.string.ramadan_settings_offset_after),
+                        selected = settings.offsetDays == 1 && settings.explicitStart == null,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.setStartOffset(1) },
                     )
                 }
-            }
-            Text(stringResource(Res.string.ramadan_settings_debug), fontWeight = FontWeight.Bold)
-            RamadanDebugOverride.entries.forEach { entry ->
-                FilterChip(
-                    selected = settings.debugOverrideOrdinal == entry.ordinal,
-                    onClick = { viewModel.setDebugOverride(entry.ordinal) },
-                    label = { Text(entry.name) },
-                )
+                Text(stringResource(Res.string.ramadan_settings_offset_help), fontSize = 13.sp, color = RamadanPalette.Muted, lineHeight = 18.sp)
+                settings.adjustedStart?.let { start ->
+                    Text(
+                        easternizeWesternDigitsIn(stringResource(Res.string.ramadan_settings_first_start, formatSettingsDate(start))),
+                        fontWeight = FontWeight.SemiBold,
+                        color = RamadanPalette.Teal,
+                    )
+                }
+                if (isDebugBuild()) {
+                    Text(stringResource(Res.string.ramadan_settings_debug), fontWeight = FontWeight.Bold, color = RamadanPalette.Forest)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        RamadanDebugOverride.entries.forEach { entry ->
+                            RamadanOffsetSegment(
+                                label = ramadanDebugLabel(entry),
+                                selected = settings.debugOverrideOrdinal == entry.ordinal,
+                                onClick = { viewModel.setDebugOverride(entry.ordinal) },
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 }
+
+@Composable
+private fun RamadanOffsetSegment(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) RamadanPalette.TealMuted else RamadanPalette.Card,
+        border = BorderStroke(1.dp, if (selected) RamadanPalette.Teal else RamadanPalette.Stroke),
+    ) {
+        Text(
+            label,
+            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            textAlign = TextAlign.Center,
+            color = if (selected) RamadanPalette.Teal else RamadanPalette.Forest,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            fontSize = 13.sp,
+        )
+    }
+}
+
+private fun formatSettingsDate(date: LocalDate): String =
+    "${date.year}-${date.monthNumber.toString().padStart(2, '0')}-${date.dayOfMonth.toString().padStart(2, '0')}"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -11,6 +11,7 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.quran.KhatmaStore
@@ -23,12 +24,15 @@ import tools.mo3ta.salo.domain.ramadan.RamadanCoreDeed
 import tools.mo3ta.salo.domain.ramadan.RamadanDebugOverride
 import tools.mo3ta.salo.domain.ramadan.RamadanExtraDeed
 import tools.mo3ta.salo.domain.ramadan.RamadanSectionPhase
+import tools.mo3ta.salo.domain.ramadan.RAMADAN_STREAK_MIN_SCORE
 import tools.mo3ta.salo.domain.ramadan.ramadanDayIndex
 import tools.mo3ta.salo.domain.ramadan.ramadanScoreFromMask
 import tools.mo3ta.salo.domain.ramadan.ramadanScorePercent
 import tools.mo3ta.salo.domain.ramadan.ramadanSectionPhase
 import tools.mo3ta.salo.domain.ramadan.resolveRamadanWindow
 import tools.mo3ta.salo.notification.RamadanReminderScheduler
+import tools.mo3ta.salo.platform.HijriCalendarPlatform
+import tools.mo3ta.salo.ui.ramadan.formatRamadanHeroGregorianHijri
 
 class RamadanDiaryViewModel(
     private val store: RamadanDiaryStore,
@@ -151,28 +155,46 @@ class RamadanDiaryViewModel(
 
     private fun cairoToday(): LocalDate = Clock.System.todayIn(cairoTz)
 
+    private fun diaryDateForPhase(
+        today: LocalDate,
+        window: tools.mo3ta.salo.domain.ramadan.RamadanWindow?,
+        phase: RamadanSectionPhase,
+    ): LocalDate {
+        val w = window ?: return today
+        return when (phase) {
+            is RamadanSectionPhase.Ramadan ->
+                w.adjustedStart.plus(DatePeriod(days = phase.dayOfMonth - 1))
+            is RamadanSectionPhase.Eid ->
+                w.eidStart.plus(DatePeriod(days = phase.dayOfShawwal - 1))
+            is RamadanSectionPhase.Hidden -> today
+        }
+    }
+
     private fun buildTodayUi(): RamadanTodayUi {
         val today = cairoToday()
         val window = resolveRamadanWindow(today, store.startOffsetDays(), store.explicitStart())
         val phase = ramadanSectionPhase(today, window, store.debugOverride())
-        val dayKey = today.toString()
-        syncQuranFromKhatma(dayKey, today, window)
+        val diaryDate = diaryDateForPhase(today, window, phase)
+        val dayKey = diaryDate.toString()
+        syncQuranFromKhatma(dayKey, diaryDate, window)
         val mask = store.dayMask(dayKey)
         val score = ramadanScoreFromMask(mask)
         val showPrompt = phase is RamadanSectionPhase.Ramadan &&
             (phase as RamadanSectionPhase.Ramadan).dayOfMonth == 1 &&
             !store.startDayPromptShown()
+        val hijri = HijriCalendarPlatform.gregorianToHijri(diaryDate)
         return RamadanTodayUi(
             sectionPhase = phase,
             window = window,
-            today = today,
+            heroDateLine = formatRamadanHeroGregorianHijri(diaryDate, hijri),
+            today = diaryDate,
             dayKey = dayKey,
             coreMask = mask,
             extraMask = store.extraMask(dayKey),
             score = score,
             streak = store.streakState().current,
             showStartDayPrompt = showPrompt,
-            khatma = khatmaSnapshot(today, window),
+            khatma = khatmaSnapshot(diaryDate, window),
         )
     }
 
@@ -215,6 +237,8 @@ class RamadanDiaryViewModel(
     private fun buildCalendarUi(): RamadanCalendarUi? {
         val today = cairoToday()
         val window = resolveRamadanWindow(today, store.startOffsetDays(), store.explicitStart()) ?: return null
+        val phase = ramadanSectionPhase(today, window, store.debugOverride())
+        val diaryDate = diaryDateForPhase(today, window, phase)
         val scores = (1..window.length).map { index ->
             val date = window.adjustedStart.plus(kotlinx.datetime.DatePeriod(days = index - 1))
             val key = date.toString()
@@ -222,11 +246,14 @@ class RamadanDiaryViewModel(
         }
         val known = scores.mapNotNull { it.score }
         val avg = if (known.isEmpty()) 0.0 else known.average()
-        val khatma = khatmaStore.current(today)
+        val completedDays = scores.count { (it.score ?: 0) >= RAMADAN_STREAK_MIN_SCORE }
+        val khatma = khatmaStore.current(diaryDate)
         val pages = khatma.pages.size
         return RamadanCalendarUi(
             window = window,
-            todayIndex = ramadanDayIndex(window, today),
+            hijriYear = window.hijriYear,
+            completedDays = completedDays,
+            todayIndex = ramadanDayIndex(window, diaryDate),
             scores = scores,
             streak = store.streakState().current,
             longestStreak = store.streakState().longest,
@@ -276,6 +303,7 @@ class RamadanDiaryViewModel(
             offsetDays = store.startOffsetDays(),
             explicitStart = store.explicitStart(),
             officialStart = window?.officialStart,
+            adjustedStart = window?.adjustedStart,
             debugOverrideOrdinal = store.debugOverride().ordinal,
         )
     }

@@ -157,6 +157,18 @@ class RamadanDiaryStore(private val settings: Settings) {
         settings.putInt(reminderMinuteKey(type), minute.coerceIn(0, 59))
     }
 
+    /** Robolectric screenshots / local UI previews. */
+    fun seedPreviewStreak(current: Int, longest: Int) {
+        settings.putInt(KEY_STREAK_CURRENT, current)
+        settings.putInt(KEY_STREAK_LONGEST, longest)
+    }
+
+    fun seedPreviewDayMask(dayKey: String, coreMask: Int, extraMask: Int = 0) {
+        settings.putInt(dayMaskKey(dayKey), coreMask)
+        settings.putInt(extraMaskKey(dayKey), extraMask)
+        settings.putInt(dayScoreKey(dayKey), ramadanScoreFromMask(coreMask))
+    }
+
     private fun dayMaskKey(dayKey: String) = "ramadan_core_$dayKey"
     private fun extraMaskKey(dayKey: String) = "ramadan_extra_$dayKey"
     private fun dayScoreKey(dayKey: String) = "ramadan_score_$dayKey"
