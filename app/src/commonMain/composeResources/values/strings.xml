@@ -83,6 +83,16 @@
     <string name="challenge_sheet_lifetime">إجماليك</string>
     <string name="challenge_sheet_unit">مرة</string>
     <string name="challenges_subtitle">اختر لنفسك عملا ونافس فيه لكي تكون من اهله عند الله.</string>
+    <string name="ramadan_prep_title">الاستعداد لرمضان</string>
+    <string name="ramadan_prep_subtitle">محاضرات ونصائح للاستعداد لشهر رمضان المبارك</string>
+    <string name="ramadan_prep_done">تم</string>
+    <string name="ramadan_prep_offline_notice">تعرض نسخة محفوظة محلياً. سيتم التحديث عند توفر الاتصال.</string>
+    <string name="ramadan_prep_empty_title">لا محتوى بعد</string>
+    <string name="ramadan_prep_empty_body">سيُضاف محتوى الفيديوهات قريباً إن شاء الله.</string>
+    <string name="ramadan_prep_error_title">تعذّر تحميل القائمة</string>
+    <string name="ramadan_prep_error_body">تحقق من الاتصال وحاول مرة أخرى.</string>
+    <string name="ramadan_prep_error_retry">إعادة المحاولة</string>
+
     <string name="challenges_cairo_time_note">جميع المواعيد بتوقيت القاهرة</string>
     <string name="challenges_day_countdown_label">ينتهي اليوم بعد</string>
     <string name="weekly_goal_title">هدف الأسبوع</string>
@@ -1307,8 +1317,6 @@
     <string name="ramadan_entry_title">يوميات رمضان</string>
     <string name="ramadan_entry_body">برنامج يومك في رمضان — صلوات، أذكار، ختمة، وصدقة</string>
     <string name="ramadan_entry_prep_caption">يبدأ في رمضان · شوف فيديوهات الاستعداد</string>
-    <string name="ramadan_prep_placeholder_title">الاستعداد لرمضان</string>
-    <string name="ramadan_prep_placeholder_body">الاستعداد لرمضان — قريبًا</string>
     <string name="ramadan_today_header">اليوم %1$s من %2$s</string>
     <string name="ramadan_progress_title">برنامج النهارده</string>
     <string name="ramadan_progress_subtitle">ما شاء الله، كمّل الباقي قبل المغرب.</string>

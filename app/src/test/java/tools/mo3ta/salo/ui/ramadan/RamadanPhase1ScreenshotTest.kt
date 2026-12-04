@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
@@ -32,7 +33,10 @@ import tools.mo3ta.salo.data.ramadan.RamadanDiaryStore
 import tools.mo3ta.salo.domain.ramadan.RamadanDebugOverride
 import tools.mo3ta.salo.domain.ramadan.RamadanSectionPhase
 import tools.mo3ta.salo.domain.ramadan.ramadanSectionPhaseForStore
+import tools.mo3ta.salo.presentation.RamadanPrepUiState
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
+import tools.mo3ta.salo.ramadanprep.parseRamadanPrepManifest
+import tools.mo3ta.salo.ui.ramadanprep.RamadanPrepScreenContent
 import tools.mo3ta.salo.ui.ramadanPreviewDebugMenu
 import kotlinx.datetime.LocalDate
 
@@ -163,6 +167,33 @@ class RamadanPhase1ScreenshotTest {
         waitForIdle()
         onNodeWithText("يبدأ في رمضان", substring = true).assertIsDisplayed()
         captureToRepo(activity, "challenges-entry-dimmed")
+    }
+
+    @Test
+    fun prepFromDiaryEntry() = runAndroidComposeUiTest<ComponentActivity> {
+        val manifestJson = File(repoRoot(), "ramadan/prep-videos.json").readText()
+        val manifest = parseRamadanPrepManifest(manifestJson)
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.width(411.dp).height(1400.dp)) {
+                    RamadanPrepScreenContent(
+                        state = RamadanPrepUiState(
+                            loading = false,
+                            manifest = manifest,
+                            watchedIds = setOf("prep_placeholder_1"),
+                            offlineNotice = true,
+                        ),
+                        onBack = {},
+                        onRetry = {},
+                        onVideoClick = {},
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag("ramadan_prep_screen").assertIsDisplayed()
+        onNodeWithText("استعداد روحي", substring = true).assertIsDisplayed()
+        captureToRepo(activity, "prep-from-entry")
     }
 
     @Test

@@ -6,11 +6,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -183,41 +191,88 @@ internal fun KhatmaGhostButton(
     }
 }
 
+internal object KhatmaHeroMetrics {
+    val TitleSize = 18.sp
+    val SubtitleSize = 12.sp
+    val HorizontalPadding = 18.dp
+    val BottomCorner = 30.dp
+    val StatsBottomPadding = 10.dp
+}
+
+/** Green hero that draws behind the status bar; back affordance sits on the title row. */
 @Composable
-internal fun KhatmaHeroHeader(
+internal fun KhatmaScreenHero(
     title: String,
     subtitle: String?,
+    onBack: (() -> Unit)?,
+    backContentDescription: String?,
     modifier: Modifier = Modifier,
     stats: (@Composable () -> Unit)? = null,
 ) {
+    KhatmaGreenStatusBar()
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp))
-            .background(QuranBrushes.Header)
-            .padding(horizontal = 18.dp, vertical = 8.dp),
+            .clip(RoundedCornerShape(bottomStart = KhatmaHeroMetrics.BottomCorner, bottomEnd = KhatmaHeroMetrics.BottomCorner))
+            .background(QuranBrushes.Header),
     ) {
-        Text(
-            text = title,
-            color = Color.White,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.ExtraBold,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center,
-        )
-        if (subtitle != null) {
-            Text(
-                text = subtitle,
-                color = Color.White.copy(alpha = 0.75f),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                textAlign = TextAlign.Center,
-            )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(start = 2.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (onBack != null && backContentDescription != null) {
+                IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = backContentDescription,
+                        tint = Color.White,
+                    )
+                }
+            } else {
+                Spacer(Modifier.width(48.dp))
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = title,
+                    color = Color.White,
+                    fontSize = KhatmaHeroMetrics.TitleSize,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        color = Color.White.copy(alpha = 0.75f),
+                        fontSize = KhatmaHeroMetrics.SubtitleSize,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.width(48.dp))
         }
-        stats?.invoke()
+        if (stats != null) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = KhatmaHeroMetrics.HorizontalPadding)
+                    .padding(bottom = KhatmaHeroMetrics.StatsBottomPadding, top = 2.dp),
+            ) {
+                stats()
+            }
+        }
     }
 }
+
+internal fun khatmaStatDisplay(value: String?): String = value?.takeIf { it.isNotBlank() } ?: "\u2014"
 
 @Composable
 internal fun KhatmaCardDailyStatsRow(
@@ -293,14 +348,28 @@ internal fun KhatmaHeroStatRow(
 }
 
 @Composable
-internal fun KhatmaMapSummaryStat(label: String, value: String, valueColor: Color = Color.White) {
+internal fun KhatmaMapSummaryStat(
+    label: String,
+    value: String,
+    valueColor: Color = Color.White,
+    modifier: Modifier = Modifier,
+) {
     Column(
-        modifier = Modifier
+        modifier = modifier
+            .heightIn(min = 52.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(Color.White.copy(alpha = 0.12f))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(text = label, color = Color.White.copy(alpha = 0.72f), fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
-        Text(text = value, color = valueColor, fontSize = 17.sp, fontWeight = FontWeight.Black)
+        Text(
+            text = value.ifBlank { "\u2014" },
+            color = valueColor,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Black,
+            lineHeight = 20.sp,
+            modifier = Modifier.padding(top = 2.dp),
+        )
     }
 }

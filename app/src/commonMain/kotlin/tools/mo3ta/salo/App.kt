@@ -3,6 +3,7 @@ package tools.mo3ta.salo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,8 @@ import tools.mo3ta.salo.ui.AlKahfReminderDialog
 import tools.mo3ta.salo.ui.AutoClickDetectedDialog
 import tools.mo3ta.salo.ui.baqiyat.BaqiyatScreen
 import tools.mo3ta.salo.ui.ChallengesScreen
+import tools.mo3ta.salo.ramadanprep.RamadanPrepNavigator
+import tools.mo3ta.salo.ramadanprep.RamadanPrepRoute
 import tools.mo3ta.salo.ui.DhikrRewardsScreen
 import tools.mo3ta.salo.ui.IstighfarRewardsScreen
 import tools.mo3ta.salo.ui.AlBaqaraChallengeScreen
@@ -125,7 +128,6 @@ import tools.mo3ta.salo.ui.NotificationMessageDialog
 import tools.mo3ta.salo.ui.QuranChallengeScreen
 import tools.mo3ta.salo.ui.tendays.TenDaysScreen
 import tools.mo3ta.salo.ui.ramadan.RamadanDiaryHost
-import tools.mo3ta.salo.ui.ramadan.RamadanPrepPlaceholderScreen
 import tools.mo3ta.salo.data.ramadan.RamadanDiaryStore
 import tools.mo3ta.salo.domain.ramadan.ramadanSectionPhaseForStore
 
@@ -199,7 +201,6 @@ fun App(
         var showTakbeerSession by remember { mutableStateOf(false) }
         var showTenDays by remember { mutableStateOf(false) }
         var showRamadanDiary by remember { mutableStateOf(false) }
-        var showRamadanPrep by remember { mutableStateOf(false) }
         var showDhikrRewards by remember { mutableStateOf(false) }
         var showBaqiyatChallenge by remember { mutableStateOf(false) }
         var showIstighfarChallenge by remember { mutableStateOf(false) }
@@ -228,6 +229,11 @@ fun App(
             }
         }
         var showAccountBackup by remember { mutableStateOf(false) }
+        var showRamadanPrep by remember { mutableStateOf(false) }
+        val ramadanPrepNavigator: RamadanPrepNavigator = koinInject()
+        SideEffect {
+            ramadanPrepNavigator.openRamadanPrep = { showRamadanPrep = true }
+        }
         var showPaywall by remember { mutableStateOf(false) }
         var nicknamePromptRequested by remember { mutableStateOf(false) }
         var nicknamePromptDismissedThisSession by remember { mutableStateOf(false) }
@@ -238,6 +244,7 @@ fun App(
                 showVoiceDhikr ||
                 showExperiences ||
                 showAccountBackup ||
+                showRamadanPrep ||
                 showDhikrRewards ||
                 showBaqiyatChallenge ||
                 showIstighfarChallenge ||
@@ -253,7 +260,6 @@ fun App(
                 showTakbeerSession ||
                 showTenDays ||
                 showRamadanDiary ||
-                showRamadanPrep ||
                 showExtensionQr ||
                 showOnboarding ||
                 selectedTab != SaloTab.MohamedLovers,
@@ -264,6 +270,7 @@ fun App(
                 showVoiceDhikr -> showVoiceDhikr = false
                 showExperiences -> showExperiences = false
                 showAccountBackup -> showAccountBackup = false
+                showRamadanPrep -> showRamadanPrep = false
                 showDhikrRewards -> showDhikrRewards = false
                 showBaqiyatChallenge -> showBaqiyatChallenge = false
                 showIstighfarChallenge -> showIstighfarChallenge = false
@@ -279,7 +286,6 @@ fun App(
                 showTakbeerSession -> showTakbeerSession = false
                 showTenDays -> showTenDays = false
                 showRamadanDiary -> showRamadanDiary = false
-                showRamadanPrep -> showRamadanPrep = false
                 showExtensionQr -> showExtensionQr = false
                 showOnboarding -> showOnboarding = false
                 selectedTab != SaloTab.MohamedLovers -> selectedTab = SaloTab.MohamedLovers
@@ -338,6 +344,7 @@ fun App(
             showVoiceDhikr ||
             showExperiences ||
             showAccountBackup ||
+            showRamadanPrep ||
             showDhikrRewards ||
             showBaqiyatChallenge ||
             showIstighfarChallenge ||
@@ -351,7 +358,6 @@ fun App(
             showTakbeerSession ||
             showTenDays ||
             showRamadanDiary ||
-            showRamadanPrep ||
             showExtensionQr ||
             showOnboarding
         val canShowAppAnnouncements = APP_ANNOUNCEMENTS_ENABLED && !showOnboarding
@@ -372,6 +378,7 @@ fun App(
             showVoiceDhikr -> VoiceDhikrScreen(onBack = { showVoiceDhikr = false })
             showExperiences -> ExperiencesScreen(onBack = { showExperiences = false })
             showAccountBackup -> AccountBackupScreen(onBack = { showAccountBackup = false })
+            showRamadanPrep -> RamadanPrepRoute.Content(onBack = { showRamadanPrep = false })
             showExtensionQr -> ExtensionQrScreen(onBack = { showExtensionQr = false })
             showOnboarding -> OnboardingScreen(
                 onDone = {
@@ -386,8 +393,6 @@ fun App(
                 onOpenTakbeerSession = { showTakbeerSession = true },
             )
             showRamadanDiary -> RamadanDiaryHost(onBack = { showRamadanDiary = false })
-            // Overlay [RamadanRoutes.PREP_VIDEOS]: swap placeholder when PR #281 lands.
-            showRamadanPrep -> RamadanPrepPlaceholderScreen(onBack = { showRamadanPrep = false })
             showDhikrRewards -> DhikrRewardsScreen(
                 onBack = { showDhikrRewards = false },
                 openLeaderboard = openChallengeLeaderboard,
@@ -471,7 +476,7 @@ fun App(
                             SaloTab.Challenges -> ChallengesScreen(
                                 onOpenDhikrChallenge = { showDhikrRewards = true },
                                 onOpenRamadanDiary = { showRamadanDiary = true },
-                                onOpenRamadanPrep = { showRamadanPrep = true },
+                                onOpenRamadanPrep = ramadanPrepNavigator.openRamadanPrep,
                                 ramadanSectionPhase = ramadanSectionPhase,
                                 onOpenTenDays = { showTenDays = true },
                                 onOpenTakbeerSession = { showTakbeerSession = true },
