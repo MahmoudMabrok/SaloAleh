@@ -3,17 +3,22 @@ package tools.mo3ta.salo.ui.quran
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.io.File
 import kotlinx.datetime.LocalDate
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -25,7 +30,7 @@ import tools.mo3ta.salo.presentation.KhatmaPhase2Ui
 import tools.mo3ta.salo.presentation.KhatmaUi
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h900dp-xhdpi")
+@Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h1200dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @OptIn(ExperimentalTestApi::class)
 class KhatmaPhase2ScreenshotTest {
@@ -62,71 +67,155 @@ class KhatmaPhase2ScreenshotTest {
         ),
     )
 
-  @Test
-  fun cardWithGoalAndForecast() = snapshot("phase2-card-goal-forecast") {
-        KhatmaHomeCard(
-            khatma = sampleKhatma,
-            mushafReady = true,
-            onContinueUnread = {},
-            onContinueLast = {},
-            onLog = {},
-            onOpenMap = {},
-            onOpenHistory = {},
-            onStartNext = {},
-            logVisible = false,
-            modifier = Modifier.width(380.dp),
-        )
-    }
-
     @Test
-    fun cardNoGoal() = snapshot("phase2-card-no-goal") {
-        KhatmaHomeCard(
-            khatma = sampleKhatma.copy(
-                phase2 = KhatmaPhase2Ui(
-                    forecast = KhatmaFinishForecast(
-                        averagePagesPerDay = 6.0,
-                        projectedFinishDate = LocalDate(2027, 2, 1),
-                        onTrack = null,
-                    ),
-                ),
-            ),
-            mushafReady = true,
-            onContinueUnread = {},
-            onContinueLast = {},
-            onLog = {},
-            onOpenMap = {},
-            onOpenHistory = {},
-            onStartNext = {},
-            logVisible = false,
-            modifier = Modifier.width(380.dp),
-        )
-    }
-
-    @Test
-    fun goalSheet() = snapshot("phase2-goal-sheet") {
-        KhatmaGoalSheet(
-            visible = true,
-            phase2 = sampleKhatma.phase2,
-            today = today,
-            onDismiss = {},
-            onSave = { _, _, _, _ -> },
-        )
-    }
-
-    private fun snapshot(name: String, content: @androidx.compose.runtime.Composable () -> Unit) =
-        runAndroidComposeUiTest<ComponentActivity> {
-            setContent {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    content()
+    fun cardWithGoalAndForecast() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .background(QuranColors.Cream)
+                        .padding(12.dp),
+                ) {
+                    KhatmaHomeCard(
+                        khatma = sampleKhatma,
+                        mushafReady = true,
+                        onReadFromPosition = {},
+                        onContinueLast = {},
+                        onLog = {},
+                        onOpenMap = {},
+                        onOpenHistory = {},
+                        onStartNext = {},
+                        logVisible = true,
+                    )
                 }
             }
-            waitForIdle()
-            runCatching {
-                val view = activity!!.window.decorView
-                val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-                view.draw(Canvas(bitmap))
-                val out = File("../../docs/screenshots/khatma/phase2/$name.png").apply { parentFile?.mkdirs() }
-                out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        waitForIdle()
+        onNodeWithText("اقرأ من موضع").assertIsDisplayed()
+        onNodeWithText("سجّل صفحات", substring = true).assertIsDisplayed()
+        activity!!.capturePng("phase2-card-goal-forecast")
+    }
+
+    @Test
+    fun cardWirdDoneOnTrack() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .background(QuranColors.Cream)
+                        .padding(12.dp),
+                ) {
+                    KhatmaHomeCard(
+                        khatma = sampleKhatma.copy(
+                            phase2 = sampleKhatma.phase2.copy(
+                                newUniquePagesToday = 32,
+                                wirdProgress = 1f,
+                                wirdDone = true,
+                                forecast = KhatmaFinishForecast(
+                                    averagePagesPerDay = 12.0,
+                                    projectedFinishDate = LocalDate(2026, 12, 18),
+                                    onTrack = true,
+                                ),
+                            ),
+                        ),
+                        mushafReady = true,
+                        onReadFromPosition = {},
+                        onContinueLast = {},
+                        onLog = {},
+                        onOpenMap = {},
+                        onOpenHistory = {},
+                        onStartNext = {},
+                        logVisible = true,
+                    )
+                }
             }
         }
+        waitForIdle()
+        onNodeWithText("أكملت ورد اليوم", substring = true).assertIsDisplayed()
+        onNodeWithText("على المسار", substring = true).assertIsDisplayed()
+        activity!!.capturePng("phase2-card-wird-done-on-track")
+    }
+
+    @Test
+    fun cardNoGoal() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .background(QuranColors.Cream)
+                        .padding(12.dp),
+                ) {
+                    KhatmaHomeCard(
+                        khatma = sampleKhatma.copy(
+                            phase2 = KhatmaPhase2Ui(
+                                forecast = KhatmaFinishForecast(
+                                    averagePagesPerDay = 6.0,
+                                    projectedFinishDate = LocalDate(2027, 2, 1),
+                                    onTrack = null,
+                                ),
+                            ),
+                        ),
+                        mushafReady = true,
+                        onReadFromPosition = {},
+                        onContinueLast = {},
+                        onLog = {},
+                        onOpenMap = {},
+                        onOpenHistory = {},
+                        onStartNext = {},
+                        logVisible = true,
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("حدّد تاريخ إنهاء", substring = true).assertIsDisplayed()
+        activity!!.capturePng("phase2-card-no-goal")
+    }
+
+    @Test
+    fun goalSheet() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .background(QuranColors.Cream)
+                        .padding(12.dp),
+                ) {
+                    KhatmaGoalSheetContent(
+                        phase2 = sampleKhatma.phase2,
+                        today = today,
+                        onSave = { _, _, _, _ -> },
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("هدف الختمة والتذكير").assertIsDisplayed()
+        onNodeWithText("30 يومًا").assertIsDisplayed()
+        onNodeWithText("تذكير ورد يومي").assertIsDisplayed()
+        activity!!.capturePng("phase2-goal-sheet")
+    }
+
+    private fun ComponentActivity.capturePng(name: String) {
+        val view = window.decorView
+        assertTrue(view.width > 0)
+        assertTrue(view.height > 0)
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val out = repoScreenshot(name)
+        out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue("Screenshot missing: ${out.absolutePath}", out.exists())
+        assertTrue("Screenshot too small: ${out.absolutePath}", out.length() > 5_000)
+    }
+
+    private fun repoScreenshot(name: String): File {
+        val repoRoot = File(System.getProperty("user.dir")!!).parentFile!!
+        return File(repoRoot, "docs/screenshots/khatma/phase2/$name.png").apply {
+            parentFile?.mkdirs()
+        }
+    }
 }

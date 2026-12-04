@@ -26,7 +26,7 @@ import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.khatma_card_title
 import tools.mo3ta.salo.generated.resources.khatma_complete_banner
 import tools.mo3ta.salo.generated.resources.khatma_continue_last
-import tools.mo3ta.salo.generated.resources.khatma_continue_unread
+import tools.mo3ta.salo.generated.resources.khatma_read_from_position
 import tools.mo3ta.salo.generated.resources.khatma_history
 import tools.mo3ta.salo.generated.resources.khatma_log
 import tools.mo3ta.salo.generated.resources.khatma_map
@@ -44,7 +44,7 @@ import tools.mo3ta.salo.presentation.KhatmaUi
 internal fun KhatmaHomeCard(
     khatma: KhatmaUi,
     mushafReady: Boolean,
-    onContinueUnread: () -> Unit,
+    onReadFromPosition: () -> Unit,
     onContinueLast: () -> Unit,
     onLog: () -> Unit,
     onOpenMap: () -> Unit,
@@ -164,15 +164,12 @@ internal fun KhatmaHomeCard(
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val unread = khatma.firstUnread
-                if (unread != null) {
-                    KhatmaAction(
-                        label = stringResource(Res.string.khatma_continue_unread),
-                        filled = true,
-                        onClick = onContinueUnread,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                KhatmaAction(
+                    label = stringResource(Res.string.khatma_read_from_position),
+                    filled = true,
+                    onClick = onReadFromPosition,
+                    modifier = Modifier.weight(1f),
+                )
                 if (khatma.lastPage != null) {
                     KhatmaAction(
                         label = stringResource(Res.string.khatma_continue_last),

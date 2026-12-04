@@ -53,112 +53,132 @@ internal fun KhatmaGoalSheet(
 ) {
     if (!visible) return
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var reminderOn by remember(visible, phase2.reminderEnabled) { mutableStateOf(phase2.reminderEnabled) }
-    var hour by remember(visible) { mutableIntStateOf(phase2.reminderHour) }
-    var minute by remember(visible) { mutableIntStateOf(phase2.reminderMinute) }
-    var customDays by remember(visible) { mutableStateOf("") }
-    var pickedGoal by remember(visible, phase2.goalDate) { mutableStateOf(phase2.goalDate) }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = QuranColors.Cream,
+    ) {
+        KhatmaGoalSheetContent(
+            phase2 = phase2,
+            today = today,
+            onDismiss = onDismiss,
+            onSave = onSave,
+            modifier = Modifier.navigationBarsPadding(),
+        )
+    }
+}
 
-  ModalBottomSheet(
-      onDismissRequest = onDismiss,
-      sheetState = sheetState,
-      containerColor = QuranColors.Cream,
-  ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+@Composable
+internal fun KhatmaGoalSheetContent(
+    phase2: KhatmaPhase2Ui,
+    today: LocalDate,
+    onDismiss: () -> Unit = {},
+    onSave: (goalDate: LocalDate?, reminderEnabled: Boolean, hour: Int, minute: Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var reminderOn by remember(phase2.reminderEnabled) { mutableStateOf(phase2.reminderEnabled) }
+    var hour by remember(phase2.reminderHour) { mutableIntStateOf(phase2.reminderHour) }
+    var minute by remember(phase2.reminderMinute) { mutableIntStateOf(phase2.reminderMinute) }
+    var customDays by remember { mutableStateOf("") }
+    var pickedGoal by remember(phase2.goalDate) { mutableStateOf(phase2.goalDate) }
+
+    Column(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.khatma_goal_sheet_title),
+            color = QuranColors.Ink,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(30, 60, 90).forEach { days ->
+                GoalPresetChip(
+                    label = stringResource(Res.string.khatma_goal_preset_days, days),
+                    selected = pickedGoal == today.plusDays(days),
+                    onClick = { pickedGoal = today.plusDays(days) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        OutlinedTextField(
+            value = customDays,
+            onValueChange = { customDays = it.filter { ch -> ch.isDigit() }.take(3) },
+            label = { Text(stringResource(Res.string.khatma_goal_custom_days)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TextButton(
+            onClick = {
+                val days = customDays.toIntOrNull()
+                if (days != null && days > 0) pickedGoal = today.plusDays(days)
+            },
+            modifier = Modifier.align(Alignment.End),
+        ) {
+            Text(stringResource(Res.string.khatma_goal_save))
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(Res.string.khatma_goal_sheet_title),
+                text = stringResource(Res.string.khatma_wird_reminder),
                 color = QuranColors.Ink,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
             )
+            Switch(checked = reminderOn, onCheckedChange = { reminderOn = it })
+        }
+        if (reminderOn) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(30, 60, 90).forEach { days ->
-                    GoalPresetChip(
-                        label = stringResource(Res.string.khatma_goal_preset_days, days),
-                        selected = pickedGoal == today.plusDays(days),
-                        onClick = { pickedGoal = today.plusDays(days) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-            OutlinedTextField(
-                value = customDays,
-                onValueChange = { customDays = it.filter { ch -> ch.isDigit() }.take(3) },
-                label = { Text(stringResource(Res.string.khatma_goal_custom_days)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            TextButton(
-                onClick = {
-                    val days = customDays.toIntOrNull()
-                    if (days != null && days > 0) pickedGoal = today.plusDays(days)
-                },
-                modifier = Modifier.align(Alignment.End),
-            ) {
-                Text(stringResource(Res.string.khatma_goal_save))
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(Res.string.khatma_wird_reminder),
-                    color = QuranColors.Ink,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
+                OutlinedTextField(
+                    value = hour.toString(),
+                    onValueChange = {
+                        hour = it.filter { ch -> ch.isDigit() }.take(2).toIntOrNull()?.coerceIn(0, 23) ?: hour
+                    },
+                    label = { Text(stringResource(Res.string.khatma_reminder_time)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
                 )
-                Switch(checked = reminderOn, onCheckedChange = { reminderOn = it })
+                OutlinedTextField(
+                    value = minute.toString(),
+                    onValueChange = {
+                        minute = it.filter { ch -> ch.isDigit() }.take(2).toIntOrNull()?.coerceIn(0, 59) ?: minute
+                    },
+                    label = { Text(":") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
             }
-            if (reminderOn) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = hour.toString(),
-                        onValueChange = { hour = it.filter { ch -> ch.isDigit() }.take(2).toIntOrNull()?.coerceIn(0, 23) ?: hour },
-                        label = { Text(stringResource(Res.string.khatma_reminder_time)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                    )
-                    OutlinedTextField(
-                        value = minute.toString(),
-                        onValueChange = { minute = it.filter { ch -> ch.isDigit() }.take(2).toIntOrNull()?.coerceIn(0, 59) ?: minute },
-                        label = { Text(":") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (pickedGoal != null) {
-                    KhatmaSheetButton(
-                        label = stringResource(Res.string.khatma_goal_clear),
-                        filled = false,
-                        onClick = {
-                            onSave(null, reminderOn, hour, minute)
-                            onDismiss()
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (pickedGoal != null) {
                 KhatmaSheetButton(
-                    label = stringResource(Res.string.khatma_goal_save),
-                    filled = true,
+                    label = stringResource(Res.string.khatma_goal_clear),
+                    filled = false,
                     onClick = {
-                        onSave(pickedGoal, reminderOn, hour, minute)
+                        onSave(null, reminderOn, hour, minute)
                         onDismiss()
                     },
                     modifier = Modifier.weight(1f),
                 )
             }
+            KhatmaSheetButton(
+                label = stringResource(Res.string.khatma_goal_save),
+                filled = true,
+                onClick = {
+                    onSave(pickedGoal, reminderOn, hour, minute)
+                    onDismiss()
+                },
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

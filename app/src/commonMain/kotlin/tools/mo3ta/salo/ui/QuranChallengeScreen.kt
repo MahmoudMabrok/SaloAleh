@@ -79,6 +79,7 @@ import tools.mo3ta.salo.ui.quran.KhatmaCelebration
 import tools.mo3ta.salo.ui.quran.KhatmaHistoryScreen
 import tools.mo3ta.salo.ui.quran.KhatmaGoalSheet
 import tools.mo3ta.salo.ui.quran.KhatmaHomeCard
+import tools.mo3ta.salo.ui.quran.KhatmaReadFromPositionSheet
 import tools.mo3ta.salo.ui.quran.KhatmaPageMap
 import tools.mo3ta.salo.ui.quran.ManualQuranSheet
 import tools.mo3ta.salo.ui.quran.MushafStatus
@@ -136,6 +137,7 @@ fun QuranChallengeScreen(
     var showKhatmaHistory by remember { mutableStateOf(false) }
     var showKhatmaGoalSheet by remember { mutableStateOf(false) }
     val cairoToday = remember { Clock.System.todayIn(TimeZone.of("Africa/Cairo")) }
+    var showReadFromPosition by remember { mutableStateOf(false) }
     var initialPage by remember { mutableStateOf<Int?>(null) }
     val mushaf = rememberMushafAccess()
     val mushafReady = mushaf.status == MushafStatus.Ready
@@ -200,7 +202,7 @@ fun QuranChallengeScreen(
                     khatma = state.khatma,
                     mushafReady = mushafReady,
                     logVisible = manualEntryEnabled,
-                    onContinueUnread = { state.khatma.firstUnread?.let { page -> openMushaf(page) } },
+                    onReadFromPosition = { showReadFromPosition = true },
                     onContinueLast = { state.khatma.lastPage?.let { page -> openMushaf(page) } },
                     onLog = {
                         analyticsManager.logAction(AppAnalytics.OPEN_MANUAL_QURAN)
@@ -381,6 +383,15 @@ fun QuranChallengeScreen(
             onDismiss = { viewModel.onLeaderboardClosed() },
         )
     }
+
+    KhatmaReadFromPositionSheet(
+        isOpen = showReadFromPosition,
+        onDismiss = { showReadFromPosition = false },
+        onOpenPage = { page ->
+            showReadFromPosition = false
+            openMushaf(page)
+        },
+    )
 
     ManualQuranSheet(
         isOpen = state.showManualQuranSheet,

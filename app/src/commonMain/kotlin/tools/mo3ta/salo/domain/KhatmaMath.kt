@@ -21,6 +21,12 @@ fun ratioLabel(numerator: Int, denominator: Int): String {
 fun firstUnreadPage(read: Set<Int>): Int? =
     (1..KHATMA_PAGE_COUNT).firstOrNull { it !in read }
 
+fun isValidMushafPage(page: Int): Boolean = page in 1..KHATMA_PAGE_COUNT
+
+/** First mushaf page where [surahNumber] (1..114) begins; null when out of range. */
+fun startPageForSurah(surahNumber: Int): Int? =
+    MushafPageIndex.surahs.firstOrNull { it.number == surahNumber }?.startPage
+
 /**
  * Inclusive range. Null when a bound is outside 1..604 or [from] is after [to].
  * Does not wrap.

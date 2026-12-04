@@ -258,7 +258,14 @@
     <string name="khatma_remaining">还剩 %1$d 页</string>
     <string name="khatma_place">第 %1$d 卷 · 第 %2$d 组 · %3$s</string>
     <string name="khatma_place_none">尚未阅读</string>
-    <string name="khatma_continue_unread">从第一页未读处继续</string>
+    <string name="khatma_read_from_position">从指定位置阅读</string>
+    <string name="khatma_read_position_title">从指定位置阅读</string>
+    <string name="khatma_read_position_mode_page">页码</string>
+    <string name="khatma_read_position_mode_surah">章</string>
+    <string name="khatma_read_position_page_label">页码</string>
+    <string name="khatma_read_position_surah_starts">第 %1$d 页</string>
+    <string name="khatma_read_position_open">打开古兰经</string>
+    <string name="khatma_page_invalid">请输入 1 到 604 的页码</string>
     <string name="khatma_continue_last">从上次的页继续</string>
     <string name="khatma_log">记录页数</string>
     <string name="khatma_map">页码图</string>

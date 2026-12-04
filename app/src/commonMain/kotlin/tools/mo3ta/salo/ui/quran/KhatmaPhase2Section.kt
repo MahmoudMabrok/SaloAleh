@@ -1,13 +1,18 @@
 package tools.mo3ta.salo.ui.quran
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,11 +74,9 @@ internal fun KhatmaPhase2Section(
                     fontWeight = FontWeight.SemiBold,
                 )
                 if (!phase2.wirdDone) {
-                    LinearProgressIndicator(
-                        progress = { phase2.wirdProgress },
+                    KhatmaWirdProgressBar(
+                        progress = phase2.wirdProgress,
                         modifier = Modifier.fillMaxWidth(),
-                        color = QuranColors.GoldDeep,
-                        trackColor = QuranColors.Track,
                     )
                     Text(
                         text = stringResource(
@@ -120,6 +123,32 @@ internal fun KhatmaPhase2Section(
                 )
                 null -> Unit
             }
+        }
+    }
+}
+
+/** Single rounded track; fill grows from the physical right (start side in RTL). */
+@Composable
+internal fun KhatmaWirdProgressBar(
+    progress: Float,
+    modifier: Modifier = Modifier,
+) {
+    val fraction = progress.coerceIn(0f, 1f)
+    val shape = RoundedCornerShape(4.dp)
+    Box(
+        modifier
+            .height(6.dp)
+            .clip(shape)
+            .background(QuranColors.Track),
+    ) {
+        if (fraction > 0f) {
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(fraction)
+                    .align(Alignment.CenterEnd)
+                    .background(QuranColors.GoldDeep, shape),
+            )
         }
     }
 }
