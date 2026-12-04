@@ -90,6 +90,16 @@
     <string name="ramadan_prep_error_title">无法加载列表</string>
     <string name="ramadan_prep_error_body">请检查网络连接后重试。</string>
     <string name="ramadan_prep_error_retry">重试</string>
+    <string name="ramadan_prep_weekly_plan_title">周计划</string>
+    <string name="ramadan_prep_week_label">第 %1$d 周</string>
+    <string name="ramadan_prep_item_count">%1$d 项</string>
+    <string name="ramadan_prep_duration_minutes">%1$d 分钟</string>
+    <string name="ramadan_prep_lesson_count">%1$d 课</string>
+    <string name="ramadan_prep_type_video">视频</string>
+    <string name="ramadan_prep_type_playlist">播放列表</string>
+    <string name="ramadan_prep_type_series">系列</string>
+    <string name="ramadan_prep_type_course">课程</string>
+    <string name="ramadan_prep_type_webpage">网页</string>
 
     <string name="challenges_cairo_time_note">所有时间均以开罗时间为准</string>
     <string name="challenges_day_countdown_label">今日结束还剩</string>

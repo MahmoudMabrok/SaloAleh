@@ -10,113 +10,123 @@ class RamadanPrepModelsTest {
         {
           "version": 2,
           "updatedAt": "2026-12-04",
-          "sections": [
-            { "id": "b", "title": "قسم ب", "order": 2 },
-            { "id": "a", "title": "قسم أ", "order": 1 }
-          ],
-          "videos": [
+          "title": "الاستعداد لرمضان",
+          "series": [
             {
-              "id": "v2",
-              "title": "ثاني",
-              "speaker": "متحدث",
-              "durationSec": 90,
-              "youtubeId": "TODO_not_real",
-              "url": null,
-              "thumbnailUrl": null,
-              "sectionId": "a",
-              "order": 2
+              "id": "b",
+              "title": "سلسلة ب",
+              "speaker": "متحدث ب",
+              "order": 2,
+              "items": []
             },
             {
-              "id": "v1",
-              "title": "أول",
-              "speaker": "متحدث",
-              "durationSec": 120,
-              "youtubeId": "abc123def45",
-              "url": null,
-              "thumbnailUrl": "https://cdn.example/thumb.jpg",
-              "sectionId": "a",
-              "order": 1
+              "id": "a",
+              "title": "سلسلة أ",
+              "speaker": "متحدث أ",
+              "order": 1,
+              "items": [
+                {
+                  "id": "i2",
+                  "title": "ثاني",
+                  "type": "playlist",
+                  "url": "https://youtube.com/playlist?list=abc",
+                  "order": 2,
+                  "lessonCount": 5
+                },
+                {
+                  "id": "i1",
+                  "title": "أول",
+                  "type": "video",
+                  "url": "https://youtu.be/abc123def45",
+                  "youtubeId": "abc123def45",
+                  "order": 1,
+                  "durationMinutes": 10
+                }
+              ]
             }
+          ],
+          "weeklyPlan": [
+            { "week": 2, "speaker": "ب", "topic": "موضوع" },
+            { "week": 1, "speaker": "أ", "topic": "بداية" }
           ]
         }
     """.trimIndent()
 
     @Test
-    fun parse_ordersSectionsAndVideos() {
+    fun parse_ordersSeriesItemsAndWeeklyPlan() {
         val manifest = parseRamadanPrepManifest(sampleJson)
         assertEquals(2, manifest.version)
-        assertEquals(2, manifest.sections.size)
-        assertEquals("قسم أ", manifest.sections[0].title)
-        assertEquals("أول", manifest.sections[0].videos[0].title)
-        assertEquals("ثاني", manifest.sections[0].videos[1].title)
+        assertEquals(2, manifest.series.size)
+        assertEquals("سلسلة أ", manifest.series[0].title)
+        assertEquals("أول", manifest.series[0].items[0].title)
+        assertEquals(RamadanPrepItemType.VIDEO, manifest.series[0].items[0].type)
+        assertEquals("ثاني", manifest.series[0].items[1].title)
+        assertEquals(RamadanPrepItemType.PLAYLIST, manifest.series[0].items[1].type)
+        assertEquals(2, manifest.weeklyPlan.size)
+        assertEquals(1, manifest.weeklyPlan[0].week)
     }
 
     @Test
-    fun watchUrl_prefersYouTubeWhenUsable() {
-        val video = RamadanPrepVideo(
-            id = "v1",
+    fun openUrl_usesHttpUrl() {
+        val item = RamadanPrepItem(
+            id = "i1",
             title = "t",
-            speaker = "s",
-            durationSec = 1,
+            type = RamadanPrepItemType.VIDEO,
+            url = "https://youtu.be/abc123def45",
             youtubeId = "abc123def45",
-            url = "https://example.com/fallback",
-            thumbnailUrl = null,
-            sectionId = "a",
+            durationMinutes = null,
+            lessonCount = null,
             sortOrder = 1,
         )
-        assertEquals("https://www.youtube.com/watch?v=abc123def45", video.watchUrl())
+        assertEquals("https://youtu.be/abc123def45", item.openUrl())
     }
 
     @Test
-    fun watchUrl_rejectsTodoPlaceholderIds() {
-        val video = RamadanPrepVideo(
-            id = "v1",
+    fun itemType_fromRaw() {
+        assertEquals(RamadanPrepItemType.WEBPAGE, RamadanPrepItemType.fromRaw("webpage"))
+        assertEquals(RamadanPrepItemType.COURSE, RamadanPrepItemType.fromRaw("course"))
+    }
+
+    @Test
+    fun formatDurationMinutes() {
+        assertEquals("45", formatDurationMinutes(45))
+        assertEquals("1:41", formatDurationMinutes(101))
+    }
+
+    @Test
+    fun openUrl_nullWhenNotHttp() {
+        val item = RamadanPrepItem(
+            id = "i1",
             title = "t",
-            speaker = "s",
-            durationSec = 1,
-            youtubeId = "TODO_FILL_ME",
-            url = "https://example.com/real",
-            thumbnailUrl = null,
-            sectionId = "a",
-            sortOrder = 1,
-        )
-        assertEquals("https://example.com/real", video.watchUrl())
-    }
-
-    @Test
-    fun thumbnail_prefersExplicitUrl() {
-        val video = RamadanPrepVideo(
-            id = "v1",
-            title = "t",
-            speaker = "s",
-            durationSec = 1,
-            youtubeId = "abc123def45",
-            url = null,
-            thumbnailUrl = "https://cdn.example/thumb.jpg",
-            sectionId = "a",
-            sortOrder = 1,
-        )
-        assertEquals("https://cdn.example/thumb.jpg", video.displayThumbnailUrl())
-    }
-
-    @Test
-    fun formatDuration() {
-        assertEquals("10:05", formatDurationSec(605))
-    }
-
-    @Test
-    fun watchUrl_nullWhenNothingUsable() {
-        val video = RamadanPrepVideo(
-            id = "v1",
-            title = "t",
-            speaker = "s",
-            durationSec = 1,
+            type = RamadanPrepItemType.WEBPAGE,
+            url = "not-a-url",
             youtubeId = null,
-            url = null,
-            thumbnailUrl = null,
-            sectionId = "a",
+            durationMinutes = null,
+            lessonCount = null,
             sortOrder = 1,
         )
-        assertNull(video.watchUrl())
+        assertNull(item.openUrl())
+    }
+
+    @Test
+    fun parse_filtersItemsMissingUrl() {
+        val json = """
+            {
+              "version": 2,
+              "series": [{
+                "id": "x",
+                "title": "t",
+                "speaker": "s",
+                "order": 1,
+                "items": [
+                  { "id": "ok", "title": "a", "type": "video", "url": "https://example.com/v", "order": 1 },
+                  { "id": "skip", "title": "b", "type": "video", "url": "", "order": 2 }
+                ]
+              }]
+            }
+        """.trimIndent()
+        val manifest = parseRamadanPrepManifest(json)
+        assertEquals(1, manifest.series.single().items.size)
+        assertEquals("ok", manifest.series.single().items.single().id)
     }
 }

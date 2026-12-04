@@ -92,6 +92,16 @@
     <string name="ramadan_prep_error_title">تعذّر تحميل القائمة</string>
     <string name="ramadan_prep_error_body">تحقق من الاتصال وحاول مرة أخرى.</string>
     <string name="ramadan_prep_error_retry">إعادة المحاولة</string>
+    <string name="ramadan_prep_weekly_plan_title">خطة الأسابيع</string>
+    <string name="ramadan_prep_week_label">الأسبوع %1$d</string>
+    <string name="ramadan_prep_item_count">%1$d عناصر</string>
+    <string name="ramadan_prep_duration_minutes">%1$d دقيقة</string>
+    <string name="ramadan_prep_lesson_count">%1$d دروس</string>
+    <string name="ramadan_prep_type_video">فيديو</string>
+    <string name="ramadan_prep_type_playlist">قائمة تشغيل</string>
+    <string name="ramadan_prep_type_series">سلسلة</string>
+    <string name="ramadan_prep_type_course">دورة</string>
+    <string name="ramadan_prep_type_webpage">صفحة</string>
 
     <string name="challenges_cairo_time_note">جميع المواعيد بتوقيت القاهرة</string>
     <string name="challenges_day_countdown_label">ينتهي اليوم بعد</string>

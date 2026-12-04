@@ -11,7 +11,7 @@ import tools.mo3ta.salo.ramadanprep.RamadanPrepContentSource
 import tools.mo3ta.salo.ramadanprep.RamadanPrepManifest
 import tools.mo3ta.salo.ramadanprep.RamadanPrepRepository
 import tools.mo3ta.salo.ramadanprep.RamadanPrepStore
-import tools.mo3ta.salo.ramadanprep.RamadanPrepVideo
+import tools.mo3ta.salo.ramadanprep.RamadanPrepItem
 
 data class RamadanPrepUiState(
     val loading: Boolean = true,
@@ -46,15 +46,15 @@ class RamadanPrepViewModel(
                     watchedIds = store.watchedIds(),
                     offlineNotice = result.usedStaleCacheOnFailure ||
                         result.source == RamadanPrepContentSource.BUNDLED,
-                    empty = manifest?.sections?.all { s -> s.videos.isEmpty() } == true,
+                    empty = manifest?.series?.all { s -> s.items.isEmpty() } == true,
                     loadFailed = manifest == null,
                 )
             }
         }
     }
 
-    fun markWatched(video: RamadanPrepVideo) {
-        store.markWatched(video.id)
+    fun markWatched(item: RamadanPrepItem) {
+        store.markWatched(item.id)
         _state.update { it.copy(watchedIds = store.watchedIds()) }
     }
 }
