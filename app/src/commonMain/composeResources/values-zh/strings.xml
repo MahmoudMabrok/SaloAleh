@@ -1246,6 +1246,9 @@
     <string name="ramadan_title">斋月日记</string>
     <string name="ramadan_entry_title">斋月日记</string>
     <string name="ramadan_entry_body">Your daily Ramadan program — prayers, adhkar, khatma, charity</string>
+    <string name="ramadan_entry_prep_caption">斋月开始 · 观看备战视频</string>
+    <string name="ramadan_prep_placeholder_title">斋月备战</string>
+    <string name="ramadan_prep_placeholder_body">斋月备战 — 即将推出</string>
     <string name="ramadan_today_header">Day %1$s of %2$s</string>
     <string name="ramadan_progress_title">Today's program</string>
     <string name="ramadan_progress_subtitle">Finish the rest before Maghrib.</string>

@@ -1306,6 +1306,9 @@
     <string name="ramadan_title">يوميات رمضان</string>
     <string name="ramadan_entry_title">يوميات رمضان</string>
     <string name="ramadan_entry_body">برنامج يومك في رمضان — صلوات، أذكار، ختمة، وصدقة</string>
+    <string name="ramadan_entry_prep_caption">يبدأ في رمضان · شوف فيديوهات الاستعداد</string>
+    <string name="ramadan_prep_placeholder_title">الاستعداد لرمضان</string>
+    <string name="ramadan_prep_placeholder_body">الاستعداد لرمضان — قريبًا</string>
     <string name="ramadan_today_header">اليوم %1$s من %2$s</string>
     <string name="ramadan_progress_title">برنامج النهارده</string>
     <string name="ramadan_progress_subtitle">ما شاء الله، كمّل الباقي قبل المغرب.</string>

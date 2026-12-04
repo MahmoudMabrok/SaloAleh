@@ -24,9 +24,17 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import tools.mo3ta.salo.data.ramadan.RamadanDiaryStore
+import tools.mo3ta.salo.domain.ramadan.RamadanDebugOverride
+import tools.mo3ta.salo.domain.ramadan.RamadanSectionPhase
+import tools.mo3ta.salo.domain.ramadan.ramadanSectionPhaseForStore
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
 import tools.mo3ta.salo.ui.ramadanPreviewDebugMenu
+import kotlinx.datetime.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h1400dp-xhdpi")
@@ -127,6 +135,63 @@ class RamadanPhase1ScreenshotTest {
         } finally {
             ramadanPreviewDebugMenu = null
         }
+    }
+
+    @Test
+    fun challengesEntryDimmed() = runAndroidComposeUiTest<ComponentActivity> {
+        store().setDebugOverride(RamadanDebugOverride.ForceHidden)
+        val phase = ramadanSectionPhaseForStore(LocalDate(2026, 1, 15), store())
+        setContent {
+            KoinContext {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(
+                        Modifier
+                            .width(411.dp)
+                            .height(200.dp)
+                            .background(Color(0xFF1A1510))
+                            .padding(16.dp),
+                    ) {
+                        RamadanChallengesEntryCard(
+                            sectionPhase = phase,
+                            onOpenDiary = {},
+                            onOpenPrep = {},
+                        )
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("يبدأ في رمضان", substring = true).assertIsDisplayed()
+        captureToRepo(activity, "challenges-entry-dimmed")
+    }
+
+    @Test
+    fun challengesEntryActive() = runAndroidComposeUiTest<ComponentActivity> {
+        store().setDebugOverride(RamadanDebugOverride.ForceRamadanDay12)
+        val phase = ramadanSectionPhaseForStore(LocalDate(2026, 3, 15), store())
+        check(phase is RamadanSectionPhase.Ramadan)
+        setContent {
+            KoinContext {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(
+                        Modifier
+                            .width(411.dp)
+                            .height(200.dp)
+                            .background(Color(0xFF1A1510))
+                            .padding(16.dp),
+                    ) {
+                        RamadanChallengesEntryCard(
+                            sectionPhase = phase,
+                            onOpenDiary = {},
+                            onOpenPrep = {},
+                        )
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("برنامج يومك في رمضان", substring = true).assertIsDisplayed()
+        captureToRepo(activity, "challenges-entry-active")
     }
 
     @Test

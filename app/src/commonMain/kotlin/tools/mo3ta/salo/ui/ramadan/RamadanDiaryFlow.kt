@@ -86,7 +86,9 @@ import tools.mo3ta.salo.generated.resources.ramadan_charity_label
 import tools.mo3ta.salo.generated.resources.ramadan_disclaimer
 import tools.mo3ta.salo.generated.resources.ramadan_eid_share
 import tools.mo3ta.salo.generated.resources.ramadan_entry_body
+import tools.mo3ta.salo.generated.resources.ramadan_entry_prep_caption
 import tools.mo3ta.salo.generated.resources.ramadan_entry_title
+import tools.mo3ta.salo.domain.ramadan.opensRamadanPrepOnEntryTap
 import tools.mo3ta.salo.generated.resources.ramadan_footer_note
 import tools.mo3ta.salo.generated.resources.ramadan_good_deeds_section
 import tools.mo3ta.salo.generated.resources.ramadan_iftar_guest
@@ -169,12 +171,25 @@ fun RamadanDiaryHost(onBack: () -> Unit) {
 }
 
 @Composable
-fun RamadanChallengesEntryCard(onOpen: () -> Unit) {
+fun RamadanChallengesEntryCard(
+    sectionPhase: RamadanSectionPhase,
+    onOpenDiary: () -> Unit,
+    onOpenPrep: () -> Unit = {},
+) {
+    val muted = opensRamadanPrepOnEntryTap(sectionPhase)
+    val onOpen = if (muted) onOpenPrep else onOpenDiary
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer { alpha = if (muted) 0.62f else 1f }
             .clickable(onClick = onOpen),
-        colors = CardDefaults.cardColors(containerColor = RamadanPalette.Forest),
+        colors = CardDefaults.cardColors(
+            containerColor = if (muted) {
+                RamadanPalette.Forest.copy(alpha = 0.85f)
+            } else {
+                RamadanPalette.Forest
+            },
+        ),
         shape = RoundedCornerShape(16.dp),
     ) {
         Row(
@@ -182,19 +197,25 @@ fun RamadanChallengesEntryCard(onOpen: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("☪", fontSize = 28.sp, color = RamadanPalette.Gold)
+            Text(
+                "☪",
+                fontSize = 28.sp,
+                color = RamadanPalette.Gold.copy(alpha = if (muted) 0.75f else 1f),
+            )
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(Res.string.ramadan_entry_title),
-                    color = RamadanPalette.Cream,
+                    color = RamadanPalette.Cream.copy(alpha = if (muted) 0.88f else 1f),
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp,
                 )
                 Text(
-                    stringResource(Res.string.ramadan_entry_body),
-                    color = RamadanPalette.Cream.copy(alpha = 0.75f),
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
+                    stringResource(
+                        if (muted) Res.string.ramadan_entry_prep_caption else Res.string.ramadan_entry_body,
+                    ),
+                    color = RamadanPalette.Cream.copy(alpha = if (muted) 0.65f else 0.75f),
+                    fontSize = if (muted) 11.sp else 13.sp,
+                    lineHeight = if (muted) 16.sp else 18.sp,
                 )
             }
         }
