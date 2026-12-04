@@ -92,6 +92,16 @@
     <string name="ramadan_prep_error_title">Could not load the list</string>
     <string name="ramadan_prep_error_body">Check your connection and try again.</string>
     <string name="ramadan_prep_error_retry">Retry</string>
+    <string name="ramadan_prep_weekly_plan_title">Weekly plan</string>
+    <string name="ramadan_prep_week_label">Week %1$d</string>
+    <string name="ramadan_prep_item_count">%1$d items</string>
+    <string name="ramadan_prep_duration_minutes">%1$d min</string>
+    <string name="ramadan_prep_lesson_count">%1$d lessons</string>
+    <string name="ramadan_prep_type_video">Video</string>
+    <string name="ramadan_prep_type_playlist">Playlist</string>
+    <string name="ramadan_prep_type_series">Series</string>
+    <string name="ramadan_prep_type_course">Course</string>
+    <string name="ramadan_prep_type_webpage">Page</string>
 
     <string name="challenges_cairo_time_note">All timings are based on Cairo time</string>
     <string name="challenges_day_countdown_label">Today ends in</string>

@@ -90,6 +90,16 @@
     <string name="ramadan_prep_error_title">فہرست لوڈ نہیں ہو سکی</string>
     <string name="ramadan_prep_error_body">کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="ramadan_prep_error_retry">دوبارہ کوشش</string>
+    <string name="ramadan_prep_weekly_plan_title">ہفتہ وار منصوبہ</string>
+    <string name="ramadan_prep_week_label">ہفتہ %1$d</string>
+    <string name="ramadan_prep_item_count">%1$d اشیاء</string>
+    <string name="ramadan_prep_duration_minutes">%1$d منٹ</string>
+    <string name="ramadan_prep_lesson_count">%1$d اسباق</string>
+    <string name="ramadan_prep_type_video">ویڈیو</string>
+    <string name="ramadan_prep_type_playlist">پلے لسٹ</string>
+    <string name="ramadan_prep_type_series">سلسلہ</string>
+    <string name="ramadan_prep_type_course">کورس</string>
+    <string name="ramadan_prep_type_webpage">صفحہ</string>
 
     <string name="challenges_cairo_time_note">تمام اوقات قاہرہ ٹائم کے مطابق ہیں</string>
     <string name="challenges_day_countdown_label">آج ختم ہونے میں</string>

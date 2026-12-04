@@ -1,73 +1,212 @@
 {
-  "version": 1,
+  "version": 2,
   "updatedAt": "2026-12-04",
-  "sections": [
+  "title": "الاستعداد لرمضان ١٤٤٨ هـ",
+  "series": [
     {
-      "id": "spiritual_prep",
-      "title": "استعداد روحي",
-      "order": 1
+      "id": "amjad_samir",
+      "title": "سلسلة أمجد سمير",
+      "speaker": "أمجد سمير",
+      "order": 1,
+      "items": [
+        {
+          "id": "amjad_samir_1",
+          "title": "سلسلة الاستعداد لرمضان ١٤٤٧ هـ",
+          "type": "series",
+          "url": "https://www.amgadsamir.com/series/prepare-for-ramadan",
+          "order": 1,
+          "youtubeId": "EvnGxEeOc5o",
+          "lessonCount": 8
+        },
+        {
+          "id": "amjad_samir_2",
+          "title": "دورة الاستعداد لرمضان",
+          "type": "course",
+          "url": "https://www.amgadsamir.com/course/preparing-for-ramadan",
+          "order": 2
+        }
+      ]
     },
     {
-      "id": "practical_tips",
-      "title": "نصائح عملية",
-      "order": 2
+      "id": "mohammed_khairi",
+      "title": "سلسلة محمد خيري",
+      "speaker": "محمد خيري",
+      "order": 2,
+      "items": [
+        {
+          "id": "mohammed_khairi_1",
+          "title": "الاستعداد لرمضان",
+          "type": "playlist",
+          "url": "https://youtube.com/playlist?list=PLQR5pAkesbk49bMBJ4OOXZ2FbbYRz9ptj",
+          "order": 1,
+          "lessonCount": 18
+        },
+        {
+          "id": "mohammed_khairi_2",
+          "title": "تراتيل رمضان",
+          "type": "playlist",
+          "url": "https://youtube.com/playlist?list=PLQR5pAkesbk50lGsy6qv-_1uHtr_gSEeG",
+          "order": 2
+        },
+        {
+          "id": "mohammed_khairi_3",
+          "title": "أجود ما يكون",
+          "type": "playlist",
+          "url": "https://youtube.com/playlist?list=PLQR5pAkesbk5sG8R4UKbTd5VBrAKGK5xD",
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "ahmed_abdel_moneim",
+      "title": "سلسلة أحمد عبد المنعم",
+      "speaker": "أحمد عبد المنعم",
+      "order": 3,
+      "items": [
+        {
+          "id": "ahmed_abdel_moneim_1",
+          "title": "مراحل الارتباط بالقرآن الكريم في رمضان",
+          "type": "video",
+          "url": "https://youtu.be/T-4c6a4rXO0",
+          "order": 1,
+          "youtubeId": "T-4c6a4rXO0"
+        },
+        {
+          "id": "ahmed_abdel_moneim_2",
+          "title": "القرآن في رمضان",
+          "type": "video",
+          "url": "https://youtu.be/AVGBrVUlNjQ",
+          "order": 2,
+          "youtubeId": "AVGBrVUlNjQ"
+        },
+        {
+          "id": "ahmed_abdel_moneim_3",
+          "title": "رمضان والقرآن",
+          "type": "video",
+          "url": "https://youtu.be/ta0tnkbVfUU",
+          "order": 3,
+          "youtubeId": "ta0tnkbVfUU"
+        },
+        {
+          "id": "ahmed_abdel_moneim_4",
+          "title": "الارتقاء بالقرآن في رمضان",
+          "type": "video",
+          "url": "https://youtu.be/JDpm0Sg9rJ4",
+          "order": 4,
+          "youtubeId": "JDpm0Sg9rJ4"
+        },
+        {
+          "id": "ahmed_abdel_moneim_5",
+          "title": "أنا صاحبك القرآن",
+          "type": "video",
+          "url": "https://youtu.be/zM4nB30lNbM",
+          "order": 5,
+          "youtubeId": "zM4nB30lNbM"
+        },
+        {
+          "id": "ahmed_abdel_moneim_6",
+          "title": "بصائر قرآنية",
+          "type": "playlist",
+          "url": "https://youtube.com/playlist?list=PLnpYU8_AiEPf3f9WT_iUw0q21ZsoHgBY4",
+          "order": 6
+        },
+        {
+          "id": "ahmed_abdel_moneim_7",
+          "title": "رحلة التغيير",
+          "type": "playlist",
+          "url": "https://youtube.com/playlist?list=PLHJHnMgllLIOJQqY3Ts84NWQ4ltJDU0_C",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "id": "ahmed_elsayed",
+      "title": "سلسلة أحمد السيد",
+      "speaker": "أحمد السيد",
+      "order": 4,
+      "items": [
+        {
+          "id": "ahmed_elsayed_1",
+          "title": "المدرسة الرمضانية",
+          "type": "video",
+          "url": "https://www.youtube.com/watch?v=1c01b2KyFKc",
+          "order": 1,
+          "youtubeId": "1c01b2KyFKc",
+          "durationMinutes": 101
+        }
+      ]
+    },
+    {
+      "id": "abdul_razzaq_al_badr",
+      "title": "سلسلة عبد الرزاق البدر",
+      "speaker": "عبد الرزاق البدر",
+      "order": 5,
+      "items": [
+        {
+          "id": "abdul_razzaq_al_badr_1",
+          "title": "الاستعداد لرمضان",
+          "type": "video",
+          "url": "https://www.youtube.com/watch?v=ivbm6tBg_b0",
+          "order": 1,
+          "youtubeId": "ivbm6tBg_b0"
+        },
+        {
+          "id": "abdul_razzaq_al_badr_2",
+          "title": "استقبال شهر رمضان",
+          "type": "webpage",
+          "url": "https://www.mofeed.org/index.php/ar/content/3701",
+          "order": 2
+        },
+        {
+          "id": "abdul_razzaq_al_badr_3",
+          "title": "كيف يكون الاستعداد لرمضان؟",
+          "type": "webpage",
+          "url": "https://www.mofeed.org/ar/content/262",
+          "order": 3
+        }
+      ]
     }
   ],
-  "videos": [
+  "weeklyPlan": [
     {
-      "id": "prep_placeholder_1",
-      "title": "[TODO] محاضرة تجريبية في الاستعداد لرمضان بعنوان طويل للتحقق من سطرين",
-      "speaker": "[TODO] اسم الشيخ",
-      "durationSec": 754,
-      "youtubeId": null,
-      "url": "https://example.com/TODO-ramadan-prep-video-1",
-      "thumbnailUrl": null,
-      "sectionId": "spiritual_prep",
-      "order": 1
+      "week": 1,
+      "speaker": "أمجد سمير",
+      "topic": "الاستعداد لرمضان"
     },
     {
-      "id": "prep_placeholder_2",
-      "title": "[TODO] تهيئة القلب قبل المضيّ",
-      "speaker": "[TODO] اسم الشيخ",
-      "durationSec": 600,
-      "youtubeId": null,
-      "url": "https://example.com/TODO-ramadan-prep-video-2",
-      "thumbnailUrl": null,
-      "sectionId": "spiritual_prep",
-      "order": 2
+      "week": 2,
+      "speaker": "محمد خيري",
+      "topic": "الاستعداد لرمضان"
     },
     {
-      "id": "prep_placeholder_3",
-      "title": "[TODO] أذكار ما قبل رمضان",
-      "speaker": "[TODO] اسم الشيخ",
-      "durationSec": 480,
-      "youtubeId": null,
-      "url": "https://example.com/TODO-ramadan-prep-video-3",
-      "thumbnailUrl": null,
-      "sectionId": "spiritual_prep",
-      "order": 3
+      "week": 3,
+      "speaker": "محمد خيري",
+      "topic": "استكمال السلسلة"
     },
     {
-      "id": "prep_placeholder_4",
-      "title": "[TODO] تنظيم الوقت في رمضان",
-      "speaker": "[TODO] اسم الشيخ",
-      "durationSec": 540,
-      "youtubeId": null,
-      "url": "https://example.com/TODO-ramadan-prep-video-4",
-      "thumbnailUrl": null,
-      "sectionId": "practical_tips",
-      "order": 1
+      "week": 4,
+      "speaker": "أحمد عبد المنعم",
+      "topic": "العلاقة بالقرآن"
     },
     {
-      "id": "prep_placeholder_5",
-      "title": "[TODO] التغذية والصوم",
-      "speaker": "[TODO] اسم الشيخ",
-      "durationSec": 720,
-      "youtubeId": null,
-      "url": "https://example.com/TODO-ramadan-prep-video-5",
-      "thumbnailUrl": null,
-      "sectionId": "practical_tips",
-      "order": 2
+      "week": 5,
+      "speaker": "أحمد عبد المنعم",
+      "topic": "رحلة التغيير"
+    },
+    {
+      "week": 6,
+      "speaker": "عبد الرزاق البدر",
+      "topic": "استقبال رمضان"
+    },
+    {
+      "week": 7,
+      "speaker": "أمجد سمير",
+      "topic": "أسرار الصلاة وفقه الصيام"
+    },
+    {
+      "week": 8,
+      "speaker": "أحمد السيد",
+      "topic": "المدرسة الرمضانية"
     }
   ]
 }

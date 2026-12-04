@@ -8,53 +8,91 @@ import kotlinx.serialization.json.Json
 data class RamadanPrepManifestDto(
     val version: Int = 0,
     val updatedAt: String = "",
-    val sections: List<RamadanPrepSectionDto> = emptyList(),
-    val videos: List<RamadanPrepVideoDto> = emptyList(),
-)
-
-@Serializable
-data class RamadanPrepSectionDto(
-    val id: String = "",
     val title: String = "",
-    val order: Int = 0,
+    val series: List<RamadanPrepSeriesDto> = emptyList(),
+    val weeklyPlan: List<RamadanPrepWeekPlanDto> = emptyList(),
 )
 
 @Serializable
-data class RamadanPrepVideoDto(
+data class RamadanPrepSeriesDto(
     val id: String = "",
     val title: String = "",
     val speaker: String = "",
-    val durationSec: Int = 0,
+    val description: String = "",
+    val order: Int = 0,
+    val items: List<RamadanPrepItemDto> = emptyList(),
+)
+
+@Serializable
+data class RamadanPrepItemDto(
+    val id: String = "",
+    val title: String = "",
+    val type: String = "video",
+    val url: String = "",
     val youtubeId: String? = null,
-    val url: String? = null,
-    val thumbnailUrl: String? = null,
-    val sectionId: String = "",
+    val durationMinutes: Int? = null,
+    val lessonCount: Int? = null,
     @SerialName("order") val sortOrder: Int = 0,
 )
 
-data class RamadanPrepSection(
-    val id: String,
-    val title: String,
-    val order: Int,
-    val videos: List<RamadanPrepVideo>,
+@Serializable
+data class RamadanPrepWeekPlanDto(
+    val week: Int = 0,
+    val speaker: String = "",
+    val topic: String = "",
 )
 
-data class RamadanPrepVideo(
+enum class RamadanPrepItemType {
+    VIDEO,
+    PLAYLIST,
+    SERIES,
+    COURSE,
+    WEBPAGE,
+    ;
+
+    companion object {
+        fun fromRaw(raw: String): RamadanPrepItemType = when (raw.trim().lowercase()) {
+            "playlist" -> PLAYLIST
+            "series" -> SERIES
+            "course" -> COURSE
+            "webpage" -> WEBPAGE
+            else -> VIDEO
+        }
+    }
+}
+
+data class RamadanPrepSeries(
     val id: String,
     val title: String,
     val speaker: String,
-    val durationSec: Int,
+    val description: String,
+    val order: Int,
+    val items: List<RamadanPrepItem>,
+)
+
+data class RamadanPrepItem(
+    val id: String,
+    val title: String,
+    val type: RamadanPrepItemType,
+    val url: String,
     val youtubeId: String?,
-    val url: String?,
-    val thumbnailUrl: String?,
-    val sectionId: String,
+    val durationMinutes: Int?,
+    val lessonCount: Int?,
     val sortOrder: Int,
+)
+
+data class RamadanPrepWeekPlan(
+    val week: Int,
+    val speaker: String,
+    val topic: String,
 )
 
 data class RamadanPrepManifest(
     val version: Int,
     val updatedAt: String,
-    val sections: List<RamadanPrepSection>,
+    val title: String,
+    val series: List<RamadanPrepSeries>,
+    val weeklyPlan: List<RamadanPrepWeekPlan>,
 )
 
 enum class RamadanPrepContentSource {
@@ -76,67 +114,65 @@ val RAMADAN_PREP_JSON = Json {
 
 fun parseRamadanPrepManifest(json: String): RamadanPrepManifest {
     val dto = RAMADAN_PREP_JSON.decodeFromString<RamadanPrepManifestDto>(json)
-  return dto.toDomain()
+    return dto.toDomain()
 }
 
 private fun RamadanPrepManifestDto.toDomain(): RamadanPrepManifest {
-    val grouped = videos
-        .filter { it.id.isNotBlank() && it.sectionId.isNotBlank() }
-        .map { it.toDomain() }
-        .groupBy { it.sectionId }
-    val builtSections = sections
+    val builtSeries = series
         .filter { it.id.isNotBlank() }
         .sortedBy { it.order }
-        .map { sectionDto ->
-            RamadanPrepSection(
-                id = sectionDto.id,
-                title = sectionDto.title.ifBlank { sectionDto.id },
-                order = sectionDto.order,
-                videos = grouped[sectionDto.id].orEmpty().sortedBy { it.sortOrder },
-            )
-        }
+        .map { it.toDomain() }
     return RamadanPrepManifest(
         version = version,
         updatedAt = updatedAt,
-        sections = builtSections,
+        title = title,
+        series = builtSeries,
+        weeklyPlan = weeklyPlan
+            .filter { it.week > 0 }
+            .sortedBy { it.week }
+            .map {
+                RamadanPrepWeekPlan(
+                    week = it.week,
+                    speaker = it.speaker,
+                    topic = it.topic,
+                )
+            },
     )
 }
 
-private fun RamadanPrepVideoDto.toDomain() = RamadanPrepVideo(
+private fun RamadanPrepSeriesDto.toDomain() = RamadanPrepSeries(
+    id = id,
+    title = title.ifBlank { speaker.ifBlank { id } },
+    speaker = speaker,
+    description = description,
+    order = order,
+    items = items
+        .filter { it.id.isNotBlank() && it.url.isNotBlank() }
+        .map { it.toDomain() }
+        .sortedBy { it.sortOrder },
+)
+
+private fun RamadanPrepItemDto.toDomain() = RamadanPrepItem(
     id = id,
     title = title,
-    speaker = speaker,
-    durationSec = durationSec.coerceAtLeast(0),
-    youtubeId = youtubeId?.trim()?.takeIf { it.isNotEmpty() },
-    url = url?.trim()?.takeIf { it.isNotEmpty() },
-    thumbnailUrl = thumbnailUrl?.trim()?.takeIf { it.isNotEmpty() },
-    sectionId = sectionId,
+    type = RamadanPrepItemType.fromRaw(type),
+    url = url.trim(),
+    youtubeId = youtubeId?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("TODO", ignoreCase = true) },
+    durationMinutes = durationMinutes?.takeIf { it > 0 },
+    lessonCount = lessonCount?.takeIf { it > 0 },
     sortOrder = sortOrder,
 )
 
-fun RamadanPrepVideo.watchUrl(): String? {
-    val id = youtubeId?.takeIf { isUsableVideoId(it) }
-    if (id != null) return "https://www.youtube.com/watch?v=$id"
-    return url?.takeIf { it.startsWith("http") }
-}
+/** Opens the resource in an external browser; always uses the manifest URL. */
+fun RamadanPrepItem.openUrl(): String? = url.takeIf { it.startsWith("http") }
 
-fun RamadanPrepVideo.displayThumbnailUrl(): String? {
-    thumbnailUrl?.let { if (it.startsWith("http")) return it }
-    val id = youtubeId?.takeIf { isUsableVideoId(it) }
-    if (id != null) return "https://img.youtube.com/vi/$id/hqdefault.jpg"
-    return null
-}
-
-private fun isUsableVideoId(id: String): Boolean {
-    val trimmed = id.trim()
-    if (trimmed.isEmpty()) return false
-    if (trimmed.startsWith("TODO", ignoreCase = true)) return false
-    return true
-}
-
-fun formatDurationSec(totalSec: Int): String {
-    val sec = totalSec.coerceAtLeast(0)
-    val minutes = sec / 60
-    val seconds = sec % 60
-    return "%d:%02d".format(minutes, seconds)
+fun formatDurationMinutes(minutes: Int): String {
+    val m = minutes.coerceAtLeast(0)
+    return if (m >= 60) {
+        val h = m / 60
+        val rem = m % 60
+        if (rem == 0) "${h}:00:00" else "$h:${rem.toString().padStart(2, '0')}"
+    } else {
+        m.toString()
+    }
 }
