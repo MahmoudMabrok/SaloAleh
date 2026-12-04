@@ -66,6 +66,7 @@ data class KhatmaUi(
     val history: List<KhatmaHistoryUi> = emptyList(),
     val fastestDays: Int? = null,
     val averageDaysLabel: String? = null,
+    val phase2: KhatmaPhase2Ui = KhatmaPhase2Ui(),
 )
 
 fun KhatmaStore.toKhatmaUi(today: LocalDate): KhatmaUi {
@@ -95,7 +96,7 @@ fun KhatmaStore.toKhatmaUi(today: LocalDate): KhatmaUi {
     )
     val completedDays = archivedRows.map { it.days } + if (current.isComplete) listOf(days) else emptyList()
     val pace = khatmaPace(completedDays)
-    return KhatmaUi(
+    val ui = KhatmaUi(
         number = current.number,
         start = current.start,
         days = days,
@@ -114,4 +115,5 @@ fun KhatmaStore.toKhatmaUi(today: LocalDate): KhatmaUi {
         fastestDays = pace.fastestDays,
         averageDaysLabel = pace.averageDaysLabel,
     )
+    return ui.copy(phase2 = phase2Ui(ui, today))
 }

@@ -22,6 +22,8 @@ object NotificationChannels {
     const val CHANNEL_BUBBLE = "channel_bubble"
     const val NOTIF_ID_BUBBLE = 1005
     const val NOTIF_ID_PROTECTION = 1006
+    const val CHANNEL_KHATMA_WIRD = "channel_khatma_wird"
+    const val NOTIF_ID_KHATMA_WIRD = 1008
 
     fun createAll(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -54,6 +56,10 @@ object NotificationChannels {
                         setSound(null, null)
                         enableVibration(false)
                     }
+            )
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_KHATMA_WIRD, "ورد الختمة", NotificationManager.IMPORTANCE_DEFAULT)
+                    .apply { description = "تذكير يومي بورد قراءة الختمة" }
             )
             manager.createNotificationChannel(
                 NotificationChannel(

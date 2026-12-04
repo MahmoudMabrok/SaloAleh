@@ -77,12 +77,18 @@ import tools.mo3ta.salo.ui.quran.QuranMilestoneCelebration
 import tools.mo3ta.salo.ui.quran.QuranRewardsSheet
 import tools.mo3ta.salo.ui.quran.KhatmaCelebration
 import tools.mo3ta.salo.ui.quran.KhatmaHistoryScreen
+import tools.mo3ta.salo.ui.quran.KhatmaGoalSheet
 import tools.mo3ta.salo.ui.quran.KhatmaHomeCard
 import tools.mo3ta.salo.ui.quran.KhatmaPageMap
 import tools.mo3ta.salo.ui.quran.ManualQuranSheet
 import tools.mo3ta.salo.ui.quran.MushafStatus
 import tools.mo3ta.salo.ui.quran.QuranMushafReader
 import tools.mo3ta.salo.ui.quran.rememberMushafAccess
+import tools.mo3ta.salo.ui.areNotificationsEnabled
+import tools.mo3ta.salo.ui.openNotificationSettings
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 
 @Composable
 fun QuranChallengeScreen(
@@ -128,6 +134,8 @@ fun QuranChallengeScreen(
     var showMushaf by remember { mutableStateOf(false) }
     var showKhatmaMap by remember { mutableStateOf(false) }
     var showKhatmaHistory by remember { mutableStateOf(false) }
+    var showKhatmaGoalSheet by remember { mutableStateOf(false) }
+    val cairoToday = remember { Clock.System.todayIn(TimeZone.of("Africa/Cairo")) }
     var initialPage by remember { mutableStateOf<Int?>(null) }
     val mushaf = rememberMushafAccess()
     val mushafReady = mushaf.status == MushafStatus.Ready
@@ -201,6 +209,7 @@ fun QuranChallengeScreen(
                     onOpenMap = { showKhatmaMap = true },
                     onOpenHistory = { showKhatmaHistory = true },
                     onStartNext = { viewModel.startNewKhatma() },
+                    onOpenGoalSheet = { showKhatmaGoalSheet = true },
                     footer = {
                         Spacer(Modifier.height(8.dp))
                         Box(
@@ -311,6 +320,18 @@ fun QuranChallengeScreen(
                 onBack = { showKhatmaHistory = false },
             )
         }
+        KhatmaGoalSheet(
+            visible = showKhatmaGoalSheet,
+            phase2 = state.khatma.phase2,
+            today = cairoToday,
+            onDismiss = { showKhatmaGoalSheet = false },
+            onSave = { goalDate, reminderEnabled, hour, minute ->
+                if (reminderEnabled && !areNotificationsEnabled()) {
+                    openNotificationSettings()
+                }
+                viewModel.saveKhatmaGoalSettings(goalDate, reminderEnabled, hour, minute)
+            },
+        )
         if (state.showKhatmaCelebration) {
             KhatmaCelebration(
                 khatma = state.khatma,

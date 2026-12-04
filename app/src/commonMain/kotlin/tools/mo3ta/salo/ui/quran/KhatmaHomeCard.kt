@@ -50,6 +50,7 @@ internal fun KhatmaHomeCard(
     onOpenMap: () -> Unit,
     onOpenHistory: () -> Unit,
     onStartNext: () -> Unit,
+    onOpenGoalSheet: () -> Unit = {},
     logVisible: Boolean = true,
     modifier: Modifier = Modifier,
     footer: @Composable ColumnScope.() -> Unit = {},
@@ -146,6 +147,11 @@ internal fun KhatmaHomeCard(
                 }
             }
         }
+        KhatmaPhase2Section(
+            phase2 = khatma.phase2,
+            isComplete = khatma.isComplete,
+            onOpenGoalSheet = onOpenGoalSheet,
+        )
         if (khatma.isComplete) {
             KhatmaAction(
                 label = stringResource(Res.string.khatma_start_new),
