@@ -3,20 +3,24 @@ package tools.mo3ta.salo.ui.quran
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -24,19 +28,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runAndroidComposeUiTest
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.io.File
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -46,23 +49,16 @@ import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.domain.ChallengeType
 import tools.mo3ta.salo.domain.QURAN_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.generated.resources.Res
-import tools.mo3ta.salo.generated.resources.challenge_quran_title
 import tools.mo3ta.salo.generated.resources.challenge_sheet_goal
 import tools.mo3ta.salo.generated.resources.challenge_sheet_lifetime
 import tools.mo3ta.salo.generated.resources.challenge_sheet_today
 import tools.mo3ta.salo.generated.resources.challenge_sheet_unit
-import tools.mo3ta.salo.generated.resources.khatma_daily_challenge_label
-import tools.mo3ta.salo.generated.resources.khatma_daily_new_label
-import tools.mo3ta.salo.generated.resources.khatma_daily_pages_unit
 import tools.mo3ta.salo.generated.resources.quran_view_rewards
 import tools.mo3ta.salo.presentation.KhatmaHistoryUi
 import tools.mo3ta.salo.presentation.KhatmaUi
 import tools.mo3ta.salo.ui.components.ChallengeCountSheet
 import tools.mo3ta.salo.ui.components.ChallengeSheetAction
 import tools.mo3ta.salo.ui.components.creamChallengeSheet
-import org.jetbrains.compose.resources.stringResource
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h1400dp-xhdpi")
@@ -88,7 +84,7 @@ class KhatmaPolishScreenshotTest {
             addAll(293..304)
         },
         readToday = setOf(240, 241),
-        todayNewForKhatma = 2,
+        todayNewForKhatma = 3,
         history = listOf(
             KhatmaHistoryUi(
                 number = 3,
@@ -98,24 +94,6 @@ class KhatmaPolishScreenshotTest {
                 pageCount = 234,
                 pagesPerDay = "5.4",
                 inProgress = true,
-            ),
-            KhatmaHistoryUi(
-                number = 2,
-                start = LocalDate(2026, 9, 8),
-                end = LocalDate(2026, 10, 19),
-                days = 42,
-                pageCount = 604,
-                pagesPerDay = "14",
-                inProgress = false,
-            ),
-            KhatmaHistoryUi(
-                number = 1,
-                start = LocalDate(2026, 7, 5),
-                end = LocalDate(2026, 9, 7),
-                days = 65,
-                pageCount = 604,
-                pagesPerDay = "9",
-                inProgress = false,
             ),
         ),
         fastestDays = 42,
@@ -135,6 +113,7 @@ class KhatmaPolishScreenshotTest {
                     KhatmaHomeCard(
                         khatma = richKhatma,
                         mushafReady = true,
+                        challengeTodayCount = 18,
                         onReadFromPosition = {},
                         onContinueLast = {},
                         onLog = {},
@@ -148,6 +127,7 @@ class KhatmaPolishScreenshotTest {
         waitForIdle()
         onNodeWithText("اقرأ من موضع", substring = true).assertIsDisplayed()
         onNodeWithText("أكمل من آخر صفحة", substring = true).assertIsDisplayed()
+        onNodeWithText("صفحات النهارده", substring = true).assertIsDisplayed()
         saveScreenshot(activity, "main")
     }
 
@@ -162,105 +142,90 @@ class KhatmaPolishScreenshotTest {
                 Column(
                     Modifier
                         .width(411.dp)
+                        .fillMaxSize()
                         .background(QuranColors.Cream),
                 ) {
-                    Column(Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            IconButton(onClick = {}) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                )
-                            }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                            .padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        IconButton(onClick = {}) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = null,
+                                tint = QuranColors.Ink,
+                            )
                         }
-                        KhatmaHeroHeader(
-                            title = stringResource(Res.string.challenge_quran_title),
-                            subtitle = null,
-                            modifier = Modifier.padding(top = 0.dp),
-                            stats = {
-                                Row(
+                        Surface(
+                            onClick = {},
+                            shape = CircleShape,
+                            color = QuranColors.Card,
+                            border = BorderStroke(1.dp, QuranColors.Stroke),
+                        ) {
+                            Text(
+                                text = rankChip,
+                                color = QuranColors.Muted,
+                                fontSize = 12.sp,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                            )
+                        }
+                    }
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState())
+                            .padding(bottom = 28.dp),
+                    ) {
+                        KhatmaHomeCard(
+                            khatma = khatma,
+                            mushafReady = true,
+                            challengeTodayCount = todayCount,
+                            onReadFromPosition = {},
+                            onContinueLast = {},
+                            onLog = {},
+                            onOpenMap = {},
+                            onOpenHistory = {},
+                            onStartNext = {},
+                            footer = {
+                                Spacer(Modifier.height(8.dp))
+                                Box(
                                     Modifier
                                         .fillMaxWidth()
-                                        .padding(bottom = 56.dp),
-                                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
-                                ) {
-                                    Surface(
+                                        .height(1.dp)
+                                        .background(QuranColors.Stroke),
+                                )
+                                ChallengeCountSheet(
+                                    todayCount = todayCount,
+                                    dailyGoal = QURAN_CHALLENGE_DAILY_GOAL,
+                                    lifetimeCount = lifetimeCount,
+                                    todayLabel = stringResource(Res.string.challenge_sheet_today),
+                                    goalLabel = stringResource(Res.string.challenge_sheet_goal),
+                                    lifetimeLabel = stringResource(Res.string.challenge_sheet_lifetime),
+                                    unitLabel = stringResource(Res.string.challenge_sheet_unit),
+                                    colors = creamChallengeSheet(
+                                        accent = QuranColors.Teal,
+                                        cream = QuranColors.Cream,
+                                        muted = QuranColors.Muted,
+                                        stroke = QuranColors.Stroke,
+                                        track = QuranColors.Track,
+                                        progressStart = QuranColors.LightTeal,
+                                        progressEnd = QuranColors.Teal,
+                                        primaryButton = QuranColors.Ink,
+                                    ),
+                                    challengeId = ChallengeType.QURAN.id,
+                                    embedded = true,
+                                    primaryAction = ChallengeSheetAction(
+                                        label = stringResource(Res.string.quran_view_rewards),
                                         onClick = {},
-                                        shape = CircleShape,
-                                        color = Color.White.copy(alpha = 0.12f),
-                                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
-                                    ) {
-                                        Text(
-                                            text = rankChip,
-                                            color = Color.White.copy(alpha = 0.85f),
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                                        )
-                                    }
-                                }
-                                val newToday = khatma.todayNewForKhatma
-                                KhatmaHeroStatRow(
-                                    leftLabel = stringResource(Res.string.khatma_daily_new_label),
-                                    leftValue = "$newToday ${stringResource(Res.string.khatma_daily_pages_unit)}",
-                                    leftAccent = QuranColors.GoldLight,
-                                    rightLabel = stringResource(Res.string.khatma_daily_challenge_label),
-                                    rightValue = "$todayCount ${stringResource(Res.string.khatma_daily_pages_unit)}",
+                                    ),
                                 )
                             },
                         )
                     }
-                    KhatmaHomeCard(
-                        khatma = khatma,
-                        mushafReady = true,
-                        modifier = Modifier.offset(y = (-48).dp),
-                        onReadFromPosition = {},
-                        onContinueLast = {},
-                        onLog = {},
-                        onOpenMap = {},
-                        onOpenHistory = {},
-                        onStartNext = {},
-                        footer = {
-                            Spacer(Modifier.height(8.dp))
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(1.dp)
-                                    .background(QuranColors.Stroke),
-                            )
-                            ChallengeCountSheet(
-                                todayCount = todayCount,
-                                dailyGoal = QURAN_CHALLENGE_DAILY_GOAL,
-                                lifetimeCount = lifetimeCount,
-                                todayLabel = stringResource(Res.string.challenge_sheet_today),
-                                goalLabel = stringResource(Res.string.challenge_sheet_goal),
-                                lifetimeLabel = stringResource(Res.string.challenge_sheet_lifetime),
-                                unitLabel = stringResource(Res.string.challenge_sheet_unit),
-                                colors = creamChallengeSheet(
-                                    accent = QuranColors.Teal,
-                                    cream = QuranColors.Cream,
-                                    muted = QuranColors.Muted,
-                                    stroke = QuranColors.Stroke,
-                                    track = QuranColors.Track,
-                                    progressStart = QuranColors.LightTeal,
-                                    progressEnd = QuranColors.Teal,
-                                    primaryButton = QuranColors.Ink,
-                                ),
-                                challengeId = ChallengeType.QURAN.id,
-                                embedded = true,
-                                primaryAction = ChallengeSheetAction(
-                                    label = stringResource(Res.string.quran_view_rewards),
-                                    onClick = {},
-                                ),
-                            )
-                        },
-                    )
                 }
             }
         }

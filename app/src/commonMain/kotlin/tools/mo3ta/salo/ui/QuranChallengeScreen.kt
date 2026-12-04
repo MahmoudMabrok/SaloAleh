@@ -70,12 +70,6 @@ import tools.mo3ta.salo.generated.resources.khatma_seed_no
 import tools.mo3ta.salo.generated.resources.khatma_seed_title
 import tools.mo3ta.salo.generated.resources.khatma_seed_yes
 import tools.mo3ta.salo.generated.resources.quran_view_rewards
-import tools.mo3ta.salo.generated.resources.challenge_quran_title
-import tools.mo3ta.salo.generated.resources.khatma_daily_challenge_label
-import tools.mo3ta.salo.generated.resources.khatma_daily_new_label
-import tools.mo3ta.salo.generated.resources.khatma_daily_pages_unit
-import tools.mo3ta.salo.ui.quran.KhatmaHeroHeader
-import tools.mo3ta.salo.ui.quran.KhatmaHeroStatRow
 import tools.mo3ta.salo.presentation.QuranChallengeViewModel
 import tools.mo3ta.salo.ui.quran.QuranColors
 import tools.mo3ta.salo.ui.quran.QuranLeaderboardSheet
@@ -159,6 +153,36 @@ fun QuranChallengeScreen(
             .background(QuranColors.Cream),
     ) {
         Column(Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .height(56.dp)
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(Res.string.quran_back_cd),
+                        tint = QuranColors.Ink,
+                    )
+                }
+                Surface(
+                    onClick = { viewModel.onLeaderboardOpened() },
+                    shape = CircleShape,
+                    color = QuranColors.Card,
+                    border = BorderStroke(1.dp, QuranColors.Stroke),
+                ) {
+                    Text(
+                        text = rankChip,
+                        color = QuranColors.Muted,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    )
+                }
+            }
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -166,63 +190,11 @@ fun QuranChallengeScreen(
                     .navigationBarsPadding()
                     .padding(bottom = 28.dp),
             ) {
-                Column(Modifier.fillMaxWidth().statusBarsPadding()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.quran_back_cd),
-                                tint = Color.White,
-                            )
-                        }
-                    }
-                    KhatmaHeroHeader(
-                        title = stringResource(Res.string.challenge_quran_title),
-                        subtitle = null,
-                        modifier = Modifier.padding(top = 0.dp),
-                        stats = {
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 56.dp),
-                                horizontalArrangement = Arrangement.End,
-                            ) {
-                                Surface(
-                                    onClick = { viewModel.onLeaderboardOpened() },
-                                    shape = CircleShape,
-                                    color = Color.White.copy(alpha = 0.12f),
-                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
-                                ) {
-                                    Text(
-                                        text = rankChip,
-                                        color = Color.White.copy(alpha = 0.85f),
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                                    )
-                                }
-                            }
-                            val newToday = state.khatma.todayNewForKhatma
-                            KhatmaHeroStatRow(
-                                leftLabel = stringResource(Res.string.khatma_daily_new_label),
-                                leftValue = "$newToday ${stringResource(Res.string.khatma_daily_pages_unit)}",
-                                leftAccent = QuranColors.GoldLight,
-                                rightLabel = stringResource(Res.string.khatma_daily_challenge_label),
-                                rightValue = "${state.todayCount} ${stringResource(Res.string.khatma_daily_pages_unit)}",
-                            )
-                        },
-                    )
-                }
                 KhatmaHomeCard(
                     khatma = state.khatma,
                     mushafReady = mushafReady,
                     logVisible = manualEntryEnabled,
-                    modifier = Modifier.padding(top = (-48).dp),
+                    challengeTodayCount = state.todayCount,
                     onReadFromPosition = { showReadFromPosition = true },
                     onContinueLast = {
                         state.khatma.lastPage?.let { page ->

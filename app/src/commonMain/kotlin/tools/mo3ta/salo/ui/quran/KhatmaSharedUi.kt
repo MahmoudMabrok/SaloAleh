@@ -27,6 +27,9 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.data.quran.MushafPageIndex
 import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.generated.resources.khatma_daily_challenge_label
+import tools.mo3ta.salo.generated.resources.khatma_daily_new_label
+import tools.mo3ta.salo.generated.resources.khatma_daily_pages_unit
 import tools.mo3ta.salo.generated.resources.khatma_juz_strip_center
 import tools.mo3ta.salo.generated.resources.khatma_juz_strip_end
 import tools.mo3ta.salo.generated.resources.khatma_juz_strip_start
@@ -213,6 +216,54 @@ internal fun KhatmaHeroHeader(
             )
         }
         stats?.invoke()
+    }
+}
+
+@Composable
+internal fun KhatmaCardDailyStatsRow(
+    challengeTodayCount: Int,
+    todayNewForKhatma: Int,
+    modifier: Modifier = Modifier,
+) {
+    val pagesUnit = stringResource(Res.string.khatma_daily_pages_unit)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 10.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(QuranColors.Track.copy(alpha = 0.45f))
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column {
+            Text(
+                text = stringResource(Res.string.khatma_daily_challenge_label),
+                color = QuranColors.Muted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = "$challengeTodayCount $pagesUnit",
+                color = QuranColors.Ink,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Black,
+            )
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = stringResource(Res.string.khatma_daily_new_label),
+                color = QuranColors.Muted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = "$todayNewForKhatma $pagesUnit",
+                color = QuranColors.GoldDeep,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Black,
+            )
+        }
     }
 }
 

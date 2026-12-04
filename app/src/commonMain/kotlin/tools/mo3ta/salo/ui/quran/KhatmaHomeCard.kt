@@ -66,6 +66,7 @@ internal fun KhatmaHomeCard(
     onOpenHistory: () -> Unit,
     onStartNext: () -> Unit,
     onOpenGoalSheet: () -> Unit = {},
+    challengeTodayCount: Int? = null,
     logVisible: Boolean = true,
     modifier: Modifier = Modifier,
     phase2Section: @Composable ColumnScope.() -> Unit = {},
@@ -182,6 +183,12 @@ internal fun KhatmaHomeCard(
                     )
                 }
             }
+        }
+        if (challengeTodayCount != null) {
+            KhatmaCardDailyStatsRow(
+                challengeTodayCount = challengeTodayCount,
+                todayNewForKhatma = khatma.todayNewForKhatma,
+            )
         }
         if (!khatma.isComplete) {
             Row(
