@@ -102,7 +102,8 @@
     <string name="ramadan_prep_type_webpage">网页</string>
 
     <string name="challenges_cairo_time_note">所有时间均以开罗时间为准</string>
-    <string name="challenges_day_countdown_label">今日结束还剩</string>
+    <string name="challenges_meta_joiner">\u0020·\u0020</string>
+    <string name="challenges_day_countdown_label">今日结束还剩\u00A0</string>
     <string name="weekly_goal_title">本周目标</string>
     <string name="weekly_goal_subtitle">本周要完成多少次？一周到周五结束。</string>
     <string name="weekly_goal_progress">%1$s / %2$s</string>

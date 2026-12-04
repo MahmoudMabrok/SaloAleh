@@ -50,14 +50,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
@@ -96,6 +102,7 @@ import tools.mo3ta.salo.generated.resources.challenges_all_lovers_total
 import tools.mo3ta.salo.generated.resources.challenges_overall_total_inline
 import tools.mo3ta.salo.generated.resources.challenges_cairo_time_note
 import tools.mo3ta.salo.generated.resources.challenges_day_countdown_label
+import tools.mo3ta.salo.generated.resources.challenges_meta_joiner
 import tools.mo3ta.salo.generated.resources.challenges_subtitle
 import tools.mo3ta.salo.generated.resources.challenges_title
 import tools.mo3ta.salo.generated.resources.heroes_chip_label
@@ -407,13 +414,9 @@ fun ChallengesScreen(
                     lineHeight = 19.sp,
                 )
                 Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(Res.string.challenges_cairo_time_note),
-                    color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.45f),
-                    fontSize = 11.sp,
-                )
+                CairoDayCountdownLine()
                 Spacer(Modifier.height(10.dp))
-                // Compact chips: countdown + heroes + أهل الذكر + أهل الفضل.
+                // Compact chips: heroes + أهل الذكر + أهل الفضل.
                 // Horizontally scrollable so adding chips never squeezes on small screens.
                 Row(
                     modifier = Modifier
@@ -422,7 +425,6 @@ fun ChallengesScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    DayCountdownChip()
 //                    WeekRemainingChip()
                     if (heroesBoard != null) {
                         HeroOfYesterdayChip(onClick = { viewModel.openHeroesSheet() })
@@ -605,58 +607,111 @@ private fun AhlAlfadlChip(onClick: () -> Unit) {
 }
 
 /**
- * Compact top-left chip: live countdown to the end of the current Cairo day (midnight
- * Africa/Cairo), when all daily challenges reset. Ticks every second while the screen is visible.
+ * Cairo-time note and the live countdown to midnight Africa/Cairo, on one muted line.
+ * The clock ticks every second while the screen is visible. Each digit sits in a slot
+ * at least as wide as "0" and "8", with tabular figures, so the line does not jitter.
  */
 @Composable
-private fun DayCountdownChip() {
+private fun CairoDayCountdownLine() {
     val cairoZone = remember { TimeZone.of("Africa/Cairo") }
-    var remainingSeconds by remember { mutableStateOf(0L) }
+    var remainingSeconds by remember(cairoZone) {
+        mutableStateOf(secondsUntilCairoMidnight(cairoZone))
+    }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(cairoZone) {
         while (true) {
-            val now = Clock.System.now()
-            val today = now.toLocalDateTime(cairoZone).date
-            val endOfDay = today.plus(1, DateTimeUnit.DAY).atTime(0, 0).toInstant(cairoZone)
-            val diff = (endOfDay - now).inWholeSeconds
-            remainingSeconds = if (diff > 0) diff else 0
-            delay(1000)
+            remainingSeconds = secondsUntilCairoMidnight(cairoZone)
+            delay(1_000)
         }
     }
 
-    val hours = (remainingSeconds / 3600).toInt()
-    val minutes = ((remainingSeconds % 3600) / 60).toInt()
-    val seconds = (remainingSeconds % 60).toInt()
-    val timeText = "${hours.toString().padStart(2, '0')}:" +
-        "${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}"
-
-    val accent = MohamedLoversPalette.GoldHighlight
-    Surface(
-        shape = RoundedCornerShape(999.dp),
-        color = accent.copy(alpha = 0.1f),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.22f)),
-        tonalElevation = 0.dp,
+    val color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.45f)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        Text(
+            text = stringResource(Res.string.challenges_cairo_time_note) +
+                stringResource(Res.string.challenges_meta_joiner) +
+                stringResource(Res.string.challenges_day_countdown_label),
+            color = color,
+            fontSize = 11.sp,
+            lineHeight = 16.sp,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        TabularCountdown(
+            timeText = formatDayCountdown(remainingSeconds),
+            color = color,
+        )
+    }
+}
+
+/** LTR clock. Digits keep a stable width so a ticking second does not reflow the line. */
+@Composable
+private fun TabularCountdown(timeText: String, color: Color) {
+    val style = TextStyle(
+        color = color,
+        fontSize = 11.sp,
+        lineHeight = 16.sp,
+        fontFeatureSettings = "tnum",
+    )
+    val measurer = rememberTextMeasurer()
+    val slotPx = remember(style) {
+        maxOf(
+            measurer.measure(text = "0", style = style).size.width,
+            measurer.measure(text = "8", style = style).size.width,
+        )
+    }
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.clearAndSetSemantics {
+                contentDescription = timeText
+            },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            Text(
-                text = stringResource(Res.string.challenges_day_countdown_label),
-                color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.7f),
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium,
-            )
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Text(
-                    text = timeText,
-                    color = accent,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                )
+            timeText.forEach { ch ->
+                if (ch.isDigit()) {
+                    Text(
+                        text = ch.toString(),
+                        style = style,
+                        modifier = Modifier.layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            val width = maxOf(slotPx, placeable.width)
+                            layout(width, placeable.height) {
+                                placeable.placeRelative((width - placeable.width) / 2, 0)
+                            }
+                        },
+                    )
+                } else {
+                    Text(text = ch.toString(), style = style)
+                }
             }
         }
+    }
+}
+
+/** Whole seconds until the next midnight in [zone]. Never negative. */
+internal fun secondsUntilCairoMidnight(
+    zone: TimeZone,
+    now: Instant = Clock.System.now(),
+): Long {
+    val today = now.toLocalDateTime(zone).date
+    val endOfDay = today.plus(1, DateTimeUnit.DAY).atTime(0, 0).toInstant(zone)
+    return (endOfDay - now).inWholeSeconds.coerceAtLeast(0)
+}
+
+/** `HH:MM:SS`, each field zero-padded so the clock is always eight characters. */
+internal fun formatDayCountdown(totalSeconds: Long): String {
+    val clamped = totalSeconds.coerceAtLeast(0)
+    val hours = (clamped / 3600).toInt()
+    val minutes = ((clamped % 3600) / 60).toInt()
+    val seconds = (clamped % 60).toInt()
+    return buildString {
+        append(hours.toString().padStart(2, '0'))
+        append(':')
+        append(minutes.toString().padStart(2, '0'))
+        append(':')
+        append(seconds.toString().padStart(2, '0'))
     }
 }
 
