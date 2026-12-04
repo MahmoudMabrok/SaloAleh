@@ -1,5 +1,6 @@
 package tools.mo3ta.salo.ui.quran
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -10,14 +11,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -68,38 +65,39 @@ internal fun KhatmaHistoryScreen(
     PlatformBackHandler(enabled = true, onBack = onBack)
     val completedCount = khatma.history.count { !it.inProgress }
     val maxDays = remember(khatma.history) { khatma.history.maxOfOrNull { it.days }?.coerceAtLeast(1) ?: 1 }
-    Column(modifier = Modifier.fillMaxSize().background(QuranColors.Cream).statusBarsPadding()) {
-        Column(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.khatma_back), tint = Color.White)
+    Column(modifier = Modifier.fillMaxSize().background(QuranColors.Cream)) {
+        KhatmaScreenHero(
+            title = stringResource(Res.string.khatma_history_title),
+            subtitle = null,
+            onBack = onBack,
+            backContentDescription = stringResource(Res.string.khatma_back),
+            stats = {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KhatmaMapSummaryStat(
+                        stringResource(Res.string.khatma_history_completed_count),
+                        completedCount.toString(),
+                        modifier = Modifier.weight(1f),
+                    )
+                    KhatmaMapSummaryStat(
+                        stringResource(Res.string.khatma_history_fastest_label),
+                        khatmaStatDisplay(khatma.fastestDays?.toString()),
+                        QuranColors.GoldLight,
+                        modifier = Modifier.weight(1f),
+                    )
+                    KhatmaMapSummaryStat(
+                        stringResource(Res.string.khatma_history_average_label),
+                        khatmaStatDisplay(khatma.averageDaysLabel),
+                        modifier = Modifier.weight(1f),
+                    )
                 }
-            }
-            KhatmaHeroHeader(
-                title = stringResource(Res.string.khatma_history_title),
-                subtitle = null,
-                modifier = Modifier.padding(bottom = 12.dp),
-                stats = {
-                    Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        KhatmaMapSummaryStat(
-                            stringResource(Res.string.khatma_history_completed_count),
-                            completedCount.toString(),
-                        )
-                        KhatmaMapSummaryStat(
-                            stringResource(Res.string.khatma_history_fastest_label),
-                            khatma.fastestDays?.let { "$it" }.orEmpty(),
-                            QuranColors.GoldLight,
-                        )
-                        KhatmaMapSummaryStat(
-                            stringResource(Res.string.khatma_history_average_label),
-                            khatma.averageDaysLabel.orEmpty(),
-                        )
-                    }
-                },
-            )
-        }
+            },
+        )
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
+                .padding(horizontal = 14.dp)
+                .padding(top = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(khatma.history, key = { it.number }) { entry ->
@@ -132,7 +130,7 @@ internal fun KhatmaHistoryScreen(
 private fun HistoryCard(entry: KhatmaHistoryUi, fastestDays: Int?, all: List<KhatmaHistoryUi>) {
     val isFastest = !entry.inProgress && fastestDays != null && entry.days == fastestDays
     val border = if (entry.inProgress) QuranColors.LightTeal else QuranColors.Stroke
-    QuranPanel(modifier = Modifier.border(1.5.dp, border, QuranShapes.Panel), contentPadding = 14.dp) {
+    QuranPanel(border = BorderStroke(1.5.dp, border), contentPadding = 14.dp) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(Res.string.khatma_number, entry.number), color = QuranColors.Ink, fontWeight = FontWeight.Black, fontSize = 16.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

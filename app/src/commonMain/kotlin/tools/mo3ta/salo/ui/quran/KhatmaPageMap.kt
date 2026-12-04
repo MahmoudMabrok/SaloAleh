@@ -15,15 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -82,33 +77,34 @@ internal fun KhatmaPageMap(
         mutableStateOf(khatma.firstUnread?.let { MushafPageIndex.juzOf(it) })
     }
     val subtitle = khatma.start?.let { stringResource(Res.string.khatma_started, it.toString(), khatma.days) }
-    Column(modifier = Modifier.fillMaxSize().background(QuranColors.Cream).statusBarsPadding()) {
-        Column(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.khatma_back), tint = Color.White)
+    Column(modifier = Modifier.fillMaxSize().background(QuranColors.Cream)) {
+        KhatmaScreenHero(
+            title = stringResource(Res.string.khatma_map_full_title, khatma.number),
+            subtitle = subtitle,
+            onBack = onBack,
+            backContentDescription = stringResource(Res.string.khatma_back),
+            stats = {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KhatmaMapSummaryStat(
+                        stringResource(Res.string.khatma_map_read),
+                        khatma.readCount.toString(),
+                        modifier = Modifier.weight(1f),
+                    )
+                    KhatmaMapSummaryStat(
+                        stringResource(Res.string.khatma_map_unread),
+                        khatma.remaining.toString(),
+                        QuranColors.GoldLight,
+                        modifier = Modifier.weight(1f),
+                    )
+                    KhatmaMapSummaryStat(
+                        stringResource(Res.string.khatma_map_behind),
+                        khatma.missedBehind.toString(),
+                        QuranColors.GoldLight,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
-            }
-            KhatmaHeroHeader(
-                title = stringResource(Res.string.khatma_map_full_title, khatma.number),
-                subtitle = subtitle,
-                stats = {
-                    Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        KhatmaMapSummaryStat(stringResource(Res.string.khatma_map_read), khatma.readCount.toString())
-                        KhatmaMapSummaryStat(
-                            stringResource(Res.string.khatma_map_unread),
-                            khatma.remaining.toString(),
-                            QuranColors.GoldLight,
-                        )
-                        KhatmaMapSummaryStat(
-                            stringResource(Res.string.khatma_map_behind),
-                            khatma.missedBehind.toString(),
-                            QuranColors.GoldLight,
-                        )
-                    }
-                },
-            )
-        }
+            },
+        )
         LegendRow(Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
         LazyColumn(
             modifier = Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 12.dp),
