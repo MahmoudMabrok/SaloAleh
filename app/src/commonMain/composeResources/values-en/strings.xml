@@ -283,7 +283,14 @@
     <string name="khatma_remaining">%1$d pages left</string>
     <string name="khatma_place">Juz %1$d · Hizb %2$d · %3$s</string>
     <string name="khatma_place_none">No pages read yet</string>
-    <string name="khatma_continue_unread">Continue from the first unread page</string>
+    <string name="khatma_read_from_position">Read from position</string>
+    <string name="khatma_read_position_title">Read from position</string>
+    <string name="khatma_read_position_mode_page">Page number</string>
+    <string name="khatma_read_position_mode_surah">Surah</string>
+    <string name="khatma_read_position_page_label">Page</string>
+    <string name="khatma_read_position_surah_starts">p. %1$d</string>
+    <string name="khatma_read_position_open">Open mushaf</string>
+    <string name="khatma_page_invalid">Enter a page from 1 to 604</string>
     <string name="khatma_continue_last">Continue from the last page</string>
     <string name="khatma_log">Log pages</string>
     <string name="khatma_map">Page map</string>

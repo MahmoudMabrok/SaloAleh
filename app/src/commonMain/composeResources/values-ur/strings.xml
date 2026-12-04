@@ -258,7 +258,14 @@
     <string name="khatma_remaining">%1$d صفحات باقی</string>
     <string name="khatma_place">پارہ %1$d · حزب %2$d · %3$s</string>
     <string name="khatma_place_none">ابھی کوئی صفحہ نہیں پڑھا</string>
-    <string name="khatma_continue_unread">پہلے نہ پڑھے صفحے سے جاری رکھیں</string>
+    <string name="khatma_read_from_position">مقام سے پڑھیں</string>
+    <string name="khatma_read_position_title">مقام سے پڑھیں</string>
+    <string name="khatma_read_position_mode_page">صفحہ نمبر</string>
+    <string name="khatma_read_position_mode_surah">سورۃ</string>
+    <string name="khatma_read_position_page_label">صفحہ</string>
+    <string name="khatma_read_position_surah_starts">ص %1$d</string>
+    <string name="khatma_read_position_open">مصحف کھولیں</string>
+    <string name="khatma_page_invalid">۱ سے ۶۰۴ تک صفحہ لکھیں</string>
     <string name="khatma_continue_last">آخری صفحے سے جاری رکھیں</string>
     <string name="khatma_log">صفحات درج کریں</string>
     <string name="khatma_map">صفحات کا نقشہ</string>
