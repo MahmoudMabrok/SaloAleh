@@ -47,8 +47,16 @@ internal object QuranColors {
     val Muted = Color(0xFF688A7A)
     val Star = Color(0xFF78C4A0)
     val StarStem = Color(0xFF5CA882)
-    val Gold = Color(0xFFC4A265)
+    val Gold = Color(0xFFD6A93F)
+    val GoldMid = Color(0xFFE8C46A)
+    val GoldLight = Color(0xFFF6DC8F)
     val GoldDeep = Color(0xFF8A6A32)
+    val GoldBrown = Color(0xFF3B2A06)
+    val PosTile = Color(0xFFEEF7F2)
+    val WarnBanner = Color(0xFFFFF8E6)
+    val WarnBannerStroke = Color(0xFFF0DCA6)
+    val WarnBannerInk = Color(0xFF7A5A12)
+    val FirstUnread = Color(0xFFB7791F)
 }
 
 internal object QuranBrushes {
@@ -58,6 +66,13 @@ internal object QuranBrushes {
 
     val Progress = Brush.horizontalGradient(
         listOf(QuranColors.LightTeal, QuranColors.Teal),
+    )
+
+    val GoldButton = Brush.verticalGradient(listOf(QuranColors.GoldLight, QuranColors.Gold))
+
+    val CelebrationBackground = Brush.radialGradient(
+        colors = listOf(Color(0xFF2A8A66), Color(0xFF1A4035), Color(0xFF0F2A22)),
+        radius = 900f,
     )
 }
 

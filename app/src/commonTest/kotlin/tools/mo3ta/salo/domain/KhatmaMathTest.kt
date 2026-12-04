@@ -141,4 +141,11 @@ class KhatmaMathTest {
         assertEquals(10, pace.fastestDays)
         assertEquals("20", pace.averageDaysLabel)
     }
+
+    @Test
+    fun unreadBehindLastCountsGapsBeforeLastPage() {
+        val read = (50..241).toSet() + (293..304).toSet()
+        assertEquals(19, unreadBehindLast(read, 241))
+        assertEquals(0, unreadBehindLast(read, null))
+    }
 }

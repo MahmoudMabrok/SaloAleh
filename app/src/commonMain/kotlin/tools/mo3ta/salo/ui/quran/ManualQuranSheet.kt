@@ -52,6 +52,7 @@ import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.khatma_count_empty
 import tools.mo3ta.salo.generated.resources.khatma_count_hint
 import tools.mo3ta.salo.generated.resources.khatma_from_page
+import tools.mo3ta.salo.generated.resources.khatma_juz
 import tools.mo3ta.salo.generated.resources.khatma_mode_count
 import tools.mo3ta.salo.generated.resources.khatma_mode_range
 import tools.mo3ta.salo.generated.resources.khatma_preview_already
@@ -65,13 +66,20 @@ import tools.mo3ta.salo.generated.resources.manual_mode_subtract
 import tools.mo3ta.salo.generated.resources.manual_quran_count
 import tools.mo3ta.salo.generated.resources.manual_quran_enter_count
 import tools.mo3ta.salo.generated.resources.manual_quran_submit
-import tools.mo3ta.salo.generated.resources.manual_quran_subtitle
-import tools.mo3ta.salo.generated.resources.manual_quran_title
+import tools.mo3ta.salo.generated.resources.khatma_log_subtitle
+import tools.mo3ta.salo.generated.resources.khatma_log_submit
+import tools.mo3ta.salo.generated.resources.khatma_log_title
+import tools.mo3ta.salo.generated.resources.khatma_log_count_prompt
+import tools.mo3ta.salo.generated.resources.khatma_preview_khatma_line
+import tools.mo3ta.salo.data.quran.MushafPagePlace
+import tools.mo3ta.salo.generated.resources.khatma_preview_total
+import tools.mo3ta.salo.data.quran.MushafPageIndex
+import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
 import tools.mo3ta.salo.generated.resources.manual_quran_witness
 import tools.mo3ta.salo.generated.resources.manual_subtract_hint
 import tools.mo3ta.salo.generated.resources.manual_subtract_submit
 
-private enum class QuranLogMode { Range, Count, Subtract }
+internal enum class ManualQuranLogMode { Range, Count, Subtract }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,155 +95,24 @@ internal fun ManualQuranSheet(
     if (!isOpen) return
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var mode by remember { mutableStateOf(QuranLogMode.Range) }
-    var fromText by remember { mutableStateOf("") }
-    var toText by remember { mutableStateOf("") }
-    var countText by remember { mutableStateOf("") }
-    var witnessChecked by remember { mutableStateOf(false) }
-
-    val fromPage = parseMushafPage(fromText)
-    val toPage = parseMushafPage(toText)
-    val count = countText.toIntOrNull() ?: 0
-    val rangePages = if (fromPage != null && toPage != null) pagesForRange(fromPage, toPage) else null
-    val rangeInvalid = fromText.isNotBlank() && toText.isNotBlank() && rangePages == null
-    val countPages = if (count > 0) pagesForCount(lastPage, count) else emptyList()
-    val countEmpty = count > 0 && countPages.isEmpty()
-    val requested = when (mode) {
-        QuranLogMode.Range -> rangePages.orEmpty()
-        QuranLogMode.Count -> countPages
-        QuranLogMode.Subtract -> emptyList()
-    }
-    val plan = planKhatmaLog(requested, readPages, remaining)
-    val exceedsCap = mode != QuranLogMode.Subtract && requested.size > remaining
-    val canSubmit = when (mode) {
-        QuranLogMode.Subtract -> count > 0
-        else -> witnessChecked && plan.challengeCount > 0
-    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = QuranColors.Cream,
         dragHandle = null,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(36.dp)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(QuranColors.Stroke)
-                    .align(Alignment.CenterHorizontally),
-            )
-            Text(
-                text = stringResource(Res.string.manual_quran_title),
-                color = QuranColors.Ink,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                text = stringResource(Res.string.manual_quran_subtitle),
-                color = QuranColors.Muted,
-                fontSize = 13.sp,
-                fontStyle = FontStyle.Italic,
-                textAlign = TextAlign.Center,
-                lineHeight = 22.sp,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            ModeToggle(mode = mode, onModeChange = { mode = it })
-            when (mode) {
-                QuranLogMode.Range -> {
-                    PageField(
-                        label = stringResource(Res.string.khatma_from_page),
-                        value = fromText,
-                        onValueChange = { fromText = digitsOnly(it) },
-                    )
-                    PageField(
-                        label = stringResource(Res.string.khatma_to_page),
-                        value = toText,
-                        onValueChange = { toText = digitsOnly(it) },
-                    )
-                    if (rangeInvalid) {
-                        Note(stringResource(Res.string.khatma_range_invalid), Color(0xFFDC503C))
-                    }
-                }
-                QuranLogMode.Count -> {
-                    PageField(
-                        label = stringResource(Res.string.manual_quran_count),
-                        value = countText,
-                        onValueChange = { countText = digitsOnly(it) },
-                        placeholder = stringResource(Res.string.manual_quran_enter_count),
-                    )
-                    Note(
-                        stringResource(Res.string.khatma_count_hint, (lastPage ?: 0) + 1),
-                        QuranColors.Muted,
-                    )
-                    if (countEmpty) Note(stringResource(Res.string.khatma_count_empty), Color(0xFFDC503C))
-                }
-                QuranLogMode.Subtract -> {
-                    PageField(
-                        label = stringResource(Res.string.manual_quran_count),
-                        value = countText,
-                        onValueChange = { countText = digitsOnly(it) },
-                        placeholder = stringResource(Res.string.manual_quran_enter_count),
-                    )
-                    Note(stringResource(Res.string.manual_subtract_hint), QuranColors.Muted)
-                    Note(stringResource(Res.string.khatma_subtract_keeps), QuranColors.Muted)
-                }
-            }
-            if (mode != QuranLogMode.Subtract && plan.challengeCount > 0) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(QuranColors.Gold.copy(alpha = 0.15f))
-                        .padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = stringResource(Res.string.khatma_preview_challenge, plan.challengeCount),
-                        color = QuranColors.Ink,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                    )
-                    Text(
-                        text = stringResource(Res.string.khatma_preview_new, plan.newForKhatma),
-                        color = QuranColors.Teal,
-                        fontSize = 13.sp,
-                    )
-                    Text(
-                        text = stringResource(Res.string.khatma_preview_already, plan.alreadyRead),
-                        color = QuranColors.Muted,
-                        fontSize = 13.sp,
-                    )
-                }
-            }
-            if (exceedsCap) {
-                Note(
-                    stringResource(Res.string.manual_challenge_cap_error, CHALLENGE_MANUAL_DAILY_CAP),
-                    Color(0xFFDC503C),
-                )
-            }
-            if (mode != QuranLogMode.Subtract) {
-                WitnessRow(checked = witnessChecked, onToggle = { witnessChecked = !witnessChecked })
-            }
-            SubmitBar(
-                enabled = canSubmit,
-                subtract = mode == QuranLogMode.Subtract,
-                onClick = {
-                    if (mode == QuranLogMode.Subtract) onSubtract(count) else onSubmitPages(plan.pages)
-                },
-            )
-            Spacer(Modifier.height(8.dp))
-        }
+        ManualQuranSheetContent(
+            remaining = remaining,
+            lastPage = lastPage,
+            readPages = readPages,
+            witnessChecked = false,
+            onDismiss = onDismiss,
+            onSubmitPages = onSubmitPages,
+            onSubtract = onSubtract,
+        )
+        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -244,34 +121,44 @@ private fun PageField(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
+    place: MushafPagePlace? = null,
     placeholder: String? = null,
 ) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(text = label, color = QuranColors.Muted, fontSize = 14.sp, modifier = Modifier.width(88.dp))
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            placeholder = placeholder?.let { hint ->
-                {
-                    Text(hint, color = QuranColors.Muted.copy(alpha = 0.6f), fontSize = 14.sp)
-                }
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            textStyle = TextStyle(
-                color = QuranColors.Ink,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-            ),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = QuranColors.Teal,
-                unfocusedBorderColor = QuranColors.Stroke,
-                cursorColor = QuranColors.Teal,
-            ),
-            shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.weight(1f),
-        )
+    Column(Modifier.fillMaxWidth()) {
+        Text(label, color = QuranColors.Muted, fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 2.dp))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color.White)
+                .border(1.5.dp, if (value.isNotBlank()) QuranColors.Teal else QuranColors.Stroke, RoundedCornerShape(14.dp))
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+        ) {
+            OutlinedTextField(
+                value = value,
+                onValueChange = onValueChange,
+                placeholder = placeholder?.let { hint ->
+                    { Text(hint, color = QuranColors.Muted.copy(alpha = 0.6f), fontSize = 14.sp) }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                textStyle = TextStyle(color = QuranColors.Ink, fontSize = 24.sp, fontWeight = FontWeight.Black),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color.Transparent,
+                    unfocusedBorderColor = Color.Transparent,
+                    cursorColor = QuranColors.Teal,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            place?.let {
+                Text(
+                    "${it.surahName} · ${stringResource(Res.string.khatma_juz, it.juz)}",
+                    color = QuranColors.Muted,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
     }
 }
 
@@ -352,49 +239,175 @@ private fun SubmitBar(enabled: Boolean, subtract: Boolean, onClick: () -> Unit) 
 }
 
 @Composable
-private fun ModeToggle(mode: QuranLogMode, onModeChange: (QuranLogMode) -> Unit) {
+private fun ModeToggle(mode: ManualQuranLogMode, onModeChange: (ManualQuranLogMode) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(QuranColors.Teal.copy(alpha = 0.05f))
-            .border(1.dp, QuranColors.Stroke, RoundedCornerShape(12.dp))
-            .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color(0xFFE3EFE9))
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        ModeChip(stringResource(Res.string.khatma_mode_range), mode == QuranLogMode.Range, QuranColors.Teal, Modifier.weight(1f)) {
-            onModeChange(QuranLogMode.Range)
+        ModeChip(stringResource(Res.string.khatma_mode_range), mode == ManualQuranLogMode.Range, Modifier.weight(1f)) {
+            onModeChange(ManualQuranLogMode.Range)
         }
-        ModeChip(stringResource(Res.string.khatma_mode_count), mode == QuranLogMode.Count, QuranColors.Teal, Modifier.weight(1f)) {
-            onModeChange(QuranLogMode.Count)
+        ModeChip(stringResource(Res.string.khatma_mode_count), mode == ManualQuranLogMode.Count, Modifier.weight(1f)) {
+            onModeChange(ManualQuranLogMode.Count)
         }
-        ModeChip(stringResource(Res.string.manual_mode_subtract), mode == QuranLogMode.Subtract, Color(0xFFB23A2A), Modifier.weight(1f)) {
-            onModeChange(QuranLogMode.Subtract)
+        ModeChip(stringResource(Res.string.manual_mode_subtract), mode == ManualQuranLogMode.Subtract, Modifier.weight(1f)) {
+            onModeChange(ManualQuranLogMode.Subtract)
         }
     }
 }
 
 @Composable
-private fun ModeChip(
-    label: String,
-    selected: Boolean,
-    selectedColor: Color,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    val bg by animateColorAsState(
-        targetValue = if (selected) selectedColor else Color.Transparent,
-        animationSpec = tween(200),
-    )
+private fun ModeChip(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val bg by animateColorAsState(if (selected) Color.White else Color.Transparent, tween(200))
     Box(
-        modifier = modifier.clip(RoundedCornerShape(10.dp)).background(bg).clickable(onClick = onClick).padding(vertical = 10.dp),
+        modifier = modifier
+            .clip(RoundedCornerShape(11.dp))
+            .background(bg)
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
-            color = if (selected) Color.White else QuranColors.Muted,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.W700,
+            color = if (selected) QuranColors.Ink else QuranColors.Muted,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center,
+            lineHeight = 18.sp,
+        )
+    }
+}
+
+@Composable
+private fun PreviewCard(total: Int, newCount: Int, repeatCount: Int, readCount: Int, nextRead: Int) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White)
+            .border(1.dp, QuranColors.Stroke, RoundedCornerShape(18.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        PreviewRow(
+            stringResource(Res.string.khatma_preview_total, total),
+            total.toString(),
+        )
+        PreviewRow(stringResource(Res.string.khatma_preview_new, newCount), "+$newCount", QuranColors.Gold, QuranColors.Gold)
+        PreviewRow(stringResource(Res.string.khatma_preview_already, repeatCount), repeatCount.toString(), QuranColors.LightTeal, QuranColors.LightTeal)
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            repeat(newCount.coerceAtMost(20)) {
+                Box(Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(3.dp)).background(QuranColors.Gold))
+            }
+            repeat(repeatCount.coerceAtMost(20)) {
+                Box(Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(3.dp)).background(QuranColors.LightTeal))
+            }
+        }
+        PreviewRow(
+            stringResource(Res.string.khatma_preview_khatma_line, readCount, nextRead, KHATMA_PAGE_COUNT),
+            "",
+            showValue = false,
+        )
+    }
+}
+
+@Composable
+private fun PreviewRow(label: String, value: String, dot: Color = QuranColors.Muted, valueColor: Color = QuranColors.Ink, showValue: Boolean = true) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 7.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(dot))
+            Text(label, color = QuranColors.Ink, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 7.dp))
+        }
+        if (showValue) {
+            Text(value, color = valueColor, fontSize = 16.sp, fontWeight = FontWeight.Black)
+        }
+    }
+}
+
+@Composable
+internal fun ManualQuranSheetContent(
+    remaining: Int,
+    lastPage: Int?,
+    readPages: Set<Int>,
+    initialMode: ManualQuranLogMode = ManualQuranLogMode.Range,
+    initialFrom: String = "",
+    initialTo: String = "",
+    initialCount: String = "",
+    witnessChecked: Boolean = false,
+    onDismiss: () -> Unit,
+    onSubmitPages: (List<Int>) -> Unit,
+    onSubtract: (Int) -> Unit,
+) {
+    var mode by remember { mutableStateOf(initialMode) }
+    var fromText by remember { mutableStateOf(initialFrom) }
+    var toText by remember { mutableStateOf(initialTo) }
+    var countText by remember { mutableStateOf(initialCount) }
+    var witness by remember { mutableStateOf(witnessChecked) }
+    val fromPage = parseMushafPage(fromText)
+    val toPage = parseMushafPage(toText)
+    val count = countText.toIntOrNull() ?: 0
+    val rangePages = if (fromPage != null && toPage != null) pagesForRange(fromPage, toPage) else null
+    val rangeInvalid = fromText.isNotBlank() && toText.isNotBlank() && rangePages == null
+    val countPages = if (count > 0) pagesForCount(lastPage, count) else emptyList()
+    val countEmpty = count > 0 && countPages.isEmpty()
+    val requested = when (mode) {
+        ManualQuranLogMode.Range -> rangePages.orEmpty()
+        ManualQuranLogMode.Count -> countPages
+        ManualQuranLogMode.Subtract -> emptyList()
+    }
+    val plan = planKhatmaLog(requested, readPages, remaining)
+    val exceedsCap = mode != ManualQuranLogMode.Subtract && requested.size > remaining
+    val canSubmit = when (mode) {
+        ManualQuranLogMode.Subtract -> count > 0
+        else -> witness && plan.challengeCount > 0
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.width(44.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(QuranColors.Track).align(Alignment.CenterHorizontally))
+        Text(stringResource(Res.string.khatma_log_title), color = QuranColors.Ink, fontSize = 19.sp, fontWeight = FontWeight.Black)
+        Text(stringResource(Res.string.khatma_log_subtitle), color = QuranColors.Muted, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+        ModeToggle(mode = mode, onModeChange = { mode = it })
+        when (mode) {
+            ManualQuranLogMode.Range -> {
+                PageField(stringResource(Res.string.khatma_from_page), fromText, { fromText = digitsOnly(it) }, fromPage?.let { MushafPageIndex.place(it) })
+                PageField(stringResource(Res.string.khatma_to_page), toText, { toText = digitsOnly(it) }, toPage?.let { MushafPageIndex.place(it) })
+                if (rangeInvalid) Note(stringResource(Res.string.khatma_range_invalid), Color(0xFFDC503C))
+            }
+            ManualQuranLogMode.Count -> {
+                PageField(stringResource(Res.string.khatma_log_count_prompt), countText, { countText = digitsOnly(it) })
+                Note(stringResource(Res.string.khatma_count_hint, (lastPage ?: 0) + 1), QuranColors.Muted)
+                if (countEmpty) Note(stringResource(Res.string.khatma_count_empty), Color(0xFFDC503C))
+            }
+            ManualQuranLogMode.Subtract -> {
+                PageField(stringResource(Res.string.manual_quran_count), countText, { countText = digitsOnly(it) })
+                Note(stringResource(Res.string.manual_subtract_hint), QuranColors.Muted)
+                Note(stringResource(Res.string.khatma_subtract_keeps), QuranColors.Muted)
+            }
+        }
+        if (mode != ManualQuranLogMode.Subtract && plan.challengeCount > 0) {
+            PreviewCard(plan.challengeCount, plan.newForKhatma, plan.alreadyRead, readPages.size, readPages.size + plan.newForKhatma)
+        }
+        if (exceedsCap) Note(stringResource(Res.string.manual_challenge_cap_error, CHALLENGE_MANUAL_DAILY_CAP), Color(0xFFDC503C))
+        if (mode != ManualQuranLogMode.Subtract) WitnessRow(checked = witness, onToggle = { witness = !witness })
+        KhatmaPrimaryButton(
+            label = stringResource(if (mode == ManualQuranLogMode.Subtract) Res.string.manual_subtract_submit else Res.string.khatma_log_submit, plan.challengeCount.coerceAtLeast(count)),
+            onClick = {
+                if (mode == ManualQuranLogMode.Subtract) onSubtract(count) else onSubmitPages(plan.pages)
+            },
+            modifier = Modifier.fillMaxWidth(),
+            gold = false,
         )
     }
 }
