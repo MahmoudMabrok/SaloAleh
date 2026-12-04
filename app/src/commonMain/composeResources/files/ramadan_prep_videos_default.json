@@ -16,9 +16,9 @@
   "videos": [
     {
       "id": "prep_placeholder_1",
-      "title": "[TODO] عنوان المحاضرة الأولى",
+      "title": "[TODO] محاضرة تجريبية في الاستعداد لرمضان بعنوان طويل للتحقق من سطرين",
       "speaker": "[TODO] اسم الشيخ",
-      "durationSec": 600,
+      "durationSec": 754,
       "youtubeId": null,
       "url": "https://example.com/TODO-ramadan-prep-video-1",
       "thumbnailUrl": null,
@@ -27,9 +27,9 @@
     },
     {
       "id": "prep_placeholder_2",
-      "title": "[TODO] عنوان المحاضرة الثانية",
+      "title": "[TODO] تهيئة القلب قبل المضيّ",
       "speaker": "[TODO] اسم الشيخ",
-      "durationSec": 900,
+      "durationSec": 600,
       "youtubeId": null,
       "url": "https://example.com/TODO-ramadan-prep-video-2",
       "thumbnailUrl": null,
@@ -38,14 +38,36 @@
     },
     {
       "id": "prep_placeholder_3",
-      "title": "[TODO] عنوان المحاضرة الثالثة",
+      "title": "[TODO] أذكار ما قبل رمضان",
       "speaker": "[TODO] اسم الشيخ",
       "durationSec": 480,
       "youtubeId": null,
       "url": "https://example.com/TODO-ramadan-prep-video-3",
       "thumbnailUrl": null,
+      "sectionId": "spiritual_prep",
+      "order": 3
+    },
+    {
+      "id": "prep_placeholder_4",
+      "title": "[TODO] تنظيم الوقت في رمضان",
+      "speaker": "[TODO] اسم الشيخ",
+      "durationSec": 540,
+      "youtubeId": null,
+      "url": "https://example.com/TODO-ramadan-prep-video-4",
+      "thumbnailUrl": null,
       "sectionId": "practical_tips",
       "order": 1
+    },
+    {
+      "id": "prep_placeholder_5",
+      "title": "[TODO] التغذية والصوم",
+      "speaker": "[TODO] اسم الشيخ",
+      "durationSec": 720,
+      "youtubeId": null,
+      "url": "https://example.com/TODO-ramadan-prep-video-5",
+      "thumbnailUrl": null,
+      "sectionId": "practical_tips",
+      "order": 2
     }
   ]
 }

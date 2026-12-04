@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -125,43 +127,41 @@ fun RamadanPrepScreenContent(
                 )
             }
             else -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     if (state.offlineNotice) {
-                        item {
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = RamadanPrepPalette.CreamTag,
-                                border = BorderStroke(1.dp, RamadanPrepPalette.GoldStart.copy(alpha = 0.35f)),
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.ramadan_prep_offline_notice),
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                    color = RamadanPrepPalette.TitleGreen,
-                                    fontSize = 13.sp,
-                                    lineHeight = 18.sp,
-                                )
-                            }
-                        }
-                    }
-                    state.manifest?.sections.orEmpty().forEach { section ->
-                        item(key = section.id) {
-                            RamadanPrepSectionCard(
-                                section = section,
-                                watchedIds = state.watchedIds,
-                                onVideoClick = { video ->
-                                    onVideoClick(video)
-                                    video.watchUrl()?.let { url ->
-                                        runCatching { uriHandler.openUri(url) }
-                                    }
-                                },
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = RamadanPrepPalette.CreamTag,
+                            border = BorderStroke(1.dp, RamadanPrepPalette.GoldStart.copy(alpha = 0.35f)),
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.ramadan_prep_offline_notice),
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                color = RamadanPrepPalette.TitleGreen,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp,
                             )
                         }
                     }
-                    item { Spacer(Modifier.height(24.dp)) }
+                    state.manifest?.sections.orEmpty().forEach { section ->
+                        RamadanPrepSectionCard(
+                            section = section,
+                            watchedIds = state.watchedIds,
+                            onVideoClick = { video ->
+                                onVideoClick(video)
+                                video.watchUrl()?.let { url ->
+                                    runCatching { uriHandler.openUri(url) }
+                                }
+                            },
+                        )
+                    }
+                    Spacer(Modifier.height(24.dp))
                 }
             }
         }
@@ -170,46 +170,56 @@ fun RamadanPrepScreenContent(
 
 @Composable
 private fun RamadanPrepHeader(onBack: () -> Unit) {
+    val headerGradient = Brush.verticalGradient(
+        listOf(RamadanPrepPalette.HeaderGreenLight, RamadanPrepPalette.HeaderGreen),
+    )
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    listOf(RamadanPrepPalette.HeaderGreenLight, RamadanPrepPalette.HeaderGreen),
-                ),
-            )
-            .statusBarsPadding()
-            .padding(bottom = 20.dp),
+            .background(headerGradient),
     ) {
-        IconButton(
-            onClick = onBack,
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp),
-        ) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = null,
-                tint = Color.White,
-            )
-        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 48.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .statusBarsPadding()
+                .padding(bottom = 20.dp),
         ) {
-            Text(
-                text = stringResource(Res.string.ramadan_prep_title),
-                color = Color.White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = stringResource(Res.string.ramadan_prep_subtitle),
-                color = Color.White.copy(alpha = 0.85f),
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp),
+            ) {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.align(Alignment.CenterStart),
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = null,
+                        tint = Color.White,
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = stringResource(Res.string.ramadan_prep_title),
+                    color = Color.White,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(Res.string.ramadan_prep_subtitle),
+                    color = Color.White.copy(alpha = 0.85f),
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                )
+            }
         }
     }
 }
@@ -253,6 +263,7 @@ private fun RamadanPrepVideoRow(
     watched: Boolean,
     onClick: () -> Unit,
 ) {
+    val durationLabel = formatDurationSec(video.durationSec)
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
@@ -263,68 +274,118 @@ private fun RamadanPrepVideoRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
+            RamadanPrepVideoThumbnail(durationLabel = durationLabel)
+            Column(
                 modifier = Modifier
-                    .size(72.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                RamadanPrepPalette.AccentMintSoft.copy(alpha = 0.45f),
-                                RamadanPrepPalette.HeaderGreenLight.copy(alpha = 0.35f),
-                            ),
-                        ),
-                    ),
-                contentAlignment = Alignment.Center,
+                    .weight(1f)
+                    .defaultMinSize(minHeight = 72.dp),
             ) {
-                Icon(
-                    Icons.Default.PlayCircle,
-                    contentDescription = null,
-                    tint = RamadanPrepPalette.HeaderGreen,
-                    modifier = Modifier.size(36.dp),
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
                 Text(
                     text = video.title,
                     color = RamadanPrepPalette.TitleGreen,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp,
+                    lineHeight = 20.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "${video.speaker} · ${formatDurationSec(video.durationSec)}",
+                    text = video.speaker,
                     color = RamadanPrepPalette.BodyMuted,
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
                 )
-            }
-            if (watched) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(
-                        Icons.Default.Check,
-                        contentDescription = null,
-                        tint = RamadanPrepPalette.DoneGreen,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = stringResource(Res.string.ramadan_prep_done),
-                        color = RamadanPrepPalette.DoneGreen,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                if (watched) {
+                    Spacer(Modifier.height(8.dp))
+                    RamadanPrepWatchedBadge()
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RamadanPrepVideoThumbnail(durationLabel: String) {
+    Box(
+        modifier = Modifier
+            .width(104.dp)
+            .height(72.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        RamadanPrepPalette.AccentMintSoft.copy(alpha = 0.55f),
+                        RamadanPrepPalette.HeaderGreenLight.copy(alpha = 0.85f),
+                        RamadanPrepPalette.HeaderGreen.copy(alpha = 0.75f),
+                    ),
+                ),
+            )
+            .testTag("ramadan_prep_video_thumb"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.12f),
+                            Color.Transparent,
+                        ),
+                        radius = 180f,
+                    ),
+                ),
+        )
+        Icon(
+            Icons.Default.PlayCircle,
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.92f),
+            modifier = Modifier.size(34.dp),
+        )
+        Surface(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(6.dp),
+            shape = RoundedCornerShape(6.dp),
+            color = Color.Black.copy(alpha = 0.62f),
+        ) {
+            Text(
+                text = durationLabel,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                color = Color.White,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RamadanPrepWatchedBadge() {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.testTag("ramadan_prep_watched_badge"),
+    ) {
+        Icon(
+            Icons.Default.Check,
+            contentDescription = null,
+            tint = RamadanPrepPalette.DoneGreen,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            text = stringResource(Res.string.ramadan_prep_done),
+            color = RamadanPrepPalette.DoneGreen,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }
 
