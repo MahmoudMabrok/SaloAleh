@@ -92,6 +92,7 @@ internal fun QuranPanel(
     modifier: Modifier = Modifier,
     topOverlap: Boolean = false,
     contentPadding: Dp = QuranSpacing.PanelPadding,
+    border: BorderStroke = BorderStroke(1.dp, QuranColors.Stroke),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
@@ -100,7 +101,7 @@ internal fun QuranPanel(
             .clip(QuranShapes.Panel),
         color = QuranColors.Card,
         shape = QuranShapes.Panel,
-        border = BorderStroke(1.dp, QuranColors.Stroke),
+        border = border,
         shadowElevation = 1.dp,
     ) {
         Column(
