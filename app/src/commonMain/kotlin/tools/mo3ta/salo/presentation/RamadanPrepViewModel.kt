@@ -12,7 +12,6 @@ import tools.mo3ta.salo.ramadanprep.RamadanPrepManifest
 import tools.mo3ta.salo.ramadanprep.RamadanPrepRepository
 import tools.mo3ta.salo.ramadanprep.RamadanPrepStore
 import tools.mo3ta.salo.ramadanprep.RamadanPrepVideo
-import tools.mo3ta.salo.ramadanprep.isRamadanPrepEntryVisible
 
 data class RamadanPrepUiState(
     val loading: Boolean = true,
@@ -58,7 +57,4 @@ class RamadanPrepViewModel(
         store.markWatched(video.id)
         _state.update { it.copy(watchedIds = store.watchedIds()) }
     }
-
-    fun shouldShowEntry(): Boolean =
-        isRamadanPrepEntryVisible(forceVisible = store.isForceVisible())
 }

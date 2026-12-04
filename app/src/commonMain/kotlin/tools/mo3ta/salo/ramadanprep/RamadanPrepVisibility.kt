@@ -2,7 +2,8 @@ package tools.mo3ta.salo.ramadanprep
 
 /**
  * Pre-Ramadan window: Sha'ban (8) through Ramadan (9) inclusive.
- * Hidden outside that window unless [forceVisible] is set (debug / Compose preview).
+ * Used by «يوميات رمضان» (#282) to dim the hub entry outside this window.
+ * The prep screen itself does not gate on this — navigation is caller-controlled.
  */
 fun isRamadanPrepSeasonVisible(
     hijriMonth: Int,
@@ -12,8 +13,8 @@ fun isRamadanPrepSeasonVisible(
     return hijriMonth == SHA_BAN_MONTH || hijriMonth == RAMADAN_MONTH
 }
 
-fun isRamadanPrepEntryVisible(
-    forceVisible: Boolean,
+fun currentRamadanPrepSeasonVisible(
+    forceVisible: Boolean = false,
     hijriMonth: Int = todayHijriDate().month,
 ): Boolean = isRamadanPrepSeasonVisible(hijriMonth, forceVisible)
 

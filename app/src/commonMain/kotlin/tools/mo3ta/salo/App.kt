@@ -3,6 +3,7 @@ package tools.mo3ta.salo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,7 +52,8 @@ import tools.mo3ta.salo.ui.AlKahfReminderDialog
 import tools.mo3ta.salo.ui.AutoClickDetectedDialog
 import tools.mo3ta.salo.ui.baqiyat.BaqiyatScreen
 import tools.mo3ta.salo.ui.ChallengesScreen
-import tools.mo3ta.salo.ui.ramadanprep.RamadanPrepScreen
+import tools.mo3ta.salo.ramadanprep.RamadanPrepNavigator
+import tools.mo3ta.salo.ramadanprep.RamadanPrepRoute
 import tools.mo3ta.salo.ui.DhikrRewardsScreen
 import tools.mo3ta.salo.ui.IstighfarRewardsScreen
 import tools.mo3ta.salo.ui.AlBaqaraChallengeScreen
@@ -224,6 +226,10 @@ fun App(
         }
         var showAccountBackup by remember { mutableStateOf(false) }
         var showRamadanPrep by remember { mutableStateOf(false) }
+        val ramadanPrepNavigator: RamadanPrepNavigator = koinInject()
+        SideEffect {
+            ramadanPrepNavigator.openRamadanPrep = { showRamadanPrep = true }
+        }
         var showPaywall by remember { mutableStateOf(false) }
         var nicknamePromptRequested by remember { mutableStateOf(false) }
         var nicknamePromptDismissedThisSession by remember { mutableStateOf(false) }
@@ -363,7 +369,7 @@ fun App(
             showVoiceDhikr -> VoiceDhikrScreen(onBack = { showVoiceDhikr = false })
             showExperiences -> ExperiencesScreen(onBack = { showExperiences = false })
             showAccountBackup -> AccountBackupScreen(onBack = { showAccountBackup = false })
-            showRamadanPrep -> RamadanPrepScreen(onBack = { showRamadanPrep = false })
+            showRamadanPrep -> RamadanPrepRoute.Content(onBack = { showRamadanPrep = false })
             showExtensionQr -> ExtensionQrScreen(onBack = { showExtensionQr = false })
             showOnboarding -> OnboardingScreen(
                 onDone = {
@@ -472,7 +478,6 @@ fun App(
                                 onOpenHawqalaChallenge = { showHawqalaChallenge = true },
                                 onOpenAhlAdhikr = { showAhlAdhikr = true },
                                 onOpenAhlAlfadl = { showAhlAlfadl = true },
-                                onOpenRamadanPrep = { showRamadanPrep = true },
                             )
                             SaloTab.Achievements -> AchievementsScreen(
                                 onBack = { selectedTab = SaloTab.MohamedLovers },

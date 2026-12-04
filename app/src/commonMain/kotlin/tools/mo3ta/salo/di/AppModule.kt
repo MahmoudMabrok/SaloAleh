@@ -96,6 +96,7 @@ import tools.mo3ta.salo.presentation.MohamedLoversViewModel
 import tools.mo3ta.salo.presentation.TakbeerSessionViewModel
 import tools.mo3ta.salo.presentation.TenDaysViewModel
 import tools.mo3ta.salo.presentation.RamadanPrepViewModel
+import tools.mo3ta.salo.ramadanprep.RamadanPrepNavigator
 import tools.mo3ta.salo.ramadanprep.RamadanPrepRemoteDataSource
 import tools.mo3ta.salo.ramadanprep.RamadanPrepRepository
 import tools.mo3ta.salo.ramadanprep.RamadanPrepStore
@@ -208,6 +209,7 @@ val appModule = module {
     viewModel { TenDaysViewModel(get(), get(), get(), get()) }
     single<TakbeerSoundPlayer> { createTakbeerSoundPlayer() }
     viewModel { TakbeerSessionViewModel(get()) }
+    single { RamadanPrepNavigator() }
     single { RamadanPrepStore(get()) }
     single { RamadanPrepRemoteDataSource(get()) }
     single { RamadanPrepRepository(get(), get()) }
