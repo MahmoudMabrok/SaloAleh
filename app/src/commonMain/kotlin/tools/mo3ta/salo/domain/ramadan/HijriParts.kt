@@ -13,5 +13,6 @@ data class HijriParts(
 }
 
 /** Ramadan is the 9th hijri month. Shawwal is the 10th. */
+const val HIJRI_MONTH_SHABAN = 8
 const val HIJRI_MONTH_RAMADAN = 9
 const val HIJRI_MONTH_SHAWWAL = 10

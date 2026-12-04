@@ -1246,6 +1246,13 @@
     <string name="ramadan_title">رمضان ڈائری</string>
     <string name="ramadan_entry_title">رمضان ڈائری</string>
     <string name="ramadan_entry_body">Your daily Ramadan program — prayers, adhkar, khatma, charity</string>
+    <string name="ramadan_prep_title">رمضان کی تیاری</string>
+    <string name="ramadan_prep_subtitle">رمضان سے پہلے مختصر ویڈیوز</string>
+    <string name="ramadan_prep_teaser_body">مبارک مہینے کی تیاری کے لیے ویڈیوز دیکھیں</string>
+    <string name="ramadan_prep_from_diary">تیاری اور یاد دہانی کی ویڈیوز</string>
+    <string name="ramadan_prep_disclaimer">ویڈیوز یوٹیوب یا براؤزر میں کھلتی ہیں • مواد آن لائن فہرست سے</string>
+    <string name="ramadan_prep_watched">دیکھ لی</string>
+    <string name="ramadan_prep_empty">فی الوقت کوئی ویڈیو دستیاب نہیں</string>
     <string name="ramadan_today_header">Day %1$s of %2$s</string>
     <string name="ramadan_progress_title">Today's program</string>
     <string name="ramadan_progress_subtitle">Finish the rest before Maghrib.</string>

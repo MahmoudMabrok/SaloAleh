@@ -125,8 +125,10 @@ import tools.mo3ta.salo.ui.NotificationMessageDialog
 import tools.mo3ta.salo.ui.QuranChallengeScreen
 import tools.mo3ta.salo.ui.tendays.TenDaysScreen
 import tools.mo3ta.salo.ui.ramadan.RamadanDiaryHost
+import tools.mo3ta.salo.ui.ramadan.RamadanPrepHost
 import tools.mo3ta.salo.data.ramadan.RamadanDiaryStore
 import tools.mo3ta.salo.domain.ramadan.isRamadanDiaryVisible
+import tools.mo3ta.salo.domain.ramadan.isRamadanPrepChallengesTeaserVisible
 
 // Temporarily suppress app announcements; the review dialog remains enabled after onboarding.
 private const val APP_ANNOUNCEMENTS_ENABLED = false
@@ -198,6 +200,7 @@ fun App(
         var showTakbeerSession by remember { mutableStateOf(false) }
         var showTenDays by remember { mutableStateOf(false) }
         var showRamadanDiary by remember { mutableStateOf(false) }
+        var showRamadanPrep by remember { mutableStateOf(false) }
         var showDhikrRewards by remember { mutableStateOf(false) }
         var showBaqiyatChallenge by remember { mutableStateOf(false) }
         var showIstighfarChallenge by remember { mutableStateOf(false) }
@@ -251,6 +254,7 @@ fun App(
                 showTakbeerSession ||
                 showTenDays ||
                 showRamadanDiary ||
+                showRamadanPrep ||
                 showExtensionQr ||
                 showOnboarding ||
                 selectedTab != SaloTab.MohamedLovers,
@@ -276,6 +280,7 @@ fun App(
                 showTakbeerSession -> showTakbeerSession = false
                 showTenDays -> showTenDays = false
                 showRamadanDiary -> showRamadanDiary = false
+                showRamadanPrep -> showRamadanPrep = false
                 showExtensionQr -> showExtensionQr = false
                 showOnboarding -> showOnboarding = false
                 selectedTab != SaloTab.MohamedLovers -> selectedTab = SaloTab.MohamedLovers
@@ -347,6 +352,7 @@ fun App(
             showTakbeerSession ||
             showTenDays ||
             showRamadanDiary ||
+            showRamadanPrep ||
             showExtensionQr ||
             showOnboarding
         val canShowAppAnnouncements = APP_ANNOUNCEMENTS_ENABLED && !showOnboarding
@@ -357,6 +363,7 @@ fun App(
         val manualEntryEnabled = ExternalCountsGate.canShowExternalCountsEntry(today, installDate)
         val ramadanStore = koinInject<RamadanDiaryStore>()
         val ramadanDiaryVisible = isRamadanDiaryVisible(today, ramadanStore)
+        val ramadanPrepTeaserVisible = isRamadanPrepChallengesTeaserVisible(today, ramadanStore)
         val shouldShowNicknamePrompt = !nicknamePromptBlocked &&
             sessionStoreApp.getNickname() == null &&
             (nicknamePromptRequested || (selectedTab == SaloTab.MohamedLovers && !nicknamePromptDismissedThisSession))
@@ -380,6 +387,7 @@ fun App(
                 onBack = { showTenDays = false },
                 onOpenTakbeerSession = { showTakbeerSession = true },
             )
+            showRamadanPrep -> RamadanPrepHost(onBack = { showRamadanPrep = false })
             showRamadanDiary -> RamadanDiaryHost(onBack = { showRamadanDiary = false })
             showDhikrRewards -> DhikrRewardsScreen(
                 onBack = { showDhikrRewards = false },
@@ -465,6 +473,8 @@ fun App(
                                 onOpenDhikrChallenge = { showDhikrRewards = true },
                                 onOpenRamadanDiary = { showRamadanDiary = true },
                                 ramadanDiaryVisible = ramadanDiaryVisible,
+                                ramadanPrepTeaserVisible = ramadanPrepTeaserVisible,
+                                onOpenRamadanPrep = { showRamadanPrep = true },
                                 onOpenTenDays = { showTenDays = true },
                                 onOpenTakbeerSession = { showTakbeerSession = true },
                                 onOpenBaqiyatChallenge = { showBaqiyatChallenge = true },

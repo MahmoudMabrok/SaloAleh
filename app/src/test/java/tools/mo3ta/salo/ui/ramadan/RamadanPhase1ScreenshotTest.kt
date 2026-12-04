@@ -28,6 +28,9 @@ import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.data.ramadan.RamadanDiaryStore
 import tools.mo3ta.salo.domain.ramadan.RamadanDebugOverride
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
+import tools.mo3ta.salo.presentation.ramadan.RamadanPrepUiState
+import tools.mo3ta.salo.presentation.ramadan.RamadanPrepVideoRowUi
+import tools.mo3ta.salo.presentation.ramadan.RamadanPrepSectionUi
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h1400dp-xhdpi")
@@ -105,6 +108,46 @@ class RamadanPhase1ScreenshotTest {
         waitForIdle()
         onNodeWithText("إعدادات يوميات رمضان", substring = true).assertIsDisplayed()
         captureToRepo(activity, "start-day-setting")
+    }
+
+    @Test
+    fun prepVideos() = runAndroidComposeUiTest<ComponentActivity> {
+        GlobalContext.get().get<RamadanDiaryStore>().setDebugOverride(RamadanDebugOverride.ForcePrep)
+        setContent {
+            KoinContext {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(Modifier.width(411.dp).height(1200.dp)) {
+                        RamadanPrepScreen(
+                            state = RamadanPrepUiState(
+                                loading = false,
+                                sections = listOf(
+                                    RamadanPrepSectionUi(
+                                        id = "soul",
+                                        title = "استعداد القلب (TODO)",
+                                        videos = listOf(
+                                            RamadanPrepVideoRowUi(
+                                                id = "1",
+                                                title = "[TODO] فيديو تعريفي ١",
+                                                speaker = "[TODO] اسم المتحدث",
+                                                durationLabel = "10 د",
+                                                thumbnailUrl = null,
+                                                watched = true,
+                                                watchUrl = "https://www.youtube.com/watch?v=TODO",
+                                            ),
+                                        ),
+                                    ),
+                                ),
+                            ),
+                            onBack = {},
+                            onVideoClick = {},
+                        )
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("الاستعداد لرمضان", substring = true).assertIsDisplayed()
+        captureToRepo(activity, "prep-videos")
     }
 
     @Test

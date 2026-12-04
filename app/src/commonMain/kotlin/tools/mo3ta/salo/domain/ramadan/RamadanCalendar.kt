@@ -12,6 +12,7 @@ enum class RamadanDebugOverride {
     ForceRamadanDay1,
     ForceRamadanMid,
     ForceEid,
+    ForcePrep,
 }
 
 sealed class RamadanSectionPhase {
@@ -90,6 +91,7 @@ fun ramadanSectionPhase(
             return RamadanSectionPhase.Eid(1, w.hijriYear)
         RamadanDebugOverride.None,
         RamadanDebugOverride.ForceHidden,
+        RamadanDebugOverride.ForcePrep,
         -> Unit
     }
     return when {
