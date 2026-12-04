@@ -36,6 +36,11 @@ class KhatmaStore(private val settings: Settings) {
         return decodePages(settings.getStringOrNull(KEY_TODAY_PAGES))
     }
 
+    fun todayNewCount(today: LocalDate): Int {
+        if (settings.getStringOrNull(KEY_TODAY) != today.toString()) return 0
+        return settings.getInt(KEY_TODAY_NEW, 0).coerceAtLeast(0)
+    }
+
     fun archived(): List<ArchivedKhatma> = decodeHistory(settings.getStringOrNull(KEY_HISTORY))
 
     /**
@@ -57,8 +62,9 @@ class KhatmaStore(private val settings: Settings) {
             end = if (merged.size == KHATMA_PAGE_COUNT) current.end ?: today else current.end,
         )
         save(updated)
+        val fresh = merged.size - before
         if (countAsToday) {
-            addReadToday(today, valid.toSet())
+            addReadToday(today, valid.toSet(), fresh)
             if (newUnique > 0) addDailyLog(current.number, today, newUnique)
         }
         return KhatmaMarkResult(updated, newlyCompleted = completedNow)
@@ -94,6 +100,7 @@ class KhatmaStore(private val settings: Settings) {
         save(next)
         settings.remove(KEY_TODAY)
         settings.remove(KEY_TODAY_PAGES)
+        settings.remove(KEY_TODAY_NEW)
         clearGoal()
         return next
     }
@@ -170,10 +177,18 @@ class KhatmaStore(private val settings: Settings) {
         if (khatma.lastPage == null) settings.remove(KEY_LAST) else settings.putInt(KEY_LAST, khatma.lastPage)
     }
 
-    private fun addReadToday(today: LocalDate, pages: Set<Int>) {
+    private fun addReadToday(today: LocalDate, pages: Set<Int>, freshForKhatma: Int) {
+        if (settings.getStringOrNull(KEY_TODAY) != today.toString()) {
+            settings.putString(KEY_TODAY, today.toString())
+            settings.putString(KEY_TODAY_PAGES, "")
+            settings.putInt(KEY_TODAY_NEW, 0)
+        }
         val merged = readToday(today) + pages
         settings.putString(KEY_TODAY, today.toString())
         settings.putString(KEY_TODAY_PAGES, encodePages(merged))
+        if (freshForKhatma > 0) {
+            settings.putInt(KEY_TODAY_NEW, todayNewCount(today) + freshForKhatma)
+        }
     }
 
     private fun addDailyLog(khatmaNumber: Int, day: LocalDate, delta: Int) {
@@ -193,6 +208,7 @@ class KhatmaStore(private val settings: Settings) {
         const val KEY_LAST = "khatma_last_page"
         const val KEY_TODAY = "khatma_today_date"
         const val KEY_TODAY_PAGES = "khatma_today_pages"
+        const val KEY_TODAY_NEW = "khatma_today_new"
         const val KEY_HISTORY = "khatma_history"
         const val KEY_SEED = "khatma_seed_resolved"
         const val KEY_GOAL_DATE = "khatma_goal_date"

@@ -21,6 +21,19 @@ fun ratioLabel(numerator: Int, denominator: Int): String {
 fun firstUnreadPage(read: Set<Int>): Int? =
     (1..KHATMA_PAGE_COUNT).firstOrNull { it !in read }
 
+/** Unread pages at or before [lastPage] (pages you skipped behind your furthest reach). */
+fun unreadBehindLast(read: Set<Int>, lastPage: Int?): Int {
+    val end = lastPage ?: return 0
+    if (end <= 0) return 0
+    return (1..end).count { it !in read }
+}
+
+/** Unread stretches strictly before the last page reached (for the map gaps list). */
+fun unreadGapsBeforeLast(read: Set<Int>, lastPage: Int?): List<UnreadRange> {
+    val last = lastPage ?: return emptyList()
+    return unreadRanges(read).filter { it.toPage < last }
+}
+
 fun isValidMushafPage(page: Int): Boolean = page in 1..KHATMA_PAGE_COUNT
 
 /** First mushaf page where [surahNumber] (1..114) begins; null when out of range. */

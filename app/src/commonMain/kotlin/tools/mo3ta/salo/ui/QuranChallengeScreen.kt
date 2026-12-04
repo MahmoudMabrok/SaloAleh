@@ -79,6 +79,7 @@ import tools.mo3ta.salo.ui.quran.KhatmaCelebration
 import tools.mo3ta.salo.ui.quran.KhatmaHistoryScreen
 import tools.mo3ta.salo.ui.quran.KhatmaGoalSheet
 import tools.mo3ta.salo.ui.quran.KhatmaHomeCard
+import tools.mo3ta.salo.ui.quran.KhatmaPhase2Section
 import tools.mo3ta.salo.ui.quran.KhatmaReadFromPositionSheet
 import tools.mo3ta.salo.ui.quran.KhatmaPageMap
 import tools.mo3ta.salo.ui.quran.ManualQuranSheet
@@ -202,8 +203,13 @@ fun QuranChallengeScreen(
                     khatma = state.khatma,
                     mushafReady = mushafReady,
                     logVisible = manualEntryEnabled,
+                    challengeTodayCount = state.todayCount,
                     onReadFromPosition = { showReadFromPosition = true },
-                    onContinueLast = { state.khatma.lastPage?.let { page -> openMushaf(page) } },
+                    onContinueLast = {
+                        state.khatma.lastPage?.let { page ->
+                            openMushaf((page + 1).coerceAtMost(604))
+                        }
+                    },
                     onLog = {
                         analyticsManager.logAction(AppAnalytics.OPEN_MANUAL_QURAN)
                         viewModel.showManualQuranSheet()
@@ -212,6 +218,13 @@ fun QuranChallengeScreen(
                     onOpenHistory = { showKhatmaHistory = true },
                     onStartNext = { viewModel.startNewKhatma() },
                     onOpenGoalSheet = { showKhatmaGoalSheet = true },
+                    phase2Section = {
+                        KhatmaPhase2Section(
+                            phase2 = state.khatma.phase2,
+                            isComplete = state.khatma.isComplete,
+                            onOpenGoalSheet = { showKhatmaGoalSheet = true },
+                        )
+                    },
                     footer = {
                         Spacer(Modifier.height(8.dp))
                         Box(
@@ -338,6 +351,10 @@ fun QuranChallengeScreen(
             KhatmaCelebration(
                 khatma = state.khatma,
                 onStartNext = { viewModel.startNewKhatma() },
+                onOpenHistory = {
+                    viewModel.dismissKhatmaCelebration()
+                    showKhatmaHistory = true
+                },
                 onDismiss = { viewModel.dismissKhatmaCelebration() },
             )
         }
