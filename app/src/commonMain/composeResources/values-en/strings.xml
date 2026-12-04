@@ -1284,13 +1284,6 @@
     <string name="ramadan_title">Ramadan Diary</string>
     <string name="ramadan_entry_title">Ramadan Diary</string>
     <string name="ramadan_entry_body">Your daily Ramadan program — prayers, adhkar, khatma, charity</string>
-    <string name="ramadan_prep_title">Preparing for Ramadan</string>
-    <string name="ramadan_prep_subtitle">Short videos to get ready before Ramadan</string>
-    <string name="ramadan_prep_teaser_body">Watch clips to help you prepare for the blessed month</string>
-    <string name="ramadan_prep_from_diary">Preparation and reminder videos</string>
-    <string name="ramadan_prep_disclaimer">Videos open in YouTube or your browser • Content from the online list</string>
-    <string name="ramadan_prep_watched">Watched</string>
-    <string name="ramadan_prep_empty">No videos available right now</string>
     <string name="ramadan_today_header">Day %1$s of %2$s</string>
     <string name="ramadan_progress_title">Today's program</string>
     <string name="ramadan_progress_subtitle">Finish the rest before Maghrib.</string>

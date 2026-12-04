@@ -96,11 +96,7 @@ import tools.mo3ta.salo.presentation.MohamedLoversViewModel
 import tools.mo3ta.salo.presentation.TakbeerSessionViewModel
 import tools.mo3ta.salo.presentation.TenDaysViewModel
 import tools.mo3ta.salo.data.ramadan.RamadanDiaryStore
-import tools.mo3ta.salo.data.ramadan.RamadanPrepVideosRemoteDataSource
-import tools.mo3ta.salo.data.ramadan.RamadanPrepVideosRepository
-import tools.mo3ta.salo.data.ramadan.RamadanPrepVideosStore
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
-import tools.mo3ta.salo.presentation.ramadan.RamadanPrepViewModel
 
 val appModule = module {
     single { FirestoreMirror() }
@@ -212,8 +208,4 @@ val appModule = module {
     viewModel { TakbeerSessionViewModel(get()) }
     single { RamadanDiaryStore(get()) }
     viewModel { RamadanDiaryViewModel(get(), get()) }
-    single { RamadanPrepVideosStore(get()) }
-    single { RamadanPrepVideosRemoteDataSource(get()) }
-    single { RamadanPrepVideosRepository(get(), get()) }
-    viewModel { RamadanPrepViewModel(get()) }
 }

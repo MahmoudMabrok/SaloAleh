@@ -1306,13 +1306,6 @@
     <string name="ramadan_title">يوميات رمضان</string>
     <string name="ramadan_entry_title">يوميات رمضان</string>
     <string name="ramadan_entry_body">برنامج يومك في رمضان — صلوات، أذكار، ختمة، وصدقة</string>
-    <string name="ramadan_prep_title">الاستعداد لرمضان</string>
-    <string name="ramadan_prep_subtitle">مقاطع قصيرة للاستعداد قبل رمضان</string>
-    <string name="ramadan_prep_teaser_body">شاهد مقاطع تساعدك على الاستعداد للشهر الكريم</string>
-    <string name="ramadan_prep_from_diary">مقاطع الاستعداد والتذكير</string>
-    <string name="ramadan_prep_disclaimer">تُشغَّل الفيديوهات في تطبيق يوتيوب أو المتصفح • المحتوى من القائمة المحدَّثة على الإنترنت</string>
-    <string name="ramadan_prep_watched">تمت المشاهدة</string>
-    <string name="ramadan_prep_empty">لا توجد فيديوهات متاحة حالياً</string>
     <string name="ramadan_today_header">اليوم %1$s من %2$s</string>
     <string name="ramadan_progress_title">برنامج النهارده</string>
     <string name="ramadan_progress_subtitle">ما شاء الله، كمّل الباقي قبل المغرب.</string>

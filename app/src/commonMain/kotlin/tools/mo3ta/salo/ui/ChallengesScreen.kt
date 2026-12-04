@@ -117,7 +117,6 @@ import tools.mo3ta.salo.generated.resources.weekly_goal_week_chip_today
 import tools.mo3ta.salo.ui.components.HeroesSheet
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import tools.mo3ta.salo.ui.ramadan.RamadanChallengesEntryCard
-import tools.mo3ta.salo.ui.ramadan.RamadanPrepChallengesEntryCard
 
 private fun formatNumber(value: Int): String {
     val negative = value < 0
@@ -149,8 +148,6 @@ fun ChallengesScreen(
     onOpenDhikrChallenge: () -> Unit,
     onOpenRamadanDiary: () -> Unit = {},
     ramadanDiaryVisible: Boolean = false,
-    ramadanPrepTeaserVisible: Boolean = false,
-    onOpenRamadanPrep: () -> Unit = {},
     onOpenTenDays: () -> Unit,
     onOpenTakbeerSession: () -> Unit,
     onOpenBaqiyatChallenge: () -> Unit,
@@ -432,12 +429,6 @@ fun ChallengesScreen(
                     AhlAlfadlChip(onClick = onOpenAhlAlfadl)
                 }
                 Spacer(Modifier.height(8.dp))
-            }
-        }
-
-        if (ramadanPrepTeaserVisible) {
-            item {
-                RamadanPrepChallengesEntryCard(onOpen = onOpenRamadanPrep)
             }
         }
 

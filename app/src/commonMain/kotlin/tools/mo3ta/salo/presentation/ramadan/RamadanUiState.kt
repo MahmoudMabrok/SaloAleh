@@ -32,7 +32,6 @@ data class RamadanTodayUi(
     val score: Int,
     val streak: Int,
     val showStartDayPrompt: Boolean,
-    val showPrepLink: Boolean,
     val khatma: RamadanKhatmaSnapshot,
 )
 

@@ -27,7 +27,6 @@ import tools.mo3ta.salo.domain.ramadan.ramadanDayIndex
 import tools.mo3ta.salo.domain.ramadan.ramadanScoreFromMask
 import tools.mo3ta.salo.domain.ramadan.ramadanScorePercent
 import tools.mo3ta.salo.domain.ramadan.ramadanSectionPhase
-import tools.mo3ta.salo.domain.ramadan.isRamadanPrepSectionReachable
 import tools.mo3ta.salo.domain.ramadan.resolveRamadanWindow
 import tools.mo3ta.salo.notification.RamadanReminderScheduler
 
@@ -163,8 +162,6 @@ class RamadanDiaryViewModel(
         val showPrompt = phase is RamadanSectionPhase.Ramadan &&
             (phase as RamadanSectionPhase.Ramadan).dayOfMonth == 1 &&
             !store.startDayPromptShown()
-        val showPrepLink = isRamadanPrepSectionReachable(today, store) &&
-            (phase is RamadanSectionPhase.Ramadan || phase is RamadanSectionPhase.Eid)
         return RamadanTodayUi(
             sectionPhase = phase,
             window = window,
@@ -175,7 +172,6 @@ class RamadanDiaryViewModel(
             score = score,
             streak = store.streakState().current,
             showStartDayPrompt = showPrompt,
-            showPrepLink = showPrepLink,
             khatma = khatmaSnapshot(today, window),
         )
     }

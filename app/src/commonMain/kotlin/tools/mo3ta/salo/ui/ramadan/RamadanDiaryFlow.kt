@@ -128,7 +128,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 
-private enum class RamadanRoute { Today, Calendar, Reminders, Settings, Eid, Prep }
+private enum class RamadanRoute { Today, Calendar, Reminders, Settings, Eid }
 
 @Composable
 fun RamadanDiaryHost(onBack: () -> Unit) {
@@ -151,9 +151,7 @@ fun RamadanDiaryHost(onBack: () -> Unit) {
             onOpenReminders = { route = RamadanRoute.Reminders },
             onOpenSettings = { route = RamadanRoute.Settings },
             onOpenEid = { route = RamadanRoute.Eid },
-            onOpenPrep = { route = RamadanRoute.Prep },
         )
-        RamadanRoute.Prep -> RamadanPrepHost(onBack = { route = RamadanRoute.Today })
         RamadanRoute.Calendar -> RamadanCalendarScreen(viewModel = viewModel, onBack = { route = RamadanRoute.Today })
         RamadanRoute.Reminders -> RamadanRemindersScreen(viewModel = viewModel, onBack = { route = RamadanRoute.Today })
         RamadanRoute.Settings -> RamadanSettingsScreen(viewModel = viewModel, onBack = { route = RamadanRoute.Today })
@@ -203,7 +201,6 @@ private fun RamadanTodayScreen(
     onOpenReminders: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenEid: () -> Unit,
-    onOpenPrep: () -> Unit,
 ) {
     val ui by viewModel.today.collectAsStateWithLifecycle()
     val phase = ui.sectionPhase
@@ -258,11 +255,6 @@ private fun RamadanTodayScreen(
                     streak = ui.streak,
                     onKhatmaChip = { viewModel.applyRamadanKhatmaPreset() },
                 )
-            }
-            if (ui.showPrepLink) {
-                item {
-                    RamadanPrepLinkRow(onOpen = onOpenPrep)
-                }
             }
             item {
                 SectionCard(title = stringResource(Res.string.ramadan_prayers_section)) {
