@@ -1,16 +1,16 @@
 package tools.mo3ta.salo.ui.quran
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,25 +21,40 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import tools.mo3ta.salo.data.quran.MushafPageIndex
 import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
 import tools.mo3ta.salo.generated.resources.Res
-import tools.mo3ta.salo.generated.resources.khatma_card_title
 import tools.mo3ta.salo.generated.resources.khatma_complete_banner
-import tools.mo3ta.salo.generated.resources.khatma_continue_last
-import tools.mo3ta.salo.generated.resources.khatma_read_from_position
+import tools.mo3ta.salo.generated.resources.khatma_continue_last_page
+import tools.mo3ta.salo.generated.resources.khatma_current_title
+import tools.mo3ta.salo.generated.resources.khatma_first_unread_label
 import tools.mo3ta.salo.generated.resources.khatma_history
+import tools.mo3ta.salo.generated.resources.khatma_hizb_label
+import tools.mo3ta.salo.generated.resources.khatma_juz_label
+import tools.mo3ta.salo.generated.resources.khatma_last_page_label
+import tools.mo3ta.salo.generated.resources.khatma_local_note
 import tools.mo3ta.salo.generated.resources.khatma_log
-import tools.mo3ta.salo.generated.resources.khatma_map
-import tools.mo3ta.salo.generated.resources.khatma_number
+import tools.mo3ta.salo.generated.resources.khatma_map_link
+import tools.mo3ta.salo.generated.resources.khatma_number_pill
+import tools.mo3ta.salo.generated.resources.khatma_page_place
 import tools.mo3ta.salo.generated.resources.khatma_percent
-import tools.mo3ta.salo.generated.resources.khatma_place
 import tools.mo3ta.salo.generated.resources.khatma_place_none
-import tools.mo3ta.salo.generated.resources.khatma_progress
-import tools.mo3ta.salo.generated.resources.khatma_remaining
+import tools.mo3ta.salo.generated.resources.khatma_progress_big
+import tools.mo3ta.salo.generated.resources.khatma_progress_of
+import tools.mo3ta.salo.generated.resources.khatma_read_from_position
+import tools.mo3ta.salo.generated.resources.khatma_remaining_banner
+import tools.mo3ta.salo.generated.resources.khatma_remaining_detail
+import tools.mo3ta.salo.generated.resources.khatma_repeat_note
 import tools.mo3ta.salo.generated.resources.khatma_start_new
 import tools.mo3ta.salo.generated.resources.khatma_started
 import tools.mo3ta.salo.presentation.KhatmaUi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun KhatmaHomeCard(
     khatma: KhatmaUi,
@@ -50,44 +65,44 @@ internal fun KhatmaHomeCard(
     onOpenMap: () -> Unit,
     onOpenHistory: () -> Unit,
     onStartNext: () -> Unit,
+    onOpenGoalSheet: () -> Unit = {},
+    challengeTodayCount: Int? = null,
     logVisible: Boolean = true,
     modifier: Modifier = Modifier,
+    phase2Section: @Composable ColumnScope.() -> Unit = {},
     footer: @Composable ColumnScope.() -> Unit = {},
 ) {
-    QuranPanel(modifier = modifier, contentPadding = 14.dp) {
+    QuranPanel(modifier = modifier.padding(horizontal = 14.dp), contentPadding = 16.dp) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(Res.string.khatma_card_title),
+                text = stringResource(Res.string.khatma_current_title),
                 color = QuranColors.Ink,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Black,
             )
-            Text(
-                text = stringResource(Res.string.khatma_history),
-                color = QuranColors.GoldDeep,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.clickable(onClick = onOpenHistory),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                KhatmaGoldPill(stringResource(Res.string.khatma_number_pill, khatma.number))
+                Text(
+                    text = stringResource(Res.string.khatma_history),
+                    color = QuranColors.GoldDeep,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clickable(onClick = onOpenHistory),
+                )
+            }
         }
-        Text(
-            text = stringResource(Res.string.khatma_number, khatma.number),
-            color = QuranColors.GoldDeep,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(top = 2.dp),
-        )
         val start = khatma.start
         if (start != null) {
             Text(
                 text = stringResource(Res.string.khatma_started, start.toString(), khatma.days),
                 color = QuranColors.Muted,
                 fontSize = 12.sp,
-                textAlign = TextAlign.Center,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 2.dp),
             )
         }
         if (khatma.isComplete) {
@@ -100,124 +115,164 @@ internal fun KhatmaHomeCard(
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             QuranProgressRing(
                 fraction = khatma.readCount / KHATMA_PAGE_COUNT.toFloat(),
-                modifier = Modifier.size(92.dp),
-                fillColor = QuranColors.Gold,
+                modifier = Modifier.size(118.dp),
+                fillColor = QuranColors.Teal,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = stringResource(Res.string.khatma_progress, khatma.readCount, KHATMA_PAGE_COUNT),
+                        text = stringResource(Res.string.khatma_progress_big, khatma.readCount),
                         color = QuranColors.Ink,
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Black,
+                    )
+                    Text(
+                        text = stringResource(Res.string.khatma_progress_of, KHATMA_PAGE_COUNT),
+                        color = QuranColors.Muted,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
                         text = stringResource(Res.string.khatma_percent, khatma.percent),
-                        color = QuranColors.GoldDeep,
+                        color = QuranColors.Teal,
                         fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
                     )
                 }
             }
-            Column(
-                modifier = Modifier.weight(1f).padding(start = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                val place = khatma.surahName
-                Text(
-                    text = if (place != null && khatma.juz != null && khatma.hizb != null) {
-                        stringResource(Res.string.khatma_place, khatma.juz, khatma.hizb, place)
-                    } else {
-                        stringResource(Res.string.khatma_place_none)
-                    },
-                    color = QuranColors.Ink,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+            Column(modifier = Modifier.weight(1f).padding(start = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    khatma.juz?.let { juz ->
+                        KhatmaPosTile(
+                            label = stringResource(Res.string.khatma_juz_label),
+                            value = juz.toString(),
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
+                    khatma.hizb?.let { hizb ->
+                        KhatmaPosTile(
+                            label = stringResource(Res.string.khatma_hizb_label),
+                            value = hizb.toString(),
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
+                }
+                khatma.lastPage?.let { page ->
+                    val place = MushafPageIndex.place(page)
+                    KhatmaPosTile(
+                        label = stringResource(Res.string.khatma_last_page_label),
+                        value = stringResource(Res.string.khatma_page_place, place.surahName, page),
+                        span = 2,
+                    )
+                } ?: KhatmaPosTile(
+                    label = stringResource(Res.string.khatma_last_page_label),
+                    value = stringResource(Res.string.khatma_place_none),
+                    span = 2,
                 )
-                if (!khatma.isComplete) {
-                    Text(
-                        text = stringResource(Res.string.khatma_remaining, khatma.remaining),
-                        color = QuranColors.Muted,
-                        fontSize = 13.sp,
+                khatma.firstUnread?.let { page ->
+                    val place = MushafPageIndex.place(page)
+                    KhatmaPosTile(
+                        label = stringResource(Res.string.khatma_first_unread_label),
+                        value = stringResource(Res.string.khatma_page_place, place.surahName, page),
+                        valueColor = QuranColors.FirstUnread,
+                        span = 2,
                     )
                 }
             }
         }
-        if (khatma.isComplete) {
-            KhatmaAction(
-                label = stringResource(Res.string.khatma_start_new),
-                filled = true,
-                onClick = onStartNext,
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        if (challengeTodayCount != null) {
+            KhatmaCardDailyStatsRow(
+                challengeTodayCount = challengeTodayCount,
+                todayNewForKhatma = khatma.todayNewForKhatma,
             )
-        } else if (mushafReady) {
+        }
+        if (!khatma.isComplete) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(QuranColors.WarnBanner)
+                    .border(1.dp, QuranColors.WarnBannerStroke, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                KhatmaAction(
-                    label = stringResource(Res.string.khatma_read_from_position),
-                    filled = true,
-                    onClick = onReadFromPosition,
-                    modifier = Modifier.weight(1f),
+                Text(
+                    text = stringResource(Res.string.khatma_remaining_banner, khatma.remaining),
+                    color = QuranColors.WarnBannerInk,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Black,
                 )
-                if (khatma.lastPage != null) {
-                    KhatmaAction(
-                        label = stringResource(Res.string.khatma_continue_last),
-                        filled = false,
-                        onClick = onContinueLast,
-                        modifier = Modifier.weight(1f),
+                if (khatma.missedBehind > 0 && khatma.lastPage != null) {
+                    Text(
+                        text = stringResource(Res.string.khatma_remaining_detail, khatma.missedBehind, khatma.lastPage),
+                        color = QuranColors.WarnBannerInk.copy(alpha = 0.85f),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.weight(1f).padding(start = 8.dp),
                     )
                 }
             }
+            KhatmaJuzProgressStrip(khatma.pages, modifier = Modifier.padding(top = 12.dp))
         }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (logVisible) {
-                KhatmaAction(
-                    label = stringResource(Res.string.khatma_log),
-                    filled = false,
-                    onClick = onLog,
-                    modifier = Modifier.weight(1f),
+        phase2Section()
+        Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            if (khatma.isComplete) {
+                KhatmaPrimaryButton(
+                    label = stringResource(Res.string.khatma_start_new),
+                    onClick = onStartNext,
+                    gold = true,
                 )
+            } else if (mushafReady) {
+                KhatmaPrimaryButton(
+                    label = stringResource(Res.string.khatma_read_from_position),
+                    onClick = onReadFromPosition,
+                    gold = true,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
+                    if (khatma.lastPage != null) {
+                        KhatmaPrimaryButton(
+                            label = stringResource(Res.string.khatma_continue_last_page, khatma.lastPage),
+                            onClick = onContinueLast,
+                            modifier = Modifier.weight(1f),
+                            gold = false,
+                            multiline = true,
+                        )
+                    }
+                    if (logVisible) {
+                        KhatmaGhostButton(
+                            label = stringResource(Res.string.khatma_log),
+                            onClick = onLog,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+                KhatmaGhostButton(label = stringResource(Res.string.khatma_map_link), onClick = onOpenMap)
             }
-            KhatmaAction(
-                label = stringResource(Res.string.khatma_map),
-                filled = false,
-                onClick = onOpenMap,
-                modifier = Modifier.weight(1f),
-            )
         }
         footer()
-    }
-}
-
-@Composable
-private fun KhatmaAction(
-    label: String,
-    filled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = if (filled) QuranColors.GoldDeep else QuranColors.Cream,
-        border = BorderStroke(1.dp, QuranColors.Gold),
-    ) {
         Text(
-            text = label,
-            color = if (filled) Color.White else QuranColors.Ink,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
+            text = stringResource(Res.string.khatma_repeat_note),
+            color = QuranColors.Muted,
+            fontSize = 11.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            lineHeight = 18.sp,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+        )
+        Text(
+            text = stringResource(Res.string.khatma_local_note),
+            color = QuranColors.Muted,
+            fontSize = 11.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         )
     }
 }

@@ -194,8 +194,13 @@ fun QuranChallengeScreen(
                     khatma = state.khatma,
                     mushafReady = mushafReady,
                     logVisible = manualEntryEnabled,
+                    challengeTodayCount = state.todayCount,
                     onReadFromPosition = { showReadFromPosition = true },
-                    onContinueLast = { state.khatma.lastPage?.let { page -> openMushaf(page) } },
+                    onContinueLast = {
+                        state.khatma.lastPage?.let { page ->
+                            openMushaf((page + 1).coerceAtMost(604))
+                        }
+                    },
                     onLog = {
                         analyticsManager.logAction(AppAnalytics.OPEN_MANUAL_QURAN)
                         viewModel.showManualQuranSheet()
@@ -317,6 +322,10 @@ fun QuranChallengeScreen(
             KhatmaCelebration(
                 khatma = state.khatma,
                 onStartNext = { viewModel.startNewKhatma() },
+                onOpenHistory = {
+                    viewModel.dismissKhatmaCelebration()
+                    showKhatmaHistory = true
+                },
                 onDismiss = { viewModel.dismissKhatmaCelebration() },
             )
         }
