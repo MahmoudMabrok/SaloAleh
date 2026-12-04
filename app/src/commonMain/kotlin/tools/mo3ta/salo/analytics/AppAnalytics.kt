@@ -13,6 +13,8 @@ object AppAnalytics {
     const val OPEN_MANUAL_DHIKR = "open_manual_dhikr"
     const val DHIKR_TAP = "dhikr_tap"
     const val DHIKR_SCREEN_VIEW = "dhikr_screen_view"
+    const val OPEN_RAMADAN_PREP = "open_ramadan_prep"
+
     const val OPEN_BAQIYAT_CHALLENGE = "open_baqiyat_challenge"
     const val BAQIYAT_SCREEN_VIEW = "baqiyat_screen_view"
     const val BAQIYAT_PHRASE_TAP = "baqiyat_phrase_tap"

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-04",
+  "sections": [
+    {
+      "id": "spiritual_prep",
+      "title": "استعداد روحي",
+      "order": 1
+    },
+    {
+      "id": "practical_tips",
+      "title": "نصائح عملية",
+      "order": 2
+    }
+  ],
+  "videos": [
+    {
+      "id": "prep_placeholder_1",
+      "title": "[TODO] عنوان المحاضرة الأولى",
+      "speaker": "[TODO] اسم الشيخ",
+      "durationSec": 600,
+      "youtubeId": null,
+      "url": "https://example.com/TODO-ramadan-prep-video-1",
+      "thumbnailUrl": null,
+      "sectionId": "spiritual_prep",
+      "order": 1
+    },
+    {
+      "id": "prep_placeholder_2",
+      "title": "[TODO] عنوان المحاضرة الثانية",
+      "speaker": "[TODO] اسم الشيخ",
+      "durationSec": 900,
+      "youtubeId": null,
+      "url": "https://example.com/TODO-ramadan-prep-video-2",
+      "thumbnailUrl": null,
+      "sectionId": "spiritual_prep",
+      "order": 2
+    },
+    {
+      "id": "prep_placeholder_3",
+      "title": "[TODO] عنوان المحاضرة الثالثة",
+      "speaker": "[TODO] اسم الشيخ",
+      "durationSec": 480,
+      "youtubeId": null,
+      "url": "https://example.com/TODO-ramadan-prep-video-3",
+      "thumbnailUrl": null,
+      "sectionId": "practical_tips",
+      "order": 1
+    }
+  ]
+}

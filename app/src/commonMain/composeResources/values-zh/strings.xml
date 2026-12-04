@@ -81,6 +81,17 @@
     <string name="challenge_sheet_lifetime">累计</string>
     <string name="challenge_sheet_unit">次</string>
     <string name="challenges_subtitle">为自己选择一项善功并在其中竞争，以便在真主那里成为其中之人。</string>
+    <string name="ramadan_prep_title">迎接斋月</string>
+    <string name="ramadan_prep_subtitle">讲座与建议，为尊贵的斋月做好准备</string>
+    <string name="ramadan_prep_entry_chip">斋月准备</string>
+    <string name="ramadan_prep_done">已完成</string>
+    <string name="ramadan_prep_offline_notice">显示本地保存的版本，联网后将更新。</string>
+    <string name="ramadan_prep_empty_title">暂无内容</string>
+    <string name="ramadan_prep_empty_body">视频将尽快添加，愿主赐福。</string>
+    <string name="ramadan_prep_error_title">无法加载列表</string>
+    <string name="ramadan_prep_error_body">请检查网络连接后重试。</string>
+    <string name="ramadan_prep_error_retry">重试</string>
+
     <string name="challenges_cairo_time_note">所有时间均以开罗时间为准</string>
     <string name="challenges_day_countdown_label">今日结束还剩</string>
     <string name="weekly_goal_title">本周目标</string>

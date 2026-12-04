@@ -116,6 +116,9 @@ import tools.mo3ta.salo.generated.resources.weekly_goal_week_chip
 import tools.mo3ta.salo.generated.resources.weekly_goal_week_chip_today
 import tools.mo3ta.salo.ui.components.HeroesSheet
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
+import tools.mo3ta.salo.ui.ramadanprep.RamadanPrepEntryChip
+import tools.mo3ta.salo.ramadanprep.RamadanPrepStore
+import tools.mo3ta.salo.ramadanprep.isRamadanPrepEntryVisible
 
 private fun formatNumber(value: Int): String {
     val negative = value < 0
@@ -158,8 +161,10 @@ fun ChallengesScreen(
     onOpenHawqalaChallenge: () -> Unit,
     onOpenAhlAdhikr: () -> Unit,
     onOpenAhlAlfadl: () -> Unit,
+    onOpenRamadanPrep: () -> Unit,
 ) {
     val analyticsManager: AnalyticsManager = koinInject()
+    val ramadanPrepStore: RamadanPrepStore = koinInject()
     val viewModel: ChallengesViewModel = koinViewModel()
     val totals by viewModel.totals.collectAsState()
     val overallTotals by viewModel.overallTotals.collectAsState()
@@ -424,6 +429,17 @@ fun ChallengesScreen(
                     }
                     AhlAdhikrChip(onClick = onOpenAhlAdhikr)
                     AhlAlfadlChip(onClick = onOpenAhlAlfadl)
+                    if (isRamadanPrepEntryVisible(ramadanPrepStore.isForceVisible())) {
+                        RamadanPrepEntryChip(
+                            onClick = {
+                                analyticsManager.logAction(
+                                    AppAnalytics.OPEN_RAMADAN_PREP,
+                                    mapOf(AppAnalytics.PARAM_SOURCE to "challenges"),
+                                )
+                                onOpenRamadanPrep()
+                            },
+                        )
+                    }
                 }
                 Spacer(Modifier.height(8.dp))
             }

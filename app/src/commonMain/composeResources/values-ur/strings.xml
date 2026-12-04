@@ -81,6 +81,17 @@
     <string name="challenge_sheet_lifetime">آپ کا کل</string>
     <string name="challenge_sheet_unit">بار</string>
     <string name="challenges_subtitle">اپنے لیے کوئی عمل چنیں اور اس میں مقابلہ کریں تاکہ اللہ کے ہاں اس کے اہل میں سے ہو جائیں۔</string>
+    <string name="ramadan_prep_title">رمضان کی تیاری</string>
+    <string name="ramadan_prep_subtitle">مبارک ماہ کی تیاری کے لیے محاضرات اور نصائح</string>
+    <string name="ramadan_prep_entry_chip">رمضان کی تیاری</string>
+    <string name="ramadan_prep_done">ہو گیا</string>
+    <string name="ramadan_prep_offline_notice">محفوظ کاپی دکھائی جا رہی ہے۔ آن لائن ہونے پر اپ ڈیٹ ہو گی۔</string>
+    <string name="ramadan_prep_empty_title">ابھی کوئی مواد نہیں</string>
+    <string name="ramadan_prep_empty_body">ان شاء اللہ جلد ویڈیوز شامل کی جائیں گی۔</string>
+    <string name="ramadan_prep_error_title">فہرست لوڈ نہیں ہو سکی</string>
+    <string name="ramadan_prep_error_body">کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="ramadan_prep_error_retry">دوبارہ کوشش</string>
+
     <string name="challenges_cairo_time_note">تمام اوقات قاہرہ ٹائم کے مطابق ہیں</string>
     <string name="challenges_day_countdown_label">آج ختم ہونے میں</string>
     <string name="weekly_goal_title">ہفتہ وار ہدف</string>
