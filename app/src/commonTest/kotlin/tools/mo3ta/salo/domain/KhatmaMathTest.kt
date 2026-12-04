@@ -3,7 +3,9 @@ package tools.mo3ta.salo.domain
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class KhatmaMathTest {
 
@@ -112,6 +114,24 @@ class KhatmaMathTest {
         assertEquals(1, firstUnreadPage(emptySet()))
         assertEquals(3, firstUnreadPage(setOf(1, 2, 4)))
         assertNull(firstUnreadPage((1..KHATMA_PAGE_COUNT).toSet()))
+    }
+
+    @Test
+    fun mushafPageValidationCoversTheFullMushaf() {
+        assertFalse(isValidMushafPage(0))
+        assertTrue(isValidMushafPage(1))
+        assertTrue(isValidMushafPage(604))
+        assertFalse(isValidMushafPage(605))
+    }
+
+    @Test
+    fun surahStartPagesMatchTheMushafIndex() {
+        assertNull(startPageForSurah(0))
+        assertEquals(1, startPageForSurah(1))
+        assertEquals(2, startPageForSurah(2))
+        assertEquals(50, startPageForSurah(3))
+        assertEquals(604, startPageForSurah(114))
+        assertNull(startPageForSurah(115))
     }
 
     @Test
