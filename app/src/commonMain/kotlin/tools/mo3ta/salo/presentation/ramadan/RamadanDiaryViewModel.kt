@@ -1,0 +1,287 @@
+package tools.mo3ta.salo.presentation.ramadan
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.todayIn
+import tools.mo3ta.salo.data.quran.KhatmaStore
+import tools.mo3ta.salo.data.ramadan.RamadanDiaryStore
+import tools.mo3ta.salo.data.ramadan.RamadanReminderType
+import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
+import tools.mo3ta.salo.domain.dailyWirdTarget
+import tools.mo3ta.salo.domain.isWirdDone
+import tools.mo3ta.salo.domain.ramadan.RamadanCoreDeed
+import tools.mo3ta.salo.domain.ramadan.RamadanDebugOverride
+import tools.mo3ta.salo.domain.ramadan.RamadanExtraDeed
+import tools.mo3ta.salo.domain.ramadan.RamadanSectionPhase
+import tools.mo3ta.salo.domain.ramadan.ramadanDayIndex
+import tools.mo3ta.salo.domain.ramadan.ramadanScoreFromMask
+import tools.mo3ta.salo.domain.ramadan.ramadanScorePercent
+import tools.mo3ta.salo.domain.ramadan.ramadanSectionPhase
+import tools.mo3ta.salo.domain.ramadan.resolveRamadanWindow
+import tools.mo3ta.salo.notification.RamadanReminderScheduler
+
+class RamadanDiaryViewModel(
+    private val store: RamadanDiaryStore,
+    private val khatmaStore: KhatmaStore,
+) : ViewModel() {
+
+    private val cairoTz = TimeZone.of("Africa/Cairo")
+
+    private val _today = MutableStateFlow(buildTodayUi())
+    val today: StateFlow<RamadanTodayUi> = _today.asStateFlow()
+
+    private val _calendar = MutableStateFlow(buildCalendarUi())
+    val calendar: StateFlow<RamadanCalendarUi?> = _calendar.asStateFlow()
+
+    private val _reminders = MutableStateFlow(buildRemindersUi())
+    val reminders: StateFlow<RamadanRemindersUi> = _reminders.asStateFlow()
+
+    private val _eid = MutableStateFlow(buildEidUi())
+    val eid: StateFlow<RamadanEidUi?> = _eid.asStateFlow()
+
+    private val _settings = MutableStateFlow(buildSettingsUi())
+    val settings: StateFlow<RamadanSettingsUi> = _settings.asStateFlow()
+
+    fun refresh() {
+        _today.value = buildTodayUi()
+        _calendar.value = buildCalendarUi()
+        _reminders.value = buildRemindersUi()
+        _eid.value = buildEidUi()
+        _settings.value = buildSettingsUi()
+    }
+
+    fun toggleCore(deed: RamadanCoreDeed) {
+        val ui = _today.value
+        val mask = store.toggleCore(ui.dayKey, deed)
+        if (deed == RamadanCoreDeed.Charity) {
+            if (mask and deed.bit != 0) store.bumpCharityDay(ui.dayKey) else store.clearCharityDay(ui.dayKey)
+        }
+        finalizeDay(mask)
+    }
+
+    fun toggleExtra(deed: RamadanExtraDeed) {
+        store.toggleExtra(_today.value.dayKey, deed)
+        _today.update { it.copy(extraMask = store.extraMask(it.dayKey)) }
+    }
+
+    fun setStartOffset(days: Int) {
+        store.setStartOffsetDays(days)
+        store.setExplicitStart(null)
+        refresh()
+        RamadanReminderScheduler.reapplyAll()
+    }
+
+    fun setExplicitStart(date: LocalDate?) {
+        store.setExplicitStart(date)
+        refresh()
+        RamadanReminderScheduler.reapplyAll()
+    }
+
+    fun setDebugOverride(ordinal: Int) {
+        val entry = RamadanDebugOverride.entries.getOrElse(ordinal) { RamadanDebugOverride.None }
+        store.setDebugOverride(entry)
+        refresh()
+    }
+
+    fun dismissStartDayPrompt() {
+        store.markStartDayPromptShown()
+        _today.update { it.copy(showStartDayPrompt = false) }
+    }
+
+    fun applyRamadanKhatmaPreset() {
+        val today = cairoToday()
+        val phase = _today.value.sectionPhase
+        val end = if (phase is RamadanSectionPhase.Ramadan) {
+            val w = _today.value.window ?: return
+            w.adjustedEnd
+        } else {
+            today.plus(kotlinx.datetime.DatePeriod(days = 29))
+        }
+        val khatma = khatmaStore.current(today)
+        khatmaStore.setGoal(khatma.number, end)
+        refresh()
+    }
+
+    fun setReminder(type: RamadanReminderType, enabled: Boolean, hour: Int, minute: Int) {
+        store.setReminder(type, enabled, hour, minute)
+        _reminders.value = buildRemindersUi()
+        RamadanReminderScheduler.reapplyAll()
+    }
+
+    fun setRemindersMaster(enabled: Boolean) {
+        store.setRemindersEnabled(enabled)
+        _reminders.value = buildRemindersUi()
+        RamadanReminderScheduler.reapplyAll()
+    }
+
+    private fun finalizeDay(mask: Int) {
+        val ui = _today.value
+        val score = ramadanScoreFromMask(mask)
+        val yesterday = ui.today.minus(kotlinx.datetime.DatePeriod(days = 1))
+        store.recordDayCompletion(ui.dayKey, yesterday.toString(), score)
+        _today.value = ui.copy(coreMask = mask, score = score, streak = store.streakState().current)
+        _calendar.value = buildCalendarUi()
+        viewModelScope.launch { syncKhatmaCompletion() }
+    }
+
+    private fun syncQuranFromKhatma(dayKey: String, today: LocalDate, window: tools.mo3ta.salo.domain.ramadan.RamadanWindow?) {
+        val snap = khatmaSnapshot(today, window)
+        if (snap.wirdDone) {
+            store.setCore(dayKey, RamadanCoreDeed.QuranWird, true)
+        }
+    }
+
+    private fun syncKhatmaCompletion() {
+        val today = cairoToday()
+        val khatma = khatmaStore.current(today)
+        if (khatma.pages.size >= KHATMA_PAGE_COUNT) {
+            store.setKhatmaCompletedRamadan(true)
+        }
+    }
+
+    private fun cairoToday(): LocalDate = Clock.System.todayIn(cairoTz)
+
+    private fun buildTodayUi(): RamadanTodayUi {
+        val today = cairoToday()
+        val window = resolveRamadanWindow(today, store.startOffsetDays(), store.explicitStart())
+        val phase = ramadanSectionPhase(today, window, store.debugOverride())
+        val dayKey = today.toString()
+        syncQuranFromKhatma(dayKey, today, window)
+        val mask = store.dayMask(dayKey)
+        val score = ramadanScoreFromMask(mask)
+        val showPrompt = phase is RamadanSectionPhase.Ramadan &&
+            (phase as RamadanSectionPhase.Ramadan).dayOfMonth == 1 &&
+            !store.startDayPromptShown()
+        return RamadanTodayUi(
+            sectionPhase = phase,
+            window = window,
+            today = today,
+            dayKey = dayKey,
+            coreMask = mask,
+            extraMask = store.extraMask(dayKey),
+            score = score,
+            streak = store.streakState().current,
+            showStartDayPrompt = showPrompt,
+            khatma = khatmaSnapshot(today, window),
+        )
+    }
+
+    private fun khatmaSnapshot(
+        today: LocalDate,
+        window: tools.mo3ta.salo.domain.ramadan.RamadanWindow?,
+    ): RamadanKhatmaSnapshot {
+        val khatma = khatmaStore.current(today)
+        val goal = khatmaStore.goalDate(khatma.number)
+        val newToday = khatmaStore.todayNewCount(today)
+        val target = if (goal != null) {
+            dailyWirdTarget(
+                uniquePagesRead = khatma.pages.size,
+                newUniquePagesToday = newToday,
+                today = today,
+                goalDate = goal,
+            )
+        } else {
+            val ramadanLen = window?.length ?: 30
+            kotlin.math.ceil(KHATMA_PAGE_COUNT.toDouble() / ramadanLen).toInt()
+        }
+        val ramadanLen = window?.length ?: 30
+        val ramadanTarget = kotlin.math.ceil(KHATMA_PAGE_COUNT.toDouble() / ramadanLen).toInt()
+        val dayOfRamadan = window?.let { ramadanDayIndex(it, today) } ?: 1
+        val juz = ((dayOfRamadan - 1) * 30 / ramadanLen).coerceIn(0, 29) + 1
+        val pageHint = khatma.lastPage?.toString().orEmpty()
+        return RamadanKhatmaSnapshot(
+            hasGoal = goal != null,
+            dailyTarget = target.coerceAtLeast(1),
+            todayProgress = newToday,
+            wirdDone = isWirdDone(newToday, target.coerceAtLeast(1)),
+            percentOfRamadan = khatma.pages.size * 100 / KHATMA_PAGE_COUNT,
+            pagesReadTotal = khatma.pages.size,
+            ramadanPagesTarget = ramadanTarget,
+            juzLabel = "$juz",
+            surahLabel = pageHint,
+        )
+    }
+
+    private fun buildCalendarUi(): RamadanCalendarUi? {
+        val today = cairoToday()
+        val window = resolveRamadanWindow(today, store.startOffsetDays(), store.explicitStart()) ?: return null
+        val scores = (1..window.length).map { index ->
+            val date = window.adjustedStart.plus(kotlinx.datetime.DatePeriod(days = index - 1))
+            val key = date.toString()
+            RamadanDayScores(index, store.historyScore(key))
+        }
+        val known = scores.mapNotNull { it.score }
+        val avg = if (known.isEmpty()) 0.0 else known.average()
+        val khatma = khatmaStore.current(today)
+        val pages = khatma.pages.size
+        return RamadanCalendarUi(
+            window = window,
+            todayIndex = ramadanDayIndex(window, today),
+            scores = scores,
+            streak = store.streakState().current,
+            longestStreak = store.streakState().longest,
+            averageScore = avg,
+            khatmaPercent = pages * 100 / KHATMA_PAGE_COUNT,
+            khatmaPages = pages,
+            khatmaTargetPages = KHATMA_PAGE_COUNT,
+        )
+    }
+
+    private fun buildRemindersUi(): RamadanRemindersUi {
+        val rows = RamadanReminderType.entries.map { type ->
+            RamadanReminderRowUi(
+                id = type.id,
+                titleKey = "ramadan_rem_${type.id}_title",
+                subtitleKey = "ramadan_rem_${type.id}_subtitle",
+                enabled = store.reminderEnabled(type),
+                hour = store.reminderHour(type),
+                minute = store.reminderMinute(type),
+            )
+        }
+        return RamadanRemindersUi(store.remindersEnabled(), rows)
+    }
+
+    private fun buildEidUi(): RamadanEidUi? {
+        val today = cairoToday()
+        val window = resolveRamadanWindow(today, store.startOffsetDays(), store.explicitStart()) ?: return null
+        val phase = ramadanSectionPhase(today, window, store.debugOverride())
+        if (phase !is RamadanSectionPhase.Eid && store.debugOverride() != RamadanDebugOverride.ForceEid) {
+            return null
+        }
+        return RamadanEidUi(
+            hijriYear = window.hijriYear,
+            completedDays = store.completedProgramDays(),
+            khatmaDone = store.khatmaCompletedRamadan(),
+            pagesRead = store.aggregatePagesRead().coerceAtLeast(khatmaStore.current(today).pages.size),
+            longestStreak = store.streakState().longest,
+            charityDays = store.charityDays(),
+            salawatMonth = store.salawatMonthTotal(),
+        )
+    }
+
+    private fun buildSettingsUi(): RamadanSettingsUi {
+        val today = cairoToday()
+        val window = resolveRamadanWindow(today, store.startOffsetDays(), store.explicitStart())
+        return RamadanSettingsUi(
+            offsetDays = store.startOffsetDays(),
+            explicitStart = store.explicitStart(),
+            officialStart = window?.officialStart,
+            debugOverrideOrdinal = store.debugOverride().ordinal,
+        )
+    }
+
+    fun isSectionVisible(): Boolean {
+        val phase = _today.value.sectionPhase
+        return phase !is RamadanSectionPhase.Hidden
+    }
+}
