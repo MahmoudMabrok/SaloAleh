@@ -46,6 +46,7 @@
     <string name="mohamed_lovers_leaderboard_daily">Daily</string>
     <string name="mohamed_lovers_rank_pending_top">You are on your way to the top</string>
     <string name="mohamed_lovers_leaderboard_empty">No participants yet</string>
+    <string name="mohamed_lovers_new_round_leaderboard_empty">The new round has begun • be the first to join</string>
     <string name="mohamed_lovers_winner_title">You are the winner!</string>
     <string name="mohamed_lovers_winner_placeholder">To be announced soon</string>
     <string name="mohamed_lovers_banner">Every Friday prayers are doubled &#x2014; don\'t miss Friday!</string>

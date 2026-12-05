@@ -59,6 +59,9 @@ data class MohamedLoversUiState(
     val error: MohamedLoversError? = null,
     val roundTotal: Int = 0,
     val roundPlayerCount: Int = 0,
+    /** Weekly competition score shown locally (pending taps + synced remote) for the active round. */
+    val roundCompetitionScore: Int = 0,
+    val showNewRoundLeaderboardEmpty: Boolean = false,
     val allTimeTotal: Long = 0L,
     /** The player's own total over every *closed* round (`users/{uid}/allTimeTotal`); null until fetched. */
     val selfClosedRoundsTotal: Long? = null,

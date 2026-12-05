@@ -44,6 +44,7 @@ import tools.mo3ta.salo.domain.Achievement
 import tools.mo3ta.salo.domain.RoundResultsOverlayLogic
 import tools.mo3ta.salo.domain.RoundResultsSnapshot
 import tools.mo3ta.salo.domain.MohamedLoversRepository
+import tools.mo3ta.salo.domain.NewRoundLeaderboardLogic
 import tools.mo3ta.salo.domain.MOHAMED_LOVERS_DAILY_PUSH_CAP
 import tools.mo3ta.salo.domain.SalawatDailyCap
 import tools.mo3ta.salo.domain.SalawatManualCap
@@ -90,6 +91,7 @@ class MohamedLoversViewModel(
     private var overtakeCooldownUntil: Long = 0L
     private var rankMovementShown: Boolean = false
     private var roundResultsJob: Job? = null
+    private var hasBootstrappedOnce: Boolean = false
 
     init {
         _state.update {
@@ -145,18 +147,27 @@ class MohamedLoversViewModel(
 
     fun refresh() {
         repository.refreshNetworkTime()
+        val previousRoundKey = state.value.roundKey
+        val blockUi = !hasBootstrappedOnce
         selfJob?.cancel()
         leaderboardJob?.cancel()
-        remoteLeaderboard = FirebaseLeaderboard(emptyList(), false)
-        remoteSelfPlayer = null
-        authUid = null
+        if (blockUi) {
+            remoteLeaderboard = FirebaseLeaderboard(emptyList(), false)
+            remoteSelfPlayer = null
+            authUid = null
+        }
 
         viewModelScope.launch {
             _state.update {
                 it.copy(
-                    isLoading = true, isRefreshing = true, error = null,
-                    topPlayers = emptyList(), selfEntry = null, selfInTop = false,
-                    winnerCode = "", syncedTotal = 0,
+                    isLoading = blockUi,
+                    isRefreshing = !blockUi,
+                    error = null,
+                    topPlayers = if (blockUi) emptyList() else it.topPlayers,
+                    selfEntry = if (blockUi) null else it.selfEntry,
+                    selfInTop = if (blockUi) false else it.selfInTop,
+                    winnerCode = if (blockUi) "" else it.winnerCode,
+                    syncedTotal = if (blockUi) 0 else it.syncedTotal,
                 )
             }
 
@@ -168,13 +179,20 @@ class MohamedLoversViewModel(
 
             val cairoToday = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
             val streakSnap = roundStreakStore.reconcile(cairoToday)
+            val newRoundKey = bootstrap.competitionWindow.roundKey
+            val roundChanged = previousRoundKey != null && newRoundKey != null && previousRoundKey != newRoundKey
+            if (roundChanged) {
+                remoteLeaderboard = FirebaseLeaderboard(emptyList(), false)
+                remoteSelfPlayer = null
+                lastProjectedRank = 0
+            }
             _state.update {
                 it.copy(
                     isLoading = false,
                     isRefreshing = false,
                     countryCode = bootstrap.countryCode,
                     firebaseConfigured = bootstrap.firebaseConfigured,
-                    roundKey = bootstrap.competitionWindow.roundKey,
+                    roundKey = newRoundKey,
                     roundEndLabel = bootstrap.competitionWindow.roundEnd?.formatDisplay().orEmpty(),
                     roundEndInstant = bootstrap.competitionWindow.roundEnd,
                     networkTimeLabel = bootstrap.competitionWindow.networkNow?.formatDisplay().orEmpty(),
@@ -188,18 +206,27 @@ class MohamedLoversViewModel(
                     streakFreezeUntil = streakSnap.freezeUntil?.toString(),
                     showStreakResetWarning = streakSnap.justReset || it.showStreakResetWarning,
                     error = null,
+                    topPlayers = if (roundChanged) emptyList() else it.topPlayers,
+                    selfEntry = if (roundChanged) null else it.selfEntry,
+                    selfInTop = if (roundChanged) false else it.selfInTop,
+                    syncedTotal = if (roundChanged) 0 else it.syncedTotal,
+                    winnerCode = if (roundChanged) "" else it.winnerCode,
+                    roundPlayerCount = if (roundChanged) 0 else it.roundPlayerCount,
+                    roundTotal = if (roundChanged) 0 else it.roundTotal,
                 )
             }
             if (streakSnap.justReset) {
-                bootstrap.competitionWindow.roundKey?.let { rk ->
+                newRoundKey?.let { rk ->
                     publishRoundStreak(rk, 0, 1)
                 }
             }
 
+            hasBootstrappedOnce = true
             flushPendingSession()
             connectToLeaderboardIfPossible()
             startFinalMinutesTimer()
             scheduleRoundResultsCheck(immediate = true)
+            applyLeaderboard()
         }
     }
 
@@ -1078,6 +1105,7 @@ class MohamedLoversViewModel(
             }
             repository.fetchRoundPlayerCount(roundKey).onSuccess { count ->
                 _state.update { it.copy(roundPlayerCount = count) }
+                applyLeaderboard()
             }
             repository.fetchAllTimeTotal().onSuccess { total ->
                 _state.update { it.copy(allTimeTotal = total) }
@@ -1352,6 +1380,14 @@ class MohamedLoversViewModel(
         // self medals have been fetched (non-null), trust them; before that, fall back to the
         // entry's values so a top-ranked current user still shows medals during the fetch.
         val fetchedMedals = selfMedals
+        val showNewRoundEmpty = NewRoundLeaderboardLogic.showNewRoundEmpty(
+            isDailyLeaderboard = isDaily,
+            roundPlayerCount = state.value.roundPlayerCount,
+            topPlayerCount = remoteLeaderboard.entries.size,
+            isLoading = state.value.isLoading,
+            firebaseConfigured = state.value.firebaseConfigured,
+        )
+
         val topEntries = remoteLeaderboard.entries.map { entry ->
             val isCurrentUser = entry.uid == uid
             val score = if (isCurrentUser) selfDisplayScore else entry.score
@@ -1377,8 +1413,8 @@ class MohamedLoversViewModel(
         val selfInTop = uid != null && topEntries.any { it.isCurrentUser }
 
         val selfEntry = when {
-            uid == null || selfDisplayScore <= 0 -> null
-            selfInTop -> null
+            uid == null || selfInTop -> null
+            selfDisplayScore <= 0 && (!showNewRoundEmpty || isDaily) -> null
             else -> MohamedLoversLeaderboardEntry(
                 rank = remoteSelfPlayer?.rank ?: 0,
                 displayTag = buildMohamedLoversDisplayTag(
@@ -1437,6 +1473,8 @@ class MohamedLoversViewModel(
                 topPlayers = topEntries,
                 selfEntry = selfEntry,
                 selfInTop = selfInTop,
+                roundCompetitionScore = if (isDaily) it.roundCompetitionScore else selfProjectedTotal,
+                showNewRoundLeaderboardEmpty = showNewRoundEmpty,
                 overtakeRank = overtakeRank ?: it.overtakeRank,
                 rankMovementDelta = rankDelta ?: it.rankMovementDelta,
                 rankMovementOldRank = if (rankDelta != null) oldRank else it.rankMovementOldRank,
