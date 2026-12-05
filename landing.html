@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>صلوا عليه — منافسة أسبوعية للصلاة على النبي ﷺ</title>
+  <meta name="description" content="منافسة أسبوعية للصلاة على النبي ﷺ. نافس العالم، اكسب الإنجازات، وأرسل الصلاة كل يوم.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Cairo:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:   #080910;
+      --deep:  #0c0f1c;
+      --card:  #111526;
+      --rim:   #191f35;
+      --gold:  #c8953c;
+      --shine: #e5b65a;
+      --glow:  rgba(200,149,60,.13);
+      --cream: #eedec4;
+      --dim:   rgba(238,222,196,.48);
+      --green: #1d5c3e;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--ink);
+      color: var(--cream);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 400;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[lang="en"] body { font-family: 'DM Sans', sans-serif; font-weight: 300; }
+
+    /* ─── RTL / LTR shared fixes ──────────────────────────────── */
+    [dir="rtl"] .eyebrow,
+    [dir="rtl"] .stat-lbl,
+    [dir="rtl"] .hero-label,
+    [dir="rtl"] .ps-round-badge,
+    [dir="rtl"] .ps-count-lbl,
+    [dir="rtl"] .ps-friday-badge,
+    [dir="rtl"] .live-pill { letter-spacing: 0; }
+
+    [dir="rtl"] .store-btn-text { text-align: right; }
+
+    [dir="rtl"] .feat-card::after {
+      background: radial-gradient(circle at 100% 100%, rgba(200,149,60,.06), transparent 65%);
+    }
+
+    html[lang="ar"] .feat-desc,
+    html[lang="ar"] .sec-body,
+    html[lang="ar"] .step-desc { line-height: 2; }
+
+    /* ─── NAV ─────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.25rem clamp(1.5rem, 6vw, 6rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(8,9,16,.7);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(200,149,60,.06);
+    }
+
+    .nav-brand {
+      font-family: 'Amiri', serif;
+      font-size: 1.6rem;
+      color: var(--gold);
+      text-decoration: none;
+      letter-spacing: .02em;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--dim);
+      text-decoration: none;
+      font-size: .85rem;
+      letter-spacing: .04em;
+      transition: color .2s;
+    }
+
+    .nav-links a:hover { color: var(--cream); }
+
+    .nav-cta {
+      padding: .55rem 1.4rem;
+      background: var(--gold);
+      color: var(--ink) !important;
+      border-radius: 2px;
+      font-weight: 600 !important;
+      letter-spacing: .02em !important;
+    }
+
+    .lang-toggle {
+      background: none;
+      border: 1px solid rgba(200,149,60,.35);
+      color: var(--gold);
+      padding: .35rem .8rem;
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: .8rem;
+      font-family: 'Cairo', 'DM Sans', sans-serif;
+      font-weight: 500;
+      letter-spacing: .04em;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+
+    .lang-toggle:hover {
+      background: var(--glow);
+      border-color: var(--gold);
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+    }
+
+    /* ─── HERO ────────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      padding: 8rem 1.5rem 5rem;
+    }
+
+    #starfield {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .hero-radial {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 35%, rgba(200,149,60,.09) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 35% at 15% 85%, rgba(29,92,62,.14) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 85% 75%, rgba(200,149,60,.04) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .pattern-bg {
+      position: absolute;
+      inset: 0;
+      opacity: .025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%23c8953c'%3E%3Cpolygon points='80,10 91,55 137,55 100,82 114,127 80,101 46,127 60,82 23,55 69,55'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 160px;
+    }
+
+    .hero-content { position: relative; z-index: 2; }
+
+    .arabic-blessings {
+      font-family: 'Amiri', serif;
+      font-size: clamp(2.6rem, 7vw, 5.5rem);
+      color: var(--shine);
+      line-height: 1.25;
+      text-shadow: 0 0 80px rgba(200,149,60,.5);
+      animation: riseUp 1.1s cubic-bezier(.22,.68,0,1.1) both;
+    }
+
+    .hero-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(.8rem, 1.5vw, 1rem);
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: .75;
+      margin: 1.25rem 0 1.75rem;
+      animation: riseUp 1.1s .15s cubic-bezier(.22,.68,0,1.1) both;
+    }
+
+    .hero-headline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.6rem, 4.5vw, 3rem);
+      font-weight: 300;
+      line-height: 1.4;
+      color: var(--cream);
+      max-width: 640px;
+      margin: 0 auto 1.25rem;
+      animation: riseUp 1.1s .28s cubic-bezier(.22,.68,0,1.1) both;
+    }
+
+    html[lang="ar"] .hero-headline {
+      font-family: 'Cairo', serif;
+      font-weight: 300;
+    }
+
+    .hero-headline em { font-style: italic; color: var(--shine); }
+
+    .hero-sub {
+      font-size: clamp(.95rem, 2vw, 1.1rem);
+      color: var(--dim);
+      max-width: 500px;
+      margin: 0 auto 2.75rem;
+      line-height: 1.85;
+      animation: riseUp 1.1s .4s cubic-bezier(.22,.68,0,1.1) both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: riseUp 1.1s .52s cubic-bezier(.22,.68,0,1.1) both;
+    }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .9rem 2.1rem;
+      background: var(--gold);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: .92rem;
+      font-weight: 600;
+      border-radius: 2px;
+      transition: all .22s;
+    }
+
+    .btn-gold:hover {
+      background: var(--shine);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 36px rgba(200,149,60,.35);
+    }
+
+    .scroll-prompt {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .45rem;
+      animation: fadeIn 2s 1.2s ease both;
+    }
+
+    .scroll-prompt span {
+      font-size: .65rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 42px;
+      background: linear-gradient(to bottom, transparent, var(--gold));
+      animation: scrollBob 2.2s ease-in-out infinite;
+    }
+
+    /* ─── SECTION SHARED ──────────────────────────────────────── */
+    section { padding: clamp(4rem, 9vw, 8rem) clamp(1.5rem, 7vw, 7rem); }
+
+    .sep {
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(200,149,60,.15), transparent);
+      margin: 0 clamp(1.5rem, 7vw, 7rem);
+    }
+
+    .eyebrow {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: .78rem;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: .72;
+      margin-bottom: .9rem;
+    }
+
+    .sec-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.9rem, 4.5vw, 3rem);
+      font-weight: 300;
+      line-height: 1.3;
+      color: var(--cream);
+    }
+
+    html[lang="ar"] .sec-title { font-family: 'Cairo', sans-serif; font-weight: 300; line-height: 1.5; }
+
+    .sec-title em { font-style: italic; color: var(--shine); }
+
+    .sec-body {
+      color: var(--dim);
+      font-size: .95rem;
+      line-height: 1.8;
+      margin-top: 1rem;
+      max-width: 540px;
+    }
+
+    /* ─── FEATURES ────────────────────────────────────────────── */
+    .features { background: var(--deep); }
+    .features-intro { margin-bottom: clamp(2.5rem, 6vw, 5rem); }
+
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      border: 1px solid rgba(200,149,60,.07);
+      gap: 1px;
+      background: rgba(200,149,60,.07);
+    }
+
+    .feat-card {
+      background: var(--deep);
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: background .3s;
+    }
+
+    .feat-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 0% 100%, rgba(200,149,60,.06), transparent 65%);
+      opacity: 0;
+      transition: opacity .35s;
+    }
+
+    .feat-card:hover { background: var(--card); }
+    .feat-card:hover::after { opacity: 1; }
+
+    .feat-icon {
+      width: 44px;
+      height: 44px;
+      margin-bottom: 1.5rem;
+      color: var(--gold);
+      position: relative;
+      z-index: 1;
+    }
+
+    .feat-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      font-weight: 400;
+      color: var(--cream);
+      margin-bottom: .6rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    html[lang="ar"] .feat-name { font-family: 'Cairo', sans-serif; font-weight: 500; font-size: 1.15rem; }
+
+    .feat-desc {
+      color: var(--dim);
+      font-size: .88rem;
+      line-height: 1.8;
+      position: relative;
+      z-index: 1;
+    }
+
+    .feat-pill {
+      display: inline-block;
+      margin-top: 1.1rem;
+      padding: .22rem .75rem;
+      background: rgba(200,149,60,.1);
+      border: 1px solid rgba(200,149,60,.2);
+      color: var(--gold);
+      font-size: .72rem;
+      letter-spacing: .04em;
+      border-radius: 2px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── STATS ───────────────────────────────────────────────── */
+    .stats { text-align: center; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 3.5rem 2rem;
+      max-width: 860px;
+      margin: 4rem auto 0;
+    }
+
+    .stat-item { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 7vw, 4.5rem);
+      font-weight: 300;
+      color: var(--shine);
+      line-height: 1;
+    }
+
+    .stat-lbl {
+      font-size: .8rem;
+      color: var(--dim);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    /* ─── HOW IT WORKS ────────────────────────────────────────── */
+    .how { background: var(--deep); }
+
+    .how-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: start;
+      margin-top: 3rem;
+    }
+
+    @media (max-width: 760px) {
+      .how-layout { grid-template-columns: 1fr; gap: 3rem; }
+    }
+
+    .steps { display: flex; flex-direction: column; gap: 2.5rem; }
+
+    .step {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .step-num-wrap {
+      width: 48px;
+      height: 48px;
+      border: 1px solid rgba(200,149,60,.28);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-num {
+      font-family: 'Amiri', serif;
+      font-size: 1.3rem;
+      color: var(--gold);
+    }
+
+    .step-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      color: var(--cream);
+      margin-bottom: .4rem;
+    }
+
+    html[lang="ar"] .step-title { font-family: 'Cairo', sans-serif; font-weight: 500; font-size: 1.05rem; }
+
+    .step-desc {
+      color: var(--dim);
+      font-size: .88rem;
+      line-height: 1.75;
+    }
+
+    /* phone mockup */
+    .phone-wrap { display: flex; justify-content: center; align-items: center; }
+
+    .phone-frame {
+      width: 260px;
+      background: var(--card);
+      border: 1px solid rgba(200,149,60,.18);
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px var(--rim),
+        0 40px 80px rgba(0,0,0,.6),
+        0 0 60px rgba(200,149,60,.07);
+    }
+
+    .phone-notch {
+      height: 28px;
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phone-notch-pill {
+      width: 80px;
+      height: 10px;
+      background: var(--rim);
+      border-radius: 5px;
+    }
+
+    .phone-screen {
+      background: linear-gradient(160deg, #0a1120 0%, #080b18 100%);
+      padding: 1.5rem 1.25rem;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ps-round-badge {
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 1.2rem;
+    }
+
+    .ps-tap-ring {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 2px solid rgba(200,149,60,.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+
+    .ps-tap-ring::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(200,149,60,.2) 0%, transparent 70%);
+      animation: tapGlow 2.5s ease-in-out infinite;
+    }
+
+    .ps-tap-ring:active { transform: scale(.94); }
+
+    .ps-tap-arabic {
+      font-family: 'Amiri', serif;
+      font-size: 1.7rem;
+      color: var(--shine);
+      text-align: center;
+      line-height: 1.3;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ps-count {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.5rem;
+      color: var(--cream);
+      margin: 1.5rem 0 .25rem;
+      transition: all .15s;
+    }
+
+    .ps-count-lbl {
+      font-size: .72rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 2rem;
+    }
+
+    .ps-friday-badge {
+      background: rgba(200,149,60,.12);
+      border: 1px solid rgba(200,149,60,.25);
+      padding: .35rem .9rem;
+      border-radius: 20px;
+      font-size: .72rem;
+      color: var(--gold);
+      letter-spacing: .04em;
+      text-align: center;
+    }
+
+    /* ─── LEADERBOARD ─────────────────────────────────────────── */
+    .lb-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .lb-section { grid-template-columns: 1fr; gap: 3rem; }
+      .lb-section .lb-text { order: 1; }
+      .lb-section .lb-card-wrap { order: 0; }
+    }
+
+    .lb-card {
+      background: var(--card);
+      border: 1px solid rgba(200,149,60,.1);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    }
+
+    .lb-head {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid rgba(200,149,60,.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lb-head-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      color: var(--cream);
+    }
+
+    html[lang="ar"] .lb-head-title { font-family: 'Cairo', sans-serif; font-size: .9rem; }
+
+    .live-pill {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #4ade80;
+    }
+
+    .live-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #4ade80;
+      animation: livePulse 2s infinite;
+    }
+
+    .lb-row {
+      padding: .85rem 1.25rem;
+      display: grid;
+      grid-template-columns: 26px 1fr auto;
+      gap: .9rem;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,.025);
+      transition: background .2s;
+    }
+
+    .lb-row:hover { background: rgba(200,149,60,.04); }
+    .lb-row:last-child { border-bottom: none; }
+
+    .lb-rank {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      color: var(--dim);
+      text-align: center;
+    }
+
+    .lb-rank.r1 { color: #fbbf24; }
+    .lb-rank.r2 { color: #94a3b8; }
+    .lb-rank.r3 { color: #b45309; }
+
+    .lb-name { font-size: .82rem; color: var(--cream); font-family: monospace; }
+    .lb-score { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--shine); }
+
+    /* ─── ACHIEVEMENTS ────────────────────────────────────────── */
+    .ach-section { background: var(--deep); }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+
+    .badge-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .5rem;
+      padding: 1.5rem 1.25rem;
+      background: var(--card);
+      border: 1px solid rgba(200,149,60,.08);
+      border-radius: 4px;
+      min-width: 120px;
+      transition: all .25s;
+    }
+
+    .badge-item:hover {
+      border-color: rgba(200,149,60,.28);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(200,149,60,.12);
+    }
+
+    .badge-icon { font-size: 2.2rem; line-height: 1; }
+
+    .badge-name { font-size: .75rem; color: var(--dim); text-align: center; line-height: 1.5; }
+
+    /* ─── DOWNLOAD ────────────────────────────────────────────── */
+    .download {
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .download::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 65% 55% at 50% 110%, rgba(200,149,60,.1) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 30% at 20% -10%, rgba(29,92,62,.1) 0%, transparent 55%);
+    }
+
+    .dl-content { position: relative; z-index: 1; }
+
+    .dl-arabic {
+      font-family: 'Amiri', serif;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      color: rgba(200,149,60,.6);
+      margin-bottom: .5rem;
+    }
+
+    .store-row {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 2.5rem;
+    }
+
+    .store-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .9rem;
+      padding: .9rem 1.75rem;
+      background: var(--card);
+      border: 1px solid rgba(200,149,60,.18);
+      border-radius: 4px;
+      color: var(--cream);
+      text-decoration: none;
+      min-width: 200px;
+      transition: all .25s;
+    }
+
+    .store-btn:hover {
+      border-color: var(--gold);
+      background: var(--rim);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 40px rgba(0,0,0,.35);
+    }
+
+    .store-btn-text { text-align: left; }
+    .store-btn-sub { display: block; font-size: .68rem; color: var(--dim); margin-bottom: .1rem; }
+    .store-btn-name { display: block; font-size: .95rem; font-weight: 500; }
+
+    /* ─── FOOTER ──────────────────────────────────────────────── */
+    footer {
+      padding: 2.25rem clamp(1.5rem, 7vw, 7rem);
+      border-top: 1px solid rgba(255,255,255,.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-brand { font-family: 'Amiri', serif; font-size: 1.4rem; color: var(--gold); }
+    .footer-note { font-size: .78rem; color: var(--dim); }
+
+    .footer-links { display: flex; gap: 1.5rem; list-style: none; }
+
+    .footer-links a {
+      font-size: .78rem;
+      color: var(--dim);
+      text-decoration: none;
+      transition: color .2s;
+    }
+
+    .footer-links a:hover { color: var(--cream); }
+
+    /* ─── ANIMATIONS ──────────────────────────────────────────── */
+    @keyframes riseUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes scrollBob {
+      0%, 100% { opacity: .35; transform: scaleY(.85) translateY(-4px); }
+      55%       { opacity: 1;   transform: scaleY(1)   translateY(0);    }
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .4; transform: scale(.75); }
+    }
+
+    @keyframes tapGlow {
+      0%, 100% { opacity: .5; transform: scale(.95); }
+      50%       { opacity: 1;  transform: scale(1.05); }
+    }
+
+    @keyframes floatBurst {
+      0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .75s ease, transform .75s ease;
+    }
+
+    .reveal.visible { opacity: 1; transform: none; }
+
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+    .reveal-delay-4 { transition-delay: .4s; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#">صلوا عليه</a>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="#features" data-i18n="navFeatures">المميزات</a></li>
+      <li><a href="#leaderboard" data-i18n="navLeaderboard">المتصدرون</a></li>
+      <li><a href="#extension" data-i18n="navExtension">إضافة المتصفح</a></li>
+      <li><a href="#download" class="nav-cta" data-i18n="navDownload">حمّل التطبيق</a></li>
+    </ul>
+    <button class="lang-toggle" id="langToggle">EN</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas id="starfield"></canvas>
+  <div class="hero-radial"></div>
+  <div class="pattern-bg"></div>
+
+  <div class="hero-content">
+    <div class="arabic-blessings">صلّ على النبي ﷺ</div>
+    <p class="hero-label" data-i18n="heroLabel">صلوا عليه — منافسة أسبوعية</p>
+    <h1 class="hero-headline" data-i18n-html="heroHeadline">أرسل الصلاة على النبي.<br><em>نافس العالم.</em></h1>
+    <p class="hero-sub" data-i18n="heroSub">منافسة أسبوعية للصلاة على النبي ﷺ. اكسب شارات الترتيب، وابنِ سلاسلك، وانضم لمؤمنين من ٣ دول — كل جمعة تبدأ جولة جديدة.</p>
+    <div class="hero-actions">
+      <a href="https://play.google.com/store/apps/details?id=tools.mo3ta.salo" class="btn-gold" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.3.17.64.24.99.19l12.24-7.07-2.76-2.76-10.47 9.64zM20.45 10.6L17.67 9l-3.16 3.16 3.16 3.16 2.81-1.62a1.74 1.74 0 000-3.1zM3 1.05a1.74 1.74 0 00-.82 1.5v18.9c0 .63.33 1.17.82 1.5l.1.06 10.58-10.58v-.25L3.1.99 3 1.05zm7.63 11.37L3 20.05V3.95l7.63 7.47z"/></svg>
+        <span data-i18n="heroCta">حمّل من Google Play</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="scroll-prompt">
+    <div class="scroll-line"></div>
+    <span data-i18n="heroScroll">مرر</span>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-intro reveal">
+    <p class="eyebrow" data-i18n="featEyebrow">داخل التطبيق</p>
+    <h2 class="sec-title" data-i18n-html="featTitle">كل ما تحتاجه <em>للعبادة بنية</em></h2>
+    <p class="sec-body" data-i18n="featBody">ست ميزات مبنية للمشاركة اليومية والمنافسة الأسبوعية — سهل البداية، ومجزٍ للاستمرار.</p>
+  </div>
+
+  <div class="feat-grid">
+    <div class="feat-card reveal">
+      <svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+        <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+      </svg>
+      <h3 class="feat-name" data-i18n="feat1Name">المنافسة الأسبوعية</h3>
+      <p class="feat-desc" data-i18n="feat1Desc">كل جمعة منتصف الليل بتوقيت القاهرة، تنتهي الجولة وتبدأ جديدة. اضغط أكبر عدد من الصلوات قبل نهاية الأسبوع.</p>
+      <span class="feat-pill" data-i18n="feat1Pill">تُعاد كل جمعة</span>
+    </div>
+
+    <div class="feat-card reveal reveal-delay-1">
+      <svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </svg>
+      <h3 class="feat-name" data-i18n="feat2Name">مضاعفة الجمعة ٢×</h3>
+      <p class="feat-desc" data-i18n="feat2Desc">في يوم الجمعة المبارك، كل ضغطة تُحتسب مرتين. نقاطك تتضاعف كل جمعة بتوقيت القاهرة.</p>
+      <span class="feat-pill" data-i18n="feat2Pill">مضاعف ٢×</span>
+    </div>
+
+    <div class="feat-card reveal reveal-delay-2">
+      <svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+      </svg>
+      <h3 class="feat-name" data-i18n="feat3Name">المتصدرون العالميون</h3>
+      <p class="feat-desc" data-i18n="feat3Desc">نافس المؤمنين حول العالم بشكل مجهول. علامتك تُظهر فقط رمز بلدك وآخر ٦ أحرف من معرفك المشفر.</p>
+      <span class="feat-pill" data-i18n="feat3Pill">٣ دول نشطة</span>
+    </div>
+
+    <div class="feat-card reveal">
+      <svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+        <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+      </svg>
+      <h3 class="feat-name" data-i18n="feat4Name">شارات الترتيب</h3>
+      <p class="feat-desc" data-i18n="feat4Desc">أنهِ الجولة ضمن أفضل ١٠ واحصل على شارة دائمة. كل مرتبة من ١ إلى ١٠ لها شارة مميزة.</p>
+      <span class="feat-pill" data-i18n="feat4Pill">١٠ شارات ترتيب</span>
+    </div>
+
+    <div class="feat-card reveal reveal-delay-1">
+      <svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      <h3 class="feat-name" data-i18n="feat5Name">شارات السلاسل</h3>
+      <p class="feat-desc" data-i18n="feat5Desc">افتح التطبيق كل يوم وابنِ سلسلتك. اوصل إلى ٧ أيام و٣٠ يوماً لتفتح شارات خاصة.</p>
+      <span class="feat-pill" data-i18n="feat5Pill">سلاسل ٧ و٣٠ يوم</span>
+    </div>
+
+    <div class="feat-card reveal reveal-delay-2">
+      <svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+        <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+      </svg>
+      <h3 class="feat-name" data-i18n="feat6Name">أحاديث يومية</h3>
+      <p class="feat-desc" data-i18n="feat6Desc">بين الجولات، تصفح مجموعة من الأحاديث الصحيحة. تذكير بفضل الصلاة على النبي ﷺ.</p>
+      <span class="feat-pill" data-i18n="feat6Pill">حكمة إسلامية</span>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- STATS -->
+<section class="stats" id="stats">
+  <div class="reveal">
+    <p class="eyebrow" data-i18n="statsEyebrow">بالأرقام</p>
+    <h2 class="sec-title" data-i18n-html="statsTitle">مجتمع عالمي <em>نامٍ</em></h2>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-item reveal">
+      <div class="stat-num" data-stat="allTimeSalawat" data-target="6289979" data-suffix="">0</div>
+      <div class="stat-lbl" data-i18n="statLbl1">صلاة مُرسَلة</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-1">
+      <div class="stat-num" data-stat="activePlayers" data-target="35" data-suffix="+">0</div>
+      <div class="stat-lbl" data-i18n="statLbl2">لاعب نشط</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-2">
+      <div class="stat-num" data-stat="countries" data-target="3" data-suffix="">0</div>
+      <div class="stat-lbl" data-i18n="statLbl3">دولة</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-3">
+      <div class="stat-num" data-stat="topScore" data-target="4208" data-suffix="">0</div>
+      <div class="stat-lbl" data-i18n="statLbl4">أعلى نقاط أسبوعية</div>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="reveal">
+    <p class="eyebrow" data-i18n="howEyebrow">البداية</p>
+    <h2 class="sec-title" data-i18n-html="howTitle">ثلاث خطوات <em>لصلاتك الأولى</em></h2>
+  </div>
+  <div class="how-layout">
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num-wrap"><span class="step-num">١</span></div>
+        <div>
+          <h3 class="step-title" data-i18n="step1Title">حمّل التطبيق</h3>
+          <p class="step-desc" data-i18n="step1Desc">ثبّت على أندرويد. لا حساب مطلوب — هويتك المجهولة تُنشأ بأمان على جهازك.</p>
+        </div>
+      </div>
+      <div class="step reveal reveal-delay-1">
+        <div class="step-num-wrap"><span class="step-num">٢</span></div>
+        <div>
+          <h3 class="step-title" data-i18n="step2Title">اضغط لترسل صلاة</h3>
+          <p class="step-desc" data-i18n="step2Desc">اضغط زر العداد لترسل صلّ على النبي ﷺ. كل ضغطة تُضاف إلى نقاطك الأسبوعية. في الجمعة كل ضغطة مرتين.</p>
+        </div>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-num-wrap"><span class="step-num">٣</span></div>
+        <div>
+          <h3 class="step-title" data-i18n="step3Title">تصعّد في الترتيب</h3>
+          <p class="step-desc" data-i18n="step3Desc">تحقق من مرتبتك بين المؤمنين حول العالم. الجولات تُغلق كل جمعة منتصف الليل — اكسب شارتك وابدأ من جديد.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="phone-wrap reveal reveal-delay-1">
+      <div class="phone-frame">
+        <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+        <div class="phone-screen">
+          <p class="ps-round-badge" data-i18n="phoneRound">الأسبوع ٢٠ — جولة نشطة</p>
+          <div class="ps-tap-ring" id="demoTapBtn">
+            <div class="ps-tap-arabic">صلّ<br>على<br>النبي</div>
+          </div>
+          <div class="ps-count" id="demoCount">0</div>
+          <p class="ps-count-lbl" data-i18n="phoneLbl">ضغطات هذا الأسبوع</p>
+          <div class="ps-friday-badge" data-i18n="phoneFriday">⭐ الجمعة: مضاعفة ٢× نشطة</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- LEADERBOARD -->
+<section id="leaderboard" style="background: var(--ink);">
+  <div class="lb-section">
+    <div class="lb-card-wrap reveal">
+      <div class="lb-card">
+        <div class="lb-head">
+          <span class="lb-head-title" data-i18n="lbCardTitle">قادة هذا الأسبوع</span>
+          <span class="live-pill"><span class="live-dot"></span><span data-i18n="lbLive">مباشر</span></span>
+        </div>
+        <div id="lb-rows">
+          <!-- filled by JS from stats.leaderboard -->
+        </div>
+      </div>
+    </div>
+
+    <div class="lb-text reveal reveal-delay-1">
+      <p class="eyebrow" data-i18n="lbEyebrow">الترتيب الأسبوعي</p>
+      <h2 class="sec-title" data-i18n-html="lbTitle">مجهول بالتصميم.<br><em>مجد بالجدارة.</em></h2>
+      <p class="sec-body" data-i18n="lbBody1">علامتك في المتصدرين هي فقط رمز بلدك وآخر ٦ أحرف من كود مشفر. لا اسم مستخدم. لا ملف شخصي. عدد الصلوات هو كل ما يهم.</p>
+      <p class="sec-body" style="margin-top:.75rem;" data-i18n="lbBody2">يتجدد الترتيب كل ٣٠ دقيقة. في منتصف ليلة الجمعة بتوقيت القاهرة، يُكافأ أفضل ١٠ بشارات دائمة وتبدأ جولة جديدة.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TOP STREAKS -->
+<section id="top-streaks" style="background: var(--deep);">
+  <div class="lb-section">
+    <div class="lb-text reveal">
+      <p class="eyebrow" data-i18n="streakEyebrow">أعلى السلاسل</p>
+      <h2 class="sec-title" data-i18n-html="streakTitle">أكثر <em>المواظبين</em></h2>
+      <p class="sec-body" data-i18n="streakBody">أعلى ١٠ لاعبين حسب سلسلة الأيام المتتالية في الجولة الحالية، مع مجموع صلواتهم.</p>
+    </div>
+    <div class="lb-card-wrap reveal reveal-delay-1">
+      <div class="lb-card">
+        <div class="lb-head">
+          <span class="lb-head-title" data-i18n="streakCardTitle">أعلى الستريك</span>
+          <span class="live-pill"><span class="live-dot"></span><span data-i18n="lbLive">مباشر</span></span>
+        </div>
+        <div id="streak-rows">
+          <!-- filled by JS from stats.topStreaks -->
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- ACHIEVEMENTS -->
+<section class="ach-section" id="achievements">
+  <div class="reveal">
+    <p class="eyebrow" data-i18n="achEyebrow">الإنجازات</p>
+    <h2 class="sec-title" data-i18n-html="achTitle">اكسب شارات <em>لكل إنجاز</em></h2>
+    <p class="sec-body" data-i18n="achBody">من سلاسل ٧ أيام إلى أفضل ١٠ — كل إنجاز سجل دائم لتفانيك.</p>
+  </div>
+
+  <div class="badges-row">
+    <div class="badge-item reveal"><div class="badge-icon">🥇</div><div class="badge-name" data-i18n="badge1">المركز الأول</div></div>
+    <div class="badge-item reveal reveal-delay-1"><div class="badge-icon">🥈</div><div class="badge-name" data-i18n="badge2">المركز الثاني</div></div>
+    <div class="badge-item reveal reveal-delay-2"><div class="badge-icon">🥉</div><div class="badge-name" data-i18n="badge3">المركز الثالث</div></div>
+    <div class="badge-item reveal reveal-delay-3"><div class="badge-icon">🏅</div><div class="badge-name" data-i18n="badge4">أفضل ١٠</div></div>
+    <div class="badge-item reveal"><div class="badge-icon">🔥</div><div class="badge-name" data-i18n="badge5">سلسلة ٧ أيام</div></div>
+    <div class="badge-item reveal reveal-delay-1"><div class="badge-icon">⚡</div><div class="badge-name" data-i18n="badge6">سلسلة ٣٠ يوماً</div></div>
+    <div class="badge-item reveal reveal-delay-2"><div class="badge-icon">⭐</div><div class="badge-name" data-i18n="badge7">بطل الجمعة</div></div>
+    <div class="badge-item reveal reveal-delay-3"><div class="badge-icon">🕌</div><div class="badge-name" data-i18n="badge8">المُصلّي الوفي</div></div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- EXTENSION -->
+<section class="how" id="extension">
+  <div class="reveal">
+    <p class="eyebrow" data-i18n="extEyebrow">جديد — إضافة المتصفح</p>
+    <h2 class="sec-title" data-i18n-html="extTitle">صلّ على النبي <em>من المتصفح</em></h2>
+    <p class="sec-body" data-i18n="extBody">إضافة كروم تُظهر فقاعة ذكر عائمة أثناء تصفحك. عداد الصلوات يتزامن مع حسابك في التطبيق عبر رمز QR.</p>
+  </div>
+  <div class="how-layout">
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num-wrap"><span class="step-num">١</span></div>
+        <div>
+          <h3 class="step-title" data-i18n="ext1Title">حمّل الإضافة</h3>
+          <p class="step-desc" data-i18n="ext1Desc">حمّل ملف الإضافة من الرابط أدناه وفك الضغط.</p>
+        </div>
+      </div>
+      <div class="step reveal reveal-delay-1">
+        <div class="step-num-wrap"><span class="step-num">٢</span></div>
+        <div>
+          <h3 class="step-title" data-i18n="ext2Title">ثبّت في كروم</h3>
+          <p class="step-desc" data-i18n="ext2Desc">افتح chrome://extensions — فعّل "وضع المطور" — اضغط "تحميل غير مُحزّم" واختر مجلد الإضافة.</p>
+        </div>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-num-wrap"><span class="step-num">٣</span></div>
+        <div>
+          <h3 class="step-title" data-i18n="ext3Title">اربط بالتطبيق</h3>
+          <p class="step-desc" data-i18n="ext3Desc">افتح التطبيق → الإعدادات → "ربط إضافة المتصفح" وامسح رمز QR من الإضافة. الصلوات تتزامن تلقائياً.</p>
+        </div>
+      </div>
+    </div>
+    <div class="phone-wrap reveal reveal-delay-1" style="flex-direction:column;gap:1.5rem;">
+      <div style="text-align:center;">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.2">
+          <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>
+          <line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/>
+          <line x1="10.88" y1="21.94" x2="15.46" y2="14"/>
+        </svg>
+        <p style="color:var(--cream);font-size:1.1rem;margin-top:.75rem;font-weight:500;" data-i18n="extChrome">إضافة كروم</p>
+        <p style="color:var(--dim);font-size:.85rem;margin-top:.35rem;" data-i18n="extSync">تزامن تلقائي مع التطبيق</p>
+      </div>
+      <a href="https://drive.google.com/file/d/16vbK84YBgD_1nh7a5NBr7LvDmlBcsupL/view?usp=sharing" class="btn-gold" target="_blank" rel="noopener" style="text-decoration:none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        <span data-i18n="extDownload">حمّل الإضافة</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- DOWNLOAD -->
+<section class="download" id="download">
+  <div class="dl-content">
+    <div class="dl-arabic reveal">اللهمَّ صَلِّ عَلَى مُحَمَّد</div>
+    <div class="reveal reveal-delay-1">
+      <p class="eyebrow" style="margin-top:1rem;" data-i18n="dlEyebrow">متاح الآن</p>
+      <h2 class="sec-title" style="max-width:580px;margin:0 auto;" data-i18n-html="dlTitle">ابدأ إرسال الصلاة <em>اليوم</em></h2>
+      <p class="sec-body" style="margin:1rem auto 0;text-align:center;" data-i18n="dlBody">مجاني للتنزيل. لا حساب مطلوب. متاح على أندرويد.</p>
+    </div>
+    <div class="store-row reveal reveal-delay-2">
+      <a href="https://play.google.com/store/apps/details?id=tools.mo3ta.salo" class="store-btn" target="_blank" rel="noopener">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="var(--gold)"><path d="M3.18 23.76c.3.17.64.24.99.19l12.24-7.07-2.76-2.76-10.47 9.64zM20.45 10.6L17.67 9l-3.16 3.16 3.16 3.16 2.81-1.62a1.74 1.74 0 000-3.1zM3 1.05a1.74 1.74 0 00-.82 1.5v18.9c0 .63.33 1.17.82 1.5l.1.06 10.58-10.58v-.25L3.1.99 3 1.05zm7.63 11.37L3 20.05V3.95l7.63 7.47z"/></svg>
+        <div class="store-btn-text">
+          <span class="store-btn-sub" data-i18n="dlStoreSub">حمّل من</span>
+          <span class="store-btn-name" data-i18n="dlStoreName">Google Play</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-brand">صلوا عليه</span>
+  <ul class="footer-links">
+    <li><a href="#" data-i18n="footerPrivacy">الخصوصية</a></li>
+<li><a href="#features" data-i18n="footerFeatures">المميزات</a></li>
+  </ul>
+  <span class="footer-note" data-i18n="footerNote">© ٢٠٢٦ صلوا عليه. مبني بـ ♥ في KMP.</span>
+</footer>
+
+<script>
+/* ── i18n strings ──────────────────────────────────────────── */
+const STRINGS = {
+  ar: {
+    navFeatures: 'المميزات', navLeaderboard: 'المتصدرون', navExtension: 'إضافة المتصفح', navDownload: 'حمّل التطبيق',
+    heroLabel: 'صلوا عليه — منافسة أسبوعية',
+    heroHeadline: 'أرسل الصلاة على النبي.<br><em>نافس العالم.</em>',
+    heroSub: 'منافسة أسبوعية للصلاة على النبي ﷺ. اكسب شارات الترتيب، وابنِ سلاسلك، وانضم لمؤمنين من ٣ دول — كل جمعة تبدأ جولة جديدة.',
+    heroCta: 'حمّل من Google Play', heroScroll: 'مرر',
+    featEyebrow: 'داخل التطبيق',
+    featTitle: 'كل ما تحتاجه <em>للعبادة بنية</em>',
+    featBody: 'ست ميزات مبنية للمشاركة اليومية والمنافسة الأسبوعية — سهل البداية، ومجزٍ للاستمرار.',
+    feat1Name: 'المنافسة الأسبوعية', feat1Desc: 'كل جمعة منتصف الليل بتوقيت القاهرة، تنتهي الجولة وتبدأ جديدة. اضغط أكبر عدد من الصلوات قبل نهاية الأسبوع.', feat1Pill: 'تُعاد كل جمعة',
+    feat2Name: 'مضاعفة الجمعة ٢×', feat2Desc: 'في يوم الجمعة المبارك، كل ضغطة تُحتسب مرتين. نقاطك تتضاعف كل جمعة بتوقيت القاهرة.', feat2Pill: 'مضاعف ٢×',
+    feat3Name: 'المتصدرون العالميون', feat3Desc: 'نافس المؤمنين حول العالم بشكل مجهول. علامتك تُظهر فقط رمز بلدك وآخر ٦ أحرف من معرفك المشفر.', feat3Pill: '٣ دول نشطة',
+    feat4Name: 'شارات الترتيب', feat4Desc: 'أنهِ الجولة ضمن أفضل ١٠ واحصل على شارة دائمة. كل مرتبة من ١ إلى ١٠ لها شارة مميزة.', feat4Pill: '١٠ شارات ترتيب',
+    feat5Name: 'شارات السلاسل', feat5Desc: 'افتح التطبيق كل يوم وابنِ سلسلتك. اوصل إلى ٧ أيام و٣٠ يوماً لتفتح شارات خاصة.', feat5Pill: 'سلاسل ٧ و٣٠ يوم',
+    feat6Name: 'أحاديث يومية', feat6Desc: 'بين الجولات، تصفح مجموعة من الأحاديث الصحيحة. تذكير بفضل الصلاة على النبي ﷺ.', feat6Pill: 'حكمة إسلامية',
+    statsEyebrow: 'بالأرقام', statsTitle: 'مجتمع عالمي <em>نامٍ</em>',
+    statLbl1: 'صلاة مُرسَلة', statLbl2: 'لاعب نشط', statLbl3: 'دولة', statLbl4: 'أعلى نقاط أسبوعية',
+    howEyebrow: 'البداية', howTitle: 'ثلاث خطوات <em>لصلاتك الأولى</em>',
+    step1Title: 'حمّل التطبيق', step1Desc: 'ثبّت على أندرويد. لا حساب مطلوب — هويتك المجهولة تُنشأ بأمان على جهازك.',
+    step2Title: 'اضغط لترسل صلاة', step2Desc: 'اضغط زر العداد لترسل صلّ على النبي ﷺ. كل ضغطة تُضاف إلى نقاطك الأسبوعية. في الجمعة كل ضغطة مرتين.',
+    step3Title: 'تصعّد في الترتيب', step3Desc: 'تحقق من مرتبتك بين المؤمنين حول العالم. الجولات تُغلق كل جمعة منتصف الليل — اكسب شارتك وابدأ من جديد.',
+    phoneRound: 'الأسبوع ٢٠ — جولة نشطة', phoneLbl: 'ضغطات هذا الأسبوع', phoneFriday: '⭐ الجمعة: مضاعفة ٢× نشطة',
+    lbEyebrow: 'الترتيب الأسبوعي', lbTitle: 'مجهول بالتصميم.<br><em>مجد بالجدارة.</em>',
+    lbBody1: 'علامتك في المتصدرين هي فقط رمز بلدك وآخر ٦ أحرف من كود مشفر. لا اسم مستخدم. لا ملف شخصي. عدد الصلوات هو كل ما يهم.',
+    lbBody2: 'يتجدد الترتيب كل ٣٠ دقيقة. في منتصف ليلة الجمعة بتوقيت القاهرة، يُكافأ أفضل ١٠ بشارات دائمة وتبدأ جولة جديدة.',
+    lbCardTitle: 'قادة هذا الأسبوع', lbLive: 'مباشر',
+    streakEyebrow: 'أعلى السلاسل', streakTitle: 'أكثر <em>المواظبين</em>', streakBody: 'أعلى ١٠ لاعبين حسب سلسلة الأيام المتتالية في الجولة الحالية، مع مجموع صلواتهم.', streakCardTitle: 'أعلى الستريك',
+    achEyebrow: 'الإنجازات', achTitle: 'اكسب شارات <em>لكل إنجاز</em>',
+    achBody: 'من سلاسل ٧ أيام إلى أفضل ١٠ — كل إنجاز سجل دائم لتفانيك.',
+    badge1: 'المركز الأول', badge2: 'المركز الثاني', badge3: 'المركز الثالث', badge4: 'أفضل ١٠',
+    badge5: 'سلسلة ٧ أيام', badge6: 'سلسلة ٣٠ يوماً', badge7: 'بطل الجمعة', badge8: 'المُصلّي الوفي',
+    extEyebrow: 'جديد — إضافة المتصفح', extTitle: 'صلّ على النبي <em>من المتصفح</em>',
+    extBody: 'إضافة كروم تُظهر فقاعة ذكر عائمة أثناء تصفحك. عداد الصلوات يتزامن مع حسابك في التطبيق عبر رمز QR.',
+    ext1Title: 'حمّل الإضافة', ext1Desc: 'حمّل ملف الإضافة من الرابط أدناه وفك الضغط.',
+    ext2Title: 'ثبّت في كروم', ext2Desc: 'افتح chrome://extensions — فعّل "وضع المطور" — اضغط "تحميل غير مُحزّم" واختر مجلد الإضافة.',
+    ext3Title: 'اربط بالتطبيق', ext3Desc: 'افتح التطبيق → الإعدادات → "ربط إضافة المتصفح" وامسح رمز QR من الإضافة. الصلوات تتزامن تلقائياً.',
+    extChrome: 'إضافة كروم', extSync: 'تزامن تلقائي مع التطبيق', extDownload: 'حمّل الإضافة',
+    dlEyebrow: 'متاح الآن', dlTitle: 'ابدأ إرسال الصلاة <em>اليوم</em>',
+    dlBody: 'مجاني للتنزيل. لا حساب مطلوب. متاح على أندرويد.',
+    dlStoreSub: 'حمّل من', dlStoreName: 'Google Play',
+    footerPrivacy: 'الخصوصية', footerFeatures: 'المميزات',
+    footerNote: '© ٢٠٢٦ صلوا عليه. مبني بـ ♥ في KMP.',
+    langToggle: 'EN',
+  },
+  en: {
+    navFeatures: 'Features', navLeaderboard: 'Leaderboard', navExtension: 'Browser Extension', navDownload: 'Download',
+    heroLabel: 'SaloAleh — Weekly Competition',
+    heroHeadline: 'Send blessings on the Prophet.<br><em>Compete with the world.</em>',
+    heroSub: 'A weekly salawat tap competition. Earn rank badges, build streaks, and join believers across 3 countries — every Friday the round resets.',
+    heroCta: 'Google Play', heroScroll: 'scroll',
+    featEyebrow: "What's inside",
+    featTitle: 'Everything you need to <em>worship with intention</em>',
+    featBody: 'Six features built for daily engagement and weekly competition — simple to start, rewarding to stick with.',
+    feat1Name: 'Weekly Competition', feat1Desc: 'Every Friday at midnight Cairo time, the round resets and a new competition begins. Tap as many salawat as you can before the week ends.', feat1Pill: 'Resets every Friday',
+    feat2Name: 'Friday 2× Bonus', feat2Desc: "On the blessed day of Jumu'ah, every tap counts double. Your score multiplies on Fridays (Africa/Cairo timezone) to reward the holiest day.", feat2Pill: '2× multiplier',
+    feat3Name: 'Global Leaderboard', feat3Desc: 'Compete anonymously with believers worldwide. Your tag shows only your country and last 6 characters of a hashed ID — privacy first, glory second.', feat3Pill: '3 countries active',
+    feat4Name: 'Rank Achievements', feat4Desc: 'Finish in the top 10 of any completed round and earn a permanent rank badge. Place 1st through 10th — each rank has its own distinct badge.', feat4Pill: '10 rank badges',
+    feat5Name: 'Streak Badges', feat5Desc: 'Open the app every day and build your streak. Hit 7 days and 30 days to unlock special streak badges added to your achievements history.', feat5Pill: '7 & 30 day streaks',
+    feat6Name: 'Daily Hadiths', feat6Desc: 'Between rounds, browse a curated collection of authentic hadiths. A reminder of why we send salawat and the blessings it brings.', feat6Pill: 'Islamic wisdom',
+    statsEyebrow: 'By the numbers', statsTitle: 'A growing <em>global community</em>',
+    statLbl1: 'Salawat Sent', statLbl2: 'Active Players', statLbl3: 'Countries', statLbl4: 'Top Weekly Score',
+    howEyebrow: 'Getting started', howTitle: 'Three steps to your <em>first salawat</em>',
+    step1Title: 'Download the app', step1Desc: 'Install on Android. No account needed — your anonymous identity is generated securely on your device.',
+    step2Title: 'Tap to send salawat', step2Desc: 'Hit the counter button to send صلّ على النبي ﷺ. Each tap adds to your weekly score. On Fridays, every tap counts double.',
+    step3Title: 'Climb the leaderboard', step3Desc: 'Check where you rank among believers worldwide. Rounds close every Friday midnight — earn your rank badge and start fresh.',
+    phoneRound: 'Week 20 — Round Active', phoneLbl: 'taps this week', phoneFriday: '⭐ Friday: 2× Bonus Active',
+    lbEyebrow: 'Weekly rankings', lbTitle: 'Anonymous by design.<br><em>Glory by merit.</em>',
+    lbBody1: 'Your leaderboard tag is just your country flag and the last 6 characters of a secure hash. No username. No profile. The salawat count is all that matters.',
+    lbBody2: 'Leaderboard refreshes every 30 minutes. At Friday midnight Cairo time, the top 10 are awarded permanent rank badges and a new round opens.',
+    lbCardTitle: "This Week's Leaders", lbLive: 'Live',
+    streakEyebrow: 'Top Streaks', streakTitle: 'Most <em>consistent</em>', streakBody: 'Top 10 players by current round streak, with their round totals.', streakCardTitle: 'Highest Streaks',
+    achEyebrow: 'Achievements', achTitle: 'Earn badges for every <em>milestone</em>',
+    achBody: 'From 7-day streaks to top-10 finishes — each achievement is a permanent record of your dedication.',
+    badge1: '1st Place', badge2: '2nd Place', badge3: '3rd Place', badge4: 'Top 10 Finish',
+    badge5: '7-Day Streak', badge6: '30-Day Streak', badge7: 'Friday Hero', badge8: 'Faithful Sender',
+    extEyebrow: 'New — Browser Extension', extTitle: 'Send salawat <em>from your browser</em>',
+    extBody: 'A Chrome extension that shows a floating dhikr bubble while you browse. Your salawat count syncs with the app via QR code.',
+    ext1Title: 'Download the extension', ext1Desc: 'Download the extension file from the link below and unzip it.',
+    ext2Title: 'Install in Chrome', ext2Desc: 'Open chrome://extensions — enable "Developer mode" — click "Load unpacked" and select the extension folder.',
+    ext3Title: 'Link to the app', ext3Desc: 'Open the app → Settings → "Link Browser Extension" and scan the QR code from the extension. Salawat sync automatically.',
+    extChrome: 'Chrome Extension', extSync: 'Auto-sync with the app', extDownload: 'Download Extension',
+    dlEyebrow: 'Available now', dlTitle: 'Start sending salawat <em>today</em>',
+    dlBody: 'Free to download. No account required. Available on Android.',
+    dlStoreSub: 'Get it on', dlStoreName: 'Google Play',
+    footerPrivacy: 'Privacy', footerFeatures: 'Features',
+    footerNote: '© 2026 SaloAleh. Built with ♥ in KMP.',
+    langToggle: 'عربي',
+  }
+};
+
+function applyLang(lang) {
+  const s   = STRINGS[lang];
+  const html = document.documentElement;
+  html.lang = lang;
+  html.dir  = lang === 'ar' ? 'rtl' : 'ltr';
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (s[key] !== undefined) el.textContent = s[key];
+  });
+
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const key = el.dataset.i18nHtml;
+    if (s[key] !== undefined) el.innerHTML = s[key];
+  });
+
+  document.getElementById('langToggle').textContent = s.langToggle;
+  localStorage.setItem('salo-lang', lang);
+  try { if (typeof refreshDynamicStrings === 'function') refreshDynamicStrings(); } catch {}
+}
+
+const initLang = localStorage.getItem('salo-lang') || 'ar';
+applyLang(initLang);
+
+document.getElementById('langToggle').addEventListener('click', () => {
+  applyLang(document.documentElement.lang === 'ar' ? 'en' : 'ar');
+});
+
+/* ── Starfield ─────────────────────────────────────────────── */
+(function() {
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let stars = [], W, H;
+
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+
+  function initStars() {
+    stars = Array.from({ length: 160 }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 1.2 + .2, a: Math.random(),
+      da: (Math.random() - .5) * .003,
+      speed: Math.random() * .25 + .05,
+      gold: Math.random() < .15,
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      s.a = Math.max(.05, Math.min(1, s.a + s.da));
+      if (s.a <= .05 || s.a >= 1) s.da *= -1;
+      s.y -= s.speed;
+      if (s.y < -5) { s.y = H + 5; s.x = Math.random() * W; }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.gold ? `rgba(200,149,60,${s.a*.7})` : `rgba(238,222,196,${s.a*.45})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+
+  resize(); initStars(); draw();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+})();
+
+/* ── Reveal on scroll ──────────────────────────────────────── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: .12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ── Live stats from daily stats file ─────────────────────── */
+var liveStats = { data: null };
+
+function flagEmoji(code) {
+  if (!code || code.length !== 2) return '';
+  return String.fromCodePoint(...code.toUpperCase().split('').map(c => 0x1F1E6 - 65 + c.charCodeAt(0)));
+}
+
+function escHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function shortUid(uid) {
+  return uid ? uid.slice(-6).toUpperCase() : '??????';
+}
+
+function displayName(entry) {
+  if (entry.nickname && entry.nickname.trim()) return escHtml(entry.nickname.trim());
+  var flag = flagEmoji(entry.countryCode);
+  return (flag ? flag + ' ' : '') + escHtml(entry.countryCode || '') + ' • ' + shortUid(entry.uid);
+}
+
+function renderRows(containerId, entries, scoreKey) {
+  var el = document.getElementById(containerId);
+  if (!el || !entries || !entries.length) return;
+  el.innerHTML = entries.slice(0, 10).map(function (e, i) {
+    var rank = e.rank || (i + 1);
+    var rankClass = rank <= 3 ? ' r' + rank : '';
+    var score = (e[scoreKey] || 0).toLocaleString();
+    return '<div class="lb-row">' +
+      '<span class="lb-rank' + rankClass + '">' + rank + '</span>' +
+      '<span class="lb-name">' + displayName(e) + '</span>' +
+      '<span class="lb-score">' + score + '</span>' +
+      '</div>';
+  }).join('');
+}
+
+// stats.countries is an array; stats.countriesCount is the number the counters need.
+function liveCountries(stats) {
+  if (stats.countriesCount != null) return stats.countriesCount;
+  if (Array.isArray(stats.countries)) return stats.countries.length;
+  return null;
+}
+
+function refreshDynamicStrings() {
+  if (!liveStats || !liveStats.data) return;
+  var lang = document.documentElement.lang;
+  var pill = document.querySelector('[data-i18n="feat3Pill"]');
+  var c = liveCountries(liveStats.data);
+  if (pill && c != null) {
+    var n = Number(c).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US');
+    pill.textContent = lang === 'ar' ? (n + ' دول نشطة') : (n + ' countries active');
+  }
+}
+
+function applyLiveStats(stats) {
+  if (!stats) return;
+  liveStats.data = stats;
+  var map = { allTimeSalawat: stats.allTimeSalawat, activePlayers: stats.activePlayers, countries: liveCountries(stats), topScore: stats.topScore };
+  document.querySelectorAll('.stat-num[data-stat]').forEach(function (el) {
+    var val = map[el.dataset.stat];
+    if (val == null) return;
+    el.dataset.target = val;
+    // The count-up may already have finished against the fallback target; apply now.
+    if (el.dataset.done) el.textContent = Number(val).toLocaleString() + (el.dataset.suffix || '');
+  });
+  refreshDynamicStrings();
+  renderRows('lb-rows', stats.leaderboard, 'score');
+  renderRows('streak-rows', stats.topStreaks, 'roundStreak');
+}
+
+(function () {
+  var fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit',
+  });
+  // stats/latest.json is written by every generate-stats run; the dated files are
+  // a fallback for caches that haven't picked latest.json up yet (today's dated
+  // file only exists after the 23:45 Cairo cron run).
+  var now = new Date();
+  var candidates = ['stats/latest.json'];
+  for (var i = 0; i < 7; i++) {
+    candidates.push('stats/' + fmt.format(new Date(now.getTime() - i * 86400000)) + '.json');
+  }
+  function tryNext(idx) {
+    if (idx >= candidates.length) return;
+    fetch(candidates[idx]).then(function (r) {
+      if (!r.ok) { tryNext(idx + 1); return null; }
+      return r.json();
+    }).then(function (stats) {
+      if (stats) applyLiveStats(stats);
+      else tryNext(idx + 1);
+    }).catch(function () { tryNext(idx + 1); });
+  }
+  tryNext(0);
+})();
+
+/* ── Stat counters ─────────────────────────────────────────── */
+const statObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const target = +el.dataset.target;
+    const suffix = el.dataset.suffix || '';
+    const dur = 1800, start = performance.now();
+    const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+    function tick(now) {
+      const t = Math.min(1, (now - start) / dur);
+      el.textContent = Math.floor(easeOut(t) * target).toLocaleString() + suffix;
+      if (t < 1) requestAnimationFrame(tick);
+      else { el.textContent = target.toLocaleString() + suffix; el.dataset.done = '1'; }
+    }
+
+    requestAnimationFrame(tick);
+    statObserver.unobserve(el);
+  });
+}, { threshold: .5 });
+
+document.querySelectorAll('.stat-num[data-target]').forEach(el => statObserver.observe(el));
+
+/* ── Demo tap button ───────────────────────────────────────── */
+(function() {
+  const btn = document.getElementById('demoTapBtn');
+  const count = document.getElementById('demoCount');
+  let n = 0;
+
+  btn.addEventListener('click', () => {
+    n++;
+    count.textContent = n.toLocaleString();
+    count.style.transform = 'scale(1.18)';
+    count.style.color = 'var(--shine)';
+    setTimeout(() => { count.style.transform = ''; count.style.color = 'var(--cream)'; }, 160);
+
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+
+    for (let i = 0; i < 6; i++) {
+      const p = document.createElement('div');
+      const angle = (Math.PI * 2 / 6) * i + (Math.random() - .5) * .5;
+      const dist  = 40 + Math.random() * 30;
+      p.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:5px;height:5px;border-radius:50%;background:var(--gold);pointer-events:none;z-index:999;--dx:${Math.cos(angle)*dist}px;--dy:${Math.sin(angle)*dist}px;animation:floatBurst .6s ease-out forwards;`;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 650);
+    }
+  });
+})();
+
+/* ── Nav highlight ─────────────────────────────────────────── */
+const navObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + e.target.id ? 'var(--cream)' : '';
+    });
+  });
+}, { rootMargin: '-40% 0px -40% 0px' });
+
+document.querySelectorAll('section[id]').forEach(s => navObserver.observe(s));
+</script>
+</body>
+</html>

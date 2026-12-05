@@ -1,0 +1,93 @@
+name: Deploy GitHub Pages
+
+# Publishes the landing page + live stats to GitHub Pages.
+#
+# Runs when JSON files change, so updates to root-level and nested JSON data
+# files both republish the Pages artifact.
+#   * workflow_run after "Update Landing Page Stats" — the stats bot commits
+#     with [skip ci], so the push-paths trigger above never fires for those
+#     automated commits; this catches them.
+#   * workflow_run after "Ahl Adhikr Snapshot" — that bot pushes with the
+#     default GITHUB_TOKEN, and GitHub never fires `push` triggers for those
+#     pushes (regardless of [skip ci]). Without this the app keeps reading a
+#     stale ahl-adhikr/latest.json: salawat rows fall back to the public id
+#     instead of the nickname and countryCode is missing, so no flag renders.
+#   * workflow_run after "Ahl Al-Fadl Snapshot" / "Update Referral Stats" — same
+#     token caveat for ahl-alfadl/latest.json (أهل الفضل referral board).
+#   * workflow_dispatch for manual redeploys.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.json'
+      - '**/*.json'
+      # The voice-recording page is built from these sources into _site/voice.html.
+      - 'SpeechCollector/**'
+      # Community review page, served at /experiences-review.html.
+      - 'community/review.html'
+  workflow_run:
+    workflows: ["Update Landing Page Stats", "Ahl Adhikr Snapshot", "Ahl Al-Fadl Snapshot", "Update Referral Stats"]
+    types: [completed]
+  workflow_dispatch:
+
+# Allow the workflow to deploy to Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Single concurrent deployment; newer runs cancel queued (not in-progress) ones.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          # Landing page is served at both / and /landing.html
+          # (support.html links back to landing.html).
+          cp landing.html _site/index.html
+          cp landing.html _site/landing.html
+          cp support.html _site/support.html
+          cp community/review.html _site/experiences-review.html
+          cp stats.json _site/stats.json
+          cp -r stats _site/stats
+          # Daily أهل الذكر snapshot, written by "Ahl Adhikr Snapshot" and served
+          # at /ahl-adhikr/latest.json for the app.
+          if [ -d ahl-adhikr ]; then cp -r ahl-adhikr _site/ahl-adhikr; fi
+          # أهل الفضل referral leaderboard snapshot.
+          if [ -d ahl-alfadl ]; then cp -r ahl-alfadl _site/ahl-alfadl; fi
+
+      # Recording needs a top-level page: the Apps Script web app is always
+      # rendered inside a sandbox iframe that withholds the microphone
+      # permission, so getUserMedia there fails without ever prompting.
+      - name: Build voice collector page
+        run: |
+          node SpeechCollector/build.mjs
+          node SpeechCollector/verify.mjs
+          node SpeechCollector/ui.test.mjs
+          cp SpeechCollector/dist/voice.html _site/voice.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

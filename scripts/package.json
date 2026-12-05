@@ -1,0 +1,10 @@
+{
+  "name": "salo-scripts",
+  "private": true,
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.59.1"
+  }
+}

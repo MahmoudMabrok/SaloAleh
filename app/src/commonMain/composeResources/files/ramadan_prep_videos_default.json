@@ -1,0 +1,212 @@
+{
+  "version": 2,
+  "updatedAt": "2026-12-04",
+  "title": "الاستعداد لرمضان ١٤٤٨ هـ",
+  "series": [
+    {
+      "id": "amjad_samir",
+      "title": "سلسلة أمجد سمير",
+      "speaker": "أمجد سمير",
+      "order": 1,
+      "items": [
+        {
+          "id": "amjad_samir_1",
+          "title": "سلسلة الاستعداد لرمضان ١٤٤٧ هـ",
+          "type": "series",
+          "url": "https://www.amgadsamir.com/series/prepare-for-ramadan",
+          "order": 1,
+          "youtubeId": "EvnGxEeOc5o",
+          "lessonCount": 8
+        },
+        {
+          "id": "amjad_samir_2",
+          "title": "دورة الاستعداد لرمضان",
+          "type": "course",
+          "url": "https://www.amgadsamir.com/course/preparing-for-ramadan",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "mohammed_khairi",
+      "title": "سلسلة محمد خيري",
+      "speaker": "محمد خيري",
+      "order": 2,
+      "items": [
+        {
+          "id": "mohammed_khairi_1",
+          "title": "الاستعداد لرمضان",
+          "type": "playlist",
+          "url": "https://youtube.com/playlist?list=PLQR5pAkesbk49bMBJ4OOXZ2FbbYRz9ptj",
+          "order": 1,
+          "lessonCount": 18
+        },
+        {
+          "id": "mohammed_khairi_2",
+          "title": "تراتيل رمضان",
+          "type": "playlist",
+          "url": "https://youtube.com/playlist?list=PLQR5pAkesbk50lGsy6qv-_1uHtr_gSEeG",
+          "order": 2
+        },
+        {
+          "id": "mohammed_khairi_3",
+          "title": "أجود ما يكون",
+          "type": "playlist",
+          "url": "https://youtube.com/playlist?list=PLQR5pAkesbk5sG8R4UKbTd5VBrAKGK5xD",
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "ahmed_abdel_moneim",
+      "title": "سلسلة أحمد عبد المنعم",
+      "speaker": "أحمد عبد المنعم",
+      "order": 3,
+      "items": [
+        {
+          "id": "ahmed_abdel_moneim_1",
+          "title": "مراحل الارتباط بالقرآن الكريم في رمضان",
+          "type": "video",
+          "url": "https://youtu.be/T-4c6a4rXO0",
+          "order": 1,
+          "youtubeId": "T-4c6a4rXO0"
+        },
+        {
+          "id": "ahmed_abdel_moneim_2",
+          "title": "القرآن في رمضان",
+          "type": "video",
+          "url": "https://youtu.be/AVGBrVUlNjQ",
+          "order": 2,
+          "youtubeId": "AVGBrVUlNjQ"
+        },
+        {
+          "id": "ahmed_abdel_moneim_3",
+          "title": "رمضان والقرآن",
+          "type": "video",
+          "url": "https://youtu.be/ta0tnkbVfUU",
+          "order": 3,
+          "youtubeId": "ta0tnkbVfUU"
+        },
+        {
+          "id": "ahmed_abdel_moneim_4",
+          "title": "الارتقاء بالقرآن في رمضان",
+          "type": "video",
+          "url": "https://youtu.be/JDpm0Sg9rJ4",
+          "order": 4,
+          "youtubeId": "JDpm0Sg9rJ4"
+        },
+        {
+          "id": "ahmed_abdel_moneim_5",
+          "title": "أنا صاحبك القرآن",
+          "type": "video",
+          "url": "https://youtu.be/zM4nB30lNbM",
+          "order": 5,
+          "youtubeId": "zM4nB30lNbM"
+        },
+        {
+          "id": "ahmed_abdel_moneim_6",
+          "title": "بصائر قرآنية",
+          "type": "playlist",
+          "url": "https://youtube.com/playlist?list=PLnpYU8_AiEPf3f9WT_iUw0q21ZsoHgBY4",
+          "order": 6
+        },
+        {
+          "id": "ahmed_abdel_moneim_7",
+          "title": "رحلة التغيير",
+          "type": "playlist",
+          "url": "https://youtube.com/playlist?list=PLHJHnMgllLIOJQqY3Ts84NWQ4ltJDU0_C",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "id": "ahmed_elsayed",
+      "title": "سلسلة أحمد السيد",
+      "speaker": "أحمد السيد",
+      "order": 4,
+      "items": [
+        {
+          "id": "ahmed_elsayed_1",
+          "title": "المدرسة الرمضانية",
+          "type": "video",
+          "url": "https://www.youtube.com/watch?v=1c01b2KyFKc",
+          "order": 1,
+          "youtubeId": "1c01b2KyFKc",
+          "durationMinutes": 101
+        }
+      ]
+    },
+    {
+      "id": "abdul_razzaq_al_badr",
+      "title": "سلسلة عبد الرزاق البدر",
+      "speaker": "عبد الرزاق البدر",
+      "order": 5,
+      "items": [
+        {
+          "id": "abdul_razzaq_al_badr_1",
+          "title": "الاستعداد لرمضان",
+          "type": "video",
+          "url": "https://www.youtube.com/watch?v=ivbm6tBg_b0",
+          "order": 1,
+          "youtubeId": "ivbm6tBg_b0"
+        },
+        {
+          "id": "abdul_razzaq_al_badr_2",
+          "title": "استقبال شهر رمضان",
+          "type": "webpage",
+          "url": "https://www.mofeed.org/index.php/ar/content/3701",
+          "order": 2
+        },
+        {
+          "id": "abdul_razzaq_al_badr_3",
+          "title": "كيف يكون الاستعداد لرمضان؟",
+          "type": "webpage",
+          "url": "https://www.mofeed.org/ar/content/262",
+          "order": 3
+        }
+      ]
+    }
+  ],
+  "weeklyPlan": [
+    {
+      "week": 1,
+      "speaker": "أمجد سمير",
+      "topic": "الاستعداد لرمضان"
+    },
+    {
+      "week": 2,
+      "speaker": "محمد خيري",
+      "topic": "الاستعداد لرمضان"
+    },
+    {
+      "week": 3,
+      "speaker": "محمد خيري",
+      "topic": "استكمال السلسلة"
+    },
+    {
+      "week": 4,
+      "speaker": "أحمد عبد المنعم",
+      "topic": "العلاقة بالقرآن"
+    },
+    {
+      "week": 5,
+      "speaker": "أحمد عبد المنعم",
+      "topic": "رحلة التغيير"
+    },
+    {
+      "week": 6,
+      "speaker": "عبد الرزاق البدر",
+      "topic": "استقبال رمضان"
+    },
+    {
+      "week": 7,
+      "speaker": "أمجد سمير",
+      "topic": "أسرار الصلاة وفقه الصيام"
+    },
+    {
+      "week": 8,
+      "speaker": "أحمد السيد",
+      "topic": "المدرسة الرمضانية"
+    }
+  ]
+}
