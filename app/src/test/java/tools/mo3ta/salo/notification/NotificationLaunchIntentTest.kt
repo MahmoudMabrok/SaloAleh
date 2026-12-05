@@ -7,7 +7,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowPendingIntent
+import org.robolectric.Shadows.shadowOf
 import tools.mo3ta.salo.MainActivity
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -58,8 +58,8 @@ class NotificationLaunchIntentTest {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val dailyIntent = ShadowPendingIntent.getIntent(pending)
-        val khatmaIntent = ShadowPendingIntent.getIntent(khatmaPending)
+        val dailyIntent = shadowOf(pending).savedIntent
+        val khatmaIntent = shadowOf(khatmaPending).savedIntent
         assertEquals(
             NotificationAction.OPEN_LEADERBOARD,
             NotificationLaunchIntent.parseNotificationMessage(dailyIntent)?.action,
