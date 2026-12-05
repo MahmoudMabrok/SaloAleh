@@ -4,6 +4,7 @@ import com.russhwolf.settings.Settings
 import tools.mo3ta.salo.data.billing.ProductRegistry
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.community.ExperiencesIntroStore
+import tools.mo3ta.salo.data.onboarding.OnboardingStore
 import tools.mo3ta.salo.data.home.RankStripPulseStore
 
 /**
@@ -98,6 +99,7 @@ class LocalAccountReset(private val settings: Settings) {
             RankStripPulseStore.KEY_LAUNCHES,
             "eng_notif_asked_at",
             "eng_review_dismiss_count",
+            OnboardingStore.KEY_SEEN_VERSION,
             "salawat_variant_index",
             "hadith_current_index",
             "tenDays_takbeerIntervalMinutes",

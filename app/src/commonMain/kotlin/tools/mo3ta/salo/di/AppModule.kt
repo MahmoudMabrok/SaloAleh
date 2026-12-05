@@ -53,6 +53,7 @@ import tools.mo3ta.salo.data.ahlalfadl.AhlAlfadlRepository
 import tools.mo3ta.salo.data.ahlalfadl.AhlAlfadlStore
 import tools.mo3ta.salo.data.community.CommunityExperiences
 import tools.mo3ta.salo.data.community.ExperiencesIntroStore
+import tools.mo3ta.salo.data.onboarding.OnboardingStore
 import tools.mo3ta.salo.data.community.ExperiencesApiOrigin
 import tools.mo3ta.salo.data.community.ExperiencesRemote
 import tools.mo3ta.salo.data.community.ExperiencesRemoteDataSource
@@ -119,6 +120,7 @@ val appModule = module {
     single { AutoClickGuardStore(get()) }
     single { AlKahfReminderStore(get()) }
     single { ExperiencesIntroStore(get()) }
+    single { OnboardingStore(get()) }
     single { UpdateChecker(get(), get()) }
     single { EngagementStore(get()) }
     single { DailyGoalStore(get()) }

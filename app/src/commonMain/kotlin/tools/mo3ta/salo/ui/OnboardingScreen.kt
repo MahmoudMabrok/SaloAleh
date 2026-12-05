@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,11 +48,18 @@ import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import tools.mo3ta.salo.ui.components.MohamedLoversSkyBackground
 
 @Composable
-fun OnboardingScreen(onDone: () -> Unit) {
+fun OnboardingScreen(
+    onDone: () -> Unit,
+    testTagPrefix: String = "onboarding",
+) {
     var page by remember { mutableStateOf(0) }
     val pages = buildOnboardingPages()
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag(testTagPrefix),
+    ) {
         MohamedLoversSkyBackground()
 
         Column(
@@ -80,6 +88,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
             Spacer(Modifier.weight(0.6f))
 
             AnimatedContent(
+                modifier = Modifier.testTag("${testTagPrefix}_page_$page"),
                 targetState = page,
                 transitionSpec = {
                     val enter = fadeIn(tween(320)) + slideInVertically(tween(320)) { it / 12 }
@@ -231,24 +240,31 @@ private fun buildOnboardingPages() = listOf(
         accentColor = MohamedLoversPalette.GoldHighlight,
     ),
     OnboardingPageData(
-        emoji = "⚡",
-        title = stringResource(Res.string.onboarding_rounds_title),
-        subtitle = stringResource(Res.string.onboarding_rounds_subtitle),
-        body = stringResource(Res.string.onboarding_rounds_body),
+        emoji = "🤲",
+        title = stringResource(Res.string.onboarding_salawat_title),
+        subtitle = stringResource(Res.string.onboarding_salawat_subtitle),
+        body = stringResource(Res.string.onboarding_salawat_body),
+        accentColor = MohamedLoversPalette.GoldHighlight,
+    ),
+    OnboardingPageData(
+        emoji = "✨",
+        title = stringResource(Res.string.onboarding_challenges_title),
+        subtitle = stringResource(Res.string.onboarding_challenges_subtitle),
+        body = stringResource(Res.string.onboarding_challenges_body),
         accentColor = MohamedLoversPalette.AtmosphereViolet,
     ),
     OnboardingPageData(
-        emoji = "🥇",
-        title = stringResource(Res.string.onboarding_achievements_title),
-        subtitle = stringResource(Res.string.onboarding_achievements_subtitle),
-        body = stringResource(Res.string.onboarding_achievements_body),
+        emoji = "🌍",
+        title = stringResource(Res.string.onboarding_rounds_title),
+        subtitle = stringResource(Res.string.onboarding_rounds_subtitle),
+        body = stringResource(Res.string.onboarding_rounds_body),
         accentColor = MohamedLoversPalette.GoldHighlight,
     ),
     OnboardingPageData(
-        emoji = "🤲",
-        title = stringResource(Res.string.onboarding_pray_title),
-        subtitle = "«مَن صلَّى عليَّ صلاةً صلَّى اللهُ عليه بها عشرًا»",
-        body = "",
-        accentColor = MohamedLoversPalette.GoldHighlight,
+        emoji = "🌙",
+        title = stringResource(Res.string.onboarding_ramadan_title),
+        subtitle = stringResource(Res.string.onboarding_ramadan_subtitle),
+        body = stringResource(Res.string.onboarding_ramadan_body),
+        accentColor = MohamedLoversPalette.AtmosphereViolet,
     ),
 )

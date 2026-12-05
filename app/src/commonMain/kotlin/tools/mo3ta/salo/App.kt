@@ -66,7 +66,9 @@ import tools.mo3ta.salo.ui.HadithListScreen
 import tools.mo3ta.salo.ui.MohamedLoversScreen
 import tools.mo3ta.salo.ui.FcmPermissionReminderDialog
 import tools.mo3ta.salo.ui.NotificationRationaleDialog
+import tools.mo3ta.salo.ui.AppGuideScreen
 import tools.mo3ta.salo.ui.OnboardingScreen
+import tools.mo3ta.salo.data.onboarding.OnboardingStore
 import tools.mo3ta.salo.ui.PermissionDeniedSnackbar
 import tools.mo3ta.salo.ui.PlatformBackHandler
 import tools.mo3ta.salo.ui.ReviewDialog
@@ -197,8 +199,13 @@ fun App(
         val settings = koinInject<Settings>()
         val analyticsManager = koinInject<AnalyticsManager>()
         val sessionStoreApp = koinInject<MohamedLoversSessionStore>()
+        val onboardingStore = koinInject<OnboardingStore>()
+        val isFreshInstall = remember { !sessionStoreApp.hasExistingUserState() }
         var openLeaderboardSheet by remember { mutableStateOf(false) }
-        var showOnboarding by remember { mutableStateOf(!sessionStoreApp.hasExistingUserState()) }
+        var showOnboarding by remember {
+            mutableStateOf(isFreshInstall || onboardingStore.shouldShowForReturningUser())
+        }
+        var showAppGuide by remember { mutableStateOf(false) }
         var showTakbeerSession by remember { mutableStateOf(false) }
         var showTenDays by remember { mutableStateOf(false) }
         var showRamadanDiary by remember { mutableStateOf(false) }
@@ -262,6 +269,7 @@ fun App(
                 showTenDays ||
                 showRamadanDiary ||
                 showExtensionQr ||
+                showAppGuide ||
                 showOnboarding ||
                 selectedTab != SaloTab.MohamedLovers,
         ) {
@@ -288,6 +296,7 @@ fun App(
                 showTenDays -> showTenDays = false
                 showRamadanDiary -> showRamadanDiary = false
                 showExtensionQr -> showExtensionQr = false
+                showAppGuide -> showAppGuide = false
                 showOnboarding -> showOnboarding = false
                 selectedTab != SaloTab.MohamedLovers -> selectedTab = SaloTab.MohamedLovers
             }
@@ -360,6 +369,7 @@ fun App(
             showTenDays ||
             showRamadanDiary ||
             showExtensionQr ||
+            showAppGuide ||
             showOnboarding
         val canShowAppAnnouncements = APP_ANNOUNCEMENTS_ENABLED && !showOnboarding
         val today = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
@@ -382,11 +392,15 @@ fun App(
             showAccountBackup -> AccountBackupScreen(onBack = { showAccountBackup = false })
             showRamadanPrep -> RamadanPrepRoute.Content(onBack = { showRamadanPrep = false })
             showExtensionQr -> ExtensionQrScreen(onBack = { showExtensionQr = false })
+            showAppGuide -> AppGuideScreen(onBack = { showAppGuide = false })
             showOnboarding -> OnboardingScreen(
                 onDone = {
+                    onboardingStore.markSeen()
                     showOnboarding = false
-                    nicknamePromptRequested = true
-                    nicknamePromptDismissedThisSession = false
+                    if (isFreshInstall) {
+                        nicknamePromptRequested = true
+                        nicknamePromptDismissedThisSession = false
+                    }
                 },
             )
             showTakbeerSession -> TakbeerSessionScreen(onBack = { showTakbeerSession = false })
@@ -520,10 +534,7 @@ fun App(
                             SaloTab.Settings -> SettingsScreen(
                                 onBack = { selectedTab = SaloTab.MohamedLovers },
                                 showBackButton = false,
-                                onOpenOnboarding = {
-                                    showOnboarding = true
-                                    nicknamePromptDismissedThisSession = false
-                                },
+                                onOpenAppGuide = { showAppGuide = true },
                                 onOpenExtensionQr = { showExtensionQr = true },
                                 onOpenPaywall = { showPaywall = true },
                                 onOpenReferral = { showReferral = true },
