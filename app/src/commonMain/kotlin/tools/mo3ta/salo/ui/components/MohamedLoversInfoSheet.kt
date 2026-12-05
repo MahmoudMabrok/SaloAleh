@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
@@ -101,6 +102,7 @@ import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_daily
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_empty
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_round_score_hidden
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_round_score_mask_banner
+import tools.mo3ta.salo.generated.resources.mohamed_lovers_new_round_leaderboard_empty
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_refresh_note
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_title
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_weekly
@@ -203,6 +205,7 @@ internal fun MohamedLoversInfoSheet(
                 topPlayers = state.topPlayers,
                 selfEntry = state.selfEntry,
                 selfInTop = state.selfInTop,
+                showNewRoundEmpty = state.showNewRoundLeaderboardEmpty,
                 isDaily = state.isUsingDailyLeaderboard,
                 isSwitching = state.isSwitchingLeaderboardMode,
                 roundScoreMaskActive = state.roundScoreMaskActive,
@@ -681,6 +684,7 @@ internal fun LeaderboardCard(
     topPlayers: List<MohamedLoversLeaderboardEntry>,
     selfEntry: MohamedLoversLeaderboardEntry?,
     selfInTop: Boolean,
+    showNewRoundEmpty: Boolean = false,
     isDaily: Boolean,
     isSwitching: Boolean,
     roundScoreMaskActive: Boolean = false,
@@ -734,18 +738,58 @@ internal fun LeaderboardCard(
                     .alpha(if (isSwitching) 0.5f else 1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (topPlayers.isEmpty() && selfEntry == null) {
-                    Text(
-                        text = stringResource(Res.string.mohamed_lovers_leaderboard_empty),
-                        style = bodyStyle(),
-                        color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.65f),
-                    )
+                if (topPlayers.isEmpty()) {
+                    if (selfEntry == null || showNewRoundEmpty) {
+                        Text(
+                            text = stringResource(
+                                if (showNewRoundEmpty) {
+                                    Res.string.mohamed_lovers_new_round_leaderboard_empty
+                                } else {
+                                    Res.string.mohamed_lovers_leaderboard_empty
+                                },
+                            ),
+                            style = bodyStyle(),
+                            color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.65f),
+                            modifier = Modifier.testTag("leaderboard_new_round_empty"),
+                        )
+                    }
+                    if (selfEntry != null && !selfInTop) {
+                        val isFriday = remember {
+                            Clock.System.now()
+                                .toLocalDateTime(TimeZone.of("Africa/Cairo"))
+                                .dayOfWeek == kotlinx.datetime.DayOfWeek.FRIDAY
+                        }
+                        LeaderboardRow(
+                            entry = selfEntry,
+                            isPremium = isPremium,
+                            isFriday = isFriday,
+                            roundScoreMaskActive = roundScoreMaskActive,
+                            onSupporterClick = onSupporterClick,
+                            onUserClick = onUserClick,
+                            onBadgeClick = onBadgeClick,
+                            onStreakClick = onStreakClick,
+                            onMedalClick = onMedalClick,
+                        )
+                        if (!showNewRoundEmpty) {
+                            Text(
+                                text = stringResource(Res.string.mohamed_lovers_rank_pending_top),
+                                style = bodyStyle().copy(fontSize = 11.sp),
+                                color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.55f),
+                            )
+                        }
+                    }
                 } else {
+                    val isFriday = remember {
+                        Clock.System.now()
+                            .toLocalDateTime(TimeZone.of("Africa/Cairo"))
+                            .dayOfWeek == kotlinx.datetime.DayOfWeek.FRIDAY
+                    }
                     Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                         topPlayers.forEach { entry ->
                             LeaderboardRow(
                                 entry = entry,
                                 isPremium = isPremium,
+                                isFriday = isFriday,
                                 roundScoreMaskActive = roundScoreMaskActive,
                                 onSupporterClick = onSupporterClick,
                                 onUserClick = onUserClick,
@@ -759,6 +803,7 @@ internal fun LeaderboardCard(
                         LeaderboardRow(
                             entry = selfEntry,
                             isPremium = isPremium,
+                            isFriday = isFriday,
                             roundScoreMaskActive = roundScoreMaskActive,
                             onSupporterClick = onSupporterClick,
                             onUserClick = onUserClick,
@@ -828,6 +873,7 @@ private fun RoundScoreMaskBanner() {
 private fun LeaderboardRow(
     entry: MohamedLoversLeaderboardEntry,
     isPremium: Boolean = false,
+    isFriday: Boolean = false,
     roundScoreMaskActive: Boolean = false,
     onSupporterClick: () -> Unit = {},
     onUserClick: (uid: String, displayTag: String) -> Unit = { _, _ -> },
@@ -985,27 +1031,28 @@ private fun LeaderboardRow(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
-            val hideOtherScore = !isMe && (
-                roundScoreMaskActive ||
-                    (FeatureFlags.SCORE_MASKING_ENABLED && entry.scoreMasked)
-                )
-            if (hideOtherScore) {
-                HiddenScoreDots()
-            } else {
-                Text(
-                    text = entry.totalCount.toString(),
-                    style = TextStyle(
-                        fontFamily = MohamedLoversFonts.display,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.W700,
-                    ),
-                    color = if (isMe) MohamedLoversPalette.GoldHighlight else MohamedLoversPalette.GoldGlow.copy(alpha = 0.85f),
-                )
-                Text(
-                    text = scoreLabel,
-                    fontSize = 9.sp,
-                    color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.4f),
-                )
+            when {
+                !isMe && roundScoreMaskActive -> HiddenScoreDots()
+                FeatureFlags.SCORE_MASKING_ENABLED && entry.scoreMasked && !isMe -> {
+                    MaskedScore(entry.totalCount)
+                }
+                isMe || !FeatureFlags.SCORE_MASKING_ENABLED || !isFriday || isPremium -> {
+                    Text(
+                        text = entry.totalCount.toString(),
+                        style = TextStyle(
+                            fontFamily = MohamedLoversFonts.display,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.W700,
+                        ),
+                        color = if (isMe) MohamedLoversPalette.GoldHighlight else MohamedLoversPalette.GoldGlow.copy(alpha = 0.85f),
+                    )
+                    Text(
+                        text = scoreLabel,
+                        fontSize = 9.sp,
+                        color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.4f),
+                    )
+                }
+                else -> MaskedScore(entry.totalCount)
             }
         }
     }

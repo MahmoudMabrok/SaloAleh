@@ -48,6 +48,7 @@
     <string name="mohamed_lovers_leaderboard_empty">ابھی کوئی شرکاء نہیں</string>
     <string name="mohamed_lovers_round_score_mask_banner">آخری ۱۲ گھنٹوں میں نتائج مخفی ہیں • راؤنڈ شام ۵ بجے ختم ہونے کے بعد ظاہر ہوں گے</string>
     <string name="mohamed_lovers_round_score_hidden">•••</string>
+    <string name="mohamed_lovers_new_round_leaderboard_empty">نئی جولہ شروع ہو گئی • شرکت کرنے والے پہلے بنیں</string>
     <string name="mohamed_lovers_winner_title">آپ فاتح ہیں!</string>
     <string name="mohamed_lovers_winner_placeholder">جلد اعلان ہوگا</string>
     <string name="mohamed_lovers_banner">ہر جمعہ درود دوگنا ہوتا ہے — جمعہ کا موقع مت گنوائیں!</string>
@@ -481,7 +482,8 @@
 
     <!-- Round Recap Sheet -->
     <string name="recap_title">راؤنڈ ختم!</string>
-    <string name="recap_rank_label">آپ کی پوزیشن #%1$d رہی %2$d شرکاء میں سے</string>
+    <string name="recap_rank_label">آپ کی پوزیشن #%1$s رہی %2$s شرکاء میں سے</string>
+    <string name="recap_top10_honor">آپ سرفہرست ١٠ میں آ گئے۔ اللہ آپ پر برکت نازل فرمائے ﷺ</string>
     <string name="recap_personal_best">🏅 آپ کی بہترین درجہ بندی!</string>
     <string name="recap_taps_up">+%1$d پچھلے ہفتے سے زیادہ درود</string>
     <string name="recap_taps_down">%1$d پچھلے ہفتے سے کم درود</string>

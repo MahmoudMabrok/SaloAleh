@@ -27,6 +27,7 @@ import tools.mo3ta.salo.generated.resources.recap_rank_label
 import tools.mo3ta.salo.generated.resources.recap_taps_down
 import tools.mo3ta.salo.generated.resources.recap_taps_up
 import tools.mo3ta.salo.generated.resources.recap_title
+import tools.mo3ta.salo.ui.toArabicIndicDigits
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,7 +59,11 @@ internal fun RoundRecapSheet(
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = stringResource(Res.string.recap_rank_label, rank, totalPlayers),
+                text = stringResource(
+                    Res.string.recap_rank_label,
+                    rank.toArabicIndicDigits(),
+                    totalPlayers.toArabicIndicDigits(),
+                ),
                 fontSize = 18.sp,
                 color = MohamedLoversPalette.GoldGlow,
                 textAlign = TextAlign.Center,

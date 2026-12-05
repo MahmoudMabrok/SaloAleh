@@ -140,6 +140,14 @@ function slot(
 }
 
 export const SLOTS = {
+  // Friday 17:00 Cairo — as soon as the round closes, seed the new round via
+  // populate-leaderboard (empty board + metadata) instead of waiting for aggregate.
+  "seed-round": slot(
+    0,
+    [ROUND_CLOSE_HOUR_CAIRO],
+    "Friday 17:00 Cairo (round close — seed new-round leaderboard scaffolding)",
+    [FRIDAY],
+  ),
   // Friday 17:10 Cairo — 10 min after the 17:00 Cairo round close.
   aggregate: slot(10, [ROUND_CLOSE_HOUR_CAIRO], "Friday 17:10 Cairo (10 min after the 17:00 round close)", [FRIDAY]),
   // Daily close 23:45 Cairo — dispatches update-stats.yml, whose first step now
@@ -168,6 +176,7 @@ const REF = "main";
 
 const cronStatus: Record<string, { lastRunAt: string | null; lastResult: string | null }> = {
   leaderboard: { lastRunAt: null, lastResult: null },
+  "seed-round": { lastRunAt: null, lastResult: null },
   aggregate: { lastRunAt: null, lastResult: null },
   "update-stats": { lastRunAt: null, lastResult: null },
   "notify-morning": { lastRunAt: null, lastResult: null },
@@ -222,6 +231,14 @@ Deno.cron(
   "*/30 * * * *",
   BACKOFF,
   () => dispatchWorkflow("leaderboard-populate.yml", "leaderboard"),
+);
+
+// Friday 17:00 Cairo — seed the new round's leaderboard scaffolding immediately.
+Deno.cron(
+  "seed-round-close",
+  SLOTS["seed-round"].cron,
+  BACKOFF,
+  () => dispatchIfDueInCairo(SLOTS["seed-round"], "leaderboard-populate.yml", "seed-round"),
 );
 
 // Friday 17:10 Cairo — close the round (17:00 Cairo) and aggregate totals.
@@ -282,6 +299,7 @@ Deno.serve(async (req) => {
           workflow: "leaderboard-populate.yml",
           ...cronStatus.leaderboard,
         },
+        "seed-round": entry("seed-round", "leaderboard-populate.yml"),
         aggregate: entry("aggregate", "aggregate-all-time.yml"),
         "update-stats": entry("update-stats", "update-stats.yml"),
         "notify-morning": entry("notify-morning", "notify-users.yml"),

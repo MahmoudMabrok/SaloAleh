@@ -89,8 +89,10 @@ open class FakeMohamedLoversFirebaseApi : MohamedLoversFirebaseApi {
         return Result.success(Unit)
     }
 
+    var userAchievementsByUid: Map<String, Map<String, UserAchievement>> = emptyMap()
+
     override suspend fun fetchUserAchievements(uid: String): Result<Map<String, UserAchievement>> =
-        Result.success(emptyMap())
+        Result.success(userAchievementsByUid[uid].orEmpty())
 
     var accountSnapshots: MutableMap<String, AccountSnapshot?> = mutableMapOf()
     var accountSnapshotResult: Result<AccountSnapshot?>? = null

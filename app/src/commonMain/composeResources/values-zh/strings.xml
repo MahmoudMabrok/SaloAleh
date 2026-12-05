@@ -48,6 +48,7 @@
     <string name="mohamed_lovers_leaderboard_empty">暂无参与者</string>
     <string name="mohamed_lovers_round_score_mask_banner">最后 12 小时分数已隐藏 • 本轮下午 5 点结束后显示</string>
     <string name="mohamed_lovers_round_score_hidden">•••</string>
+    <string name="mohamed_lovers_new_round_leaderboard_empty">新一周已开始 • 成为首位参与者</string>
     <string name="mohamed_lovers_winner_title">您是冠军！</string>
     <string name="mohamed_lovers_winner_placeholder">即将公布</string>
     <string name="mohamed_lovers_banner">每周五祝福加倍 — 不要错过周五！</string>
@@ -481,7 +482,8 @@
 
     <!-- Round Recap Sheet -->
     <string name="recap_title">回合结束！</string>
-    <string name="recap_rank_label">您在 %2$d 位参与者中排名第 #%1$d</string>
+    <string name="recap_rank_label">您在 %2$s 位参与者中排名第 #%1$s</string>
+    <string name="recap_top10_honor">您进入了前十名。愿真主赐福于您。</string>
     <string name="recap_personal_best">🏅 您的最佳排名！</string>
     <string name="recap_taps_up">+%1$d 比上周多</string>
     <string name="recap_taps_down">%1$d 比上周少</string>

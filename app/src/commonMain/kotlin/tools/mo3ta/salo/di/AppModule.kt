@@ -63,6 +63,8 @@ import tools.mo3ta.salo.data.community.GitLiveExperiencesRemoteConfigReader
 import tools.mo3ta.salo.data.community.experiencesApiLocalConfig
 import tools.mo3ta.salo.data.remote.HadithRemoteDataSource
 import tools.mo3ta.salo.data.remote.createHttpClient
+import tools.mo3ta.salo.data.roundresults.RoundResultsRemote
+import tools.mo3ta.salo.data.roundresults.RoundResultsRemoteDataSource
 import tools.mo3ta.salo.data.reminder.AlKahfReminderStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.data.update.UpdateChecker
@@ -158,7 +160,8 @@ val appModule = module {
     single { ReferralStore(get()) }
     single { MilestoneTracker(get()) }
     single { DailyHadithStore(get()) }
-    single { MohamedLoversRepository(get(), get(), get(), get(), get()) }
+    single<RoundResultsRemote> { RoundResultsRemoteDataSource(get()) }
+    single { MohamedLoversRepository(get(), get(), get(), get(), get(), get()) }
     single { LocalAccountReset(get()) }
     // One link per challenge that keeps a lifetime "total over time" counter, so restoring an
     // account adopts the server's totals instead of republishing this device's zeroes over them.

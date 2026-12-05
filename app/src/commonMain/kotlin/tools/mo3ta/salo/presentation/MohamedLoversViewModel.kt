@@ -41,7 +41,11 @@ import tools.mo3ta.salo.domain.FirebaseLeaderboard
 import tools.mo3ta.salo.domain.MohamedLoversCompetitionWindow
 import tools.mo3ta.salo.domain.MohamedLoversMedals
 import tools.mo3ta.salo.domain.MohamedLoversPlayer
+import tools.mo3ta.salo.domain.Achievement
+import tools.mo3ta.salo.domain.RoundResultsOverlayLogic
+import tools.mo3ta.salo.domain.RoundResultsSnapshot
 import tools.mo3ta.salo.domain.MohamedLoversRepository
+import tools.mo3ta.salo.domain.NewRoundLeaderboardLogic
 import tools.mo3ta.salo.domain.MOHAMED_LOVERS_DAILY_PUSH_CAP
 import tools.mo3ta.salo.domain.SalawatDailyCap
 import tools.mo3ta.salo.domain.SalawatManualCap
@@ -89,6 +93,8 @@ class MohamedLoversViewModel(
     private var rankMovementShown: Boolean = false
     private var sawLeaderboardLive: Boolean = false
     private var roundScoreMaskEnabled: Boolean = true
+    private var roundResultsJob: Job? = null
+    private var hasBootstrappedOnce: Boolean = false
 
     init {
         _state.update {
@@ -144,18 +150,27 @@ class MohamedLoversViewModel(
 
     fun refresh() {
         repository.refreshNetworkTime()
+        val previousRoundKey = state.value.roundKey
+        val blockUi = !hasBootstrappedOnce
         selfJob?.cancel()
         leaderboardJob?.cancel()
-        remoteLeaderboard = FirebaseLeaderboard(emptyList(), false)
-        remoteSelfPlayer = null
-        authUid = null
+        if (blockUi) {
+            remoteLeaderboard = FirebaseLeaderboard(emptyList(), false)
+            remoteSelfPlayer = null
+            authUid = null
+        }
 
         viewModelScope.launch {
             _state.update {
                 it.copy(
-                    isLoading = true, isRefreshing = true, error = null,
-                    topPlayers = emptyList(), selfEntry = null, selfInTop = false,
-                    winnerCode = "", syncedTotal = 0,
+                    isLoading = blockUi,
+                    isRefreshing = !blockUi,
+                    error = null,
+                    topPlayers = if (blockUi) emptyList() else it.topPlayers,
+                    selfEntry = if (blockUi) null else it.selfEntry,
+                    selfInTop = if (blockUi) false else it.selfInTop,
+                    winnerCode = if (blockUi) "" else it.winnerCode,
+                    syncedTotal = if (blockUi) 0 else it.syncedTotal,
                 )
             }
 
@@ -167,13 +182,20 @@ class MohamedLoversViewModel(
 
             val cairoToday = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
             val streakSnap = roundStreakStore.reconcile(cairoToday)
+            val newRoundKey = bootstrap.competitionWindow.roundKey
+            val roundChanged = previousRoundKey != null && newRoundKey != null && previousRoundKey != newRoundKey
+            if (roundChanged) {
+                remoteLeaderboard = FirebaseLeaderboard(emptyList(), false)
+                remoteSelfPlayer = null
+                lastProjectedRank = 0
+            }
             _state.update {
                 it.copy(
                     isLoading = false,
                     isRefreshing = false,
                     countryCode = bootstrap.countryCode,
                     firebaseConfigured = bootstrap.firebaseConfigured,
-                    roundKey = bootstrap.competitionWindow.roundKey,
+                    roundKey = newRoundKey,
                     roundEndLabel = bootstrap.competitionWindow.roundEnd?.formatDisplay().orEmpty(),
                     roundEndInstant = bootstrap.competitionWindow.roundEnd,
                     networkTimeLabel = bootstrap.competitionWindow.networkNow?.formatDisplay().orEmpty(),
@@ -187,18 +209,28 @@ class MohamedLoversViewModel(
                     streakFreezeUntil = streakSnap.freezeUntil?.toString(),
                     showStreakResetWarning = streakSnap.justReset || it.showStreakResetWarning,
                     error = null,
+                    topPlayers = if (roundChanged) emptyList() else it.topPlayers,
+                    selfEntry = if (roundChanged) null else it.selfEntry,
+                    selfInTop = if (roundChanged) false else it.selfInTop,
+                    syncedTotal = if (roundChanged) 0 else it.syncedTotal,
+                    winnerCode = if (roundChanged) "" else it.winnerCode,
+                    roundPlayerCount = if (roundChanged) 0 else it.roundPlayerCount,
+                    roundTotal = if (roundChanged) 0 else it.roundTotal,
                 )
             }
             if (streakSnap.justReset) {
-                bootstrap.competitionWindow.roundKey?.let { rk ->
+                newRoundKey?.let { rk ->
                     publishRoundStreak(rk, 0, 1)
                 }
             }
 
+            hasBootstrappedOnce = true
             flushPendingSession()
             refreshRoundScoreMaskState()
             connectToLeaderboardIfPossible()
             startFinalMinutesTimer()
+            scheduleRoundResultsCheck(immediate = true)
+            applyLeaderboard()
         }
     }
 
@@ -469,6 +501,7 @@ class MohamedLoversViewModel(
             refresh()
         } else {
             refreshSessionClicks()
+            scheduleRoundResultsCheck(immediate = true)
         }
     }
 
@@ -815,7 +848,17 @@ class MohamedLoversViewModel(
     fun onRoundEndBannerClick() = _state.update { it.copy(showRoundEndResults = true) }
 
     fun dismissRoundEndResults() {
-        _state.update { it.copy(showRoundEndBanner = false, showRoundEndResults = false) }
+        val seenRound = state.value.roundResultsOverlayRound
+        if (!seenRound.isNullOrBlank()) {
+            repository.markRoundResultsSeen(seenRound)
+        }
+        _state.update {
+            it.copy(
+                showRoundEndBanner = false,
+                showRoundEndResults = false,
+                roundResultsOverlayRound = null,
+            )
+        }
     }
     fun dismissGraceWarning() {
         val today = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
@@ -943,14 +986,6 @@ class MohamedLoversViewModel(
         }
     }
 
-    private companion object {
-        const val LIVE_COOLDOWN_MS = 30_000L
-
-        // Safety net: if the new mode's node never emits (offline, missing node),
-        // stop waiting so the board is never left frozen on the previous mode's list.
-        const val LEADERBOARD_MODE_SWITCH_TIMEOUT_MS = 6_000L
-    }
-
     private data class DailyBadgeDelta(
         val badgeKey: String?,
         val milestoneThreshold: Int?,
@@ -982,6 +1017,104 @@ class MohamedLoversViewModel(
         }
     }
 
+    private companion object {
+        const val LIVE_COOLDOWN_MS = 30_000L
+
+        const val LEADERBOARD_MODE_SWITCH_TIMEOUT_MS = 6_000L
+
+        const val ROUND_RESULTS_POLL_MS = 60_000L
+    }
+
+    /**
+     * Polls round-results/latest.json after a weekly close. The active round key always comes
+     * from the Cairo clock; publication of results is asynchronous (~10+ minutes after close).
+     */
+    private fun scheduleRoundResultsCheck(immediate: Boolean) {
+        roundResultsJob?.cancel()
+        roundResultsJob = viewModelScope.launch {
+            if (!immediate) delay(ROUND_RESULTS_POLL_MS)
+            while (isActive) {
+                if (state.value.showRoundEndResults) return@launch
+                val now = Clock.System.now()
+                val seen = repository.getRoundResultsSeenRound()
+                val snapshot = repository.fetchPublishedRoundResults().getOrNull()
+                val latestRound = snapshot?.round
+                if (snapshot != null && RoundResultsOverlayLogic.shouldShowOverlay(now, seen, latestRound)) {
+                    applyPublishedRoundResults(snapshot)
+                    return@launch
+                }
+                if (!RoundResultsOverlayLogic.shouldPollForResults(now, seen, latestRound)) {
+                    return@launch
+                }
+                delay(ROUND_RESULTS_POLL_MS)
+            }
+        }
+    }
+
+    private suspend fun applyPublishedRoundResults(snapshot: RoundResultsSnapshot) {
+        if (state.value.showRoundEndResults) return
+        val uid = authUid ?: repository.ensureAnonymousUser().getOrNull()
+        val recapPlayers = snapshot.playerCount
+        val top3 = snapshot.top10
+            .sortedBy { it.rank }
+            .take(3)
+            .map { entry ->
+                val tag = if (entry.name.contains('•')) {
+                    entry.name
+                } else {
+                    buildMohamedLoversDisplayTag(
+                        uid = "published-${entry.rank}",
+                        countryCode = entry.countryCode,
+                        nickname = entry.name,
+                    )
+                }
+                MohamedLoversLeaderboardEntry(
+                    rank = entry.rank,
+                    displayTag = tag,
+                    totalCount = entry.total ?: 0,
+                    isCurrentUser = false,
+                    uid = "",
+                )
+            }
+        var recapRank = 0
+        var achievement: Achievement.RankAchievement? = null
+        var isPersonalBest = false
+        var tapsDelta = 0
+        if (uid != null) {
+            val userAchievement = repository.fetchUserAchievements(uid).getOrNull()?.get(snapshot.round)
+            if (userAchievement != null && userAchievement.rank > 0) {
+                recapRank = userAchievement.rank
+                val today = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
+                achievement = engagementStore.checkAndSaveRankAchievement(
+                    roundKey = snapshot.round,
+                    rank = userAchievement.rank,
+                    today = today,
+                    score = userAchievement.score ?: 0,
+                    winnerCode = userAchievement.winnerCode,
+                )
+                val prevBest = repository.getPersonalBestRank()
+                isPersonalBest = recapRank in 1..10 && recapRank < prevBest
+                val syncedTaps = userAchievement.score ?: state.value.syncedTotal
+                tapsDelta = maxOf(0, syncedTaps - repository.getLastRoundTaps())
+                repository.updatePersonalBestRank(recapRank)
+                repository.saveLastRoundTaps(syncedTaps)
+            }
+        }
+        _state.update {
+            it.copy(
+                showRoundEndBanner = false,
+                showRoundEndResults = true,
+                roundResultsOverlayRound = snapshot.round,
+                winnersTop3 = top3,
+                recapRank = recapRank,
+                recapTotalPlayers = recapPlayers,
+                recapIsPersonalBest = isPersonalBest,
+                recapTapsDelta = tapsDelta,
+                roundEndAchievement = achievement,
+            )
+        }
+    }
+
     private fun connectToLeaderboardIfPossible() {
         val roundKey = state.value.roundKey
         if (!state.value.firebaseConfigured || roundKey.isNullOrBlank()) {
@@ -998,6 +1131,7 @@ class MohamedLoversViewModel(
             }
             repository.fetchRoundPlayerCount(roundKey).onSuccess { count ->
                 _state.update { it.copy(roundPlayerCount = count) }
+                applyLeaderboard()
             }
             repository.fetchAllTimeTotal().onSuccess { total ->
                 _state.update { it.copy(allTimeTotal = total) }
@@ -1075,76 +1209,12 @@ class MohamedLoversViewModel(
             }
 
             leaderboardJob?.cancel()
-            sawLeaderboardLive = false
             leaderboardJob = launch {
                 repository.observeLeaderboard(roundKey, settingsStore.useDailyLeaderboard).collectLatest { result ->
                     result.onSuccess { leaderboard ->
                         remoteLeaderboard = leaderboard
                         endLeaderboardModeSwitch()
                         applyLeaderboard()
-                        if (!leaderboard.isFinal) {
-                            sawLeaderboardLive = true
-                        }
-                        if (leaderboard.isFinal && sawLeaderboardLive) {
-                            sawLeaderboardLive = false
-
-                            // Build winners top 3
-                            val top3 = if (leaderboard.entries.size >= 3) {
-                                leaderboard.entries
-                                    .sortedByDescending { it.score }
-                                    .take(3)
-                                    .mapIndexed { i, e ->
-                                        MohamedLoversLeaderboardEntry(
-                                            rank = i + 1,
-                                            displayTag = buildMohamedLoversDisplayTag(e.uid, e.countryCode),
-                                            totalCount = e.score,
-                                            isCurrentUser = e.uid == uid,
-                                            uid = e.uid,
-                                        )
-                                    }
-                            } else emptyList()
-
-                            // Persist achievement + recap stats (always, regardless of viewed)
-                            val match = leaderboard.entries.firstOrNull { it.uid == uid }
-                            var achievement: tools.mo3ta.salo.domain.Achievement.RankAchievement? = null
-                            var recapRank = 0
-                            var recapPlayers = state.value.roundPlayerCount
-                            var isPersonalBest = false
-                            var tapsDelta = 0
-
-                            if (match != null) {
-                                val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-                                achievement = engagementStore.checkAndSaveRankAchievement(
-                                    roundKey = roundKey,
-                                    rank = match.rank,
-                                    today = today,
-                                    score = match.score,
-                                    winnerCode = remoteSelfPlayer?.winnerCode.orEmpty(),
-                                )
-                                recapRank = match.rank
-                                if (recapRank > 0) {
-                                    val syncedTaps = state.value.syncedTotal
-                                    val lastTaps = repository.getLastRoundTaps()
-                                    val prevBest = repository.getPersonalBestRank()
-                                    isPersonalBest = recapRank in 1..10 && recapRank < prevBest
-                                    tapsDelta = maxOf(0, syncedTaps - lastTaps)
-                                    repository.updatePersonalBestRank(recapRank)
-                                    repository.saveLastRoundTaps(syncedTaps)
-                                }
-                            }
-
-                            _state.update {
-                                it.copy(
-                                    showRoundEndBanner = true,
-                                    winnersTop3 = top3,
-                                    recapRank = recapRank,
-                                    recapTotalPlayers = recapPlayers,
-                                    recapIsPersonalBest = isPersonalBest,
-                                    recapTapsDelta = tapsDelta,
-                                    roundEndAchievement = achievement,
-                                )
-                            }
-                        }
                     }.onFailure { t ->
                         endLeaderboardModeSwitch()
                         _state.update { it.copy(error = t.toLoversError()) }
@@ -1342,6 +1412,14 @@ class MohamedLoversViewModel(
         // self medals have been fetched (non-null), trust them; before that, fall back to the
         // entry's values so a top-ranked current user still shows medals during the fetch.
         val fetchedMedals = selfMedals
+        val showNewRoundEmpty = NewRoundLeaderboardLogic.showNewRoundEmpty(
+            isDailyLeaderboard = isDaily,
+            roundPlayerCount = state.value.roundPlayerCount,
+            topPlayerCount = remoteLeaderboard.entries.size,
+            isLoading = state.value.isLoading,
+            firebaseConfigured = state.value.firebaseConfigured,
+        )
+
         val topEntries = remoteLeaderboard.entries.map { entry ->
             val isCurrentUser = entry.uid == uid
             val score = if (isCurrentUser) selfDisplayScore else entry.score
@@ -1367,8 +1445,8 @@ class MohamedLoversViewModel(
         val selfInTop = uid != null && topEntries.any { it.isCurrentUser }
 
         val selfEntry = when {
-            uid == null || selfDisplayScore <= 0 -> null
-            selfInTop -> null
+            uid == null || selfInTop -> null
+            selfDisplayScore <= 0 && (!showNewRoundEmpty || isDaily) -> null
             else -> MohamedLoversLeaderboardEntry(
                 rank = remoteSelfPlayer?.rank ?: 0,
                 displayTag = buildMohamedLoversDisplayTag(
@@ -1427,6 +1505,8 @@ class MohamedLoversViewModel(
                 topPlayers = topEntries,
                 selfEntry = selfEntry,
                 selfInTop = selfInTop,
+                roundCompetitionScore = if (isDaily) it.roundCompetitionScore else selfProjectedTotal,
+                showNewRoundLeaderboardEmpty = showNewRoundEmpty,
                 overtakeRank = overtakeRank ?: it.overtakeRank,
                 rankMovementDelta = rankDelta ?: it.rankMovementDelta,
                 rankMovementOldRank = if (rankDelta != null) oldRank else it.rankMovementOldRank,

@@ -62,6 +62,9 @@ data class MohamedLoversUiState(
     val error: MohamedLoversError? = null,
     val roundTotal: Int = 0,
     val roundPlayerCount: Int = 0,
+    /** Weekly competition score shown locally (pending taps + synced remote) for the active round. */
+    val roundCompetitionScore: Int = 0,
+    val showNewRoundLeaderboardEmpty: Boolean = false,
     val allTimeTotal: Long = 0L,
     /** The player's own total over every *closed* round (`users/{uid}/allTimeTotal`); null until fetched. */
     val selfClosedRoundsTotal: Long? = null,
@@ -70,6 +73,8 @@ data class MohamedLoversUiState(
     // Round end results (banner + full-screen, shown once per completed round)
     val showRoundEndBanner: Boolean = false,
     val showRoundEndResults: Boolean = false,
+    /** Closed-round id currently presented in [RoundEndResultsScreen]; used when persisting the seen flag. */
+    val roundResultsOverlayRound: String? = null,
     val winnersTop3: List<MohamedLoversLeaderboardEntry> = emptyList(),
     val recapRank: Int = 0,
     val recapTotalPlayers: Int = 0,

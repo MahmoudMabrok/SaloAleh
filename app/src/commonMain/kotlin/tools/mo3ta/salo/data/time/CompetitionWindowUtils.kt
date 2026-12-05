@@ -3,6 +3,7 @@ package tools.mo3ta.salo.data.time
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
@@ -15,6 +16,18 @@ import tools.mo3ta.salo.domain.MohamedLoversCompetitionWindow
 // Keep in sync with ROUND_CLOSE_HOUR_CAIRO in deno-scheduler/main.ts and the scripts.
 internal const val ROUND_BOUNDARY_HOUR = 17
 private val cairoZone = TimeZone.of("Africa/Cairo")
+
+/** ISO date key (`YYYY-MM-DD`) of the Friday seven days before [roundKey]. */
+internal fun priorCompetitionRoundKey(roundKey: String): String {
+    val date = LocalDate.parse(roundKey)
+    return date.plus(-7, DateTimeUnit.DAY).toString()
+}
+
+/** The most recently closed Mohamed Lovers round at [networkNow], derived only from the Cairo clock. */
+internal fun closedCompetitionRoundKey(networkNow: Instant): String? {
+    val roundKey = buildCompetitionWindow(networkNow).roundKey ?: return null
+    return priorCompetitionRoundKey(roundKey)
+}
 
 internal fun buildCompetitionWindow(networkNow: Instant): MohamedLoversCompetitionWindow {
     val localNow = networkNow.toLocalDateTime(cairoZone)
