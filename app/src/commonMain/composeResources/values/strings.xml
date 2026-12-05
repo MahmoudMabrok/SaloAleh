@@ -46,6 +46,8 @@
     <string name="mohamed_lovers_leaderboard_daily">يومي</string>
     <string name="mohamed_lovers_rank_pending_top">أنت في طريقك إلى الصدارة</string>
     <string name="mohamed_lovers_leaderboard_empty">لا يوجد مشاركون بعد</string>
+    <string name="mohamed_lovers_round_score_mask_banner">النتائج مخفية في آخر ١٢ ساعة • تظهر بعد انتهاء الجولة الساعة ٥ مساءً</string>
+    <string name="mohamed_lovers_round_score_hidden">•••</string>
     <string name="mohamed_lovers_new_round_leaderboard_empty">الجولة الجديدة بدأت • كن أول المشاركين</string>
     <string name="mohamed_lovers_winner_title">أنت الفائز!</string>
     <string name="mohamed_lovers_winner_placeholder">سيُعلَن عنه قريباً</string>

@@ -46,6 +46,8 @@
     <string name="mohamed_lovers_leaderboard_daily">Daily</string>
     <string name="mohamed_lovers_rank_pending_top">You are on your way to the top</string>
     <string name="mohamed_lovers_leaderboard_empty">No participants yet</string>
+    <string name="mohamed_lovers_round_score_mask_banner">Scores are hidden in the last 12 hours • They appear after the round ends at 5 PM</string>
+    <string name="mohamed_lovers_round_score_hidden">•••</string>
     <string name="mohamed_lovers_new_round_leaderboard_empty">The new round has begun • be the first to join</string>
     <string name="mohamed_lovers_winner_title">You are the winner!</string>
     <string name="mohamed_lovers_winner_placeholder">To be announced soon</string>

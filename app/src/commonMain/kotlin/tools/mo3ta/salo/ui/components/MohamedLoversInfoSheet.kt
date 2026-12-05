@@ -100,6 +100,8 @@ import tools.mo3ta.salo.generated.resources.mohamed_lovers_all_time_total_label
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_self_all_time_label
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_daily
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_empty
+import tools.mo3ta.salo.generated.resources.mohamed_lovers_round_score_hidden
+import tools.mo3ta.salo.generated.resources.mohamed_lovers_round_score_mask_banner
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_new_round_leaderboard_empty
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_refresh_note
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_title
@@ -206,6 +208,7 @@ internal fun MohamedLoversInfoSheet(
                 showNewRoundEmpty = state.showNewRoundLeaderboardEmpty,
                 isDaily = state.isUsingDailyLeaderboard,
                 isSwitching = state.isSwitchingLeaderboardMode,
+                roundScoreMaskActive = state.roundScoreMaskActive,
                 onToggleLeaderboardType = onToggleLeaderboardType,
                 isPremium = isPremium,
                 isLoadingLive = state.isLoadingLiveLeaderboard,
@@ -684,6 +687,7 @@ internal fun LeaderboardCard(
     showNewRoundEmpty: Boolean = false,
     isDaily: Boolean,
     isSwitching: Boolean,
+    roundScoreMaskActive: Boolean = false,
     onToggleLeaderboardType: (Boolean) -> Unit,
     isPremium: Boolean = false,
     isLoadingLive: Boolean = false,
@@ -724,6 +728,9 @@ internal fun LeaderboardCard(
             }
         }
         LeaderboardTypeToggle(isDaily = isDaily, onToggle = onToggleLeaderboardType)
+        if (roundScoreMaskActive) {
+            RoundScoreMaskBanner()
+        }
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier
@@ -756,6 +763,7 @@ internal fun LeaderboardCard(
                             entry = selfEntry,
                             isPremium = isPremium,
                             isFriday = isFriday,
+                            roundScoreMaskActive = roundScoreMaskActive,
                             onSupporterClick = onSupporterClick,
                             onUserClick = onUserClick,
                             onBadgeClick = onBadgeClick,
@@ -782,6 +790,7 @@ internal fun LeaderboardCard(
                                 entry = entry,
                                 isPremium = isPremium,
                                 isFriday = isFriday,
+                                roundScoreMaskActive = roundScoreMaskActive,
                                 onSupporterClick = onSupporterClick,
                                 onUserClick = onUserClick,
                                 onBadgeClick = onBadgeClick,
@@ -795,6 +804,7 @@ internal fun LeaderboardCard(
                             entry = selfEntry,
                             isPremium = isPremium,
                             isFriday = isFriday,
+                            roundScoreMaskActive = roundScoreMaskActive,
                             onSupporterClick = onSupporterClick,
                             onUserClick = onUserClick,
                             onBadgeClick = onBadgeClick,
@@ -846,10 +856,25 @@ internal fun LeaderboardCard(
 }
 
 @Composable
+private fun RoundScoreMaskBanner() {
+    Text(
+        text = stringResource(Res.string.mohamed_lovers_round_score_mask_banner),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .background(MohamedLoversPalette.GoldHighlight.copy(alpha = 0.1f))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        style = bodyStyle().copy(fontSize = 11.sp, fontWeight = FontWeight.W600),
+        color = MohamedLoversPalette.GoldHighlight,
+    )
+}
+
+@Composable
 private fun LeaderboardRow(
     entry: MohamedLoversLeaderboardEntry,
     isPremium: Boolean = false,
     isFriday: Boolean = false,
+    roundScoreMaskActive: Boolean = false,
     onSupporterClick: () -> Unit = {},
     onUserClick: (uid: String, displayTag: String) -> Unit = { _, _ -> },
     onBadgeClick: (String) -> Unit = {},
@@ -1006,10 +1031,12 @@ private fun LeaderboardRow(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
-            if (FeatureFlags.SCORE_MASKING_ENABLED && entry.scoreMasked && !isMe) {
-                MaskedScore(entry.totalCount)
-            } else {
-                if (isMe || !FeatureFlags.SCORE_MASKING_ENABLED || !isFriday || isPremium) {
+            when {
+                !isMe && roundScoreMaskActive -> HiddenScoreDots()
+                FeatureFlags.SCORE_MASKING_ENABLED && entry.scoreMasked && !isMe -> {
+                    MaskedScore(entry.totalCount)
+                }
+                isMe || !FeatureFlags.SCORE_MASKING_ENABLED || !isFriday || isPremium -> {
                     Text(
                         text = entry.totalCount.toString(),
                         style = TextStyle(
@@ -1024,9 +1051,8 @@ private fun LeaderboardRow(
                         fontSize = 9.sp,
                         color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.4f),
                     )
-                } else {
-                    MaskedScore(entry.totalCount)
                 }
+                else -> MaskedScore(entry.totalCount)
             }
         }
     }
@@ -1044,6 +1070,20 @@ private fun MedalPill(emoji: String, count: Int, color: Color, onClick: () -> Un
             .background(color.copy(alpha = 0.15f))
             .clickable { onClick() }
             .padding(horizontal = 5.dp, vertical = 2.dp),
+    )
+}
+
+@Composable
+private fun HiddenScoreDots() {
+    Text(
+        text = stringResource(Res.string.mohamed_lovers_round_score_hidden),
+        style = TextStyle(
+            fontFamily = MohamedLoversFonts.display,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.W700,
+            letterSpacing = 2.sp,
+        ),
+        color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.55f),
     )
 }
 

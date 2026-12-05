@@ -120,10 +120,18 @@ class MohamedLoversFirebaseClient(
             val map = snapshot.value as? Map<*, *> ?: return@runCatching null
             val latest = map[LATEST_VERSION_KEY] as? String
             val minSupportedCode = (map[MIN_SUPPORTED_VERSION_CODE_KEY] as? Number)?.toInt()
-            if (latest == null && minSupportedCode == null) return@runCatching null
+            val maskEnabled = map[ROUND_SCORE_MASK_ENABLED_KEY] as? Boolean ?: true
+            if (
+                latest == null &&
+                minSupportedCode == null &&
+                map[ROUND_SCORE_MASK_ENABLED_KEY] == null
+            ) {
+                return@runCatching null
+            }
             AppUpdateConfig(
                 latestVersion = latest ?: "",
                 minSupportedVersionCode = minSupportedCode,
+                roundScoreMaskEnabled = maskEnabled,
             )
         }.also { result ->
             result.fold(
@@ -1006,6 +1014,7 @@ class MohamedLoversFirebaseClient(
         const val APP_CONFIG_PATH = "app_config"
         const val LATEST_VERSION_KEY = "latestVersion"
         const val MIN_SUPPORTED_VERSION_CODE_KEY = "minSupportedVersionCode"
+        const val ROUND_SCORE_MASK_ENABLED_KEY = "roundScoreMaskEnabled"
         const val HEROES_PATH = "heroes"
         const val USERS_PATH = "users"
         const val INSTALL_DATE_KEY = "installDate"

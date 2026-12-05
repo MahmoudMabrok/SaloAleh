@@ -252,6 +252,24 @@ Deno.test("missing token does not call GitHub", async () => {
   assertEquals(github.gets.length, 0);
 });
 
+Deno.test("competition window route returns mask schedule", async () => {
+  const gh = new FakeGitHub();
+  const deps: CommunityDeps = {
+    github: gh,
+    tokenPresent: true,
+    now: () => new Date("2026-11-06T10:00:00Z"),
+  };
+  const res = await handleCommunityRequest(
+    new Request("https://example.test/competition/window"),
+    deps,
+  );
+  assertEquals(res.status, 200);
+  const body = await res.json();
+  assertEquals(body.roundScoreMaskEnabled, true);
+  assertEquals(body.roundScoreMaskActive, true);
+  assertEquals(typeof body.roundEndsAt, "string");
+});
+
 Deno.test("health and unknown routes", async () => {
   const github = new FakeGitHub();
   const health = await handleCommunityRequest(
