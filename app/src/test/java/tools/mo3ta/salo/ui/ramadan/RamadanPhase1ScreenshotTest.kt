@@ -180,19 +180,19 @@ class RamadanPhase1ScreenshotTest {
                         state = RamadanPrepUiState(
                             loading = false,
                             manifest = manifest,
-                            watchedIds = setOf("prep_placeholder_1"),
+                            watchedIds = setOf("amjad_samir_1"),
                             offlineNotice = true,
                         ),
                         onBack = {},
                         onRetry = {},
-                        onVideoClick = {},
+                        onItemClick = { _ -> },
                     )
                 }
             }
         }
         waitForIdle()
         onNodeWithTag("ramadan_prep_screen").assertIsDisplayed()
-        onNodeWithText("استعداد روحي", substring = true).assertIsDisplayed()
+        onNodeWithText("أمجد سمير", substring = true).assertIsDisplayed()
         captureToRepo(activity, "prep-from-entry")
     }
 

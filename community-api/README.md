@@ -100,6 +100,49 @@ Limits, per isolate (Deno Deploy may run more than one): 5 posts per IP per hour
 
 `GET /experiences` sends `Cache-Control: public, max-age=60`.
 
+## Ramadan diary (config and optional community counter)
+
+Config lives in `community/ramadan_config.json` on the configured branch (committed
+default keeps the counter off):
+
+```json
+{
+  "windowMode": "off",
+  "communityCounterEnabled": false
+}
+```
+
+Optional fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `windowMode` | `off` \| `manual` | Whether the Ramadan UI window is driven from this file |
+| `manualStart` | ISO date string | First day when `windowMode` is `manual` |
+| `manualEnd` | ISO date string | Last day when `windowMode` is `manual` |
+| `communityCounterEnabled` | boolean | Enables the shared “today” counter (default `false`) |
+
+Endpoints (same Deno origin as experiences):
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| `GET` | `/ramadan/config` | Returns the merged config. Reads GitHub when `GITHUB_TOKEN` is set; otherwise the static default. `Cache-Control: public, max-age=300`. |
+| `GET` | `/ramadan/community/today?dayKey=yyyy-MM-dd` | When `communityCounterEnabled` is false: `{ "enabled": false }`. When true: `{ "enabled": true, "count": N, "dayKey": "…" }`. `dayKey` is the Cairo calendar day the client uses. |
+| `POST` | `/ramadan/community/today` | Body `{ "dayKey": "yyyy-MM-dd" }`. Increments the counter for that day in Deno KV. Returns 404 when the counter is disabled. Same per-IP rate limit as `POST /experiences` (5/hour per IP, 60/hour global per isolate). |
+
+The counter is not stored in Firebase or GitHub. Deno Deploy persists `Deno.openKv()` for the project.
+
+Examples:
+
+```bash
+curl -s https://your-project.deno.dev/ramadan/config
+curl -s 'https://your-project.deno.dev/ramadan/community/today?dayKey=2026-03-01'
+curl -s -X POST https://your-project.deno.dev/ramadan/community/today \
+  -H 'content-type: application/json' \
+  -d '{"dayKey":"2026-03-01"}'
+```
+
+CORS allows `GET`, `POST`, and `OPTIONS` on these paths (same as `/experiences`).
+
 ## 4. Point the app at the base URL
 
 The app reads the Deno origin from **Firebase Remote Config** on the existing project

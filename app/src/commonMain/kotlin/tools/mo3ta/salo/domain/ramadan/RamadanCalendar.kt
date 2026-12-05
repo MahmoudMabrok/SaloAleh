@@ -12,8 +12,12 @@ enum class RamadanDebugOverride {
     ForceRamadanDay1,
     /** Fixed demo day for UI previews and screenshot tests. */
     ForceRamadanDay12,
+    ForceRamadanDay21,
+    ForceRamadanDay29,
     ForceRamadanMid,
     ForceEid,
+    /** Challenges entry card in 3–5 day teaser state (screenshots). */
+    ForceTeaser,
 }
 
 sealed class RamadanSectionPhase {
@@ -82,18 +86,24 @@ fun ramadanSectionPhase(
     debug: RamadanDebugOverride,
 ): RamadanSectionPhase {
     if (debug == RamadanDebugOverride.ForceHidden) return RamadanSectionPhase.Hidden
+    if (debug == RamadanDebugOverride.ForceTeaser) return RamadanSectionPhase.Hidden
     val w = window ?: return RamadanSectionPhase.Hidden
     when (debug) {
         RamadanDebugOverride.ForceRamadanDay1 ->
             return RamadanSectionPhase.Ramadan(1, w.length, w.hijriYear)
         RamadanDebugOverride.ForceRamadanDay12 ->
             return RamadanSectionPhase.Ramadan(12.coerceAtMost(w.length), w.length, w.hijriYear)
+        RamadanDebugOverride.ForceRamadanDay21 ->
+            return RamadanSectionPhase.Ramadan(21.coerceAtMost(w.length), w.length, w.hijriYear)
+        RamadanDebugOverride.ForceRamadanDay29 ->
+            return RamadanSectionPhase.Ramadan((w.length - 1).coerceAtLeast(1), w.length, w.hijriYear)
         RamadanDebugOverride.ForceRamadanMid ->
             return RamadanSectionPhase.Ramadan((w.length / 2).coerceAtLeast(1), w.length, w.hijriYear)
         RamadanDebugOverride.ForceEid ->
             return RamadanSectionPhase.Eid(1, w.hijriYear)
         RamadanDebugOverride.None,
         RamadanDebugOverride.ForceHidden,
+        RamadanDebugOverride.ForceTeaser,
         -> Unit
     }
     return when {

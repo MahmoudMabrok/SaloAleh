@@ -4,6 +4,8 @@ import { handleCommunityRequest, type CommunityDeps } from "./server.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
 
+let liveKv: Deno.Kv | null = null;
+
 export function liveDeps(): CommunityDeps {
   const token = Deno.env.get("GITHUB_TOKEN") ?? "";
   const repo = Deno.env.get("GITHUB_REPO") ?? "MahmoudMabrok/SaloAleh";
@@ -14,6 +16,10 @@ export function liveDeps(): CommunityDeps {
     github: new GitHubContentsClient({ token, repo, branch }),
     tokenPresent: token.length > 0,
     rateLimit: (ip) => perIp(ip) && globalLimit("global"),
+    openKv: async () => {
+      if (!liveKv) liveKv = await Deno.openKv();
+      return liveKv;
+    },
   };
 }
 
