@@ -78,6 +78,7 @@ import tools.mo3ta.salo.ui.quran.QuranRewardsSheet
 import tools.mo3ta.salo.ui.quran.KhatmaCelebration
 import tools.mo3ta.salo.ui.quran.KhatmaHistoryScreen
 import tools.mo3ta.salo.ui.quran.KhatmaGoalSheet
+import tools.mo3ta.salo.ui.quran.KhatmaWirdEditSheet
 import tools.mo3ta.salo.ui.quran.KhatmaHomeCard
 import tools.mo3ta.salo.ui.quran.KhatmaPhase2Section
 import tools.mo3ta.salo.ui.quran.KhatmaReadFromPositionSheet
@@ -137,6 +138,7 @@ fun QuranChallengeScreen(
     var showKhatmaMap by remember { mutableStateOf(false) }
     var showKhatmaHistory by remember { mutableStateOf(false) }
     var showKhatmaGoalSheet by remember { mutableStateOf(false) }
+    var showKhatmaWirdEdit by remember { mutableStateOf(false) }
     val cairoToday = remember { Clock.System.todayIn(TimeZone.of("Africa/Cairo")) }
     var showReadFromPosition by remember { mutableStateOf(false) }
     var initialPage by remember { mutableStateOf<Int?>(null) }
@@ -223,6 +225,7 @@ fun QuranChallengeScreen(
                             phase2 = state.khatma.phase2,
                             isComplete = state.khatma.isComplete,
                             onOpenGoalSheet = { showKhatmaGoalSheet = true },
+                            onOpenWirdEdit = { showKhatmaWirdEdit = true },
                         )
                     },
                     footer = {
@@ -345,6 +348,20 @@ fun QuranChallengeScreen(
                     openNotificationSettings()
                 }
                 viewModel.saveKhatmaGoalSettings(goalDate, reminderEnabled, hour, minute)
+            },
+        )
+        KhatmaWirdEditSheet(
+            visible = showKhatmaWirdEdit,
+            phase2 = state.khatma.phase2,
+            readCount = state.khatma.readCount,
+            newUniquePagesToday = state.khatma.todayNewForKhatma,
+            today = cairoToday,
+            onDismiss = { showKhatmaWirdEdit = false },
+            onSave = { goalDate, reminderEnabled, hour, minute ->
+                if (reminderEnabled && !areNotificationsEnabled()) {
+                    openNotificationSettings()
+                }
+                viewModel.saveKhatmaWirdEdit(goalDate, reminderEnabled, hour, minute)
             },
         )
         if (state.showKhatmaCelebration) {

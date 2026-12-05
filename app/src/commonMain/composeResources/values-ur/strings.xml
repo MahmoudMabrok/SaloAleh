@@ -413,6 +413,11 @@
     <string name="khatma_goal_custom_days">آج سے دن</string>
     <string name="khatma_goal_save">محفوظ</string>
     <string name="khatma_goal_clear">ہدف حذف</string>
+    <string name="khatma_wird_edit">ورد میں ترمیم</string>
+    <string name="khatma_wird_edit_title">روزانہ ورد میں ترمیم</string>
+    <string name="khatma_wird_edit_pages_label">روزانہ صفحات</string>
+    <string name="khatma_wird_edit_days_label">ہدف تک باقی دن (آج سمیت)</string>
+    <string name="khatma_wird_edit_pages_error">۱ سے %1$d صفحات (ختمے میں باقی)</string>
     <string name="khatma_wird_today">آج کا ورد: %1$d صفحات</string>
     <string name="khatma_wird_done">آج کا ورد مکمل ✓</string>
     <string name="khatma_wird_progress">آج %1$d / %2$d صفحات</string>

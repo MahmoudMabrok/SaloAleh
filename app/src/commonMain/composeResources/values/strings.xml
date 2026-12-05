@@ -438,6 +438,11 @@
     <string name="khatma_goal_custom_days">أيام من اليوم</string>
     <string name="khatma_goal_save">حفظ</string>
     <string name="khatma_goal_clear">مسح الهدف</string>
+    <string name="khatma_wird_edit">تعديل الورد</string>
+    <string name="khatma_wird_edit_title">تعديل الورد اليومي</string>
+    <string name="khatma_wird_edit_pages_label">صفحات الورد في اليوم</string>
+    <string name="khatma_wird_edit_days_label">أيام متبقية حتى الهدف (شامل اليوم)</string>
+    <string name="khatma_wird_edit_pages_error">من ١ إلى %1$d صفحة (الباقي من الختمة)</string>
     <string name="khatma_wird_today">ورد اليوم: %1$d صفحة</string>
     <string name="khatma_wird_done">أكملت ورد اليوم ✓</string>
     <string name="khatma_wird_progress">%1$d / %2$d صفحة اليوم</string>

@@ -181,7 +181,7 @@ internal fun KhatmaGoalSheetContent(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun KhatmaReminderTimePickerRow(
+internal fun KhatmaReminderTimePickerRow(
     hour: Int,
     minute: Int,
     onTimePicked: (Int, Int) -> Unit,
@@ -266,7 +266,7 @@ private fun GoalPresetChip(
 }
 
 @Composable
-private fun KhatmaSheetButton(
+internal fun KhatmaSheetButton(
     label: String,
     filled: Boolean,
     onClick: () -> Unit,

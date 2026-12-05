@@ -2,10 +2,8 @@ package tools.mo3ta.salo.notification
 
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import tools.mo3ta.salo.MainActivity
 import tools.mo3ta.salo.R
 
 object AndroidReminderNotifier {
@@ -22,7 +20,15 @@ object AndroidReminderNotifier {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setAutoCancel(true)
-                .setContentIntent(openAppIntent(context, NotificationChannels.NOTIF_ID_DAILY, title, body))
+                .setContentIntent(
+                    openAppPendingIntent(
+                        context,
+                        NotificationChannels.NOTIF_ID_DAILY,
+                        title,
+                        body,
+                        NotificationAction.OPEN_LEADERBOARD,
+                    ),
+                )
                 .build(),
         )
     }
@@ -40,7 +46,15 @@ object AndroidReminderNotifier {
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .setAutoCancel(true)
-                .setContentIntent(openAppIntent(context, NotificationChannels.NOTIF_ID_EVENING, title, body))
+                .setContentIntent(
+                    openAppPendingIntent(
+                        context,
+                        NotificationChannels.NOTIF_ID_EVENING,
+                        title,
+                        body,
+                        NotificationAction.OPEN_LEADERBOARD,
+                    ),
+                )
                 .build(),
         )
     }
@@ -57,7 +71,15 @@ object AndroidReminderNotifier {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setAutoCancel(true)
-                .setContentIntent(openAppIntent(context, NotificationChannels.NOTIF_ID_FRIDAY, title, body))
+                .setContentIntent(
+                    openAppPendingIntent(
+                        context,
+                        NotificationChannels.NOTIF_ID_FRIDAY,
+                        title,
+                        body,
+                        NotificationAction.OPEN_LEADERBOARD,
+                    ),
+                )
                 .build(),
         )
     }
@@ -79,7 +101,15 @@ object AndroidReminderNotifier {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setAutoCancel(true)
-                .setContentIntent(openAppIntent(context, NotificationChannels.NOTIF_ID_KHATMA_WIRD, title, body))
+                .setContentIntent(
+                    openAppPendingIntent(
+                        context,
+                        NotificationChannels.NOTIF_ID_KHATMA_WIRD,
+                        title,
+                        body,
+                        NotificationAction.OPEN_QURAN_KHATMA,
+                    ),
+                )
                 .build(),
         )
     }
@@ -97,20 +127,30 @@ object AndroidReminderNotifier {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setAutoCancel(true)
-                .setContentIntent(openAppIntent(context, NotificationChannels.NOTIF_ID_RETENTION, title, body))
+                .setContentIntent(
+                    openAppPendingIntent(
+                        context,
+                        NotificationChannels.NOTIF_ID_RETENTION,
+                        title,
+                        body,
+                        NotificationAction.OPEN_LEADERBOARD,
+                    ),
+                )
                 .build(),
         )
     }
 
-    private fun openAppIntent(context: Context, requestCode: Int, title: String, body: String): PendingIntent =
+    private fun openAppPendingIntent(
+        context: Context,
+        requestCode: Int,
+        title: String,
+        body: String,
+        action: NotificationAction,
+    ): PendingIntent =
         PendingIntent.getActivity(
             context,
             requestCode,
-            Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                putExtra(MainActivity.EXTRA_NOTIF_TITLE, title)
-                putExtra(MainActivity.EXTRA_NOTIF_BODY, body)
-            },
+            NotificationLaunchIntent.openAppIntent(context, title, body, action),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 }
