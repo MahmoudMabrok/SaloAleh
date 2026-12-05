@@ -1447,7 +1447,10 @@
     <string name="ramadan_community_chip">👥 %1$s completed today’s program</string>
     <string name="ramadan_community_opt_in">Join the community counter</string>
     <string name="ramadan_teaser_badge">Ramadan soon</string>
-    <string name="ramadan_teaser_caption">%1$s days left · get ready</string>
+    <string name="ramadan_teaser_caption_tomorrow">Ramadan tomorrow, in sha Allah</string>
+    <string name="ramadan_teaser_caption_two">2 days left · get ready</string>
+    <string name="ramadan_teaser_caption_many">%1$s days left · get ready</string>
+    <string name="ramadan_teaser_prep_chip">Watch prep videos</string>
     <string name="ramadan_nav_history">Year history</string>
     <string name="ramadan_history_title">Ramadan archive</string>
     <string name="ramadan_history_empty_title">No archive yet</string>

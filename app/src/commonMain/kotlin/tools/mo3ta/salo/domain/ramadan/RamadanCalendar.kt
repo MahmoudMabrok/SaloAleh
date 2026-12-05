@@ -16,7 +16,7 @@ enum class RamadanDebugOverride {
     ForceRamadanDay29,
     ForceRamadanMid,
     ForceEid,
-    /** Challenges entry card in 3–5 day teaser state (screenshots). */
+    /** Challenges entry card in countdown teaser state (screenshots). */
     ForceTeaser,
 }
 
