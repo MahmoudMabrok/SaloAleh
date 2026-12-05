@@ -214,7 +214,7 @@ class RamadanDiaryViewModel(
         val phase = ramadanSectionPhase(today, window, store.debugOverride())
         if (phase !is RamadanSectionPhase.Eid) return
         val pages = store.aggregatePagesRead().coerceAtLeast(khatmaStore.current(today).pages.size)
-        repository.archiveYearIfNeeded(window.hijriYear, today, pages)
+        repository.archiveYearIfNeeded(window, today, pages)
         _history.value = RamadanHistoryUi(store.yearSummaries())
     }
 

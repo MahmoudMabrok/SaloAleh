@@ -21,6 +21,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Circle
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -41,9 +43,22 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.ramadan.HijriParts
+import tools.mo3ta.salo.domain.ramadan.RamadanDailyPrayerTimes
 import tools.mo3ta.salo.domain.ramadan.RamadanDebugOverride
+import tools.mo3ta.salo.domain.ramadan.formatPrayerClock
 import tools.mo3ta.salo.domain.ramadan.ramadanScorePercent
 import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.generated.resources.ramadan_last_ten_badge
+import tools.mo3ta.salo.generated.resources.ramadan_label_iftar
+import tools.mo3ta.salo.generated.resources.ramadan_label_suhoor
+import tools.mo3ta.salo.generated.resources.ramadan_prayer_asr
+import tools.mo3ta.salo.generated.resources.ramadan_prayer_dhuhr
+import tools.mo3ta.salo.generated.resources.ramadan_prayer_fajr
+import tools.mo3ta.salo.generated.resources.ramadan_prayer_isha
+import tools.mo3ta.salo.generated.resources.ramadan_prayer_maghrib
+import tools.mo3ta.salo.generated.resources.ramadan_prayer_sunrise
+import tools.mo3ta.salo.generated.resources.ramadan_reminders_prayer_card
+import tools.mo3ta.salo.generated.resources.ramadan_settings_calculation
 import tools.mo3ta.salo.generated.resources.ramadan_settings_title
 
 @Composable
@@ -247,6 +262,154 @@ private fun hijriMonthArabic(month: Int): String = when (month) {
 
 internal fun formatRamadanPercentInRing(score: Int): String =
     "${formatRamadanNumber(ramadanScorePercent(score))}٪"
+
+@Composable
+internal fun RamadanPrayerTimesTodayCard(
+    cityName: String,
+    times: RamadanDailyPrayerTimes,
+    suhoorLeadMinutes: Int,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = RamadanPalette.Card),
+        shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(1.dp, RamadanPalette.Stroke),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                stringResource(Res.string.ramadan_reminders_prayer_card, cityName),
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+                color = RamadanPalette.Forest,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Start,
+            )
+            Text(
+                stringResource(Res.string.ramadan_settings_calculation),
+                fontSize = 11.sp,
+                color = RamadanPalette.Muted,
+            )
+            val suhoorTime = times.suhoor(suhoorLeadMinutes)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RamadanPrayerTimeCell(
+                    label = stringResource(Res.string.ramadan_label_suhoor),
+                    time = formatPrayerClock(suhoorTime),
+                    highlightGold = true,
+                    modifier = Modifier.weight(1f),
+                )
+                RamadanPrayerTimeCell(
+                    label = stringResource(Res.string.ramadan_prayer_fajr),
+                    time = formatPrayerClock(times.fajr),
+                    modifier = Modifier.weight(1f),
+                )
+                RamadanPrayerTimeCell(
+                    label = stringResource(Res.string.ramadan_prayer_sunrise),
+                    time = formatPrayerClock(times.sunrise),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RamadanPrayerTimeCell(
+                    label = stringResource(Res.string.ramadan_prayer_dhuhr),
+                    time = formatPrayerClock(times.dhuhr),
+                    modifier = Modifier.weight(1f),
+                )
+                RamadanPrayerTimeCell(
+                    label = stringResource(Res.string.ramadan_prayer_asr),
+                    time = formatPrayerClock(times.asr),
+                    modifier = Modifier.weight(1f),
+                )
+                RamadanPrayerTimeCell(
+                    label = stringResource(Res.string.ramadan_label_iftar),
+                    time = formatPrayerClock(times.maghrib),
+                    highlightGold = true,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            RamadanPrayerTimeCell(
+                label = stringResource(Res.string.ramadan_prayer_isha),
+                time = formatPrayerClock(times.isha),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun RamadanPrayerTimeCell(
+    label: String,
+    time: String,
+    modifier: Modifier = Modifier,
+    highlightGold: Boolean = false,
+) {
+    val border = if (highlightGold) RamadanPalette.Gold else RamadanPalette.Stroke
+    val bg = if (highlightGold) RamadanPalette.Gold.copy(alpha = 0.14f) else RamadanPalette.Cream
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = bg,
+        border = BorderStroke(1.dp, border),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(label, fontSize = 11.sp, color = RamadanPalette.Forest, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            Text(
+                easternizeWesternDigitsIn(time),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (highlightGold) RamadanPalette.GoldDark else RamadanPalette.Forest,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun RamadanLastTenHeroBadge(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = RamadanPalette.Gold,
+        shape = RoundedCornerShape(12.dp),
+    ) {
+        Text(
+            stringResource(Res.string.ramadan_last_ten_badge),
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            color = RamadanPalette.ForestDeep,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+internal fun RamadanAdhkarChallengeChip(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = RamadanPalette.Cream,
+        border = BorderStroke(1.dp, RamadanPalette.Teal.copy(alpha = 0.35f)),
+    ) {
+        Text(
+            easternizeWesternDigitsIn(label),
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = RamadanPalette.Forest,
+            textAlign = TextAlign.Start,
+        )
+    }
+}
 
 @Composable
 internal fun RamadanHeroStatChip(

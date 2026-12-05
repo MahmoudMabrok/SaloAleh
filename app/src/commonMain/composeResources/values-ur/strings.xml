@@ -1285,6 +1285,9 @@
     <string name="ramadan_prayer_asr">Asr</string>
     <string name="ramadan_prayer_maghrib">Maghrib</string>
     <string name="ramadan_prayer_isha">Isha</string>
+    <string name="ramadan_prayer_sunrise">Sunrise</string>
+    <string name="ramadan_label_suhoor">Suhoor</string>
+    <string name="ramadan_label_iftar">Iftar</string>
     <string name="ramadan_taraweeh">Taraweeh</string>
     <string name="ramadan_taraweeh_hint">After Isha</string>
     <string name="ramadan_adhkar_section">Adhkar</string>
@@ -1390,10 +1393,17 @@
     <string name="ramadan_teaser_caption">%1$s days left · get ready</string>
     <string name="ramadan_nav_history">Year history</string>
     <string name="ramadan_history_title">Ramadan archive</string>
-    <string name="ramadan_history_empty">After your first Ramadan, each year’s summary appears here</string>
-    <string name="ramadan_history_entry">Ramadan %1$s · %2$s days · khatma %3$s</string>
+    <string name="ramadan_history_empty_title">No archive yet</string>
+    <string name="ramadan_history_empty">After your first Ramadan, each year’s summary appears here in styled cards.</string>
+    <string name="ramadan_history_year_title">Ramadan %1$s AH</string>
+    <string name="ramadan_history_stat_days">Program days</string>
+    <string name="ramadan_history_stat_days_value">%1$s / %2$s</string>
+    <string name="ramadan_history_stat_streak">Longest streak</string>
+    <string name="ramadan_history_stat_khatma">Khatma</string>
+    <string name="ramadan_history_stat_avg">Daily average</string>
+    <string name="ramadan_history_stat_missing">—</string>
     <string name="ramadan_history_khatma_yes">done</string>
-    <string name="ramadan_history_khatma_no">—</string>
+    <string name="ramadan_history_khatma_no">not done</string>
     <string name="ramadan_suhoor_lead_minutes">%1$d min</string>
 
 </resources>

@@ -3,17 +3,15 @@ package tools.mo3ta.salo.ui.ramadan
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
@@ -34,6 +32,7 @@ import tools.mo3ta.salo.domain.ramadan.RamadanSectionPhase
 import tools.mo3ta.salo.domain.ramadan.ramadanSectionPhaseForStore
 import tools.mo3ta.salo.domain.ramadan.RamadanYearSummary
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
+import tools.mo3ta.salo.ui.ChallengesScreen
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h1400dp-xhdpi")
@@ -53,18 +52,26 @@ class RamadanPhase3ScreenshotTest {
         setContent {
             KoinContext {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    Box(
-                        Modifier
-                            .width(411.dp)
-                            .height(220.dp)
-                            .background(Color(0xFF1A1510))
-                            .padding(16.dp),
-                    ) {
-                        RamadanChallengesEntryCard(
-                            sectionPhase = phase,
-                            teaserDaysUntil = 4,
-                            onOpenDiary = {},
-                            onOpenPrep = {},
+                    Box(Modifier.width(411.dp).height(1400.dp)) {
+                        ChallengesScreen(
+                            onOpenDhikrChallenge = {},
+                            onOpenRamadanDiary = {},
+                            onOpenRamadanPrep = {},
+                            ramadanSectionPhase = phase,
+                            ramadanTeaserDaysUntil = 4,
+                            onOpenTenDays = {},
+                            onOpenTakbeerSession = {},
+                            onOpenBaqiyatChallenge = {},
+                            onOpenIstighfarChallenge = {},
+                            onOpenZabadChallenge = {},
+                            onOpenGharsChallenge = {},
+                            onOpenQuranChallenge = {},
+                            onOpenAlBaqaraChallenge = {},
+                            onOpenAlfHasanaChallenge = {},
+                            onOpenKalimatChallenge = {},
+                            onOpenHawqalaChallenge = {},
+                            onOpenAhlAdhikr = {},
+                            onOpenAhlAlfadl = {},
                         )
                     }
                 }
@@ -88,6 +95,8 @@ class RamadanPhase3ScreenshotTest {
                 khatmaDone = true,
                 salawatMonth = 12_400,
                 archivedAtEpochDay = 20_000L,
+                ramadanLength = 30,
+                averageDailyScore = 7.5,
             ),
         )
         vm().refresh()
@@ -102,6 +111,7 @@ class RamadanPhase3ScreenshotTest {
         }
         waitForIdle()
         onNodeWithText("سجل رمضان", substring = true).assertIsDisplayed()
+        onAllNodesWithText("أيام البرنامج", substring = true)[0].assertIsDisplayed()
         captureToRepo(activity, "years-history")
     }
 

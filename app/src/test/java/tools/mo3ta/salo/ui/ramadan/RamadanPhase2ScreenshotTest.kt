@@ -58,7 +58,9 @@ class RamadanPhase2ScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithText("مواقيت القاهرة", substring = true).assertIsDisplayed()
+        onAllNodesWithText("مواقيت", substring = true)[0].assertIsDisplayed()
+        onAllNodesWithText("الشروق", substring = true)[0].assertIsDisplayed()
+        onAllNodesWithText("السحور", substring = true)[0].assertIsDisplayed()
         captureToRepo(activity, "reminders-prayer-times")
     }
 

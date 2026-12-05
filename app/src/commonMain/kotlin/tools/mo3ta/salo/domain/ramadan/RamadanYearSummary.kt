@@ -12,4 +12,6 @@ data class RamadanYearSummary(
     val charityDays: Int,
     val salawatMonth: Long,
     val archivedAtEpochDay: Long,
+    val ramadanLength: Int = 30,
+    val averageDailyScore: Double? = null,
 )

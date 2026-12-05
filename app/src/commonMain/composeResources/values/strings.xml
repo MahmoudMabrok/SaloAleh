@@ -1345,6 +1345,9 @@
     <string name="ramadan_prayer_asr">العصر</string>
     <string name="ramadan_prayer_maghrib">المغرب</string>
     <string name="ramadan_prayer_isha">العشاء</string>
+    <string name="ramadan_prayer_sunrise">الشروق</string>
+    <string name="ramadan_label_suhoor">السحور</string>
+    <string name="ramadan_label_iftar">الإفطار</string>
     <string name="ramadan_taraweeh">التراويح</string>
     <string name="ramadan_taraweeh_hint">بعد العشاء</string>
     <string name="ramadan_adhkar_section">الأذكار</string>
@@ -1450,10 +1453,17 @@
     <string name="ramadan_teaser_caption">باقي %1$s أيام · جهّز نفسك</string>
     <string name="ramadan_nav_history">سجل السنين</string>
     <string name="ramadan_history_title">سجل رمضان</string>
-    <string name="ramadan_history_empty">بعد أول رمضان يظهر ملخص كل سنة هنا</string>
-    <string name="ramadan_history_entry">رمضان %1$s · %2$s يوم · ختمة %3$s</string>
+    <string name="ramadan_history_empty_title">لا سجلات بعد</string>
+    <string name="ramadan_history_empty">بعد أول رمضان يظهر ملخص كل سنة هنا في بطاقات جميلة تحفظ جهودك.</string>
+    <string name="ramadan_history_year_title">رمضان %1$s هـ</string>
+    <string name="ramadan_history_stat_days">أيام البرنامج</string>
+    <string name="ramadan_history_stat_days_value">%1$s / %2$s</string>
+    <string name="ramadan_history_stat_streak">أطول سلسلة</string>
+    <string name="ramadan_history_stat_khatma">الختمة</string>
+    <string name="ramadan_history_stat_avg">متوسط اليوم</string>
+    <string name="ramadan_history_stat_missing">—</string>
     <string name="ramadan_history_khatma_yes">تمّت</string>
-    <string name="ramadan_history_khatma_no">—</string>
+    <string name="ramadan_history_khatma_no">لم تتم</string>
     <string name="ramadan_suhoor_lead_minutes">%1$d د</string>
 
 </resources>

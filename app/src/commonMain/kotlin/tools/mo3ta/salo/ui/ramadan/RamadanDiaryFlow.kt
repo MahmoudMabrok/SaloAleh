@@ -155,7 +155,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 private enum class RamadanRoute { Today, Calendar, Reminders, Settings, History, Eid }
 
 @Composable
-fun RamadanDiaryHost(onBack: () -> Unit) {
+fun RamadanDiaryHost(
+    onBack: () -> Unit,
+    onOpenDhikrChallenge: () -> Unit = {},
+    onOpenBaqiyatChallenge: () -> Unit = {},
+    onOpenIstighfarChallenge: () -> Unit = {},
+) {
     val viewModel: RamadanDiaryViewModel = koinViewModel()
     val today by viewModel.today.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -176,6 +181,9 @@ fun RamadanDiaryHost(onBack: () -> Unit) {
             onOpenSettings = { route = RamadanRoute.Settings },
             onOpenHistory = { route = RamadanRoute.History },
             onOpenEid = { route = RamadanRoute.Eid },
+            onOpenDhikrChallenge = onOpenDhikrChallenge,
+            onOpenBaqiyatChallenge = onOpenBaqiyatChallenge,
+            onOpenIstighfarChallenge = onOpenIstighfarChallenge,
         )
         RamadanRoute.Calendar -> RamadanCalendarScreen(viewModel = viewModel, onBack = { route = RamadanRoute.Today })
         RamadanRoute.Reminders -> RamadanRemindersScreen(viewModel = viewModel, onBack = { route = RamadanRoute.Today })
@@ -264,6 +272,9 @@ private fun RamadanTodayScreen(
     onOpenSettings: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenEid: () -> Unit,
+    onOpenDhikrChallenge: () -> Unit,
+    onOpenBaqiyatChallenge: () -> Unit,
+    onOpenIstighfarChallenge: () -> Unit,
 ) {
     val ui by viewModel.today.collectAsStateWithLifecycle()
     val phase = ui.sectionPhase
@@ -311,21 +322,18 @@ private fun RamadanTodayScreen(
             )
             LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
             item {
-                RamadanProgressCard(
-                    score = ui.score,
-                    streak = ui.streak,
-                    onKhatmaChip = { viewModel.applyRamadanKhatmaPreset() },
-                )
-                if (ui.lastTenActive) {
-                    Text(
-                        stringResource(Res.string.ramadan_last_ten_badge),
-                        Modifier.padding(top = 8.dp),
-                        color = RamadanPalette.GoldDark,
-                        fontWeight = FontWeight.Bold,
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (ui.lastTenActive) {
+                        RamadanLastTenHeroBadge()
+                    }
+                    RamadanProgressCard(
+                        score = ui.score,
+                        streak = ui.streak,
+                        onKhatmaChip = { viewModel.applyRamadanKhatmaPreset() },
                     )
                 }
                 ui.communityCount?.let { count ->
@@ -396,22 +404,33 @@ private fun RamadanTodayScreen(
                         ) { viewModel.toggleCore(RamadanCoreDeed.AfterPrayerAdhkar) }
                     }
                     ui.adhkarProgress?.let { p ->
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            easternizeWesternDigitsIn(stringResource(Res.string.ramadan_adhkar_link_dhikr, formatRamadanNumber(p.dhikrToday), formatRamadanNumber(p.dhikrGoal))),
-                            fontSize = 12.sp,
-                            color = RamadanPalette.Muted,
-                        )
-                        Text(
-                            easternizeWesternDigitsIn(stringResource(Res.string.ramadan_adhkar_link_baqiyat, formatRamadanNumber(p.baqiyatCycles), formatRamadanNumber(p.baqiyatGoal))),
-                            fontSize = 12.sp,
-                            color = RamadanPalette.Muted,
-                        )
-                        Text(
-                            easternizeWesternDigitsIn(stringResource(Res.string.ramadan_adhkar_link_istighfar, formatRamadanNumber(p.istighfarToday), formatRamadanNumber(p.istighfarGoal))),
-                            fontSize = 12.sp,
-                            color = RamadanPalette.Muted,
-                        )
+                        Spacer(Modifier.height(10.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            RamadanAdhkarChallengeChip(
+                                stringResource(
+                                    Res.string.ramadan_adhkar_link_dhikr,
+                                    formatRamadanNumber(p.dhikrToday),
+                                    formatRamadanNumber(p.dhikrGoal),
+                                ),
+                                onClick = onOpenDhikrChallenge,
+                            )
+                            RamadanAdhkarChallengeChip(
+                                stringResource(
+                                    Res.string.ramadan_adhkar_link_baqiyat,
+                                    formatRamadanNumber(p.baqiyatCycles),
+                                    formatRamadanNumber(p.baqiyatGoal),
+                                ),
+                                onClick = onOpenBaqiyatChallenge,
+                            )
+                            RamadanAdhkarChallengeChip(
+                                stringResource(
+                                    Res.string.ramadan_adhkar_link_istighfar,
+                                    formatRamadanNumber(p.istighfarToday),
+                                    formatRamadanNumber(p.istighfarGoal),
+                                ),
+                                onClick = onOpenIstighfarChallenge,
+                            )
+                        }
                     }
                 }
             }

@@ -394,7 +394,21 @@ fun App(
                 onBack = { showTenDays = false },
                 onOpenTakbeerSession = { showTakbeerSession = true },
             )
-            showRamadanDiary -> RamadanDiaryHost(onBack = { showRamadanDiary = false })
+            showRamadanDiary -> RamadanDiaryHost(
+                onBack = { showRamadanDiary = false },
+                onOpenDhikrChallenge = {
+                    showRamadanDiary = false
+                    showDhikrRewards = true
+                },
+                onOpenBaqiyatChallenge = {
+                    showRamadanDiary = false
+                    showBaqiyatChallenge = true
+                },
+                onOpenIstighfarChallenge = {
+                    showRamadanDiary = false
+                    showIstighfarChallenge = true
+                },
+            )
             showDhikrRewards -> DhikrRewardsScreen(
                 onBack = { showDhikrRewards = false },
                 openLeaderboard = openChallengeLeaderboard,
