@@ -91,7 +91,7 @@ import tools.mo3ta.salo.ui.showPlatformToast
 fun SettingsScreen(
     onBack: () -> Unit,
     showBackButton: Boolean = true,
-    onOpenOnboarding: () -> Unit = {},
+    onOpenAppGuide: () -> Unit = {},
     onOpenExtensionQr: () -> Unit = {},
     onOpenPaywall: () -> Unit = {},
     onOpenReferral: () -> Unit = {},
@@ -398,7 +398,7 @@ fun SettingsScreen(
             val uriHandler = LocalUriHandler.current
             SettingLinkRow(
                 label = stringResource(Res.string.settings_app_guide),
-                onClick = onOpenOnboarding,
+                onClick = onOpenAppGuide,
             )
             SettingLinkRow(
                 label = stringResource(Res.string.settings_privacy_policy),
