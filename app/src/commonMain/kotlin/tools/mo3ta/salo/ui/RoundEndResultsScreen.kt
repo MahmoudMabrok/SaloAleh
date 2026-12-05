@@ -3,7 +3,6 @@ package tools.mo3ta.salo.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,18 +41,21 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.Achievement
 import tools.mo3ta.salo.generated.resources.Res
-import tools.mo3ta.salo.generated.resources.achievement_celebration_rank_subtitle
-import tools.mo3ta.salo.generated.resources.achievement_celebration_rank_title
 import tools.mo3ta.salo.generated.resources.recap_cta
 import tools.mo3ta.salo.generated.resources.recap_personal_best
 import tools.mo3ta.salo.generated.resources.recap_rank_label
 import tools.mo3ta.salo.generated.resources.recap_taps_down
 import tools.mo3ta.salo.generated.resources.recap_taps_up
+import tools.mo3ta.salo.generated.resources.recap_top10_honor
 import tools.mo3ta.salo.generated.resources.winners_barakah
 import tools.mo3ta.salo.generated.resources.winners_subtitle
 import tools.mo3ta.salo.generated.resources.winners_title
 import tools.mo3ta.salo.presentation.MohamedLoversLeaderboardEntry
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
+
+/** Whether the post-round overlay should show the top-10 honor line (not rank &gt; 10). */
+internal fun showRoundEndTop10Honor(achievement: Achievement.RankAchievement?): Boolean =
+    achievement != null && achievement.rank in 1..10
 
 @Composable
 internal fun RoundEndResultsScreen(
@@ -64,7 +66,11 @@ internal fun RoundEndResultsScreen(
     tapsDelta: Int,
     achievement: Achievement.RankAchievement?,
     onDismiss: () -> Unit,
+    animatePodium: Boolean = true,
 ) {
+    val showPodium = winnersTop3.size >= 3
+    val showTop10Honor = showRoundEndTop10Honor(achievement)
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -82,38 +88,34 @@ internal fun RoundEndResultsScreen(
                 .padding(horizontal = 24.dp, vertical = 48.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Trophy
-            Text(text = "🏆", fontSize = 52.sp)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(Res.string.winners_title),
-                color = MohamedLoversPalette.GoldGlow,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = stringResource(Res.string.winners_subtitle),
-                color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.5f),
-                fontSize = 13.sp,
-                textAlign = TextAlign.Center,
-            )
-
-            // Podium
-            if (winnersTop3.size >= 3) {
+            if (showPodium) {
+                Text(text = "🏆", fontSize = 52.sp)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(Res.string.winners_title),
+                    color = MohamedLoversPalette.GoldGlow,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = stringResource(Res.string.winners_subtitle),
+                    color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.5f),
+                    fontSize = 13.sp,
+                    textAlign = TextAlign.Center,
+                )
                 Spacer(Modifier.height(24.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.Bottom,
                 ) {
-                    ResultPodiumColumn(entry = winnersTop3[1], rank = 2, barHeight = 60.dp)
+                    ResultPodiumColumn(entry = winnersTop3[1], rank = 2, barHeight = 60.dp, animatePodium = animatePodium)
                     Spacer(Modifier.width(8.dp))
-                    ResultPodiumColumn(entry = winnersTop3[0], rank = 1, barHeight = 80.dp)
+                    ResultPodiumColumn(entry = winnersTop3[0], rank = 1, barHeight = 80.dp, animatePodium = animatePodium)
                     Spacer(Modifier.width(8.dp))
-                    ResultPodiumColumn(entry = winnersTop3[2], rank = 3, barHeight = 44.dp)
+                    ResultPodiumColumn(entry = winnersTop3[2], rank = 3, barHeight = 44.dp, animatePodium = animatePodium)
                 }
-
                 Spacer(Modifier.height(12.dp))
                 Text(
                     text = stringResource(Res.string.winners_barakah),
@@ -124,15 +126,16 @@ internal fun RoundEndResultsScreen(
                 )
             }
 
-            // Divider
             if (recapRank > 0) {
                 Spacer(Modifier.height(20.dp))
                 HorizontalDivider(color = MohamedLoversPalette.GoldHighlight.copy(alpha = 0.15f))
                 Spacer(Modifier.height(20.dp))
-
-                // User rank recap
                 Text(
-                    text = stringResource(Res.string.recap_rank_label, recapRank, recapTotalPlayers),
+                    text = stringResource(
+                        Res.string.recap_rank_label,
+                        recapRank.toArabicIndicDigits(),
+                        recapTotalPlayers.toArabicIndicDigits(),
+                    ),
                     color = MohamedLoversPalette.GoldGlow,
                     fontSize = 18.sp,
                     textAlign = TextAlign.Center,
@@ -149,10 +152,11 @@ internal fun RoundEndResultsScreen(
                 if (tapsDelta != 0) {
                     Spacer(Modifier.height(4.dp))
                     val absDelta = kotlin.math.abs(tapsDelta)
-                    val deltaStr = if (tapsDelta > 0)
+                    val deltaStr = if (tapsDelta > 0) {
                         stringResource(Res.string.recap_taps_up, absDelta)
-                    else
+                    } else {
                         stringResource(Res.string.recap_taps_down, absDelta)
+                    }
                     Text(
                         text = deltaStr,
                         color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.6f),
@@ -162,33 +166,24 @@ internal fun RoundEndResultsScreen(
                 }
             }
 
-            // Achievement badge
-            if (achievement != null) {
+            if (showTop10Honor && achievement != null) {
                 Spacer(Modifier.height(20.dp))
                 HorizontalDivider(color = MohamedLoversPalette.GoldHighlight.copy(alpha = 0.15f))
                 Spacer(Modifier.height(20.dp))
-
                 val rankEmoji = when (achievement.rank) {
                     1 -> "🥇"; 2 -> "🥈"; 3 -> "🥉"; else -> "🏆"
                 }
                 Text(text = rankEmoji, fontSize = 40.sp)
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(
-                    text = stringResource(Res.string.achievement_celebration_rank_title, achievement.rank),
-                    color = MohamedLoversPalette.Gold,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
+                    text = stringResource(Res.string.recap_top10_honor),
+                    color = Color.White.copy(alpha = 0.85f),
+                    fontSize = 15.sp,
                     textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = stringResource(Res.string.achievement_celebration_rank_subtitle, achievement.roundKey),
-                    color = Color.White.copy(alpha = 0.7f),
-                    fontSize = 13.sp,
-                    textAlign = TextAlign.Center,
+                    lineHeight = 24.sp,
                 )
             }
 
-            // CTA button
             Spacer(Modifier.height(32.dp))
             Button(
                 onClick = onDismiss,
@@ -215,6 +210,7 @@ private fun ResultPodiumColumn(
     entry: MohamedLoversLeaderboardEntry,
     rank: Int,
     barHeight: Dp,
+    animatePodium: Boolean,
 ) {
     val rankColor = when (rank) {
         1 -> MohamedLoversPalette.GoldHighlight
@@ -223,8 +219,12 @@ private fun ResultPodiumColumn(
     }
     val avatarSize = if (rank == 1) 52.dp else 42.dp
 
-    val scale = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
+    val scale = remember { Animatable(if (animatePodium) 0f else 1f) }
+    LaunchedEffect(animatePodium) {
+        if (!animatePodium) {
+            scale.snapTo(1f)
+            return@LaunchedEffect
+        }
         val delay = when (rank) { 1 -> 200; 2 -> 400; else -> 600 }
         kotlinx.coroutines.delay(delay.toLong())
         scale.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
@@ -246,7 +246,7 @@ private fun ResultPodiumColumn(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = when (rank) { 1 -> "١"; 2 -> "٢"; else -> "٣" },
+                text = rank.toArabicIndicDigits(),
                 color = MohamedLoversPalette.DeepBlue,
                 fontSize = if (rank == 1) 22.sp else 18.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -264,7 +264,7 @@ private fun ResultPodiumColumn(
             textAlign = TextAlign.Center,
         )
         Text(
-            text = formatResultScore(entry.totalCount),
+            text = formatScoreArabicIndic(entry.totalCount),
             color = rankColor,
             fontSize = if (rank == 1) 16.sp else 14.sp,
             fontWeight = FontWeight.ExtraBold,
@@ -283,7 +283,7 @@ private fun ResultPodiumColumn(
             contentAlignment = Alignment.TopCenter,
         ) {
             Text(
-                text = when (rank) { 1 -> "١"; 2 -> "٢"; else -> "٣" },
+                text = rank.toArabicIndicDigits(),
                 color = rankColor.copy(alpha = 0.25f),
                 fontSize = if (rank == 1) 32.sp else 26.sp,
                 fontWeight = FontWeight.Bold,
@@ -291,12 +291,4 @@ private fun ResultPodiumColumn(
             )
         }
     }
-}
-
-private fun formatResultScore(score: Int): String {
-    if (score < 1000) return score.toString()
-    val thousands = score / 1000
-    val remainder = (score % 1000) / 100
-    return if (remainder > 0) "$thousands,${(score % 1000).toString().padStart(3, '0')}"
-    else "$thousands,000"
 }

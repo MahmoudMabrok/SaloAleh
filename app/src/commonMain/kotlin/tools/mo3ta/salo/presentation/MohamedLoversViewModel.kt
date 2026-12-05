@@ -1042,9 +1042,18 @@ class MohamedLoversViewModel(
             .sortedBy { it.rank }
             .take(3)
             .map { entry ->
+                val tag = if (entry.name.contains('•')) {
+                    entry.name
+                } else {
+                    buildMohamedLoversDisplayTag(
+                        uid = "published-${entry.rank}",
+                        countryCode = entry.countryCode,
+                        nickname = entry.name,
+                    )
+                }
                 MohamedLoversLeaderboardEntry(
                     rank = entry.rank,
-                    displayTag = entry.name,
+                    displayTag = tag,
                     totalCount = entry.total ?: 0,
                     isCurrentUser = false,
                     uid = "",

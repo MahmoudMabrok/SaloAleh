@@ -509,7 +509,8 @@
 
     <!-- Round Recap Sheet -->
     <string name="recap_title">Round over!</string>
-    <string name="recap_rank_label">You ranked #%1$d out of %2$d participants</string>
+    <string name="recap_rank_label">You ranked #%1$s out of %2$s participants</string>
+    <string name="recap_top10_honor">You reached the top 10. May God bless you.</string>
     <string name="recap_personal_best">&#x1F396; Your best rank ever!</string>
     <string name="recap_taps_up">+%1$d prayers more than last week</string>
     <string name="recap_taps_down">%1$d prayers fewer than last week</string>

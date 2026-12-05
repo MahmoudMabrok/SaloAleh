@@ -26,6 +26,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.domain.Achievement
+import tools.mo3ta.salo.domain.buildMohamedLoversDisplayTag
 import tools.mo3ta.salo.presentation.MohamedLoversLeaderboardEntry
 import tools.mo3ta.salo.ui.components.LeaderboardCard
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
@@ -47,20 +48,41 @@ class RoundResultsOverlayScreenshotTest {
         File(outDir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-  /** Fake recap data — not production Firebase payloads. */
-    private val testWinners = listOf(
-        MohamedLoversLeaderboardEntry(1, "EG • لاعب_اختبار_١", 42_000, false, "test-uid-1"),
-        MohamedLoversLeaderboardEntry(2, "SA • لاعب_اختبار_٢", 38_500, false, "test-uid-2"),
-        MohamedLoversLeaderboardEntry(3, "EG • لاعب_اختبار_٣", 35_200, false, "test-uid-3"),
+    /** Fake published top-3 rows — mirrors latest.json podium fields. */
+    private fun testPodiumWinners() = listOf(
+        MohamedLoversLeaderboardEntry(
+            rank = 1,
+            displayTag = buildMohamedLoversDisplayTag("p1", "EG", "أحمد"),
+            totalCount = 52_400,
+            isCurrentUser = false,
+            uid = "test-uid-1",
+            goldMedals = 3,
+        ),
+        MohamedLoversLeaderboardEntry(
+            rank = 2,
+            displayTag = buildMohamedLoversDisplayTag("p2", "SA", "فاطمة"),
+            totalCount = 48_100,
+            isCurrentUser = false,
+            uid = "test-uid-2",
+            silverMedals = 2,
+        ),
+        MohamedLoversLeaderboardEntry(
+            rank = 3,
+            displayTag = buildMohamedLoversDisplayTag("p3", "EG", "يوسف"),
+            totalCount = 41_750,
+            isCurrentUser = false,
+            uid = "test-uid-3",
+            bronzeMedals = 4,
+        ),
     )
 
     @Test
-    fun roundEndResultsOverlay() = runAndroidComposeUiTest<ComponentActivity> {
+    fun roundEndResultsOverlay_rank14_of_320() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Box(Modifier.fillMaxSize()) {
                     RoundEndResultsScreen(
-                        winnersTop3 = testWinners,
+                        winnersTop3 = testPodiumWinners(),
                         recapRank = 14,
                         recapTotalPlayers = 320,
                         isPersonalBest = true,
@@ -72,13 +94,45 @@ class RoundResultsOverlayScreenshotTest {
                             score = 8_750,
                         ),
                         onDismiss = {},
+                        animatePodium = false,
                     )
                 }
             }
         }
         waitForIdle()
-        onNodeWithText("لاعب_اختبار_١", substring = true).assertExists()
+        onNodeWithText("أحمد", substring = true).assertExists()
+        onNodeWithText("٥٢,٤٠٠", substring = false).assertExists()
+        onNodeWithText("قائمة أفضل ١٠", substring = true).assertDoesNotExist()
         capture(activity, "round-end-results-overlay")
+    }
+
+    @Test
+    fun roundEndResultsOverlay_rank2_top10() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize()) {
+                    RoundEndResultsScreen(
+                        winnersTop3 = testPodiumWinners(),
+                        recapRank = 2,
+                        recapTotalPlayers = 320,
+                        isPersonalBest = true,
+                        tapsDelta = 1_200,
+                        achievement = Achievement.RankAchievement(
+                            roundKey = "2026-11-06",
+                            rank = 2,
+                            earnedDate = LocalDate(2026, 11, 6),
+                            score = 48_100,
+                        ),
+                        onDismiss = {},
+                        animatePodium = false,
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("قائمة أفضل ١٠", substring = true).assertExists()
+        onNodeWithText("المركز ٢ في الترتيب", substring = true).assertDoesNotExist()
+        capture(activity, "round-end-results-overlay-rank2")
     }
 
     @Test

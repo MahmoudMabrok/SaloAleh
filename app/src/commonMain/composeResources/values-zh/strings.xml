@@ -480,7 +480,8 @@
 
     <!-- Round Recap Sheet -->
     <string name="recap_title">回合结束！</string>
-    <string name="recap_rank_label">您在 %2$d 位参与者中排名第 #%1$d</string>
+    <string name="recap_rank_label">您在 %2$s 位参与者中排名第 #%1$s</string>
+    <string name="recap_top10_honor">您进入了前十名。愿真主赐福于您。</string>
     <string name="recap_personal_best">🏅 您的最佳排名！</string>
     <string name="recap_taps_up">+%1$d 比上周多</string>
     <string name="recap_taps_down">%1$d 比上周少</string>
