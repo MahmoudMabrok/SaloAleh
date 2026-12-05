@@ -13,6 +13,27 @@ class KhatmaPhase2Test {
     private val goal = LocalDate(2026, 12, 14)
 
     @Test
+    fun goalDateFromDailyWird_staysInSyncWithDailyWirdTarget() {
+        val read = 100
+        val newToday = 0
+        val pagesPerDay = 46
+        val goal = goalDateForDailyWird(read, newToday, today, pagesPerDay)
+        assertEquals(goal, LocalDate(2026, 12, 14))
+        assertEquals(
+            pagesPerDay,
+            dailyWirdTarget(read, newToday, today, goal!!),
+        )
+    }
+
+    @Test
+    fun validWirdPagesRejectsOutOfRange() {
+        val remaining = 50
+        assertEquals(10, validWirdPagesPerDay(10, remaining))
+        assertEquals(null, validWirdPagesPerDay(0, remaining))
+        assertEquals(null, validWirdPagesPerDay(51, remaining))
+    }
+
+    @Test
     fun dailyWirdCeilsRemainingOverDaysLeft() {
         val daysLeft = daysUntilGoalInclusive(today, goal)
         val remaining = KHATMA_PAGE_COUNT - 100

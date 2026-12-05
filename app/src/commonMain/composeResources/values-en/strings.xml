@@ -438,6 +438,11 @@
     <string name="khatma_goal_custom_days">Days from today</string>
     <string name="khatma_goal_save">Save</string>
     <string name="khatma_goal_clear">Clear goal</string>
+    <string name="khatma_wird_edit">Edit werd</string>
+    <string name="khatma_wird_edit_title">Edit daily werd</string>
+    <string name="khatma_wird_edit_pages_label">Pages per day</string>
+    <string name="khatma_wird_edit_days_label">Days left to goal (incl. today)</string>
+    <string name="khatma_wird_edit_pages_error">Enter 1 to %1$d pages (remaining in khatma)</string>
     <string name="khatma_wird_today">Today\'s wird: %1$d pages</string>
     <string name="khatma_wird_done">Today\'s wird is done ✓</string>
     <string name="khatma_wird_progress">%1$d / %2$d pages today</string>

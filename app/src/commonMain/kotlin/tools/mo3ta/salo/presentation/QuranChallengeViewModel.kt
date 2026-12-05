@@ -417,6 +417,17 @@ class QuranChallengeViewModel(
         refreshKhatma(today)
     }
 
+    fun saveKhatmaWirdEdit(goalDate: LocalDate, reminderEnabled: Boolean, hour: Int, minute: Int) {
+        val today = today()
+        if (goalDate < today) return
+        val number = khatmaStore.current(today).number
+        khatmaStore.setGoal(number, goalDate)
+        khatmaStore.setWirdReminderEnabled(reminderEnabled)
+        khatmaStore.setWirdReminderTime(hour, minute)
+        rescheduleKhatmaReminder()
+        refreshKhatma(today)
+    }
+
     private fun rescheduleKhatmaReminder() {
         val enabled = khatmaStore.wirdReminderEnabled()
         val (hour, minute) = khatmaStore.wirdReminderTime()

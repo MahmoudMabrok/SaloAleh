@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.Composable
@@ -33,6 +37,7 @@ import tools.mo3ta.salo.generated.resources.khatma_goal_set_cta
 import tools.mo3ta.salo.generated.resources.khatma_goal_summary
 import tools.mo3ta.salo.generated.resources.khatma_wird_done
 import tools.mo3ta.salo.generated.resources.khatma_wird_progress
+import tools.mo3ta.salo.generated.resources.khatma_wird_edit
 import tools.mo3ta.salo.generated.resources.khatma_wird_today
 import tools.mo3ta.salo.presentation.KhatmaPhase2Ui
 
@@ -41,6 +46,7 @@ internal fun KhatmaPhase2Section(
     phase2: KhatmaPhase2Ui,
     isComplete: Boolean,
     onOpenGoalSheet: () -> Unit,
+    onOpenWirdEdit: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (isComplete) return
@@ -67,16 +73,30 @@ internal fun KhatmaPhase2Section(
             }
             val target = phase2.dailyWirdTarget
             if (target > 0) {
-                Text(
-                    text = if (phase2.wirdDone) {
-                        stringResource(Res.string.khatma_wird_done)
-                    } else {
-                        stringResource(Res.string.khatma_wird_today, target)
-                    },
-                    color = QuranColors.Ink,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = if (phase2.wirdDone) {
+                            stringResource(Res.string.khatma_wird_done)
+                        } else {
+                            stringResource(Res.string.khatma_wird_today, target)
+                        },
+                        color = QuranColors.Ink,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(onClick = onOpenWirdEdit) {
+                        Icon(
+                            imageVector = Icons.Filled.Edit,
+                            contentDescription = stringResource(Res.string.khatma_wird_edit),
+                            tint = QuranColors.GoldDeep,
+                        )
+                    }
+                }
                 if (!phase2.wirdDone) {
                     KhatmaWirdProgressBar(
                         progress = phase2.wirdProgress,

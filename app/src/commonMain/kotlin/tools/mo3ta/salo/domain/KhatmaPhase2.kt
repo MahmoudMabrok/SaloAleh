@@ -21,6 +21,9 @@ fun daysUntilGoalInclusive(today: LocalDate, goalDate: LocalDate): Int {
  * Daily wird at the start of [today]: remaining unique pages at day start ÷ days left
  * (including today) toward [goalDate], rounded up.
  */
+fun remainingPagesAtDayStart(uniquePagesRead: Int, newUniquePagesToday: Int): Int =
+    (KHATMA_PAGE_COUNT - uniquePagesRead + newUniquePagesToday).coerceAtLeast(0)
+
 fun dailyWirdTarget(
     uniquePagesRead: Int,
     newUniquePagesToday: Int,
@@ -28,9 +31,32 @@ fun dailyWirdTarget(
     goalDate: LocalDate,
 ): Int {
     if (goalDate < today) return 0
-    val remainingAtStart = (KHATMA_PAGE_COUNT - uniquePagesRead + newUniquePagesToday).coerceAtLeast(0)
+    val remainingAtStart = remainingPagesAtDayStart(uniquePagesRead, newUniquePagesToday)
     val daysLeft = daysUntilGoalInclusive(today, goalDate)
     return ceilDiv(remainingAtStart, daysLeft)
+}
+
+/**
+ * Finish date that yields [pagesPerDay] as today's wird (ceil remaining ÷ pages per day,
+ * counting today as day 1 through goal inclusive).
+ */
+fun goalDateForDailyWird(
+    uniquePagesRead: Int,
+    newUniquePagesToday: Int,
+    today: LocalDate,
+    pagesPerDay: Int,
+): LocalDate? {
+    val remaining = remainingPagesAtDayStart(uniquePagesRead, newUniquePagesToday)
+    if (remaining <= 0 || pagesPerDay < 1) return null
+    val capped = pagesPerDay.coerceAtMost(remaining)
+    val daysNeeded = ceilDiv(remaining, capped)
+    return LocalDate.fromEpochDays(today.toEpochDays() + daysNeeded - 1)
+}
+
+/** Returns null when [pagesPerDay] is outside 1..[remainingAtDayStart]. */
+fun validWirdPagesPerDay(pagesPerDay: Int, remainingAtDayStart: Int): Int? {
+    if (remainingAtDayStart <= 0 || pagesPerDay < 1 || pagesPerDay > remainingAtDayStart) return null
+    return pagesPerDay
 }
 
 /** Progress toward today's wird (new unique pages today ÷ target). */
