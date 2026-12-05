@@ -1,9 +1,0 @@
-platform :ios, '16.0'
-use_frameworks!
-
-target 'SaloAleh' do
-  pod 'Firebase/Database', '~> 11.0'
-  pod 'Firebase/AppCheck', '~> 11.0'
-  pod 'Firebase/Messaging', '~> 11.0'
-  pod 'Firebase/RemoteConfig', '~> 11.0'
-end
