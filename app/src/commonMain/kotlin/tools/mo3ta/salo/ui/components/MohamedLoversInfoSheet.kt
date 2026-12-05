@@ -101,7 +101,6 @@ import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_daily
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_empty
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_round_score_hidden
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_round_score_mask_banner
-import tools.mo3ta.salo.generated.resources.mohamed_lovers_round_score_mask_countdown
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_refresh_note
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_title
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_weekly
@@ -207,7 +206,6 @@ internal fun MohamedLoversInfoSheet(
                 isDaily = state.isUsingDailyLeaderboard,
                 isSwitching = state.isSwitchingLeaderboardMode,
                 roundScoreMaskActive = state.roundScoreMaskActive,
-                roundEndInstant = state.roundEndInstant,
                 onToggleLeaderboardType = onToggleLeaderboardType,
                 isPremium = isPremium,
                 isLoadingLive = state.isLoadingLiveLeaderboard,
@@ -686,7 +684,6 @@ internal fun LeaderboardCard(
     isDaily: Boolean,
     isSwitching: Boolean,
     roundScoreMaskActive: Boolean = false,
-    roundEndInstant: kotlinx.datetime.Instant? = null,
     onToggleLeaderboardType: (Boolean) -> Unit,
     isPremium: Boolean = false,
     isLoadingLive: Boolean = false,
@@ -728,7 +725,7 @@ internal fun LeaderboardCard(
         }
         LeaderboardTypeToggle(isDaily = isDaily, onToggle = onToggleLeaderboardType)
         if (roundScoreMaskActive) {
-            RoundScoreMaskBanner(roundEndInstant = roundEndInstant)
+            RoundScoreMaskBanner()
         }
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -814,41 +811,17 @@ internal fun LeaderboardCard(
 }
 
 @Composable
-private fun RoundScoreMaskBanner(roundEndInstant: kotlinx.datetime.Instant?) {
-    val countdownLabel = remember(roundEndInstant) {
-        roundEndInstant?.let { end ->
-            val secs = (end - Clock.System.now()).inWholeSeconds.coerceAtLeast(0)
-            val hours = secs / 3600
-            val mins = (secs % 3600) / 60
-            when {
-                hours > 0 -> "${hours}:${mins.toString().padStart(2, '0')}"
-                else -> "${mins} د"
-            }
-        }
-    }
-    Row(
+private fun RoundScoreMaskBanner() {
+    Text(
+        text = stringResource(Res.string.mohamed_lovers_round_score_mask_banner),
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .background(MohamedLoversPalette.GoldHighlight.copy(alpha = 0.1f))
             .padding(horizontal = 10.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(Res.string.mohamed_lovers_round_score_mask_banner),
-            style = bodyStyle().copy(fontSize = 11.sp, fontWeight = FontWeight.W600),
-            color = MohamedLoversPalette.GoldHighlight,
-            modifier = Modifier.weight(1f),
-        )
-        if (countdownLabel != null) {
-            Text(
-                text = stringResource(Res.string.mohamed_lovers_round_score_mask_countdown, countdownLabel),
-                style = bodyStyle().copy(fontSize = 11.sp),
-                color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.75f),
-            )
-        }
-    }
+        style = bodyStyle().copy(fontSize = 11.sp, fontWeight = FontWeight.W600),
+        color = MohamedLoversPalette.GoldHighlight,
+    )
 }
 
 @Composable

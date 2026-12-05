@@ -18,7 +18,6 @@ import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.io.File
-import kotlinx.datetime.Instant
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -71,8 +70,6 @@ class MohamedLoversRoundMaskScreenshotTest {
             ),
             me,
         )
-        val roundEnd = Instant.parse("2026-12-11T15:00:00Z")
-
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Box(
@@ -88,7 +85,6 @@ class MohamedLoversRoundMaskScreenshotTest {
                         isDaily = false,
                         isSwitching = false,
                         roundScoreMaskActive = true,
-                        roundEndInstant = roundEnd,
                         onToggleLeaderboardType = {},
                         isPremium = true,
                     )

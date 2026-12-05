@@ -47,7 +47,6 @@
     <string name="mohamed_lovers_rank_pending_top">آپ صدر کی طرف بڑھ رہے ہیں</string>
     <string name="mohamed_lovers_leaderboard_empty">ابھی کوئی شرکاء نہیں</string>
     <string name="mohamed_lovers_round_score_mask_banner">آخری ۱۲ گھنٹوں میں نتائج مخفی ہیں • راؤنڈ شام ۵ بجے ختم ہونے کے بعد ظاہر ہوں گے</string>
-    <string name="mohamed_lovers_round_score_mask_countdown">%1$s باقی</string>
     <string name="mohamed_lovers_round_score_hidden">•••</string>
     <string name="mohamed_lovers_winner_title">آپ فاتح ہیں!</string>
     <string name="mohamed_lovers_winner_placeholder">جلد اعلان ہوگا</string>
