@@ -1,6 +1,7 @@
 {
+  "unstable": ["kv"],
   "tasks": {
-    "dev": "deno run --allow-net --allow-env=GITHUB_TOKEN,GITHUB_REPO,GITHUB_BRANCH main.ts",
-    "test": "deno test"
+    "dev": "deno run --unstable-kv --allow-net --allow-env=GITHUB_TOKEN,GITHUB_REPO,GITHUB_BRANCH main.ts",
+    "test": "deno test --unstable-kv"
   }
 }

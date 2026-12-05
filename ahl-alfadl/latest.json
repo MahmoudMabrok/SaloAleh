@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T12:00:00Z",
-  "date": "2026-12-04",
+  "generatedAt": "2026-12-05T12:00:00Z",
+  "date": "2026-12-05",
   "source": "firebase-rtdb",
   "referrers": [
     {
@@ -47,8 +47,8 @@
     },
     {
       "id": "54BE4A",
-      "name": "محمدشمس الدين الهتار",
-      "countryCode": "YE",
+      "name": "54BE4A",
+      "countryCode": "",
       "referralCount": 1,
       "salawatTotal": 213
     },

@@ -7,8 +7,21 @@ fun ramadanSectionPhaseForStore(
     today: LocalDate,
     store: RamadanDiaryStore,
 ): RamadanSectionPhase {
-    val window = resolveRamadanWindow(today, store.startOffsetDays(), store.explicitStart())
+    val window = mergeRemoteRamadanWindow(
+        resolveRamadanWindow(today, store.startOffsetDays(), store.explicitStart()),
+        store.cachedRemoteConfig(),
+    )
     return ramadanSectionPhase(today, window, store.debugOverride())
+}
+
+fun ramadanTeaserDaysForStore(today: LocalDate, store: RamadanDiaryStore): Int? {
+    if (store.debugOverride() == RamadanDebugOverride.ForceTeaser) return 4
+    val window = mergeRemoteRamadanWindow(
+        resolveRamadanWindow(today, store.startOffsetDays(), store.explicitStart()),
+        store.cachedRemoteConfig(),
+    ) ?: return null
+    if (ramadanSectionPhase(today, window, store.debugOverride()) !is RamadanSectionPhase.Hidden) return null
+    return ramadanCountdownTeaserDaysUntil(window.adjustedStart, today)
 }
 
 fun opensRamadanPrepOnEntryTap(phase: RamadanSectionPhase): Boolean =

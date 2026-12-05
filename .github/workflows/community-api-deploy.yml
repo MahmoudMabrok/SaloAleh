@@ -34,7 +34,7 @@ jobs:
       - name: Type-check
         run: deno check community-api/main.ts
       - name: Test
-        run: deno test community-api/
+        run: deno test --unstable-kv community-api/
 
   deploy:
     name: Deploy to Deno Deploy

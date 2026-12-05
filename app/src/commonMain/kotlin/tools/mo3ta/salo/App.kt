@@ -130,6 +130,7 @@ import tools.mo3ta.salo.ui.tendays.TenDaysScreen
 import tools.mo3ta.salo.ui.ramadan.RamadanDiaryHost
 import tools.mo3ta.salo.data.ramadan.RamadanDiaryStore
 import tools.mo3ta.salo.domain.ramadan.ramadanSectionPhaseForStore
+import tools.mo3ta.salo.domain.ramadan.ramadanTeaserDaysForStore
 
 // Temporarily suppress app announcements; the review dialog remains enabled after onboarding.
 private const val APP_ANNOUNCEMENTS_ENABLED = false
@@ -368,6 +369,7 @@ fun App(
         val manualEntryEnabled = ExternalCountsGate.canShowExternalCountsEntry(today, installDate)
         val ramadanStore = koinInject<RamadanDiaryStore>()
         val ramadanSectionPhase = ramadanSectionPhaseForStore(today, ramadanStore)
+        val ramadanTeaserDays = ramadanTeaserDaysForStore(today, ramadanStore)
         val shouldShowNicknamePrompt = !nicknamePromptBlocked &&
             sessionStoreApp.getNickname() == null &&
             (nicknamePromptRequested || (selectedTab == SaloTab.MohamedLovers && !nicknamePromptDismissedThisSession))
@@ -392,7 +394,21 @@ fun App(
                 onBack = { showTenDays = false },
                 onOpenTakbeerSession = { showTakbeerSession = true },
             )
-            showRamadanDiary -> RamadanDiaryHost(onBack = { showRamadanDiary = false })
+            showRamadanDiary -> RamadanDiaryHost(
+                onBack = { showRamadanDiary = false },
+                onOpenDhikrChallenge = {
+                    showRamadanDiary = false
+                    showDhikrRewards = true
+                },
+                onOpenBaqiyatChallenge = {
+                    showRamadanDiary = false
+                    showBaqiyatChallenge = true
+                },
+                onOpenIstighfarChallenge = {
+                    showRamadanDiary = false
+                    showIstighfarChallenge = true
+                },
+            )
             showDhikrRewards -> DhikrRewardsScreen(
                 onBack = { showDhikrRewards = false },
                 openLeaderboard = openChallengeLeaderboard,
@@ -478,6 +494,7 @@ fun App(
                                 onOpenRamadanDiary = { showRamadanDiary = true },
                                 onOpenRamadanPrep = ramadanPrepNavigator.openRamadanPrep,
                                 ramadanSectionPhase = ramadanSectionPhase,
+                                ramadanTeaserDaysUntil = ramadanTeaserDays,
                                 onOpenTenDays = { showTenDays = true },
                                 onOpenTakbeerSession = { showTakbeerSession = true },
                                 onOpenBaqiyatChallenge = { showBaqiyatChallenge = true },

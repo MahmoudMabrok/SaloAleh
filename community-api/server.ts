@@ -1,6 +1,13 @@
 import type { GitHubContents } from "./github.ts";
 import { clientIp } from "./rate_limit.ts";
 import {
+  incrementCommunityCount,
+  parseDayKey,
+  RAMADAN_CONFIG_CACHE_SECONDS,
+  readCommunityCount,
+  readRamadanConfig,
+} from "./ramadan.ts";
+import {
   appendPending,
   EXPERIENCES_PATH,
   PENDING_PATH,
@@ -17,6 +24,8 @@ export interface CommunityDeps {
   newId?: () => string;
   /** Return false when this client must wait. Called only after the body is valid. */
   rateLimit?: (ip: string) => boolean;
+  /** Opens Deno KV for the Ramadan community counter. Tests use `:memory:`. */
+  openKv?: () => Promise<Deno.Kv>;
 }
 
 const MAX_BODY_CHARS = 8_000;
@@ -34,7 +43,87 @@ export async function handleCommunityRequest(
   if (path === "/experiences" && req.method === "GET") return getPublished(deps);
   if (path === "/experiences" && req.method === "POST") return postExperience(req, deps);
   if (path === "/experiences") return json(405, { error: "method_not_allowed" });
+  if (path === "/ramadan/config" && req.method === "GET") return getRamadanConfig(deps);
+  if (path === "/ramadan/community/today" && req.method === "GET") {
+    return getRamadanCommunityToday(req, deps);
+  }
+  if (path === "/ramadan/community/today" && req.method === "POST") {
+    return postRamadanCommunityToday(req, deps);
+  }
+  if (path.startsWith("/ramadan/")) return json(405, { error: "method_not_allowed" });
   return json(404, { error: "not_found" });
+}
+
+async function getRamadanConfig(deps: CommunityDeps): Promise<Response> {
+  const config = await readRamadanConfig(deps.github, deps.tokenPresent);
+  return json(200, config, {
+    "cache-control": `public, max-age=${RAMADAN_CONFIG_CACHE_SECONDS}`,
+  });
+}
+
+async function getRamadanCommunityToday(
+  req: Request,
+  deps: CommunityDeps,
+): Promise<Response> {
+  const config = await readRamadanConfig(deps.github, deps.tokenPresent);
+  if (!config.communityCounterEnabled) {
+    return json(200, { enabled: false });
+  }
+  const dayKey = parseDayKey(new URL(req.url).searchParams.get("dayKey"));
+  if (!dayKey) return json(400, { error: "invalid", reason: "day_key" });
+  try {
+    const kv = await openKv(deps);
+    const count = await readCommunityCount(kv, dayKey);
+    return json(200, { enabled: true, count, dayKey });
+  } catch (error) {
+    console.error(`ramadan counter read failed: ${errorName(error)}`);
+    return json(503, { error: "unavailable" });
+  }
+}
+
+async function postRamadanCommunityToday(
+  req: Request,
+  deps: CommunityDeps,
+): Promise<Response> {
+  const config = await readRamadanConfig(deps.github, deps.tokenPresent);
+  if (!config.communityCounterEnabled) {
+    return json(404, { error: "not_found" });
+  }
+
+  const raw = await readLimited(req);
+  if (raw == null) return json(400, { error: "invalid", reason: "too_large" });
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return json(400, { error: "invalid", reason: "bad_json" });
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return json(400, { error: "invalid", reason: "shape" });
+  }
+  const rawDayKey = (parsed as { dayKey?: unknown }).dayKey;
+  const dayKey = typeof rawDayKey === "string" ? parseDayKey(rawDayKey) : null;
+  if (!dayKey) return json(400, { error: "invalid", reason: "day_key" });
+
+  const allow = deps.rateLimit ?? (() => true);
+  if (!allow(clientIp(req))) {
+    return json(429, { error: "rate_limited" }, { "retry-after": "3600" });
+  }
+
+  try {
+    const kv = await openKv(deps);
+    const count = await incrementCommunityCount(kv, dayKey);
+    return json(200, { enabled: true, count, dayKey });
+  } catch (error) {
+    console.error(`ramadan counter write failed: ${errorName(error)}`);
+    return json(503, { error: "unavailable" });
+  }
+}
+
+async function openKv(deps: CommunityDeps): Promise<Deno.Kv> {
+  const factory = deps.openKv ?? (() => Deno.openKv());
+  return await factory();
 }
 
 async function getPublished(deps: CommunityDeps): Promise<Response> {
