@@ -506,6 +506,7 @@ private fun SettingsHubScaffold(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            SettingsHubSectionTitle(stringResource(Res.string.settings_hub_section_app))
             SettingsHubEntryRow(
                 icon = Icons.Filled.Language,
                 title = stringResource(Res.string.settings_category_language_title),
@@ -533,6 +534,8 @@ private fun SettingsHubScaffold(
                     testTag = "settings_hub_mushaf",
                 )
             }
+
+            SettingsHubSectionTitle(stringResource(Res.string.settings_hub_section_account))
             SettingsHubEntryRow(
                 icon = Icons.Filled.Person,
                 title = stringResource(Res.string.settings_nickname_header),
@@ -551,6 +554,8 @@ private fun SettingsHubScaffold(
                 subtitle = stringResource(Res.string.settings_category_sync_subtitle),
                 onClick = { onOpenSubpage(SettingsSubpage.Sync) },
             )
+
+            SettingsHubSectionTitle(stringResource(Res.string.settings_hub_section_more))
             SettingsHubEntryRow(
                 icon = Icons.Filled.Share,
                 title = stringResource(Res.string.settings_referral_header),
@@ -566,17 +571,18 @@ private fun SettingsHubScaffold(
                 )
             }
             SettingsHubEntryRow(
-                icon = Icons.Filled.Info,
-                title = stringResource(Res.string.settings_about_header),
-                subtitle = stringResource(Res.string.settings_category_about_subtitle),
-                onClick = { onOpenSubpage(SettingsSubpage.About) },
-            )
-            SettingsHubEntryRow(
                 icon = Icons.Filled.Apps,
                 title = stringResource(Res.string.settings_featured_apps_title),
                 subtitle = stringResource(Res.string.settings_featured_apps_subtitle),
                 onClick = { onOpenSubpage(SettingsSubpage.FeaturedApps) },
                 testTag = "settings_hub_featured_apps",
+                highlighted = true,
+            )
+            SettingsHubEntryRow(
+                icon = Icons.Filled.Info,
+                title = stringResource(Res.string.settings_about_header),
+                subtitle = stringResource(Res.string.settings_category_about_subtitle),
+                onClick = { onOpenSubpage(SettingsSubpage.About) },
             )
         }
     }

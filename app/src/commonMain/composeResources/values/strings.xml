@@ -1257,6 +1257,10 @@
     <string name="settings_featured_apps_subtitle">تطبيقات أخرى من نفس الفريق</string>
     <string name="settings_featured_apps_offline">تُعرض نسخة محفوظة — تحقق من الاتصال لتحديث القائمة</string>
     <string name="settings_featured_apps_empty">لا توجد تطبيقات لعرضها حاليًا</string>
+    <string name="settings_featured_apps_download">تحميل</string>
+    <string name="settings_hub_section_app">التطبيق</string>
+    <string name="settings_hub_section_account">حسابي</string>
+    <string name="settings_hub_section_more">المزيد</string>
     <string name="backup_title">نسخ احتياطي واستعادة</string>
     <string name="backup_code_header">رمز الاستعادة الخاص بك</string>
     <string name="backup_code_desc">هذا الرمز هو هويتك في التطبيق. احفظه في مكان آمن — به وحده تستعيد رصيدك وإنجازاتك إذا فقدت جهازك أو حذفت التطبيق.</string>

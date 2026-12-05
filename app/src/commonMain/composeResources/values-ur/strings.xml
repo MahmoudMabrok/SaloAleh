@@ -1207,6 +1207,10 @@
     <string name="settings_featured_apps_subtitle">اسی ٹیم کی مزید ایپس</string>
     <string name="settings_featured_apps_offline">محفوظ فہرست دکھائی جا رہی ہے — تازہ کرنے کے لیے انٹرنیٹ چیک کریں</string>
     <string name="settings_featured_apps_empty">فی الحال دکھانے کے لیے کوئی ایپ نہیں</string>
+    <string name="settings_featured_apps_download">ڈاؤن لوڈ</string>
+    <string name="settings_hub_section_app">ایپ</string>
+    <string name="settings_hub_section_account">میرا اکاؤنٹ</string>
+    <string name="settings_hub_section_more">مزید</string>
     <string name="backup_title">بیک اپ اور بحالی</string>
     <string name="backup_code_header">آپ کا بحالی کوڈ</string>
     <string name="backup_code_desc">یہ کوڈ ایپ میں آپ کی شناخت ہے۔ اسے محفوظ جگہ رکھیں — اگر آپ کا آلہ گم ہو جائے یا ایپ حذف ہو جائے تو اسکور اور کارنامے واپس لانے کا یہی واحد راستہ ہے۔</string>

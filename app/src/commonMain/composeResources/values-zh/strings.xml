@@ -1207,6 +1207,10 @@
     <string name="settings_featured_apps_subtitle">同一团队的更多应用</string>
     <string name="settings_featured_apps_offline">显示已保存列表 — 联网后可更新</string>
     <string name="settings_featured_apps_empty">暂无应用可显示</string>
+    <string name="settings_featured_apps_download">下载</string>
+    <string name="settings_hub_section_app">应用</string>
+    <string name="settings_hub_section_account">我的账户</string>
+    <string name="settings_hub_section_more">更多</string>
     <string name="backup_title">备份与恢复</string>
     <string name="backup_code_header">你的恢复码</string>
     <string name="backup_code_desc">这个码就是你在应用中的身份。请妥善保存——如果设备丢失或应用被删除，它是找回你的成绩与成就的唯一方式。</string>

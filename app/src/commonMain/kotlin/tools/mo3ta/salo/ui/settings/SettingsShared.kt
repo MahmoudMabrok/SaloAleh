@@ -25,6 +25,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -120,19 +121,43 @@ internal fun SettingsSubpageTopBar(
 }
 
 @Composable
+internal fun SettingsHubSectionTitle(title: String) {
+    Text(
+        text = title,
+        color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.85f),
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp, bottom = 2.dp, start = 4.dp),
+    )
+}
+
+@Composable
 internal fun SettingsHubEntryRow(
     icon: ImageVector,
     title: String,
     subtitle: String,
     onClick: () -> Unit,
     testTag: String? = null,
+    highlighted: Boolean = false,
 ) {
+    val bg = if (highlighted) {
+        MohamedLoversPalette.GoldGlow.copy(alpha = 0.12f)
+    } else {
+        Color.White.copy(alpha = 0.04f)
+    }
+    val borderColor = if (highlighted) {
+        MohamedLoversPalette.GoldBase.copy(alpha = 0.55f)
+    } else {
+        Color.White.copy(alpha = 0.08f)
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(Color.White.copy(alpha = 0.04f))
-            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+            .background(bg)
+            .border(1.dp, borderColor, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 14.dp)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
@@ -223,11 +248,24 @@ internal fun SettingToggleRow(
             )
         }
         Spacer(modifier = Modifier.padding(8.dp))
-        Switch(
-            checked = checked,
-            onCheckedChange = onToggle,
-        )
+        SettingsGreenSwitch(checked = checked, onCheckedChange = onToggle)
     }
+}
+
+@Composable
+internal fun SettingsGreenSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = MohamedLoversPalette.GoldGlow,
+            checkedTrackColor = MohamedLoversPalette.ForestCore,
+            checkedBorderColor = MohamedLoversPalette.ForestCore,
+            uncheckedThumbColor = Color.White.copy(alpha = 0.85f),
+            uncheckedTrackColor = Color.White.copy(alpha = 0.18f),
+            uncheckedBorderColor = Color.White.copy(alpha = 0.25f),
+        ),
+    )
 }
 
 @Composable

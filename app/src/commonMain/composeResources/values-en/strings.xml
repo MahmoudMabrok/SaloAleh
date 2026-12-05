@@ -1245,6 +1245,10 @@
     <string name="settings_featured_apps_subtitle">More apps from the same team</string>
     <string name="settings_featured_apps_offline">Showing a saved list — connect to refresh</string>
     <string name="settings_featured_apps_empty">No apps to show right now</string>
+    <string name="settings_featured_apps_download">Get</string>
+    <string name="settings_hub_section_app">App</string>
+    <string name="settings_hub_section_account">My account</string>
+    <string name="settings_hub_section_more">More</string>
     <string name="backup_title">Backup and restore</string>
     <string name="backup_code_header">Your restore code</string>
     <string name="backup_code_desc">This code is your identity in the app. Keep it somewhere safe — it is the only way to get your score and achievements back if you lose your device or delete the app.</string>

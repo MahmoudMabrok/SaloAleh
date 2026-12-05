@@ -12,7 +12,6 @@ import tools.mo3ta.salo.featuredapps.FeaturedAppsContentSource
 import tools.mo3ta.salo.featuredapps.FeaturedAppsRepository
 
 data class FeaturedAppsUiState(
-    val loading: Boolean = true,
     val apps: List<FeaturedApp> = emptyList(),
     val offlineNotice: Boolean = false,
     val loadFailed: Boolean = false,
@@ -20,27 +19,35 @@ data class FeaturedAppsUiState(
 
 class FeaturedAppsViewModel(
     private val repository: FeaturedAppsRepository,
+    bundledApps: List<FeaturedApp>,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(FeaturedAppsUiState())
+    private val _state = MutableStateFlow(
+        FeaturedAppsUiState(
+            apps = bundledApps,
+            offlineNotice = false,
+        ),
+    )
     val state: StateFlow<FeaturedAppsUiState> = _state.asStateFlow()
 
     init {
-        refresh()
+        refreshFromNetwork()
     }
 
-    fun refresh() {
-        _state.update { it.copy(loading = true, loadFailed = false) }
+    /** Keeps bundled apps on screen; updates in place when remote/cache returns. */
+    fun refreshFromNetwork() {
         viewModelScope.launch {
             val result = repository.loadManifest()
-            val apps = result.manifest?.apps.orEmpty()
-            _state.update {
-                it.copy(
-                    loading = false,
-                    apps = apps,
-                    offlineNotice = result.usedStaleCacheOnFailure ||
-                        result.source == FeaturedAppsContentSource.BUNDLED,
-                    loadFailed = result.manifest == null,
+            val fetched = result.manifest?.apps
+            _state.update { current ->
+                current.copy(
+                    apps = fetched?.takeIf { it.isNotEmpty() } ?: current.apps,
+                    offlineNotice = when (result.source) {
+                        FeaturedAppsContentSource.REMOTE -> false
+                        else -> result.usedStaleCacheOnFailure ||
+                            result.source == FeaturedAppsContentSource.BUNDLED
+                    },
+                    loadFailed = fetched == null && current.apps.isEmpty(),
                 )
             }
         }

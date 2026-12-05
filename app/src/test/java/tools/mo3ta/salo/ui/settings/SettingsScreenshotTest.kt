@@ -65,6 +65,8 @@ class SettingsScreenshotTest {
         onNodeWithTag("settings_hub_featured_apps").performClick()
         waitForIdle()
         onNodeWithTag("featured_apps_screen").assertExists()
+        onNodeWithTag("featured_app_card_0").assertExists()
+        onNodeWithTag("featured_app_card_4").assertExists()
         capture(activity, "featured-apps")
     }
 }
