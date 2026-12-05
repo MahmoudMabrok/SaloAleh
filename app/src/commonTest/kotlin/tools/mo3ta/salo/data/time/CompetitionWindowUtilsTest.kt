@@ -41,6 +41,16 @@ class CompetitionWindowUtilsTest {
     }
 
     @Test
+    fun friday_round_rollover_closed_key_at_1700_cairo() {
+        val beforeClose = Instant.parse("2026-11-06T14:59:00Z")
+        val at1701 = Instant.parse("2026-11-06T15:01:00Z")
+        assertEquals("2026-11-06", buildCompetitionWindow(beforeClose).roundKey)
+        assertEquals("2026-11-13", buildCompetitionWindow(at1701).roundKey)
+        assertEquals("2026-11-06", closedCompetitionRoundKey(at1701))
+        assertEquals("2026-10-30", priorCompetitionRoundKey("2026-11-06"))
+    }
+
+    @Test
     fun summer_friday_round_ends_at_17h_cairo() {
         // Friday 2026-07-03, Cairo is UTC+3 (DST): 17:00 Cairo = 14:00Z.
         assertEquals("2026-07-03", buildCompetitionWindow(Instant.parse("2026-07-03T13:59:00Z")).roundKey)

@@ -10,6 +10,7 @@ import tools.mo3ta.salo.data.billing.ProductRegistry
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.firebase.MohamedLoversFirebaseApi
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
+import tools.mo3ta.salo.data.roundresults.RoundResultsRemote
 import tools.mo3ta.salo.data.time.NetworkTimeProvider
 
 class MohamedLoversRepository(
@@ -18,6 +19,7 @@ class MohamedLoversRepository(
     private val sessionStore: MohamedLoversSessionStore,
     private val countryCodeProvider: CountryCodeProvider,
     private val premiumStore: PremiumStore,
+    private val roundResultsRemote: RoundResultsRemote? = null,
 ) {
     suspend fun bootstrap(): MohamedLoversBootstrap {
         val window = networkTimeProvider.getCompetitionWindow()
@@ -270,6 +272,16 @@ class MohamedLoversRepository(
 
     suspend fun fetchUserAchievements(uid: String): Result<Map<String, UserAchievement>> =
         firebaseClient.fetchUserAchievements(uid)
+
+    suspend fun fetchPublishedRoundResults(): Result<RoundResultsSnapshot> {
+        val remote = roundResultsRemote
+            ?: return Result.failure(IllegalStateException("Round results remote not configured"))
+        return runCatching { remote.fetchLatest() }
+    }
+
+    fun getRoundResultsSeenRound(): String? = sessionStore.getRoundResultsSeenRound()
+
+    fun markRoundResultsSeen(round: String) = sessionStore.markRoundResultsSeen(round)
 
     /** Current user's cumulative podium medals from the server-authoritative user node. */
     suspend fun fetchSelfMedals(uid: String): Result<MohamedLoversMedals> =
