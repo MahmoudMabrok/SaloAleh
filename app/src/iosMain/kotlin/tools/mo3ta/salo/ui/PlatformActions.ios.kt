@@ -125,6 +125,11 @@ actual fun setAppLocale(languageTag: String) {
     platform.posix.exit(0)
 }
 
+actual fun openPlayStoreListing(packageId: String, playUrl: String) {
+    val url = NSURL(string = playUrl) ?: return
+    UIApplication.sharedApplication.openURL(url)
+}
+
 actual fun openStorePage() {
     val url = NSURL(string = getStoreUrl()) ?: return
     UIApplication.sharedApplication.openURL(url)

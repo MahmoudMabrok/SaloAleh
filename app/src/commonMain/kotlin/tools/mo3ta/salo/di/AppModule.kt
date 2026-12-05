@@ -104,6 +104,11 @@ import tools.mo3ta.salo.presentation.RamadanPrepViewModel
 import tools.mo3ta.salo.ramadanprep.RamadanPrepNavigator
 import tools.mo3ta.salo.ramadanprep.RamadanPrepRemoteDataSource
 import tools.mo3ta.salo.ramadanprep.RamadanPrepRepository
+import tools.mo3ta.salo.featuredapps.FeaturedAppsBundledLoader
+import tools.mo3ta.salo.featuredapps.FeaturedAppsRemoteDataSource
+import tools.mo3ta.salo.featuredapps.FeaturedAppsRepository
+import tools.mo3ta.salo.featuredapps.FeaturedAppsStore
+import tools.mo3ta.salo.presentation.FeaturedAppsViewModel
 import tools.mo3ta.salo.ramadanprep.RamadanPrepStore
 
 val appModule = module {
@@ -223,4 +228,9 @@ val appModule = module {
     single { RamadanPrepRemoteDataSource(get()) }
     single { RamadanPrepRepository(get(), get()) }
     viewModel { RamadanPrepViewModel(get(), get()) }
+    single { FeaturedAppsStore(get()) }
+    single { FeaturedAppsRemoteDataSource(get()) }
+    single { FeaturedAppsRepository(get(), get()) }
+    single { FeaturedAppsBundledLoader() }
+    viewModel { FeaturedAppsViewModel(get(), get<FeaturedAppsBundledLoader>().apps) }
 }

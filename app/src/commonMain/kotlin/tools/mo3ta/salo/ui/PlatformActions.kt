@@ -12,6 +12,9 @@ expect fun areNotificationsEnabled(): Boolean
 expect fun openNotificationSettings()
 expect fun requestExactAlarmPermission()
 expect fun openStorePage()
+
+/** Opens a Play/App Store listing for [packageId], using [playUrl] as https fallback. */
+expect fun openPlayStoreListing(packageId: String, playUrl: String)
 expect fun getAppVersion(): String
 
 /**
