@@ -32,8 +32,7 @@ import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.data.referral.InstallReferrerHelper
 import tools.mo3ta.salo.data.referral.ReferralStore
 import tools.mo3ta.salo.data.security.AutoClickGuardStore
-import tools.mo3ta.salo.domain.StreakMilestoneNotice
-import tools.mo3ta.salo.domain.parseStreakMilestoneNotice
+import tools.mo3ta.salo.notification.NotificationLaunchIntent
 import tools.mo3ta.salo.input.isSyntheticTap
 import tools.mo3ta.salo.notification.NotificationAction
 import tools.mo3ta.salo.notification.NotificationChannels
@@ -151,20 +150,10 @@ class MainActivity : ComponentActivity() {
      * the raw FCM data keys on the launch intent.
      */
     private fun applyNotificationIntent(intent: Intent?) {
-        val milestone = extractStreakMilestone(intent)
+        val milestone = NotificationLaunchIntent.parseStreakMilestone(intent)
         streakMilestoneState.value = milestone
         notificationMessageState.value =
-            if (milestone != null) null else extractNotificationMessageFromIntent(intent)
-    }
-
-    private fun extractStreakMilestone(intent: Intent?): StreakMilestoneNotice? {
-        if (intent == null) return null
-        return parseStreakMilestoneNotice(
-            type = intent.getStringExtra(EXTRA_NOTIFICATION_TYPE),
-            milestoneDays = intent.getStringExtra(EXTRA_MILESTONE_DAYS),
-            namesJson = intent.getStringExtra(EXTRA_MILESTONE_NAMES),
-            namesOmitted = intent.getStringExtra(EXTRA_MILESTONE_NAMES_OMITTED),
-        )
+            if (milestone != null) null else NotificationLaunchIntent.parseNotificationMessage(intent)
     }
 
     private fun extractOpenChallengeFromIntent(intent: Intent?): NotificationAction? {
@@ -177,23 +166,6 @@ class MainActivity : ComponentActivity() {
         return intent.getStringExtra(EXTRA_NEW_VERSION) ?: ""
     }
 
-    private fun extractNotificationMessageFromIntent(intent: Intent?): NotificationMessage? {
-        if (intent?.getStringExtra(EXTRA_NOTIFICATION_TYPE) == NOTIFICATION_TYPE_VERSION_UPDATE) return null
-        // Two delivery paths land here with different extra keys:
-        //  - Foreground: SaloFirebaseMessagingService renames FCM data into EXTRA_NOTIF_* keys.
-        //  - Background/killed: FCM shows the tray notification itself and copies the raw `data`
-        //    payload verbatim onto the launch intent, so keys are "title"/"body"/"notification_action".
-        // Read the app keys first, then fall back to the raw FCM data keys.
-        val title = intent?.getStringExtra(EXTRA_NOTIF_TITLE)
-            ?: intent?.getStringExtra(FCM_DATA_TITLE) ?: return null
-        val body = intent?.getStringExtra(EXTRA_NOTIF_BODY)
-            ?: intent?.getStringExtra(FCM_DATA_BODY) ?: return null
-        val action = NotificationAction.from(
-            intent?.getStringExtra(EXTRA_NOTIF_ACTION) ?: intent?.getStringExtra(FCM_DATA_ACTION)
-        )
-        return NotificationMessage(title, body, action)
-    }
-
     companion object {
         const val EXTRA_NOTIFICATION_TYPE = "notification_type"
         const val EXTRA_NEW_VERSION = "new_version"
@@ -204,12 +176,6 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_MILESTONE_DAYS = "milestone_days"
         const val EXTRA_MILESTONE_NAMES = "names"
         const val EXTRA_MILESTONE_NAMES_OMITTED = "names_omitted"
-
-        // Raw FCM `data` keys copied onto the launch intent when the system tray
-        // handles the notification (app in background/killed).
-        private const val FCM_DATA_TITLE = "title"
-        private const val FCM_DATA_BODY = "body"
-        private const val FCM_DATA_ACTION = "notification_action"
 
         // Matches the uid suffix already used as the leaderboard display-name fallback,
         // so a flagged analytics event lines up with a visible leaderboard entry.

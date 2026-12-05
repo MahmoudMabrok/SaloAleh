@@ -853,6 +853,7 @@ fun App(
                             showQuranChallenge = true
                             openChallengeLeaderboard = true
                         }
+                        NotificationAction.OPEN_QURAN_KHATMA -> showQuranChallenge = true
                         NotificationAction.OPEN_ZABAD_CHALLENGE -> {
                             showZabadChallenge = true
                             openChallengeLeaderboard = true
