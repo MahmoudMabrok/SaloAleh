@@ -41,11 +41,11 @@ object NotificationLaunchIntent {
         }
         val title = intent?.getStringExtra(MainActivity.EXTRA_NOTIF_TITLE)
             ?: intent?.getStringExtra(FCM_DATA_TITLE) ?: return null
-        val body = intent.getStringExtra(MainActivity.EXTRA_NOTIF_BODY)
-            ?: intent.getStringExtra(FCM_DATA_BODY) ?: return null
+        val body = intent?.getStringExtra(MainActivity.EXTRA_NOTIF_BODY)
+            ?: intent?.getStringExtra(FCM_DATA_BODY) ?: return null
         val action = NotificationAction.from(
-            intent.getStringExtra(MainActivity.EXTRA_NOTIF_ACTION)
-                ?: intent.getStringExtra(FCM_DATA_ACTION),
+            intent?.getStringExtra(MainActivity.EXTRA_NOTIF_ACTION)
+                ?: intent?.getStringExtra(FCM_DATA_ACTION),
         )
         return NotificationMessage(title, body, action)
     }

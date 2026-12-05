@@ -32,6 +32,7 @@ import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.data.referral.InstallReferrerHelper
 import tools.mo3ta.salo.data.referral.ReferralStore
 import tools.mo3ta.salo.data.security.AutoClickGuardStore
+import tools.mo3ta.salo.domain.StreakMilestoneNotice
 import tools.mo3ta.salo.notification.NotificationLaunchIntent
 import tools.mo3ta.salo.input.isSyntheticTap
 import tools.mo3ta.salo.notification.NotificationAction
