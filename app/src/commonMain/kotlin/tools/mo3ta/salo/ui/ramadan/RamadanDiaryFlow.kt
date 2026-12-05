@@ -142,7 +142,10 @@ import tools.mo3ta.salo.generated.resources.ramadan_adhkar_link_istighfar
 import tools.mo3ta.salo.generated.resources.ramadan_community_chip
 import tools.mo3ta.salo.generated.resources.ramadan_nav_history
 import tools.mo3ta.salo.generated.resources.ramadan_teaser_badge
-import tools.mo3ta.salo.generated.resources.ramadan_teaser_caption
+import tools.mo3ta.salo.generated.resources.ramadan_teaser_caption_many
+import tools.mo3ta.salo.generated.resources.ramadan_teaser_caption_tomorrow
+import tools.mo3ta.salo.generated.resources.ramadan_teaser_caption_two
+import tools.mo3ta.salo.generated.resources.ramadan_teaser_prep_chip
 import org.jetbrains.compose.resources.StringResource
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
 import tools.mo3ta.salo.presentation.ramadan.coreDeedDone
@@ -236,7 +239,7 @@ fun RamadanChallengesEntryCard(
                 )
                 Text(
                     if (teaser) {
-                        stringResource(Res.string.ramadan_teaser_caption, formatRamadanNumber(teaserDaysUntil!!))
+                        ramadanTeaserCountdownLine(teaserDaysUntil!!)
                     } else {
                         stringResource(
                             if (muted) Res.string.ramadan_entry_prep_caption else Res.string.ramadan_entry_body,
@@ -247,6 +250,7 @@ fun RamadanChallengesEntryCard(
                     lineHeight = if (muted) 16.sp else 18.sp,
                 )
                 if (teaser) {
+                    Spacer(Modifier.height(6.dp))
                     Surface(color = RamadanPalette.Gold, shape = RoundedCornerShape(8.dp)) {
                         Text(
                             stringResource(Res.string.ramadan_teaser_badge),
@@ -256,11 +260,36 @@ fun RamadanChallengesEntryCard(
                             color = RamadanPalette.ForestDeep,
                         )
                     }
+                    Spacer(Modifier.height(6.dp))
+                    Surface(
+                        color = RamadanPalette.Cream.copy(alpha = 0.12f),
+                        shape = RoundedCornerShape(8.dp),
+                        border = BorderStroke(1.dp, RamadanPalette.Gold.copy(alpha = 0.45f)),
+                    ) {
+                        Text(
+                            stringResource(Res.string.ramadan_teaser_prep_chip),
+                            Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = RamadanPalette.Gold.copy(alpha = 0.92f),
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+@Composable
+private fun ramadanTeaserCountdownLine(daysUntil: Int): String =
+    when (daysUntil) {
+        1 -> stringResource(Res.string.ramadan_teaser_caption_tomorrow)
+        2 -> stringResource(Res.string.ramadan_teaser_caption_two)
+        else -> stringResource(
+            Res.string.ramadan_teaser_caption_many,
+            formatRamadanNumber(daysUntil),
+        )
+    }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable

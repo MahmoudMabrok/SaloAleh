@@ -24,9 +24,13 @@ class RamadanLastTenTest {
     }
 
     @Test
-    fun teaserWindowIsThreeToFiveDays() {
-        val start = LocalDate(2026, 3, 1)
-        assertEquals(3, ramadanCountdownTeaserDaysUntil(start, LocalDate(2026, 2, 26)))
-        assertEquals(null, ramadanCountdownTeaserDaysUntil(start, LocalDate(2026, 2, 20)))
+    fun teaserWindowIsOneToSevenDays() {
+        val start = LocalDate(2027, 2, 8)
+        assertEquals(null, ramadanCountdownTeaserDaysUntil(start, LocalDate(2027, 1, 31)))
+        assertEquals(7, ramadanCountdownTeaserDaysUntil(start, LocalDate(2027, 2, 1)))
+        assertEquals(3, ramadanCountdownTeaserDaysUntil(start, LocalDate(2027, 2, 5)))
+        assertEquals(1, ramadanCountdownTeaserDaysUntil(start, LocalDate(2027, 2, 7)))
+        assertEquals(null, ramadanCountdownTeaserDaysUntil(start, LocalDate(2027, 2, 8)))
+        assertEquals(null, ramadanCountdownTeaserDaysUntil(start, LocalDate(2027, 1, 20)))
     }
 }

@@ -3,11 +3,14 @@ package tools.mo3ta.salo.ui.ramadan
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -29,8 +32,8 @@ import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.data.ramadan.RamadanDiaryStore
 import tools.mo3ta.salo.domain.ramadan.RamadanDebugOverride
 import tools.mo3ta.salo.domain.ramadan.RamadanSectionPhase
-import tools.mo3ta.salo.domain.ramadan.ramadanSectionPhaseForStore
 import tools.mo3ta.salo.domain.ramadan.RamadanYearSummary
+import tools.mo3ta.salo.domain.ramadan.ramadanSectionPhaseForStore
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
 import tools.mo3ta.salo.ui.ChallengesScreen
 
@@ -45,41 +48,61 @@ class RamadanPhase3ScreenshotTest {
     private fun vm(): RamadanDiaryViewModel = GlobalContext.get().get()
 
     @Test
-    fun teaserCard() = runAndroidComposeUiTest<ComponentActivity> {
-        store().setDebugOverride(RamadanDebugOverride.ForceTeaser)
+    fun teaserSevenDaysLeft() = runAndroidComposeUiTest<ComponentActivity> {
+        store().setDebugOverride(RamadanDebugOverride.ForceHidden)
         val phase = ramadanSectionPhaseForStore(LocalDate(2026, 1, 15), store())
         check(phase is RamadanSectionPhase.Hidden)
         setContent {
+            challengesScreenPreview(phase = phase, teaserDays = 7)
+        }
+        waitForIdle()
+        onNodeWithText("رمضان قرب", substring = true).assertIsDisplayed()
+        onNodeWithText("باقي ٧ أيام", substring = true).assertIsDisplayed()
+        onNodeWithText("شوف فيديوهات الاستعداد", substring = true).assertIsDisplayed()
+        captureToRepo(activity, "teaser-7-days")
+    }
+
+    @Test
+    fun teaserOneDayLeft() = runAndroidComposeUiTest<ComponentActivity> {
+        store().setDebugOverride(RamadanDebugOverride.ForceHidden)
+        val phase = ramadanSectionPhaseForStore(LocalDate(2026, 1, 15), store())
+        check(phase is RamadanSectionPhase.Hidden)
+        setContent {
+            challengesScreenPreview(phase = phase, teaserDays = 1)
+        }
+        waitForIdle()
+        onNodeWithText("رمضان بكره إن شاء الله", substring = true).assertIsDisplayed()
+        captureToRepo(activity, "teaser-1-day")
+    }
+
+    @Test
+    fun prepCardOutsideTeaserWindow() = runAndroidComposeUiTest<ComponentActivity> {
+        store().setDebugOverride(RamadanDebugOverride.ForceHidden)
+        val phase = ramadanSectionPhaseForStore(LocalDate(2026, 1, 15), store())
+        setContent {
             KoinContext {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    Box(Modifier.width(411.dp).height(1400.dp)) {
-                        ChallengesScreen(
-                            onOpenDhikrChallenge = {},
-                            onOpenRamadanDiary = {},
-                            onOpenRamadanPrep = {},
-                            ramadanSectionPhase = phase,
-                            ramadanTeaserDaysUntil = 4,
-                            onOpenTenDays = {},
-                            onOpenTakbeerSession = {},
-                            onOpenBaqiyatChallenge = {},
-                            onOpenIstighfarChallenge = {},
-                            onOpenZabadChallenge = {},
-                            onOpenGharsChallenge = {},
-                            onOpenQuranChallenge = {},
-                            onOpenAlBaqaraChallenge = {},
-                            onOpenAlfHasanaChallenge = {},
-                            onOpenKalimatChallenge = {},
-                            onOpenHawqalaChallenge = {},
-                            onOpenAhlAdhikr = {},
-                            onOpenAhlAlfadl = {},
+                    Box(
+                        Modifier
+                            .width(411.dp)
+                            .height(220.dp)
+                            .background(Color(0xFF1A1510))
+                            .padding(16.dp),
+                    ) {
+                        RamadanChallengesEntryCard(
+                            sectionPhase = phase,
+                            onOpenDiary = {},
+                            onOpenPrep = {},
+                            teaserDaysUntil = null,
                         )
                     }
                 }
             }
         }
         waitForIdle()
-        onNodeWithText("رمضان قرب", substring = true).assertIsDisplayed()
-        captureToRepo(activity, "teaser-card")
+        onNodeWithText("يبدأ في رمضان", substring = true).assertIsDisplayed()
+        onNodeWithText("رمضان قرب", substring = true).assertDoesNotExist()
+        captureToRepo(activity, "prep-card-outside-window")
     }
 
     @Test
@@ -113,6 +136,36 @@ class RamadanPhase3ScreenshotTest {
         onNodeWithText("سجل رمضان", substring = true).assertIsDisplayed()
         onAllNodesWithText("أيام البرنامج", substring = true)[0].assertIsDisplayed()
         captureToRepo(activity, "years-history")
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun challengesScreenPreview(phase: RamadanSectionPhase, teaserDays: Int?) {
+        KoinContext {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.width(411.dp).height(1400.dp)) {
+                    ChallengesScreen(
+                        onOpenDhikrChallenge = {},
+                        onOpenRamadanDiary = {},
+                        onOpenRamadanPrep = {},
+                        ramadanSectionPhase = phase,
+                        ramadanTeaserDaysUntil = teaserDays,
+                        onOpenTenDays = {},
+                        onOpenTakbeerSession = {},
+                        onOpenBaqiyatChallenge = {},
+                        onOpenIstighfarChallenge = {},
+                        onOpenZabadChallenge = {},
+                        onOpenGharsChallenge = {},
+                        onOpenQuranChallenge = {},
+                        onOpenAlBaqaraChallenge = {},
+                        onOpenAlfHasanaChallenge = {},
+                        onOpenKalimatChallenge = {},
+                        onOpenHawqalaChallenge = {},
+                        onOpenAhlAdhikr = {},
+                        onOpenAhlAlfadl = {},
+                    )
+                }
+            }
+        }
     }
 
     private fun captureToRepo(act: ComponentActivity?, name: String) {

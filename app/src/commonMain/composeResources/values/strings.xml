@@ -1450,7 +1450,10 @@
     <string name="ramadan_community_chip">👥 %1$s كملوا برنامج اليوم</string>
     <string name="ramadan_community_opt_in">شارك في العداد المجتمعي</string>
     <string name="ramadan_teaser_badge">رمضان قرب</string>
-    <string name="ramadan_teaser_caption">باقي %1$s أيام · جهّز نفسك</string>
+    <string name="ramadan_teaser_caption_tomorrow">رمضان بكره إن شاء الله</string>
+    <string name="ramadan_teaser_caption_two">باقي يومين · جهّز نفسك</string>
+    <string name="ramadan_teaser_caption_many">باقي %1$s أيام · جهّز نفسك</string>
+    <string name="ramadan_teaser_prep_chip">شوف فيديوهات الاستعداد</string>
     <string name="ramadan_nav_history">سجل السنين</string>
     <string name="ramadan_history_title">سجل رمضان</string>
     <string name="ramadan_history_empty_title">لا سجلات بعد</string>

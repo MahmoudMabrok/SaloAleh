@@ -18,8 +18,10 @@ fun isRamadanOddLastTenNight(dayOfMonth: Int, monthLength: Int): Boolean =
 fun isRamadanZakatFitrWindow(dayOfMonth: Int, monthLength: Int): Boolean =
     dayOfMonth >= (monthLength - 1).coerceAtLeast(1)
 
-/** Teaser on Challenges: 3–5 Cairo days before adjusted Ramadan start. */
+/** Challenges countdown teaser: last [RAMADAN_TEASER_WINDOW_DAYS] days before adjusted Ramadan start. */
+const val RAMADAN_TEASER_WINDOW_DAYS = 7
+
 fun ramadanCountdownTeaserDaysUntil(start: LocalDate, today: LocalDate): Int? {
     val days = today.daysUntil(start)
-    return days.takeIf { it in 3..5 }
+    return days.takeIf { it in 1..RAMADAN_TEASER_WINDOW_DAYS }
 }
