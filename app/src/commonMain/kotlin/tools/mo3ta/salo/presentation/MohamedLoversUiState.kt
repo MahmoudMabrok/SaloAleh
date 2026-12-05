@@ -67,6 +67,8 @@ data class MohamedLoversUiState(
     // Round end results (banner + full-screen, shown once per completed round)
     val showRoundEndBanner: Boolean = false,
     val showRoundEndResults: Boolean = false,
+    /** Closed-round id currently presented in [RoundEndResultsScreen]; used when persisting the seen flag. */
+    val roundResultsOverlayRound: String? = null,
     val winnersTop3: List<MohamedLoversLeaderboardEntry> = emptyList(),
     val recapRank: Int = 0,
     val recapTotalPlayers: Int = 0,
