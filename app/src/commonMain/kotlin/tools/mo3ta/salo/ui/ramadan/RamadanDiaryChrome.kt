@@ -215,8 +215,10 @@ internal fun ramadanDebugLabel(entry: RamadanDebugOverride): String = when (entr
     RamadanDebugOverride.ForceRamadanDay1 -> "اليوم ١"
     RamadanDebugOverride.ForceRamadanDay12 -> "اليوم ١٢"
     RamadanDebugOverride.ForceRamadanDay21 -> "اليوم ٢١"
+    RamadanDebugOverride.ForceRamadanDay29 -> "آخر يومين"
     RamadanDebugOverride.ForceRamadanMid -> "منتصف رمضان"
     RamadanDebugOverride.ForceEid -> "العيد"
+    RamadanDebugOverride.ForceTeaser -> "تيزر رمضان"
 }
 
 internal fun formatRamadanHeroGregorianHijri(today: LocalDate, hijri: HijriParts): String {

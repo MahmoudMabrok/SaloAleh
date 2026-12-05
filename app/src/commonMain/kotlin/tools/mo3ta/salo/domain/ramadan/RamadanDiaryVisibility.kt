@@ -15,6 +15,7 @@ fun ramadanSectionPhaseForStore(
 }
 
 fun ramadanTeaserDaysForStore(today: LocalDate, store: RamadanDiaryStore): Int? {
+    if (store.debugOverride() == RamadanDebugOverride.ForceTeaser) return 4
     val window = mergeRemoteRamadanWindow(
         resolveRamadanWindow(today, store.startOffsetDays(), store.explicitStart()),
         store.cachedRemoteConfig(),

@@ -11,13 +11,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.io.File
-import kotlinx.datetime.LocalDate
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.compose.KoinContext
@@ -28,6 +28,7 @@ import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.data.ramadan.RamadanDiaryStore
 import tools.mo3ta.salo.domain.ramadan.RamadanDebugOverride
+import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
 import tools.mo3ta.salo.ui.ramadanPreviewDebugMenu
 
 @RunWith(RobolectricTestRunner::class)
@@ -38,63 +39,102 @@ class RamadanPhase2ScreenshotTest {
 
     private fun store(): RamadanDiaryStore = GlobalContext.get().get()
 
-    private fun seedLastTenDay(store: RamadanDiaryStore) {
-        store.setDebugOverride(RamadanDebugOverride.ForceRamadanDay21)
-        store.setPrayerCityId("cairo")
-        store.setSuhoorLeadMinutes(20)
-        RamadanScreenshotSeed.seedActiveDay(store, LocalDate(2026, 3, 12))
-    }
+    private fun vm(): RamadanDiaryViewModel = GlobalContext.get().get()
 
     @Test
-    fun remindersWithPrayerTimes() = runAndroidComposeUiTest<TestApplication> {
-        seedLastTenDay(store())
-        activity!!.setContent {
-            KoinContext {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    Box(Modifier.width(411.dp).height(1400.dp)) {
-                        RamadanDiaryHost(onBack = {})
-                    }
-                }
-            }
-        }
-        onNodeWithText("تذكيرات", substring = true).performClick()
-        onNodeWithText("مواقيت", substring = true).assertIsDisplayed()
-        activity!!.capturePng("reminders-prayer-times")
-    }
-
-    @Test
-    fun todayLastTenAndAdhkarLinks() = runAndroidComposeUiTest<TestApplication> {
+    fun remindersWithPrayerTimes() = runAndroidComposeUiTest<ComponentActivity> {
         val s = store()
-        s.setDebugOverride(RamadanDebugOverride.ForceRamadanDay21)
-        RamadanScreenshotSeed.seedActiveDay(s, LocalDate(2026, 3, 12))
-        activity!!.setContent {
+        s.setDebugOverride(RamadanDebugOverride.ForceRamadanDay12)
+        s.setPrayerCityId("cairo")
+        s.setSuhoorLeadMinutes(20)
+        vm().refresh()
+        setContent {
             KoinContext {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     Box(Modifier.width(411.dp).height(1400.dp)) {
+                        RamadanRemindersScreen(viewModel = vm(), onBack = {})
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("مواقيت القاهرة", substring = true).assertIsDisplayed()
+        captureToRepo(activity, "reminders-prayer-times")
+    }
+
+    @Test
+    fun cityPickerOnSettings() = runAndroidComposeUiTest<ComponentActivity> {
+        ramadanPreviewDebugMenu = false
+        try {
+            store().setPrayerCityId("alexandria")
+            setContent {
+                KoinContext {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Box(Modifier.width(411.dp).height(900.dp)) {
+                            RamadanSettingsScreen(viewModel = vm(), onBack = {})
+                        }
+                    }
+                }
+            }
+            waitForIdle()
+            onNodeWithText("الإسكندرية", substring = true).assertIsDisplayed()
+            captureToRepo(activity, "city-picker")
+        } finally {
+            ramadanPreviewDebugMenu = null
+        }
+    }
+
+    @Test
+    fun homeLastTenAndAdhkar() = runAndroidComposeUiTest<ComponentActivity> {
+        store().setDebugOverride(RamadanDebugOverride.ForceRamadanDay21)
+        vm().refresh()
+        setContent {
+            KoinContext {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(Modifier.width(411.dp).height(1600.dp)) {
                         RamadanDiaryHost(onBack = {})
                     }
                 }
             }
         }
-        onNodeWithText("الباقيات", substring = true).assertIsDisplayed()
+        waitForIdle()
         onNodeWithText("أعمال العشر", substring = true).assertIsDisplayed()
-        activity!!.capturePng("home-last-ten-adhkar")
+        onNodeWithText("الباقيات", substring = true).assertIsDisplayed()
+        captureToRepo(activity, "home-last-ten-adhkar")
     }
 
-    private fun ComponentActivity.capturePng(name: String) {
-        val decor = window.decorView
-        val bitmap = Bitmap.createBitmap(decor.width.coerceAtLeast(1), decor.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-        Canvas(bitmap).apply { decor.draw(this) }
+    @Test
+    fun zakatFitrRow() = runAndroidComposeUiTest<ComponentActivity> {
+        store().setDebugOverride(RamadanDebugOverride.ForceRamadanDay29)
+        vm().refresh()
+        setContent {
+            KoinContext {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(Modifier.width(411.dp).height(1600.dp)) {
+                        RamadanDiaryHost(onBack = {})
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onAllNodesWithText("زكاة الفطر")[0].assertIsDisplayed()
+        captureToRepo(activity, "zakat-row")
+    }
+
+    private fun captureToRepo(act: ComponentActivity?, name: String) {
+        val activity = act ?: return
+        val view = activity.window.decorView
+        if (view.width <= 0 || view.height <= 0) return
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
         val out = File(repoRoot(), "docs/screenshots/ramadan/phase2/$name.png")
         out.parentFile?.mkdirs()
         out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun repoRoot(): File {
-        var dir = File(System.getProperty("user.dir"))
-        while (dir.parentFile != null && !File(dir, "settings.gradle.kts").exists()) {
-            dir = dir.parentFile
-        }
+        var dir = File(System.getProperty("user.dir")!!)
+        if (!File(dir, "app").isDirectory) dir = dir.parentFile!!
         return dir
     }
 }
