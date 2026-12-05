@@ -20,6 +20,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.time.computeFinalMinutesTick
+import tools.mo3ta.salo.data.time.isRoundScoreMaskActive
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.engagement.EngagementStore
 import tools.mo3ta.salo.data.engagement.RoundStreakStore
@@ -87,6 +88,7 @@ class MohamedLoversViewModel(
     private var overtakeCooldownUntil: Long = 0L
     private var rankMovementShown: Boolean = false
     private var sawLeaderboardLive: Boolean = false
+    private var roundScoreMaskEnabled: Boolean = true
 
     init {
         _state.update {
@@ -194,8 +196,21 @@ class MohamedLoversViewModel(
             }
 
             flushPendingSession()
+            refreshRoundScoreMaskState()
             connectToLeaderboardIfPossible()
             startFinalMinutesTimer()
+        }
+    }
+
+    private fun refreshRoundScoreMaskState() {
+        val roundEnd = _state.value.roundEndInstant ?: return
+        val now = currentWindow.networkNow ?: Clock.System.now()
+        val active = isRoundScoreMaskActive(now, roundEnd, roundScoreMaskEnabled)
+        _state.update {
+            it.copy(
+                roundScoreMaskActive = active,
+                roundScoreMaskEnabled = roundScoreMaskEnabled,
+            )
         }
     }
 
@@ -208,6 +223,7 @@ class MohamedLoversViewModel(
         val roundEnd = _state.value.roundEndInstant ?: return
         finalMinutesJob = viewModelScope.launch {
             while (isActive) {
+                refreshRoundScoreMaskState()
                 val remaining = (roundEnd - Clock.System.now()).inWholeSeconds
                 val tick = computeFinalMinutesTick(remaining)
                 if (tick.shouldFlush) flushPendingSession()
@@ -1005,6 +1021,12 @@ class MohamedLoversViewModel(
             launch { repository.writeUserActivity(uid, today, getAppVersion(), getAppVersionCode()) }
             launch { repository.setSupporter(premiumStore.hasFeature(PremiumFeature.SUPPORTER_BADGE)) }
             launch { syncExternalAllowance(roundKey) }
+            launch {
+                repository.fetchAppConfig().onSuccess { cfg ->
+                    roundScoreMaskEnabled = cfg?.roundScoreMaskEnabled ?: true
+                    refreshRoundScoreMaskState()
+                }
+            }
             launch {
                 repository.fetchUserAllTimeTotal(uid).onSuccess { total ->
                     _state.update { it.copy(selfClosedRoundsTotal = total) }

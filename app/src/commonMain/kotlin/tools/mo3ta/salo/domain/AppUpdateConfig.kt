@@ -16,6 +16,8 @@ package tools.mo3ta.salo.domain
 data class AppUpdateConfig(
     val latestVersion: String,
     val minSupportedVersionCode: Int? = null,
+    /** When false, the pre-close scoreboard freeze is off (default on). */
+    val roundScoreMaskEnabled: Boolean = true,
 )
 
 /**

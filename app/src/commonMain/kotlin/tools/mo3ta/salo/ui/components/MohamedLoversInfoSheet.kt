@@ -99,6 +99,9 @@ import tools.mo3ta.salo.generated.resources.mohamed_lovers_all_time_total_label
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_self_all_time_label
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_daily
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_empty
+import tools.mo3ta.salo.generated.resources.mohamed_lovers_round_score_hidden
+import tools.mo3ta.salo.generated.resources.mohamed_lovers_round_score_mask_banner
+import tools.mo3ta.salo.generated.resources.mohamed_lovers_round_score_mask_countdown
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_refresh_note
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_title
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_weekly
@@ -203,6 +206,8 @@ internal fun MohamedLoversInfoSheet(
                 selfInTop = state.selfInTop,
                 isDaily = state.isUsingDailyLeaderboard,
                 isSwitching = state.isSwitchingLeaderboardMode,
+                roundScoreMaskActive = state.roundScoreMaskActive,
+                roundEndInstant = state.roundEndInstant,
                 onToggleLeaderboardType = onToggleLeaderboardType,
                 isPremium = isPremium,
                 isLoadingLive = state.isLoadingLiveLeaderboard,
@@ -680,6 +685,8 @@ internal fun LeaderboardCard(
     selfInTop: Boolean,
     isDaily: Boolean,
     isSwitching: Boolean,
+    roundScoreMaskActive: Boolean = false,
+    roundEndInstant: kotlinx.datetime.Instant? = null,
     onToggleLeaderboardType: (Boolean) -> Unit,
     isPremium: Boolean = false,
     isLoadingLive: Boolean = false,
@@ -720,6 +727,9 @@ internal fun LeaderboardCard(
             }
         }
         LeaderboardTypeToggle(isDaily = isDaily, onToggle = onToggleLeaderboardType)
+        if (roundScoreMaskActive) {
+            RoundScoreMaskBanner(roundEndInstant = roundEndInstant)
+        }
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier
@@ -734,17 +744,12 @@ internal fun LeaderboardCard(
                         color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.65f),
                     )
                 } else {
-                    val isFriday = remember {
-                        Clock.System.now()
-                            .toLocalDateTime(TimeZone.of("Africa/Cairo"))
-                            .dayOfWeek == kotlinx.datetime.DayOfWeek.FRIDAY
-                    }
                     Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                         topPlayers.forEach { entry ->
                             LeaderboardRow(
                                 entry = entry,
                                 isPremium = isPremium,
-                                isFriday = isFriday,
+                                roundScoreMaskActive = roundScoreMaskActive,
                                 onSupporterClick = onSupporterClick,
                                 onUserClick = onUserClick,
                                 onBadgeClick = onBadgeClick,
@@ -757,7 +762,7 @@ internal fun LeaderboardCard(
                         LeaderboardRow(
                             entry = selfEntry,
                             isPremium = isPremium,
-                            isFriday = isFriday,
+                            roundScoreMaskActive = roundScoreMaskActive,
                             onSupporterClick = onSupporterClick,
                             onUserClick = onUserClick,
                             onBadgeClick = onBadgeClick,
@@ -809,10 +814,48 @@ internal fun LeaderboardCard(
 }
 
 @Composable
+private fun RoundScoreMaskBanner(roundEndInstant: kotlinx.datetime.Instant?) {
+    val countdownLabel = remember(roundEndInstant) {
+        roundEndInstant?.let { end ->
+            val secs = (end - Clock.System.now()).inWholeSeconds.coerceAtLeast(0)
+            val hours = secs / 3600
+            val mins = (secs % 3600) / 60
+            when {
+                hours > 0 -> "${hours}:${mins.toString().padStart(2, '0')}"
+                else -> "${mins} د"
+            }
+        }
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .background(MohamedLoversPalette.GoldHighlight.copy(alpha = 0.1f))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(Res.string.mohamed_lovers_round_score_mask_banner),
+            style = bodyStyle().copy(fontSize = 11.sp, fontWeight = FontWeight.W600),
+            color = MohamedLoversPalette.GoldHighlight,
+            modifier = Modifier.weight(1f),
+        )
+        if (countdownLabel != null) {
+            Text(
+                text = stringResource(Res.string.mohamed_lovers_round_score_mask_countdown, countdownLabel),
+                style = bodyStyle().copy(fontSize = 11.sp),
+                color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.75f),
+            )
+        }
+    }
+}
+
+@Composable
 private fun LeaderboardRow(
     entry: MohamedLoversLeaderboardEntry,
     isPremium: Boolean = false,
-    isFriday: Boolean = false,
+    roundScoreMaskActive: Boolean = false,
     onSupporterClick: () -> Unit = {},
     onUserClick: (uid: String, displayTag: String) -> Unit = { _, _ -> },
     onBadgeClick: (String) -> Unit = {},
@@ -969,27 +1012,27 @@ private fun LeaderboardRow(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
-            if (FeatureFlags.SCORE_MASKING_ENABLED && entry.scoreMasked && !isMe) {
-                MaskedScore(entry.totalCount)
+            val hideOtherScore = !isMe && (
+                roundScoreMaskActive ||
+                    (FeatureFlags.SCORE_MASKING_ENABLED && entry.scoreMasked)
+                )
+            if (hideOtherScore) {
+                HiddenScoreDots()
             } else {
-                if (isMe || !FeatureFlags.SCORE_MASKING_ENABLED || !isFriday || isPremium) {
-                    Text(
-                        text = entry.totalCount.toString(),
-                        style = TextStyle(
-                            fontFamily = MohamedLoversFonts.display,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.W700,
-                        ),
-                        color = if (isMe) MohamedLoversPalette.GoldHighlight else MohamedLoversPalette.GoldGlow.copy(alpha = 0.85f),
-                    )
-                    Text(
-                        text = scoreLabel,
-                        fontSize = 9.sp,
-                        color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.4f),
-                    )
-                } else {
-                    MaskedScore(entry.totalCount)
-                }
+                Text(
+                    text = entry.totalCount.toString(),
+                    style = TextStyle(
+                        fontFamily = MohamedLoversFonts.display,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.W700,
+                    ),
+                    color = if (isMe) MohamedLoversPalette.GoldHighlight else MohamedLoversPalette.GoldGlow.copy(alpha = 0.85f),
+                )
+                Text(
+                    text = scoreLabel,
+                    fontSize = 9.sp,
+                    color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.4f),
+                )
             }
         }
     }
@@ -1007,6 +1050,20 @@ private fun MedalPill(emoji: String, count: Int, color: Color, onClick: () -> Un
             .background(color.copy(alpha = 0.15f))
             .clickable { onClick() }
             .padding(horizontal = 5.dp, vertical = 2.dp),
+    )
+}
+
+@Composable
+private fun HiddenScoreDots() {
+    Text(
+        text = stringResource(Res.string.mohamed_lovers_round_score_hidden),
+        style = TextStyle(
+            fontFamily = MohamedLoversFonts.display,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.W700,
+            letterSpacing = 2.sp,
+        ),
+        color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.55f),
     )
 }
 

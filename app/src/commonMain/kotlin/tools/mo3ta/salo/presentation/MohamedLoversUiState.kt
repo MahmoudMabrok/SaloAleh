@@ -41,6 +41,9 @@ data class MohamedLoversUiState(
     val roundKey: String? = null,
     val roundEndLabel: String = "",
     val roundEndInstant: Instant? = null,
+    /** Last 12h before round close: other players' weekly/daily counts are hidden in the UI. */
+    val roundScoreMaskActive: Boolean = false,
+    val roundScoreMaskEnabled: Boolean = true,
     val networkTimeLabel: String = "",
     val canCount: Boolean = false,
     val syncedTotal: Int = 0,

@@ -16,6 +16,13 @@ import {
 } from "./store.ts";
 import { newExperienceId } from "./ids.ts";
 import { prepareSubmission } from "./validate.ts";
+import {
+  applyStatsMasking,
+  competitionWindowBody,
+  COMPETITION_CACHE_SECONDS,
+  readCompetitionConfig,
+  readLatestStats,
+} from "./competition.ts";
 
 export interface CommunityDeps {
   github: GitHubContents;
@@ -51,7 +58,84 @@ export async function handleCommunityRequest(
     return postRamadanCommunityToday(req, deps);
   }
   if (path.startsWith("/ramadan/")) return json(405, { error: "method_not_allowed" });
+  if (path === "/competition/window" && req.method === "GET") {
+    return getCompetitionWindow(deps);
+  }
+  if (path === "/competition/leaderboard" && req.method === "GET") {
+    return getCompetitionLeaderboard(req, deps);
+  }
+  if (path === "/competition/stats" && req.method === "GET") {
+    return getCompetitionStats(req, deps);
+  }
+  if (path.startsWith("/competition/")) return json(405, { error: "method_not_allowed" });
   return json(404, { error: "not_found" });
+}
+
+function viewerUid(req: Request): string | null {
+  const raw = new URL(req.url).searchParams.get("uid");
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+async function getCompetitionWindow(deps: CommunityDeps): Promise<Response> {
+  const config = await readCompetitionConfig(deps.github, deps.tokenPresent);
+  const now = (deps.now ?? (() => new Date()))();
+  return json(200, competitionWindowBody(now, config), {
+    "cache-control": `public, max-age=${COMPETITION_CACHE_SECONDS}`,
+  });
+}
+
+async function getCompetitionLeaderboard(
+  req: Request,
+  deps: CommunityDeps,
+): Promise<Response> {
+  if (!deps.tokenPresent) return json(503, { error: "unavailable" });
+  const config = await readCompetitionConfig(deps.github, deps.tokenPresent);
+  const now = (deps.now ?? (() => new Date()))();
+  const window = competitionWindowBody(now, config);
+  try {
+    const stats = await readLatestStats(deps.github);
+    const masked = applyStatsMasking(stats, {
+      maskActive: window.roundScoreMaskActive,
+      viewerUid: viewerUid(req),
+    });
+    return json(
+      200,
+      {
+        roundKey: masked.roundKey ?? window.roundKey,
+        roundScoreMaskActive: window.roundScoreMaskActive,
+        leaderboard: masked.leaderboard ?? [],
+        dailyLeaderboard: masked.dailyLeaderboard ?? [],
+      },
+      { "cache-control": `public, max-age=${COMPETITION_CACHE_SECONDS}` },
+    );
+  } catch (error) {
+    console.error(`competition leaderboard read failed: ${errorName(error)}`);
+    return json(503, { error: "unavailable" });
+  }
+}
+
+async function getCompetitionStats(req: Request, deps: CommunityDeps): Promise<Response> {
+  if (!deps.tokenPresent) return json(503, { error: "unavailable" });
+  const config = await readCompetitionConfig(deps.github, deps.tokenPresent);
+  const now = (deps.now ?? (() => new Date()))();
+  const window = competitionWindowBody(now, config);
+  try {
+    const stats = await readLatestStats(deps.github);
+    const payload = applyStatsMasking(stats, {
+      maskActive: window.roundScoreMaskActive,
+      viewerUid: viewerUid(req),
+    });
+    return json(
+      200,
+      { ...payload, roundScoreMaskActive: window.roundScoreMaskActive },
+      { "cache-control": `public, max-age=${COMPETITION_CACHE_SECONDS}` },
+    );
+  } catch (error) {
+    console.error(`competition stats read failed: ${errorName(error)}`);
+    return json(503, { error: "unavailable" });
+  }
 }
 
 async function getRamadanConfig(deps: CommunityDeps): Promise<Response> {

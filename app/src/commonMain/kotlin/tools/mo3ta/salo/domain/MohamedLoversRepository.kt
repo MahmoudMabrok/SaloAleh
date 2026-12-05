@@ -46,6 +46,9 @@ class MohamedLoversRepository(
     suspend fun fetchAllTimeTotal(): Result<Long> =
         firebaseClient.fetchAllTimeTotal()
 
+    suspend fun fetchAppConfig(): Result<AppUpdateConfig?> =
+        firebaseClient.fetchAppConfig()
+
     suspend fun fetchUserAllTimeTotal(uid: String): Result<Long> =
         firebaseClient.fetchUserAllTimeTotal(uid)
 
