@@ -1,71 +1,80 @@
 {
-  "allTimeSalawat": 12870066,
-  "weekSalawat": 34594,
-  "todaySalawat": 34594,
-  "activePlayers": 41,
-  "countriesCount": 9,
+  "allTimeSalawat": 12924827,
+  "weekSalawat": 89355,
+  "todaySalawat": 54761,
+  "activePlayers": 81,
+  "countriesCount": 12,
   "countries": [
     "DZ",
     "EG",
     "LY",
+    "MA",
+    "PS",
     "SA",
     "SD",
     "SN",
     "SO",
     "SY",
+    "TD",
     "TN"
   ],
-  "topScore": 15016,
+  "topScore": 15205,
   "roundKey": "2026-12-11",
   "leaderboard": [
     {
+      "countryCode": "TN",
+      "dailyBadge": "mihrab",
+      "nickname": "امة الله",
+      "rank": 1,
+      "rankChange": "up",
+      "roundStreak": 20,
+      "score": 15205,
+      "uid": "4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93"
+    },
+    {
+      "bronzeMedals": 1,
+      "countryCode": "EG",
+      "dailyBadge": "spark",
+      "goldMedals": 16,
+      "nickname": "يونس",
+      "rank": 2,
+      "rankChange": "down",
+      "roundStreak": 141,
+      "score": 15021,
+      "silverMedals": 9,
+      "uid": "5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305"
+    },
+    {
       "countryCode": "EG",
       "nickname": "اسماء",
-      "rank": 1,
-      "rankChange": "same",
+      "rank": 3,
+      "rankChange": "down",
       "roundStreak": 27,
       "score": 15016,
       "silverMedals": 1,
       "uid": "498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07"
     },
     {
-      "countryCode": "EG",
-      "dailyBadge": "crescent",
-      "nickname": "رحمك الله ابى",
-      "rank": 2,
-      "rankChange": "same",
-      "score": 3727,
-      "uid": "275916fdc1bb2ab8266a6aa2bfe57b60cdf66b7ccb6752a9930cad3e77ce558b"
-    },
-    {
-      "countryCode": "TN",
-      "dailyBadge": "crescent",
-      "nickname": "امة الله",
-      "rank": 3,
-      "rankChange": "same",
-      "score": 3600,
-      "uid": "4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93"
-    },
-    {
       "bronzeMedals": 4,
       "countryCode": "EG",
-      "dailyBadge": "sprout",
+      "dailyBadge": "crown",
       "nickname": "سهير",
       "rank": 4,
       "rankChange": "same",
-      "score": 2997,
+      "roundStreak": 129,
+      "score": 10917,
       "silverMedals": 1,
       "uid": "c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c"
     },
     {
       "countryCode": "EG",
-      "dailyBadge": "dome",
-      "nickname": "وأغفر لأبــي 🤍🤲🏼",
+      "dailyBadge": "spark",
+      "nickname": "رحمك الله ابى🥲",
       "rank": 5,
       "rankChange": "same",
-      "roundStreak": 16,
-      "score": 2810,
-      "uid": "960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972"
+      "roundStreak": 15,
+      "score": 3808,
+      "uid": "275916fdc1bb2ab8266a6aa2bfe57b60cdf66b7ccb6752a9930cad3e77ce558b"
     },
     {
       "bronzeMedals": 1,
@@ -74,129 +83,133 @@
       "nickname": "ايه",
       "rank": 6,
       "rankChange": "same",
-      "score": 1510,
+      "roundStreak": 28,
+      "score": 3424,
       "uid": "187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8"
+    },
+    {
+      "bronzeMedals": 1,
+      "countryCode": "EG",
+      "goldMedals": 4,
+      "nickname": "ماجده ابراهيم دسوقي",
+      "rank": 7,
+      "rankChange": "same",
+      "roundStreak": 95,
+      "score": 3300,
+      "silverMedals": 1,
+      "uid": "5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24"
+    },
+    {
+      "countryCode": "EG",
+      "nickname": "وأغفر لأبــي 🤍🤲🏼",
+      "rank": 8,
+      "rankChange": "same",
+      "roundStreak": 16,
+      "score": 2813,
+      "uid": "960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972"
     },
     {
       "countryCode": "LY",
       "dailyBadge": "dome",
       "nickname": "مراوي 😘",
-      "rank": 7,
+      "rank": 9,
       "rankChange": "same",
-      "score": 1188,
+      "roundStreak": 3,
+      "score": 2657,
       "uid": "9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b"
     },
     {
       "countryCode": "EG",
-      "nickname": "نور\") 🌷",
-      "rank": 8,
-      "rankChange": "up",
-      "roundStreak": 73,
-      "score": 841,
-      "uid": "7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9"
-    },
-    {
-      "countryCode": "EG",
-      "dailyBadge": "tasbih",
-      "nickname": "فطومى",
-      "rank": 9,
-      "rankChange": "down",
-      "score": 745,
-      "uid": "54c07329b0bd693bf2fd0811131cbdf5b57ce178fda5243a394e7cd2f8a713a1"
-    },
-    {
-      "countryCode": "EG",
-      "dailyBadge": "heart",
-      "goldMedals": 1,
-      "nickname": "محمود",
+      "dailyBadge": "crescent",
+      "nickname": "توتو",
       "rank": 10,
       "rankChange": "same",
-      "score": 320,
-      "silverMedals": 1,
-      "uid": "cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b"
+      "roundStreak": 41,
+      "score": 2155,
+      "uid": "64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec"
     }
   ],
   "topStreaks": [
     {
       "rank": 1,
-      "uid": "7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9",
-      "nickname": "نور\") 🌷",
-      "score": 841,
-      "roundStreak": 73,
+      "uid": "cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b",
+      "nickname": "محمود",
+      "score": 1658,
+      "roundStreak": 142,
       "countryCode": "EG"
     },
     {
       "rank": 2,
-      "uid": "498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07",
-      "nickname": "اسماء",
-      "score": 15016,
-      "roundStreak": 27,
+      "uid": "5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305",
+      "nickname": "يونس",
+      "score": 15021,
+      "roundStreak": 141,
       "countryCode": "EG"
     },
     {
       "rank": 3,
-      "uid": "960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972",
-      "nickname": "وأغفر لأبــي 🤍🤲🏼",
-      "score": 2810,
-      "roundStreak": 16,
+      "uid": "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9",
+      "nickname": "الحمد لله ❤️",
+      "score": 600,
+      "roundStreak": 141,
       "countryCode": "EG"
     },
     {
       "rank": 4,
-      "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
-      "nickname": "انجي",
-      "score": 158,
-      "roundStreak": 7,
-      "countryCode": "EG"
+      "uid": "a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba",
+      "nickname": "MF1979",
+      "score": 1390,
+      "roundStreak": 140,
+      "countryCode": "SA"
     },
     {
       "rank": 5,
-      "uid": "d524daa8967d263d4aa4ffc79c2c1f72f62b735daffdf678826c8726448b55b4",
-      "nickname": "8b55b4",
-      "score": 150,
-      "roundStreak": 5,
+      "uid": "c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c",
+      "nickname": "سهير",
+      "score": 10917,
+      "roundStreak": 129,
       "countryCode": "EG"
     },
     {
       "rank": 6,
-      "uid": "9116451108bb1c79a8ab38df6ac4e289dbd2be33d797bec73549f600eb68e32e",
-      "nickname": "آية حسين جودة",
-      "score": 59,
-      "roundStreak": 4,
+      "uid": "76626e020a7d45932223ba5eeee768bb507287201287313a7110c1d34c9078c6",
+      "nickname": "محب سيدنا محمد",
+      "score": 253,
+      "roundStreak": 122,
       "countryCode": "EG"
     },
     {
       "rank": 7,
-      "uid": "3384369323d1dc2973612096afc69b9cef0832d5153732825d33a69cd18a93c9",
-      "nickname": "نورهان",
-      "score": 215,
-      "roundStreak": 1,
+      "uid": "5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24",
+      "nickname": "ماجده ابراهيم دسوقي",
+      "score": 3300,
+      "roundStreak": 95,
       "countryCode": "EG"
     },
     {
       "rank": 8,
-      "uid": "188988597a191c9c7523ac0d978004d2e0b50c0f9270e5b1cf8d7e39c03ed1d6",
-      "nickname": "مصطفي",
-      "score": 106,
-      "roundStreak": 1,
+      "uid": "7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9",
+      "nickname": "نور\") 🌷",
+      "score": 1785,
+      "roundStreak": 74,
       "countryCode": "EG"
     },
     {
       "rank": 9,
-      "uid": "1e0d9cf9da928400e7d808dcd5777199bc262dff69b7f9c6c35c7b707279f41b",
-      "nickname": "مسلم",
-      "score": 58,
-      "roundStreak": 1,
-      "countryCode": "SY"
+      "uid": "5b6bc8f717c366905c9b9b148796a2b2e5e4927ecda4117741e283c2cd80cb81",
+      "nickname": "80cb81",
+      "score": 28,
+      "roundStreak": 71,
+      "countryCode": "EG"
     },
     {
       "rank": 10,
-      "uid": "c33792996178510b8b7599c3a47485dfd158999a9203915cb23f87d17c8fccb5",
-      "nickname": "8fccb5",
-      "score": 8,
-      "roundStreak": 1,
-      "countryCode": "SN"
+      "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
+      "nickname": "الصاوى",
+      "score": 34,
+      "roundStreak": 60,
+      "countryCode": "EG"
     }
   ],
-  "updatedAt": "2026-12-04T21:46:14.211Z"
+  "updatedAt": "2026-12-05T21:46:14.872Z"
 }
