@@ -104,9 +104,43 @@ class MohamedLoversViewModelRoundResultsTest {
         val remote = FakeRoundResultsRemote()
         remote.snapshot = RoundResultsSnapshot(round = "2026-10-30")
         val vm = buildViewModel(provider, remote)
+        advanceTimeBy(1)
         assertEquals("2026-11-13", vm.state.value.roundKey)
         assertFalse(vm.state.value.showRoundEndResults)
         assertTrue(vm.state.value.canCount)
+        assertFalse(vm.state.value.isLoading)
+        assertEquals(0, vm.state.value.roundCompetitionScore)
+        assertTrue(vm.state.value.showNewRoundLeaderboardEmpty)
+        assertEquals(0, vm.state.value.selfEntry?.totalCount)
+        repeat(5) { vm.onCountClick() }
+        assertEquals(5, vm.state.value.roundCompetitionScore)
+        assertEquals(5, vm.state.value.selfEntry?.totalCount)
+    }
+
+    @Test
+    fun round_boundary_refresh_does_not_block_on_loading_spinner() = runTest {
+        val provider = MutableClockProvider(
+            MohamedLoversCompetitionWindow(
+                networkNow = Instant.parse("2026-11-06T14:58:00Z"),
+                roundKey = "2026-11-06",
+                roundEnd = Instant.parse("2026-11-06T15:00:00Z"),
+            ),
+        )
+        val remote = FakeRoundResultsRemote()
+        remote.snapshot = RoundResultsSnapshot(round = "2026-10-30")
+        val vm = buildViewModel(provider, remote)
+        advanceTimeBy(1)
+        assertFalse(vm.state.value.isLoading)
+        provider.window = MohamedLoversCompetitionWindow(
+            networkNow = Instant.parse("2026-11-06T15:01:00Z"),
+            roundKey = "2026-11-13",
+            roundEnd = Instant.parse("2026-11-13T15:00:00Z"),
+        )
+        vm.refresh()
+        advanceTimeBy(1)
+        assertFalse(vm.state.value.isLoading)
+        assertEquals("2026-11-13", vm.state.value.roundKey)
+        assertTrue(vm.state.value.showNewRoundLeaderboardEmpty)
     }
 
     @Test

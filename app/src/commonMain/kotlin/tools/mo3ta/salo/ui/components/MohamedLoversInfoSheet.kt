@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
@@ -99,6 +100,7 @@ import tools.mo3ta.salo.generated.resources.mohamed_lovers_all_time_total_label
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_self_all_time_label
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_daily
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_empty
+import tools.mo3ta.salo.generated.resources.mohamed_lovers_new_round_leaderboard_empty
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_refresh_note
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_title
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_leaderboard_weekly
@@ -201,6 +203,7 @@ internal fun MohamedLoversInfoSheet(
                 topPlayers = state.topPlayers,
                 selfEntry = state.selfEntry,
                 selfInTop = state.selfInTop,
+                showNewRoundEmpty = state.showNewRoundLeaderboardEmpty,
                 isDaily = state.isUsingDailyLeaderboard,
                 isSwitching = state.isSwitchingLeaderboardMode,
                 onToggleLeaderboardType = onToggleLeaderboardType,
@@ -678,6 +681,7 @@ internal fun LeaderboardCard(
     topPlayers: List<MohamedLoversLeaderboardEntry>,
     selfEntry: MohamedLoversLeaderboardEntry?,
     selfInTop: Boolean,
+    showNewRoundEmpty: Boolean = false,
     isDaily: Boolean,
     isSwitching: Boolean,
     onToggleLeaderboardType: (Boolean) -> Unit,
@@ -727,12 +731,45 @@ internal fun LeaderboardCard(
                     .alpha(if (isSwitching) 0.5f else 1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (topPlayers.isEmpty() && selfEntry == null) {
-                    Text(
-                        text = stringResource(Res.string.mohamed_lovers_leaderboard_empty),
-                        style = bodyStyle(),
-                        color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.65f),
-                    )
+                if (topPlayers.isEmpty()) {
+                    if (selfEntry == null || showNewRoundEmpty) {
+                        Text(
+                            text = stringResource(
+                                if (showNewRoundEmpty) {
+                                    Res.string.mohamed_lovers_new_round_leaderboard_empty
+                                } else {
+                                    Res.string.mohamed_lovers_leaderboard_empty
+                                },
+                            ),
+                            style = bodyStyle(),
+                            color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.65f),
+                            modifier = Modifier.testTag("leaderboard_new_round_empty"),
+                        )
+                    }
+                    if (selfEntry != null && !selfInTop) {
+                        val isFriday = remember {
+                            Clock.System.now()
+                                .toLocalDateTime(TimeZone.of("Africa/Cairo"))
+                                .dayOfWeek == kotlinx.datetime.DayOfWeek.FRIDAY
+                        }
+                        LeaderboardRow(
+                            entry = selfEntry,
+                            isPremium = isPremium,
+                            isFriday = isFriday,
+                            onSupporterClick = onSupporterClick,
+                            onUserClick = onUserClick,
+                            onBadgeClick = onBadgeClick,
+                            onStreakClick = onStreakClick,
+                            onMedalClick = onMedalClick,
+                        )
+                        if (!showNewRoundEmpty) {
+                            Text(
+                                text = stringResource(Res.string.mohamed_lovers_rank_pending_top),
+                                style = bodyStyle().copy(fontSize = 11.sp),
+                                color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.55f),
+                            )
+                        }
+                    }
                 } else {
                     val isFriday = remember {
                         Clock.System.now()

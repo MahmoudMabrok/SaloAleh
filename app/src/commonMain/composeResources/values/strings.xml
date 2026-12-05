@@ -46,6 +46,7 @@
     <string name="mohamed_lovers_leaderboard_daily">يومي</string>
     <string name="mohamed_lovers_rank_pending_top">أنت في طريقك إلى الصدارة</string>
     <string name="mohamed_lovers_leaderboard_empty">لا يوجد مشاركون بعد</string>
+    <string name="mohamed_lovers_new_round_leaderboard_empty">الجولة الجديدة بدأت • كن أول المشاركين</string>
     <string name="mohamed_lovers_winner_title">أنت الفائز!</string>
     <string name="mohamed_lovers_winner_placeholder">سيُعلَن عنه قريباً</string>
     <string name="mohamed_lovers_banner">كل جمعة تُضاعَف الصلوات — لا تفوِّت فرصة الجمعة!</string>
@@ -508,7 +509,8 @@
 
     <!-- Round Recap Sheet -->
     <string name="recap_title">انتهت الجولة!</string>
-    <string name="recap_rank_label">جئت في المرتبة #%1$d من %2$d مشاركاً</string>
+    <string name="recap_rank_label">جئت في المرتبة #%1$s من %2$s مشاركاً</string>
+    <string name="recap_top10_honor">وصلت إلى قائمة أفضل ١٠ محبين. بارك الله فيك ﷺ</string>
     <string name="recap_personal_best">🏅 أفضل مرتبة لك!</string>
     <string name="recap_taps_up">+%1$d صلاة عن الأسبوع الماضي</string>
     <string name="recap_taps_down">%1$d صلاة عن الأسبوع الماضي</string>
