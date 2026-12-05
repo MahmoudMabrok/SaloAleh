@@ -20,12 +20,17 @@ enum class RamadanCoreDeed(val bit: Int) {
     }
 }
 
-/** Extra checklist rows persisted but not counted in the ring (phase 1). */
+/** Extra checklist rows persisted but not counted in the ring. Append only — ordinals are stored. */
 enum class RamadanExtraDeed {
-  Taraweeh,
-  Suhoor,
-  IftarGuest,
-  Kinship,
+    Taraweeh,
+    Suhoor,
+    IftarGuest,
+    Kinship,
+    /** Last-ten nights qiyam (phase 2). */
+    Qiyam,
+    Itikaf,
+    LaylatAlQadrDua,
+    ZakatFitr,
 }
 
 const val RAMADAN_STREAK_MIN_SCORE = 7

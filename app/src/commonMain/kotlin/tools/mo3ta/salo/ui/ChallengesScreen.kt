@@ -157,6 +157,7 @@ fun ChallengesScreen(
     onOpenRamadanDiary: () -> Unit = {},
     onOpenRamadanPrep: () -> Unit = {},
     ramadanSectionPhase: RamadanSectionPhase = RamadanSectionPhase.Hidden,
+    ramadanTeaserDaysUntil: Int? = null,
     onOpenTenDays: () -> Unit,
     onOpenTakbeerSession: () -> Unit,
     onOpenBaqiyatChallenge: () -> Unit,
@@ -441,6 +442,7 @@ fun ChallengesScreen(
                 sectionPhase = ramadanSectionPhase,
                 onOpenDiary = onOpenRamadanDiary,
                 onOpenPrep = onOpenRamadanPrep,
+                teaserDaysUntil = ramadanTeaserDaysUntil,
             )
         }
 

@@ -214,6 +214,7 @@ internal fun ramadanDebugLabel(entry: RamadanDebugOverride): String = when (entr
     RamadanDebugOverride.ForceHidden -> "إخفاء القسم"
     RamadanDebugOverride.ForceRamadanDay1 -> "اليوم ١"
     RamadanDebugOverride.ForceRamadanDay12 -> "اليوم ١٢"
+    RamadanDebugOverride.ForceRamadanDay21 -> "اليوم ٢١"
     RamadanDebugOverride.ForceRamadanMid -> "منتصف رمضان"
     RamadanDebugOverride.ForceEid -> "العيد"
 }
@@ -232,6 +233,7 @@ private fun weekdayArabic(day: DayOfWeek): String = when (day) {
     DayOfWeek.FRIDAY -> "الجمعة"
     DayOfWeek.SATURDAY -> "السبت"
     DayOfWeek.SUNDAY -> "الأحد"
+    else -> "الأحد"
 }
 
 private fun hijriMonthArabic(month: Int): String = when (month) {

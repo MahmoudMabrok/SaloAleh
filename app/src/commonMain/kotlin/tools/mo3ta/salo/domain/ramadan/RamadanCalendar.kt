@@ -12,6 +12,7 @@ enum class RamadanDebugOverride {
     ForceRamadanDay1,
     /** Fixed demo day for UI previews and screenshot tests. */
     ForceRamadanDay12,
+    ForceRamadanDay21,
     ForceRamadanMid,
     ForceEid,
 }
@@ -88,6 +89,8 @@ fun ramadanSectionPhase(
             return RamadanSectionPhase.Ramadan(1, w.length, w.hijriYear)
         RamadanDebugOverride.ForceRamadanDay12 ->
             return RamadanSectionPhase.Ramadan(12.coerceAtMost(w.length), w.length, w.hijriYear)
+        RamadanDebugOverride.ForceRamadanDay21 ->
+            return RamadanSectionPhase.Ramadan(21.coerceAtMost(w.length), w.length, w.hijriYear)
         RamadanDebugOverride.ForceRamadanMid ->
             return RamadanSectionPhase.Ramadan((w.length / 2).coerceAtLeast(1), w.length, w.hijriYear)
         RamadanDebugOverride.ForceEid ->

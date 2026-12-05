@@ -2,7 +2,15 @@ package tools.mo3ta.salo.data.ramadan
 
 import com.russhwolf.settings.Settings
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
+import tools.mo3ta.salo.domain.ramadan.RAMADAN_DEFAULT_CITY_ID
 import tools.mo3ta.salo.domain.ramadan.RamadanDebugOverride
+import tools.mo3ta.salo.domain.ramadan.RamadanRemoteConfig
+import tools.mo3ta.salo.domain.ramadan.RamadanRemoteWindowMode
+import tools.mo3ta.salo.domain.ramadan.RamadanSuhoorLeadMinutes
+import tools.mo3ta.salo.domain.ramadan.RamadanYearSummary
 import tools.mo3ta.salo.domain.ramadan.RamadanExtraDeed
 import tools.mo3ta.salo.domain.ramadan.RamadanCoreDeed
 import tools.mo3ta.salo.domain.ramadan.RamadanStreakState
@@ -157,6 +165,65 @@ class RamadanDiaryStore(private val settings: Settings) {
         settings.putInt(reminderMinuteKey(type), minute.coerceIn(0, 59))
     }
 
+    fun prayerCityId(): String = settings.getStringOrNull(KEY_PRAYER_CITY) ?: RAMADAN_DEFAULT_CITY_ID
+
+    fun setPrayerCityId(id: String) {
+        settings.putString(KEY_PRAYER_CITY, id)
+    }
+
+    fun suhoorLeadMinutes(): Int =
+        RamadanSuhoorLeadMinutes.fromStored(settings.getInt(KEY_SUHOOR_LEAD, RamadanSuhoorLeadMinutes.M20.minutes)).minutes
+
+    fun setSuhoorLeadMinutes(minutes: Int) {
+        settings.putInt(KEY_SUHOOR_LEAD, RamadanSuhoorLeadMinutes.fromStored(minutes).minutes)
+    }
+
+    fun cachedRemoteConfig(): RamadanRemoteConfig {
+        val mode = RamadanRemoteWindowMode.fromWire(settings.getStringOrNull(KEY_REMOTE_WINDOW_MODE))
+        val start = settings.getStringOrNull(KEY_REMOTE_MANUAL_START)?.let { LocalDate.parse(it) }
+        val end = settings.getStringOrNull(KEY_REMOTE_MANUAL_END)?.let { LocalDate.parse(it) }
+        val counter = settings.getBoolean(KEY_REMOTE_COUNTER_ENABLED, false)
+        return RamadanRemoteConfig(mode, start, end, counter)
+    }
+
+    fun saveRemoteConfig(config: RamadanRemoteConfig) {
+        settings.putString(KEY_REMOTE_WINDOW_MODE, when (config.windowMode) {
+            RamadanRemoteWindowMode.Manual -> "manual"
+            RamadanRemoteWindowMode.Off -> "off"
+        })
+        if (config.manualStart != null) {
+            settings.putString(KEY_REMOTE_MANUAL_START, config.manualStart.toString())
+        } else {
+            settings.remove(KEY_REMOTE_MANUAL_START)
+        }
+        if (config.manualEnd != null) {
+            settings.putString(KEY_REMOTE_MANUAL_END, config.manualEnd.toString())
+        } else {
+            settings.remove(KEY_REMOTE_MANUAL_END)
+        }
+        settings.putBoolean(KEY_REMOTE_COUNTER_ENABLED, config.communityCounterEnabled)
+    }
+
+    fun communityCounterOptIn(): Boolean = settings.getBoolean(KEY_COMMUNITY_OPT_IN, false)
+
+    fun setCommunityCounterOptIn(value: Boolean) {
+        settings.putBoolean(KEY_COMMUNITY_OPT_IN, value)
+    }
+
+    fun yearSummaries(): List<RamadanYearSummary> {
+        val raw = settings.getStringOrNull(KEY_YEAR_HISTORY).orEmpty()
+        if (raw.isBlank()) return emptyList()
+        return runCatching { yearJson.decodeFromString<List<RamadanYearSummary>>(raw) }.getOrElse { emptyList() }
+    }
+
+    fun appendYearSummary(summary: RamadanYearSummary) {
+        val key = "ramadan_year_archived_${summary.hijriYear}"
+        if (settings.getBoolean(key, false)) return
+        val next = yearSummaries().filter { it.hijriYear != summary.hijriYear } + summary
+        settings.putString(KEY_YEAR_HISTORY, yearJson.encodeToString(next.sortedByDescending { it.hijriYear }))
+        settings.putBoolean(key, true)
+    }
+
     /** Robolectric screenshots / local UI previews. */
     fun seedPreviewStreak(current: Int, longest: Int) {
         settings.putInt(KEY_STREAK_CURRENT, current)
@@ -193,6 +260,16 @@ class RamadanDiaryStore(private val settings: Settings) {
         const val KEY_KHATMA_DONE = "ramadan_khatma_done"
         const val KEY_SALAWAT_MONTH = "ramadan_salawat_month"
         const val KEY_REMINDER_MASTER = "ramadan_reminders_on"
+        const val KEY_PRAYER_CITY = "ramadan_prayer_city"
+        const val KEY_SUHOOR_LEAD = "ramadan_suhoor_lead_min"
+        const val KEY_REMOTE_WINDOW_MODE = "ramadan_remote_window_mode"
+        const val KEY_REMOTE_MANUAL_START = "ramadan_remote_manual_start"
+        const val KEY_REMOTE_MANUAL_END = "ramadan_remote_manual_end"
+        const val KEY_REMOTE_COUNTER_ENABLED = "ramadan_remote_counter_enabled"
+        const val KEY_COMMUNITY_OPT_IN = "ramadan_community_opt_in"
+        const val KEY_YEAR_HISTORY = "ramadan_year_history"
+
+        val yearJson = Json { ignoreUnknownKeys = true }
     }
 }
 

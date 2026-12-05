@@ -104,6 +104,29 @@ import tools.mo3ta.salo.generated.resources.ramadan_settings_offset_after
 import tools.mo3ta.salo.generated.resources.ramadan_settings_first_start
 import tools.mo3ta.salo.generated.resources.ramadan_settings_offset_help
 import kotlinx.datetime.LocalDate
+import tools.mo3ta.salo.domain.ramadan.RamadanSuhoorLeadMinutes
+import tools.mo3ta.salo.domain.ramadan.formatPrayerClock
+import tools.mo3ta.salo.ui.ramadan.easternizeWesternDigitsIn
+import tools.mo3ta.salo.generated.resources.ramadan_reminders_prayer_card
+import tools.mo3ta.salo.generated.resources.ramadan_reminders_suhoor_at
+import tools.mo3ta.salo.generated.resources.ramadan_reminders_fajr_at
+import tools.mo3ta.salo.generated.resources.ramadan_reminders_iftar_at
+import tools.mo3ta.salo.generated.resources.ramadan_reminders_scheduled
+import tools.mo3ta.salo.generated.resources.ramadan_reminders_prayer_linked
+import tools.mo3ta.salo.generated.resources.ramadan_settings_city
+import tools.mo3ta.salo.generated.resources.ramadan_settings_suhoor_lead
+import tools.mo3ta.salo.generated.resources.ramadan_settings_calculation
+import tools.mo3ta.salo.generated.resources.ramadan_settings_community
+import tools.mo3ta.salo.generated.resources.ramadan_settings_community_help
+import tools.mo3ta.salo.generated.resources.ramadan_community_opt_in
+import tools.mo3ta.salo.generated.resources.ramadan_suhoor_lead_minutes
+import tools.mo3ta.salo.generated.resources.ramadan_history_title
+import tools.mo3ta.salo.generated.resources.ramadan_history_empty
+import tools.mo3ta.salo.generated.resources.ramadan_history_entry
+import tools.mo3ta.salo.generated.resources.ramadan_history_khatma_yes
+import tools.mo3ta.salo.generated.resources.ramadan_history_khatma_no
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -134,6 +157,41 @@ internal fun RamadanRemindersScreen(viewModel: RamadanDiaryViewModel, onBack: ()
                     }
                 }
             }
+            ui.prayerTimes?.let { times ->
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = RamadanPalette.Card)) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                stringResource(Res.string.ramadan_reminders_prayer_card, ui.prayerCityName),
+                                fontWeight = FontWeight.Bold,
+                                color = RamadanPalette.Forest,
+                            )
+                            Text(stringResource(Res.string.ramadan_settings_calculation), fontSize = 12.sp, color = RamadanPalette.Muted)
+                            Text(
+                                easternizeWesternDigitsIn(
+                                    stringResource(
+                                        Res.string.ramadan_reminders_suhoor_at,
+                                        formatPrayerClock(times.suhoor(ui.suhoorLeadMinutes)),
+                                    ),
+                                ),
+                                fontSize = 14.sp,
+                            )
+                            Text(
+                                easternizeWesternDigitsIn(
+                                    stringResource(Res.string.ramadan_reminders_fajr_at, formatPrayerClock(times.fajr)),
+                                ),
+                                fontSize = 14.sp,
+                            )
+                            Text(
+                                easternizeWesternDigitsIn(
+                                    stringResource(Res.string.ramadan_reminders_iftar_at, formatPrayerClock(times.maghrib)),
+                                ),
+                                fontSize = 14.sp,
+                            )
+                        }
+                    }
+                }
+            }
             ui.items.forEachIndexed { index, row ->
                 val type = RamadanReminderType.entries[index]
                 item {
@@ -156,11 +214,29 @@ internal fun RamadanRemindersScreen(viewModel: RamadanDiaryViewModel, onBack: ()
                                     },
                                 )
                             }
+                            val displayHour = row.scheduledHour ?: row.hour
+                            val displayMinute = row.scheduledMinute ?: row.minute
                             TextButton(onClick = {
-                                val nextHour = (row.hour + 1) % 24
-                                viewModel.setReminder(type, row.enabled, nextHour, row.minute)
+                                if (!row.prayerLinked) {
+                                    val nextHour = (row.hour + 1) % 24
+                                    viewModel.setReminder(type, row.enabled, nextHour, row.minute)
+                                }
                             }) {
-                                Text("${formatRamadanNumber(row.hour)}:${formatRamadanNumber(row.minute)}")
+                                Text(
+                                    easternizeWesternDigitsIn(
+                                        stringResource(
+                                            Res.string.ramadan_reminders_scheduled,
+                                            "${formatRamadanNumber(displayHour)}:${formatRamadanNumber(displayMinute)}",
+                                        ),
+                                    ),
+                                )
+                            }
+                            if (row.prayerLinked) {
+                                Text(
+                                    stringResource(Res.string.ramadan_reminders_prayer_linked),
+                                    fontSize = 11.sp,
+                                    color = RamadanPalette.Teal,
+                                )
                             }
                         }
                     }
@@ -185,7 +261,7 @@ private fun reminderCopy(type: RamadanReminderType): Pair<String, String> = when
     RamadanReminderType.ZakatFitr -> stringResource(Res.string.ramadan_rem_zakat_title) to stringResource(Res.string.ramadan_rem_zakat_subtitle)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun RamadanSettingsScreen(viewModel: RamadanDiaryViewModel, onBack: () -> Unit) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -225,6 +301,44 @@ internal fun RamadanSettingsScreen(viewModel: RamadanDiaryViewModel, onBack: () 
                         fontWeight = FontWeight.SemiBold,
                         color = RamadanPalette.Teal,
                     )
+                }
+                Text(stringResource(Res.string.ramadan_settings_city), fontWeight = FontWeight.Bold, color = RamadanPalette.Forest)
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    viewModel.prayerCities().forEach { city ->
+                        RamadanOffsetSegment(
+                            label = city.nameAr,
+                            selected = settings.prayerCityId == city.id,
+                            onClick = { viewModel.setPrayerCity(city.id) },
+                        )
+                    }
+                }
+                Text(stringResource(Res.string.ramadan_settings_calculation), fontSize = 12.sp, color = RamadanPalette.Muted)
+                Text(stringResource(Res.string.ramadan_settings_suhoor_lead), fontWeight = FontWeight.Bold, color = RamadanPalette.Forest)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RamadanSuhoorLeadMinutes.entries.forEach { lead ->
+                        RamadanOffsetSegment(
+                            label = stringResource(Res.string.ramadan_suhoor_lead_minutes, lead.minutes),
+                            selected = settings.suhoorLeadMinutes == lead.minutes,
+                            modifier = Modifier.weight(1f),
+                            onClick = { viewModel.setSuhoorLeadMinutes(lead.minutes) },
+                        )
+                    }
+                }
+                if (settings.communityCounterEnabled) {
+                    Text(stringResource(Res.string.ramadan_settings_community), fontWeight = FontWeight.Bold, color = RamadanPalette.Forest)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(Res.string.ramadan_community_opt_in))
+                            Text(stringResource(Res.string.ramadan_settings_community_help), fontSize = 12.sp, color = RamadanPalette.Muted)
+                        }
+                        RamadanGreenSwitch(
+                            checked = settings.communityOptIn,
+                            onCheckedChange = viewModel::setCommunityOptIn,
+                        )
+                    }
+                }
+                if (settings.remoteManualWindow) {
+                    Text(stringResource(Res.string.ramadan_settings_calculation), fontSize = 12.sp, color = RamadanPalette.Teal)
                 }
                 if (isDebugBuild()) {
                     Text(stringResource(Res.string.ramadan_settings_debug), fontWeight = FontWeight.Bold, color = RamadanPalette.Forest)
@@ -351,6 +465,50 @@ private fun RamadanEidShareCard(data: tools.mo3ta.salo.presentation.ramadan.Rama
                 MiniStat(stringResource(Res.string.ramadan_eid_salawat), formatRamadanNumber(data.salawatMonth.toInt()), Modifier.weight(1f))
             }
             Text(stringResource(Res.string.ramadan_disclaimer), fontSize = 10.sp, color = RamadanPalette.Muted)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun RamadanHistoryScreen(viewModel: RamadanDiaryViewModel, onBack: () -> Unit) {
+    val history by viewModel.history.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.refresh() }
+    Scaffold(containerColor = RamadanPalette.Cream) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            RamadanTopBar(
+                title = stringResource(Res.string.ramadan_history_title),
+                subtitle = stringResource(Res.string.ramadan_footer_note),
+                onBack = onBack,
+            )
+            if (history.entries.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(stringResource(Res.string.ramadan_history_empty), color = RamadanPalette.Muted, textAlign = TextAlign.Center)
+                }
+            } else {
+                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(history.entries) { entry ->
+                        Card(colors = CardDefaults.cardColors(containerColor = RamadanPalette.Card)) {
+                            Text(
+                                easternizeWesternDigitsIn(
+                                    stringResource(
+                                        Res.string.ramadan_history_entry,
+                                        formatRamadanNumber(entry.hijriYear),
+                                        formatRamadanNumber(entry.completedProgramDays),
+                                        stringResource(
+                                            if (entry.khatmaDone) Res.string.ramadan_history_khatma_yes
+                                            else Res.string.ramadan_history_khatma_no,
+                                        ),
+                                    ),
+                                ),
+                                Modifier.padding(16.dp),
+                                fontWeight = FontWeight.SemiBold,
+                                color = RamadanPalette.Forest,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

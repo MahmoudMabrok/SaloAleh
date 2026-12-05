@@ -130,6 +130,19 @@ import tools.mo3ta.salo.generated.resources.ramadan_taraweeh
 import tools.mo3ta.salo.generated.resources.ramadan_taraweeh_hint
 import tools.mo3ta.salo.generated.resources.ramadan_today_header
 import tools.mo3ta.salo.generated.resources.ramadan_title
+import tools.mo3ta.salo.generated.resources.ramadan_last_ten_badge
+import tools.mo3ta.salo.generated.resources.ramadan_last_ten_section
+import tools.mo3ta.salo.generated.resources.ramadan_deed_qiyam
+import tools.mo3ta.salo.generated.resources.ramadan_deed_itikaf
+import tools.mo3ta.salo.generated.resources.ramadan_deed_laylat_dua
+import tools.mo3ta.salo.generated.resources.ramadan_deed_zakat_fitr
+import tools.mo3ta.salo.generated.resources.ramadan_adhkar_link_dhikr
+import tools.mo3ta.salo.generated.resources.ramadan_adhkar_link_baqiyat
+import tools.mo3ta.salo.generated.resources.ramadan_adhkar_link_istighfar
+import tools.mo3ta.salo.generated.resources.ramadan_community_chip
+import tools.mo3ta.salo.generated.resources.ramadan_nav_history
+import tools.mo3ta.salo.generated.resources.ramadan_teaser_badge
+import tools.mo3ta.salo.generated.resources.ramadan_teaser_caption
 import org.jetbrains.compose.resources.StringResource
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
 import tools.mo3ta.salo.presentation.ramadan.coreDeedDone
@@ -139,7 +152,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 
-private enum class RamadanRoute { Today, Calendar, Reminders, Settings, Eid }
+private enum class RamadanRoute { Today, Calendar, Reminders, Settings, History, Eid }
 
 @Composable
 fun RamadanDiaryHost(onBack: () -> Unit) {
@@ -161,11 +174,13 @@ fun RamadanDiaryHost(onBack: () -> Unit) {
             onOpenCalendar = { route = RamadanRoute.Calendar },
             onOpenReminders = { route = RamadanRoute.Reminders },
             onOpenSettings = { route = RamadanRoute.Settings },
+            onOpenHistory = { route = RamadanRoute.History },
             onOpenEid = { route = RamadanRoute.Eid },
         )
         RamadanRoute.Calendar -> RamadanCalendarScreen(viewModel = viewModel, onBack = { route = RamadanRoute.Today })
         RamadanRoute.Reminders -> RamadanRemindersScreen(viewModel = viewModel, onBack = { route = RamadanRoute.Today })
         RamadanRoute.Settings -> RamadanSettingsScreen(viewModel = viewModel, onBack = { route = RamadanRoute.Today })
+        RamadanRoute.History -> RamadanHistoryScreen(viewModel = viewModel, onBack = { route = RamadanRoute.Today })
         RamadanRoute.Eid -> RamadanEidScreen(viewModel = viewModel, onBack = { route = RamadanRoute.Today })
     }
 }
@@ -175,13 +190,15 @@ fun RamadanChallengesEntryCard(
     sectionPhase: RamadanSectionPhase,
     onOpenDiary: () -> Unit,
     onOpenPrep: () -> Unit = {},
+    teaserDaysUntil: Int? = null,
 ) {
     val muted = opensRamadanPrepOnEntryTap(sectionPhase)
+    val teaser = muted && teaserDaysUntil != null
     val onOpen = if (muted) onOpenPrep else onOpenDiary
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer { alpha = if (muted) 0.62f else 1f }
+            .graphicsLayer { alpha = if (muted && !teaser) 0.62f else if (muted) 0.82f else 1f }
             .clickable(onClick = onOpen),
         colors = CardDefaults.cardColors(
             containerColor = if (muted) {
@@ -210,13 +227,28 @@ fun RamadanChallengesEntryCard(
                     fontSize = 17.sp,
                 )
                 Text(
-                    stringResource(
-                        if (muted) Res.string.ramadan_entry_prep_caption else Res.string.ramadan_entry_body,
-                    ),
+                    if (teaser) {
+                        stringResource(Res.string.ramadan_teaser_caption, formatRamadanNumber(teaserDaysUntil!!))
+                    } else {
+                        stringResource(
+                            if (muted) Res.string.ramadan_entry_prep_caption else Res.string.ramadan_entry_body,
+                        )
+                    },
                     color = RamadanPalette.Cream.copy(alpha = if (muted) 0.65f else 0.75f),
                     fontSize = if (muted) 11.sp else 13.sp,
                     lineHeight = if (muted) 16.sp else 18.sp,
                 )
+                if (teaser) {
+                    Surface(color = RamadanPalette.Gold, shape = RoundedCornerShape(8.dp)) {
+                        Text(
+                            stringResource(Res.string.ramadan_teaser_badge),
+                            Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = RamadanPalette.ForestDeep,
+                        )
+                    }
+                }
             }
         }
     }
@@ -230,6 +262,7 @@ private fun RamadanTodayScreen(
     onOpenCalendar: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenHistory: () -> Unit,
     onOpenEid: () -> Unit,
 ) {
     val ui by viewModel.today.collectAsStateWithLifecycle()
@@ -287,6 +320,24 @@ private fun RamadanTodayScreen(
                     streak = ui.streak,
                     onKhatmaChip = { viewModel.applyRamadanKhatmaPreset() },
                 )
+                if (ui.lastTenActive) {
+                    Text(
+                        stringResource(Res.string.ramadan_last_ten_badge),
+                        Modifier.padding(top = 8.dp),
+                        color = RamadanPalette.GoldDark,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                ui.communityCount?.let { count ->
+                    if (ui.communityEnabled && count > 0) {
+                        Text(
+                            easternizeWesternDigitsIn(stringResource(Res.string.ramadan_community_chip, formatRamadanNumber(count))),
+                            Modifier.padding(top = 6.dp),
+                            fontSize = 13.sp,
+                            color = RamadanPalette.Teal,
+                        )
+                    }
+                }
             }
             item {
                 RamadanSectionCard(
@@ -343,6 +394,59 @@ private fun RamadanTodayScreen(
                             ui.coreMask.coreDeedDone(RamadanCoreDeed.AfterPrayerAdhkar),
                             Modifier.weight(1f),
                         ) { viewModel.toggleCore(RamadanCoreDeed.AfterPrayerAdhkar) }
+                    }
+                    ui.adhkarProgress?.let { p ->
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            easternizeWesternDigitsIn(stringResource(Res.string.ramadan_adhkar_link_dhikr, formatRamadanNumber(p.dhikrToday), formatRamadanNumber(p.dhikrGoal))),
+                            fontSize = 12.sp,
+                            color = RamadanPalette.Muted,
+                        )
+                        Text(
+                            easternizeWesternDigitsIn(stringResource(Res.string.ramadan_adhkar_link_baqiyat, formatRamadanNumber(p.baqiyatCycles), formatRamadanNumber(p.baqiyatGoal))),
+                            fontSize = 12.sp,
+                            color = RamadanPalette.Muted,
+                        )
+                        Text(
+                            easternizeWesternDigitsIn(stringResource(Res.string.ramadan_adhkar_link_istighfar, formatRamadanNumber(p.istighfarToday), formatRamadanNumber(p.istighfarGoal))),
+                            fontSize = 12.sp,
+                            color = RamadanPalette.Muted,
+                        )
+                    }
+                }
+            }
+            if (ui.lastTenActive) {
+                item {
+                    RamadanSectionCard(title = stringResource(Res.string.ramadan_last_ten_section)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            DeedTile(
+                                stringResource(Res.string.ramadan_deed_qiyam),
+                                ui.extraMask and (1 shl RamadanExtraDeed.Qiyam.ordinal) != 0,
+                                Modifier.weight(1f),
+                            ) { viewModel.toggleExtra(RamadanExtraDeed.Qiyam) }
+                            DeedTile(
+                                stringResource(Res.string.ramadan_deed_itikaf),
+                                ui.extraMask and (1 shl RamadanExtraDeed.Itikaf.ordinal) != 0,
+                                Modifier.weight(1f),
+                            ) { viewModel.toggleExtra(RamadanExtraDeed.Itikaf) }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        DeedTile(
+                            stringResource(Res.string.ramadan_deed_laylat_dua),
+                            ui.extraMask and (1 shl RamadanExtraDeed.LaylatAlQadrDua.ordinal) != 0,
+                            Modifier.fillMaxWidth(),
+                        ) { viewModel.toggleExtra(RamadanExtraDeed.LaylatAlQadrDua) }
+                    }
+                }
+            }
+            if (ui.showZakatFitrDeed) {
+                item {
+                    RamadanSectionCard(title = stringResource(Res.string.ramadan_deed_zakat_fitr)) {
+                        DeedTile(
+                            stringResource(Res.string.ramadan_deed_zakat_fitr),
+                            ui.extraMask and (1 shl RamadanExtraDeed.ZakatFitr.ordinal) != 0,
+                            Modifier.fillMaxWidth(),
+                        ) { viewModel.toggleExtra(RamadanExtraDeed.ZakatFitr) }
                     }
                 }
             }
@@ -428,6 +532,12 @@ private fun RamadanTodayScreen(
                         Text(stringResource(Res.string.ramadan_nav_reminders), fontWeight = FontWeight.Bold)
                     }
                 }
+                OutlinedButton(
+                    onClick = onOpenHistory,
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, RamadanPalette.Stroke),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = RamadanPalette.Muted),
+                ) { Text(stringResource(Res.string.ramadan_nav_history)) }
                 Text(
                     stringResource(Res.string.ramadan_footer_note),
                     Modifier.padding(top = 12.dp),
