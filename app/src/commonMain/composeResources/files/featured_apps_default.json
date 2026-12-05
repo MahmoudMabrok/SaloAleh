@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-05",
+  "apps": [
+    {
+      "id": "education.mahmoud.quranyapp",
+      "name": "القرأن الكريم قراءة واختبار",
+      "description": "تطبيق شامل بمميزات فريدة (قراءة - استماع - اختبار حفظ - تفسير).",
+      "iconUrl": "https://play-lh.googleusercontent.com/48pihLU6Qy5BPJ-irTJAs14TwSQ8p5XhryqVu5adyfoPjp76Ww7_D7YJY2i_7wO82higAsSA9SfAfhbdaCYG",
+      "playUrl": "https://play.google.com/store/apps/details?id=education.mahmoud.quranyapp",
+      "order": 1
+    },
+    {
+      "id": "com.elsharif.dailyseventy",
+      "name": "سبعون مرة",
+      "description": "رفيقك اليومي للصلاة والذكر، بمواقيت دقيقة، أذكار متجددة، وويدجت أنيق.",
+      "iconUrl": "https://play-lh.googleusercontent.com/glnqc6O_-m_d3PILfLVqFcwPzNJi0KLqysCv-t7bqePHWHKvH5RwfBQgamjw9KtbNoZyVUUJk5pTN_fXAagO_Q",
+      "playUrl": "https://play.google.com/store/apps/details?id=com.elsharif.dailyseventy",
+      "order": 2
+    },
+    {
+      "id": "tools.mo3ta.babytalk",
+      "name": "BabyTalk: Listen & Repeat",
+      "description": "تُشجع الردود الصوتية المرحة الصغار على إصدار المزيد من الأصوات والاستمرار في الكلام.",
+      "iconUrl": "https://play-lh.googleusercontent.com/k05zlNMLJxwzQfRCPPJ0JHHpuvTh21foxuMa_SzwCsyxpUkPmtta1pJG4ZoTFWhnjAyHOAuYgvICnmxsfuM-M04",
+      "playUrl": "https://play.google.com/store/apps/details?id=tools.mo3ta.babytalk",
+      "order": 3
+    },
+    {
+      "id": "tools.mo3ta.wasel",
+      "name": "Wasl",
+      "description": "تتبع المدفوعات تلقائيًا من خلال InstaPay وإشعارات الرسائل النصية القصيرة للمحفظة الإلكترونية",
+      "iconUrl": "https://play-lh.googleusercontent.com/O7LnlzmyR61CLqfczj0HrFsh5O13Qh-_2cHlnkP4gmH5a9msWhYFjBdVwGQ3RchYrADWIgrskAUZx2rNv6gKJw",
+      "playUrl": "https://play.google.com/store/apps/details?id=tools.mo3ta.wasel",
+      "order": 4
+    },
+    {
+      "id": "tools.mo3ta.foucus",
+      "name": "Focus",
+      "description": "توقف عن تصفح الأخبار السلبية. استعد وقتك من خلال استخدام التطبيقات بوعي وجلسات التركيز.",
+      "iconUrl": "https://play-lh.googleusercontent.com/X68qDbCqtTRm52mcFA2JFZacEuu54wnR1E0zl89TdZWb6vL1_Rf51kLP7sPfjlqcRFWelakqOTnUZEagwSD0LGk",
+      "playUrl": "https://play.google.com/store/apps/details?id=tools.mo3ta.foucus",
+      "order": 5
+    }
+  ]
+}

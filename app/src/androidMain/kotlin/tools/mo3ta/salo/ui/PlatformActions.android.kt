@@ -153,16 +153,20 @@ actual fun requestExactAlarmPermission() {
 
 actual fun openStorePage() {
     val ctx = AndroidAppContext.get()
-    val packageName = ctx.packageName
+    openPlayStoreListing(ctx.packageName, getStoreUrl())
+}
+
+actual fun openPlayStoreListing(packageId: String, playUrl: String) {
+    val ctx = AndroidAppContext.get()
     val marketIntent = Intent(
         Intent.ACTION_VIEW,
-        Uri.parse("market://details?id=$packageName"),
+        Uri.parse("market://details?id=$packageId"),
     ).apply {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK
     }
     val webIntent = Intent(
         Intent.ACTION_VIEW,
-        Uri.parse(getStoreUrl()),
+        Uri.parse(playUrl),
     ).apply {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK
     }

@@ -185,7 +185,7 @@ class RamadanPhase1ScreenshotTest {
                         ),
                         onBack = {},
                         onRetry = {},
-                        onVideoClick = {},
+                        onItemClick = {},
                     )
                 }
             }
