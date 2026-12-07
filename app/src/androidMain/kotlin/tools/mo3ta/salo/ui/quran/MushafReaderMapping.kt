@@ -7,6 +7,7 @@ import io.github.sherifshabans.mushaf.PageTurn
 import tools.mo3ta.salo.data.quran.MushafFrameSpacing
 import tools.mo3ta.salo.data.quran.MushafPageNumberSize
 import tools.mo3ta.salo.data.quran.MushafStyle
+import tools.mo3ta.salo.data.quran.MushafTextSize
 
 /** The decoration the reader draws for the saved options. */
 internal fun mushafDecoration(
@@ -42,3 +43,7 @@ internal fun mushafPageTurn(pageCurl: Boolean): PageTurn =
 
 internal fun mushafSpread(twoPageSpread: Boolean): MushafSpread =
     if (twoPageSpread) MushafSpread.Auto else MushafSpread.Single
+
+internal fun mushafMaxFontSize(textSize: MushafTextSize): Float = textSize.maxFontSizeSp
+
+internal fun mushafContentScale(textSize: MushafTextSize): Float = textSize.contentScale

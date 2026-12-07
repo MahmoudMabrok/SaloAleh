@@ -15,6 +15,7 @@ import kotlin.test.assertTrue
 import tools.mo3ta.salo.data.quran.MushafFrameSpacing
 import tools.mo3ta.salo.data.quran.MushafPageNumberSize
 import tools.mo3ta.salo.data.quran.MushafStyle
+import tools.mo3ta.salo.data.quran.MushafTextSize
 
 class MushafReaderMappingTest {
 
@@ -44,6 +45,10 @@ class MushafReaderMappingTest {
         assertEquals(MushafSpread.Auto, mushafSpread(true))
         assertEquals(MushafColors.Light, mushafColors(false))
         assertEquals(MushafColors.Dark, mushafColors(true))
+        assertEquals(MushafTextSize.LIBRARY_DEFAULT_MAX_FONT_SIZE, mushafMaxFontSize(MushafTextSize.Default))
+        assertEquals(48f, mushafMaxFontSize(MushafTextSize.Larger))
+        assertEquals(1f, mushafContentScale(MushafTextSize.Default))
+        assertEquals(1.14f, mushafContentScale(MushafTextSize.Larger))
     }
 
     @Test

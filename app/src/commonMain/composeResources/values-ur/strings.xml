@@ -696,6 +696,12 @@
     <string name="settings_mushaf_frame_spacing_subtitle">متن، فریم اور کنارے کے درمیان فاصلہ</string>
     <string name="settings_mushaf_frame_spacing_default">طے شدہ</string>
     <string name="settings_mushaf_frame_spacing_wide">چوڑا</string>
+    <string name="settings_mushaf_text_size">متن کا سائز</string>
+    <string name="settings_mushaf_text_size_subtitle">فریم کے اندر صفحے کی آیات کا فونٹ بڑا یا چھوٹا کریں</string>
+    <string name="settings_mushaf_text_size_small">چھوٹا</string>
+    <string name="settings_mushaf_text_size_default">طے شدہ</string>
+    <string name="settings_mushaf_text_size_large">بڑا</string>
+    <string name="settings_mushaf_text_size_larger">سب سے بڑا</string>
     <string name="settings_daily_leaderboard">روزانہ لیڈر بورڈ</string>
     <string name="settings_daily_leaderboard_subtitle">صرف آج کی نمازوں کی بنیاد پر درجہ بندی</string>
     <string name="settings_sync_header">مطابقت پذیری</string>

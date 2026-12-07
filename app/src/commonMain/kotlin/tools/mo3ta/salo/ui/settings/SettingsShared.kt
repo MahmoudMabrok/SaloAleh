@@ -44,6 +44,7 @@ import tools.mo3ta.salo.data.billing.SupportTier
 import tools.mo3ta.salo.data.quran.MushafFrameSpacing
 import tools.mo3ta.salo.data.quran.MushafPageNumberSize
 import tools.mo3ta.salo.data.quran.MushafStyle
+import tools.mo3ta.salo.data.quran.MushafTextSize
 import tools.mo3ta.salo.data.salawat.SalawatVariants
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.*
@@ -353,6 +354,8 @@ internal fun MushafSettingsSection(
     onTwoPageSpread: (Boolean) -> Unit,
     divisionMarks: Boolean,
     onDivisionMarks: (Boolean) -> Unit,
+    textSize: MushafTextSize,
+    onTextSize: (MushafTextSize) -> Unit,
     pageNumberSize: MushafPageNumberSize,
     onPageNumberSize: (MushafPageNumberSize) -> Unit,
     frameSpacing: MushafFrameSpacing,
@@ -392,6 +395,24 @@ internal fun MushafSettingsSection(
         subtitle = stringResource(Res.string.settings_mushaf_marks_subtitle),
         checked = divisionMarks,
         onToggle = onDivisionMarks,
+    )
+    Text(
+        text = stringResource(Res.string.settings_mushaf_text_size),
+        color = Color.White.copy(alpha = 0.7f),
+        fontSize = 13.sp,
+        modifier = Modifier.padding(top = 8.dp),
+    )
+    Text(
+        text = stringResource(Res.string.settings_mushaf_text_size_subtitle),
+        color = Color.White.copy(alpha = 0.5f),
+        fontSize = 12.sp,
+    )
+    SettingsChoiceChips(
+        options = MushafTextSize.entries,
+        selected = textSize,
+        label = { mushafTextSizeLabel(it) },
+        onSelected = onTextSize,
+        testTag = "settings_mushaf_text_size",
     )
     Text(
         text = stringResource(Res.string.settings_mushaf_page_number),
@@ -440,6 +461,14 @@ private fun mushafStyleLabel(style: MushafStyle): String = when (style) {
 }
 
 @Composable
+private fun mushafTextSizeLabel(size: MushafTextSize): String = when (size) {
+    MushafTextSize.Small -> stringResource(Res.string.settings_mushaf_text_size_small)
+    MushafTextSize.Default -> stringResource(Res.string.settings_mushaf_text_size_default)
+    MushafTextSize.Large -> stringResource(Res.string.settings_mushaf_text_size_large)
+    MushafTextSize.Larger -> stringResource(Res.string.settings_mushaf_text_size_larger)
+}
+
+@Composable
 private fun mushafPageNumberLabel(size: MushafPageNumberSize): String = when (size) {
     MushafPageNumberSize.Compact -> stringResource(Res.string.settings_mushaf_page_number_compact)
     MushafPageNumberSize.Default -> stringResource(Res.string.settings_mushaf_page_number_default)
@@ -459,10 +488,14 @@ private fun <T> SettingsChoiceChips(
     selected: T,
     label: @Composable (T) -> String,
     onSelected: (T) -> Unit,
+    testTag: String? = null,
 ) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp, bottom = 8.dp)
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
     ) {
         options.forEach { option ->
             val isSelected = option == selected

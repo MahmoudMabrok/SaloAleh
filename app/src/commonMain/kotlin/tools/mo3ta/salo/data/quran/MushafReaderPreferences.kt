@@ -57,6 +57,22 @@ class MushafReaderPreferences(private val settings: Settings) {
         get() = MushafFrameSpacing.fromKey(settings.getString(KEY_FRAME_SPACING, MushafFrameSpacing.Default.key))
         set(value) = settings.putString(KEY_FRAME_SPACING, value.key)
 
+    private val textSizeState =
+        MutableStateFlow(MushafTextSize.fromKey(settings.getString(KEY_TEXT_SIZE, MushafTextSize.Default.key)))
+
+    /**
+     * Ayah text scale (mushaf-text `maxFontSize` cap in sp).
+     * [textSizeFlow] is what the open reader collects; writes update the flow and store together.
+     */
+    var textSize: MushafTextSize
+        get() = textSizeState.value
+        set(value) {
+            textSizeState.value = value
+            settings.putString(KEY_TEXT_SIZE, value.key)
+        }
+
+    val textSizeFlow: StateFlow<MushafTextSize> = textSizeState.asStateFlow()
+
     private companion object {
         const val KEY_STYLE = "mushaf_style"
         const val KEY_DARK = "mushaf_dark"
@@ -65,6 +81,7 @@ class MushafReaderPreferences(private val settings: Settings) {
         const val KEY_MARKS = "mushaf_division_marks"
         const val KEY_PAGE_NUMBER = "mushaf_page_number"
         const val KEY_FRAME_SPACING = "mushaf_frame_spacing"
+        const val KEY_TEXT_SIZE = "mushaf_text_size"
     }
 }
 
@@ -104,6 +121,33 @@ enum class MushafPageNumberSize(val key: String, val scale: Float) {
  * [Default] is the library default (text gap 8, outer 5, inner 2, top 1.5, bottom 14).
  * [Wide] is the spacing from before those defaults changed (5 / 9 / 3 / 2 / 19).
  */
+/**
+ * Upper bound (sp) passed to mushaf-text's `maxFontSize`. The page still fits its
+ * widest line to the width; the default matches [MushafTextSize.LIBRARY_DEFAULT_MAX_FONT_SIZE].
+ */
+enum class MushafTextSize(
+    val key: String,
+    val maxFontSizeSp: Float,
+    /**
+     * Extra magnification when the page is already width-fitted below [maxFontSizeSp].
+     * Default stays 1f so today's look is unchanged.
+     */
+    val contentScale: Float = 1f,
+) {
+    Small("small", 28f),
+    Default("default", 34f),
+    Large("large", 40f, contentScale = 1.07f),
+    Larger("larger", 48f, contentScale = 1.14f),
+    ;
+
+    companion object {
+        /** mushaf-text-customizable 1.6.0 `DEFAULT_MAX_FONT_SIZE`. */
+        const val LIBRARY_DEFAULT_MAX_FONT_SIZE = 34f
+
+        fun fromKey(key: String): MushafTextSize = entries.firstOrNull { it.key == key } ?: Default
+    }
+}
+
 enum class MushafFrameSpacing(
     val key: String,
     val textGap: Float,

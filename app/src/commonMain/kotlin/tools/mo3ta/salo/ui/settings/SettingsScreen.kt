@@ -65,6 +65,7 @@ import tools.mo3ta.salo.data.quran.MushafFrameSpacing
 import tools.mo3ta.salo.data.quran.MushafPageNumberSize
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
 import tools.mo3ta.salo.data.quran.MushafStyle
+import tools.mo3ta.salo.data.quran.MushafTextSize
 import tools.mo3ta.salo.data.salawat.SalawatVariantStore
 import tools.mo3ta.salo.data.billing.PremiumStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
@@ -125,6 +126,7 @@ fun SettingsScreen(
     var mushafStyle by remember { mutableStateOf(mushafPrefs.style) }
     var mushafDark by remember { mutableStateOf(mushafPrefs.darkPaper) }
     val mushafCurl by mushafPrefs.pageCurlFlow.collectAsState()
+    val mushafTextSize by mushafPrefs.textSizeFlow.collectAsState()
     var mushafSpread by remember { mutableStateOf(mushafPrefs.twoPageSpread) }
     var mushafMarks by remember { mutableStateOf(mushafPrefs.divisionMarks) }
     var mushafPageNumber by remember { mutableStateOf(mushafPrefs.pageNumberSize) }
@@ -252,6 +254,10 @@ fun SettingsScreen(
                 onDivisionMarks = { checked ->
                     mushafMarks = checked
                     mushafPrefs.divisionMarks = checked
+                },
+                textSize = mushafTextSize,
+                onTextSize = { size ->
+                    mushafPrefs.textSize = size
                 },
                 pageNumberSize = mushafPageNumber,
                 onPageNumberSize = { size ->

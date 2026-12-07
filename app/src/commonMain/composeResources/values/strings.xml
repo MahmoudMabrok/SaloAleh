@@ -730,6 +730,12 @@
     <string name="settings_mushaf_frame_spacing_subtitle">المسافة بين النص والإطار وحافة الصفحة</string>
     <string name="settings_mushaf_frame_spacing_default">افتراضي</string>
     <string name="settings_mushaf_frame_spacing_wide">أوسع</string>
+    <string name="settings_mushaf_text_size">حجم النص</string>
+    <string name="settings_mushaf_text_size_subtitle">تكبير أو تصغير خط آيات الصفحة ضمن الإطار</string>
+    <string name="settings_mushaf_text_size_small">أصغر</string>
+    <string name="settings_mushaf_text_size_default">افتراضي</string>
+    <string name="settings_mushaf_text_size_large">أكبر</string>
+    <string name="settings_mushaf_text_size_larger">أكبر جدًا</string>
     <string name="settings_daily_leaderboard">لوحة المتصدرين اليومية</string>
     <string name="settings_daily_leaderboard_subtitle">ترتيب بناءً على صلوات اليوم فقط</string>
     <string name="settings_sync_header">المزامنة</string>

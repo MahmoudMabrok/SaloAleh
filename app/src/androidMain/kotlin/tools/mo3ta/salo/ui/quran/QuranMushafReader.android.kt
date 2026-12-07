@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
@@ -68,8 +69,11 @@ actual fun QuranMushafReader(
     val colors = mushafColors(prefs.darkPaper)
     // Collected, so a change in Settings reaches an open reader. Absent key is curl.
     val pageCurl by prefs.pageCurlFlow.collectAsState()
+    val textSize by prefs.textSizeFlow.collectAsState()
     val pageTurn = mushafPageTurn(pageCurl)
     val spread = mushafSpread(prefs.twoPageSpread)
+    val maxFontSize = mushafMaxFontSize(textSize)
+    val contentScale = mushafContentScale(textSize)
     val state = rememberMushafPagerState(initialPage = startPage)
     val counter = remember { PageDwellCounter(alreadyCounted) }
     val credit by rememberUpdatedState(onPageQualified)
@@ -110,7 +114,16 @@ actual fun QuranMushafReader(
                     ReaderRunningHeader(page = state.currentPage + 1, colors = colors)
                 }
                 MushafPager(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .then(
+                            if (contentScale != 1f) {
+                                Modifier.graphicsLayer(scaleX = contentScale, scaleY = contentScale)
+                            } else {
+                                Modifier
+                            },
+                        ),
                     state = state,
                     colors = colors,
                     decoration = decoration,
@@ -118,6 +131,7 @@ actual fun QuranMushafReader(
                     showHeaders = false,
                     pageTurn = pageTurn,
                     spread = spread,
+                    maxFontSize = maxFontSize,
                     pagePadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
                 )
             }
