@@ -47,8 +47,8 @@ class MushafReaderMappingTest {
         assertEquals(MushafColors.Dark, mushafColors(true))
         assertEquals(MushafTextSize.LIBRARY_DEFAULT_MAX_FONT_SIZE, mushafMaxFontSize(MushafTextSize.Default))
         assertEquals(48f, mushafMaxFontSize(MushafTextSize.Larger))
-        assertEquals(1f, mushafContentScale(MushafTextSize.Default))
-        assertEquals(1.14f, mushafContentScale(MushafTextSize.Larger))
+        assertEquals(true, MushafTextSize.Larger.scrollableLayout)
+        assertEquals(1.36f, MushafTextSize.Larger.layoutHeightFactor)
     }
 
     @Test

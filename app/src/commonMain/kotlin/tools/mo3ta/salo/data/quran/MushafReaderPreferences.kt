@@ -125,20 +125,27 @@ enum class MushafPageNumberSize(val key: String, val scale: Float) {
  * Upper bound (sp) passed to mushaf-text's `maxFontSize`. The page still fits its
  * widest line to the width; the default matches [MushafTextSize.LIBRARY_DEFAULT_MAX_FONT_SIZE].
  */
-enum class MushafTextSize(
-    val key: String,
-    val maxFontSizeSp: Float,
-    /**
-     * Extra magnification when the page is already width-fitted below [maxFontSizeSp].
-     * Default stays 1f so today's look is unchanged.
-     */
-    val contentScale: Float = 1f,
-) {
+enum class MushafTextSize(val key: String, val maxFontSizeSp: Float) {
     Small("small", 28f),
     Default("default", 34f),
-    Large("large", 40f, contentScale = 1.07f),
-    Larger("larger", 48f, contentScale = 1.14f),
+    Large("large", 40f),
+    Larger("larger", 48f),
     ;
+
+    /** Taller-than-viewport layout (vertical scroll in the reader). */
+    val scrollableLayout: Boolean
+        get() = this == Large || this == Larger
+
+    /**
+     * Multiplier on the library page aspect when [scrollableLayout] is true, so
+     * `maxFontSize` can raise the fitted font without horizontal clipping.
+     */
+    val layoutHeightFactor: Float
+        get() = when (this) {
+            Large -> 1.18f
+            Larger -> 1.36f
+            else -> 1f
+        }
 
     companion object {
         /** mushaf-text-customizable 1.6.0 `DEFAULT_MAX_FONT_SIZE`. */

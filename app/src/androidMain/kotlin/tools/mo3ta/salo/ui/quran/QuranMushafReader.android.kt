@@ -21,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
@@ -33,8 +32,8 @@ import androidx.compose.ui.window.DialogProperties
 import io.github.sherifshabans.mushaf.Ayah
 import io.github.sherifshabans.mushaf.MushafColors
 import io.github.sherifshabans.mushaf.MushafFont
-import io.github.sherifshabans.mushaf.MushafPager
 import io.github.sherifshabans.mushaf.Quran
+import io.github.sherifshabans.mushaf.PageTurn
 import io.github.sherifshabans.mushaf.rememberMushafPagerState
 import io.github.sherifshabans.mushaf.toArabicDigits
 import kotlinx.coroutines.delay
@@ -63,17 +62,28 @@ actual fun QuranMushafReader(
     val startPage = remember(initialPage) {
         (initialPage ?: MushafLastPagePrefs.lastPage(context) ?: 1).coerceIn(1, Quran.PAGE_COUNT)
     }
-    val decoration = remember(prefs.style, prefs.divisionMarks, prefs.pageNumberSize, prefs.frameSpacing) {
-        mushafDecoration(prefs.style, prefs.divisionMarks, prefs.pageNumberSize, prefs.frameSpacing)
-    }
     val colors = mushafColors(prefs.darkPaper)
     // Collected, so a change in Settings reaches an open reader. Absent key is curl.
     val pageCurl by prefs.pageCurlFlow.collectAsState()
     val textSize by prefs.textSizeFlow.collectAsState()
+    val decoration = remember(
+        prefs.style,
+        prefs.divisionMarks,
+        prefs.pageNumberSize,
+        prefs.frameSpacing,
+        textSize,
+    ) {
+        mushafDecoration(
+            prefs.style,
+            prefs.divisionMarks,
+            prefs.pageNumberSize,
+            prefs.frameSpacing,
+            textSize,
+        )
+    }
     val pageTurn = mushafPageTurn(pageCurl)
     val spread = mushafSpread(prefs.twoPageSpread)
     val maxFontSize = mushafMaxFontSize(textSize)
-    val contentScale = mushafContentScale(textSize)
     val state = rememberMushafPagerState(initialPage = startPage)
     val counter = remember { PageDwellCounter(alreadyCounted) }
     val credit by rememberUpdatedState(onPageQualified)
@@ -113,25 +123,16 @@ actual fun QuranMushafReader(
                 if (!frameOwnsChrome) {
                     ReaderRunningHeader(page = state.currentPage + 1, colors = colors)
                 }
-                MushafPager(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .then(
-                            if (contentScale != 1f) {
-                                Modifier.graphicsLayer(scaleX = contentScale, scaleY = contentScale)
-                            } else {
-                                Modifier
-                            },
-                        ),
+                MushafReaderPager(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
                     state = state,
                     colors = colors,
                     decoration = decoration,
-                    // The frame medallion is the page number. A library footer would repeat it.
                     showHeaders = false,
-                    pageTurn = pageTurn,
+                    pageTurn = if (textSize.scrollableLayout) PageTurn.Slide else pageTurn,
                     spread = spread,
                     maxFontSize = maxFontSize,
+                    textSize = textSize,
                     pagePadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
                 )
             }
