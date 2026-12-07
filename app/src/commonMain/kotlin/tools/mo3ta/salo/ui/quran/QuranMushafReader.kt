@@ -19,4 +19,6 @@ expect fun QuranMushafReader(
     onPageQualified: (Int) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    /** When false, the reader does not persist the last-opened page (khatma resume stays put). */
+    persistLastPage: Boolean = true,
 )

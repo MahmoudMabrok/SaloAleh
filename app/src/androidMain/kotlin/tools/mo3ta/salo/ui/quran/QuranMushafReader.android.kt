@@ -2,6 +2,7 @@ package tools.mo3ta.salo.ui.quran
 
 import android.os.SystemClock
 import androidx.compose.foundation.background
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,7 +40,9 @@ import io.github.sherifshabans.mushaf.toArabicDigits
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import tools.mo3ta.salo.data.quran.MushafLastPagePrefs
+import tools.mo3ta.salo.data.quran.MushafLineSpacing
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
+import tools.mo3ta.salo.data.quran.MushafTextSize
 import tools.mo3ta.salo.data.quran.PageDwellCounter
 
 actual val mushafReaderAvailable: Boolean = true
@@ -56,6 +59,7 @@ actual fun QuranMushafReader(
     onPageQualified: (Int) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier,
+    persistLastPage: Boolean,
 ) {
     val context = LocalContext.current
     val prefs: MushafReaderPreferences = koinInject()
@@ -93,9 +97,11 @@ actual fun QuranMushafReader(
     val frameOwnsChrome = decoration.pageFrame && decoration.divisionMarks
 
     // A page counts after it has been on screen for a while (PageDwellCounter).
-    LaunchedEffect(state, counter) {
+    LaunchedEffect(state, counter, persistLastPage) {
         snapshotFlow { state.currentPage + 1 }.collect { page ->
-            MushafLastPagePrefs.setLastPage(context, page)
+            if (persistLastPage) {
+                MushafLastPagePrefs.setLastPage(context, page)
+            }
             counter.onPageRendered(page, SystemClock.elapsedRealtime())?.let(credit)
         }
     }
@@ -117,29 +123,77 @@ actual fun QuranMushafReader(
     ) {
         // The next page comes in from the left, like a printed Mushaf, whatever the app language.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Column(
-                modifier
-                    .fillMaxSize()
-                    .background(colors.paper),
-            ) {
-                if (!frameOwnsChrome) {
-                    ReaderRunningHeader(page = state.currentPage + 1, colors = colors)
-                }
-                MushafReaderPager(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    state = state,
-                    colors = colors,
-                    decoration = decoration,
-                    showHeaders = false,
-                    pageTurn = pageTurn,
-                    spread = spread,
-                    maxFontSize = maxFontSize,
-                    textSize = textSize,
-                    lineSpacing = lineSpacing,
-                    pagePadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
-                )
-            }
+            MushafReaderBody(
+                startPage = startPage,
+                state = state,
+                colors = colors,
+                decoration = decoration,
+                pageTurn = pageTurn,
+                spread = spread,
+                maxFontSize = maxFontSize,
+                textSize = textSize,
+                lineSpacing = lineSpacing,
+                frameOwnsChrome = frameOwnsChrome,
+                modifier = modifier,
+            )
         }
+    }
+}
+
+/** Mushaf pager column without the dialog window — used in-app and in Robolectric snapshots. */
+@Composable
+internal fun MushafReaderBody(
+    startPage: Int,
+    modifier: Modifier = Modifier,
+    state: PagerState = rememberMushafPagerState(initialPage = startPage),
+    prefs: MushafReaderPreferences = koinInject(),
+    colors: MushafColors = mushafColors(prefs.darkPaper),
+    decoration: io.github.sherifshabans.mushaf.MushafDecoration = remember(
+        prefs.style,
+        prefs.divisionMarks,
+        prefs.pageNumberSize,
+        prefs.frameSpacing,
+        prefs.textSize,
+    ) {
+        mushafDecoration(
+            prefs.style,
+            prefs.divisionMarks,
+            prefs.pageNumberSize,
+            prefs.frameSpacing,
+            prefs.textSize,
+        )
+    },
+    pageTurn: io.github.sherifshabans.mushaf.PageTurn = run {
+        val fitted = mushafUsesFittedPageHeight(prefs.lineSpacing, prefs.textSize)
+        if (fitted) PageTurn.Slide else mushafPageTurn(prefs.pageCurl)
+    },
+    spread: io.github.sherifshabans.mushaf.MushafSpread = mushafSpread(prefs.twoPageSpread),
+    maxFontSize: Float = mushafMaxFontSize(prefs.textSize),
+    textSize: MushafTextSize = prefs.textSize,
+    lineSpacing: MushafLineSpacing = prefs.lineSpacing,
+    frameOwnsChrome: Boolean = decoration.pageFrame && decoration.divisionMarks,
+) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(colors.paper),
+    ) {
+        if (!frameOwnsChrome) {
+            ReaderRunningHeader(page = state.currentPage + 1, colors = colors)
+        }
+        MushafReaderPager(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            state = state,
+            colors = colors,
+            decoration = decoration,
+            showHeaders = false,
+            pageTurn = pageTurn,
+            spread = spread,
+            maxFontSize = maxFontSize,
+            textSize = textSize,
+            lineSpacing = lineSpacing,
+            pagePadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+        )
     }
 }
 

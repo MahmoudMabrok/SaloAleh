@@ -17,12 +17,14 @@ import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeFirebaseClient
 import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeStore
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.ALBAQARA_PAGE_COUNT
 import tools.mo3ta.salo.domain.AlBaqaraLeaderboardEntry
 import tools.mo3ta.salo.domain.ChallengeType
+import tools.mo3ta.salo.domain.QURAN_CHALLENGE_DAILY_GOAL
 
 class AlBaqaraChallengeViewModel(
     private val store: AlBaqaraChallengeStore,
@@ -32,6 +34,7 @@ class AlBaqaraChallengeViewModel(
     private val quranStore: QuranChallengeStore,
     private val quranFirebaseClient: QuranChallengeFirebaseClient,
     private val challengeBadgeStore: ChallengeBadgeStore,
+    private val khatmaStore: KhatmaStore,
 ) : ViewModel() {
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
@@ -196,6 +199,41 @@ class AlBaqaraChallengeViewModel(
         }
     }
 
+    /** Pages already credited from the Mushaf today (shared with the Quran challenge ledger). */
+    fun countedPagesToday(): Set<Int> = quranStore.countedPages(today())
+
+    /**
+     * A Mushaf page held on screen long enough to qualify. Credits the Quran challenge and
+     * advances the local khatma — same rules as [QuranChallengeViewModel.onMushafPageQualified].
+     */
+    fun onMushafPageQualified(page: Int) {
+        val today = today()
+        val updated = quranStore.countRenderedPage(today, page) ?: return
+        khatmaStore.markPages(today, listOf(page))
+        maybeRecordQuranWin(today, updated)
+        _state.update { it.copy(quranTodayCount = updated) }
+    }
+
+    /** Flush Quran-day progress after closing the in-app Mushaf from this screen. */
+    fun onMushafReaderClosed() {
+        publishQuranLifetimeTotal()
+        viewModelScope.launch {
+            syncMutex.withLock {
+                if (!quranFirebaseClient.isConfigured()) return@withLock
+                val today = today()
+                val total = quranStore.todayCount(today)
+                if (total == 0) return@withLock
+                val uid = sessionStore.getOrCreateUid()
+                val countryCode = countryCodeProvider.get()
+                val streak = challengeBadgeStore.getCurrentStreak(ChallengeType.QURAN, today)
+                val result = quranFirebaseClient.writeUserDay(
+                    today.toString(), uid, total, countryCode, sessionStore.getPublishedName(), streak,
+                )
+                if (result.isSuccess) quranStore.onSyncSuccess(today, total)
+            }
+        }
+    }
+
     /** Undo a mistaken tap. Floored at 0; the corrected total syncs on screen exit. */
     fun onUndoTap() {
         val today = today()
@@ -285,6 +323,22 @@ class AlBaqaraChallengeViewModel(
         viewModelScope.launch {
             if (!firebaseClient.isConfigured()) return@launch
             firebaseClient.writeUserTotal(sessionStore.getOrCreateUid(), store.lifetimeCount())
+        }
+    }
+
+    private fun publishQuranLifetimeTotal() {
+        viewModelScope.launch {
+            if (!quranFirebaseClient.isConfigured()) return@launch
+            quranFirebaseClient.writeUserTotal(sessionStore.getOrCreateUid(), quranStore.lifetimeCount())
+        }
+    }
+
+    private fun maybeRecordQuranWin(today: LocalDate, total: Int) {
+        if (total > 0) {
+            challengeBadgeStore.recordActivity(ChallengeType.QURAN, today)
+        }
+        if (total >= QURAN_CHALLENGE_DAILY_GOAL) {
+            challengeBadgeStore.recordWin(ChallengeType.QURAN, today)
         }
     }
 

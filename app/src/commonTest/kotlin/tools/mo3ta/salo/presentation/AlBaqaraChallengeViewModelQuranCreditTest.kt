@@ -17,6 +17,7 @@ import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeStore
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
 import tools.mo3ta.salo.data.firebase.FirestoreMirror
+import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
@@ -93,6 +94,7 @@ class AlBaqaraChallengeViewModelQuranCreditTest {
             quranStore = quranStore,
             quranFirebaseClient = quranClient,
             challengeBadgeStore = challengeBadgeStore,
+            khatmaStore = KhatmaStore(MapSettings()),
         )
     }
 

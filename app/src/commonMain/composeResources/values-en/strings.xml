@@ -236,6 +236,7 @@
     <string name="albaqara_phrase">Recite Surah Al-Baqara; taking it is a blessing, leaving it a regret, and the sorcerers cannot overcome it</string>
     <string name="albaqara_today">Today</string>
     <string name="albaqara_times">times</string>
+    <string name="albaqara_read_in_mushaf">Read Al-Baqara in the Mushaf</string>
     <string name="albaqara_add">I read Surah Al-Baqara</string>
     <string name="albaqara_undo">Undo last entry</string>
     <string name="albaqara_tap_hint">Tap the button after completing a full reading of the surah</string>

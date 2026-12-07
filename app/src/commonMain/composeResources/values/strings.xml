@@ -236,6 +236,7 @@
     <string name="albaqara_phrase">اقرؤوا سورة البقرة؛ فإن أخذها بركة، وتركها حسرة، ولا تستطيعها البَطَلة</string>
     <string name="albaqara_today">اليوم</string>
     <string name="albaqara_times">مرة</string>
+    <string name="albaqara_read_in_mushaf">اقرأ البقرة في المصحف</string>
     <string name="albaqara_add">قرأت سورة البقرة</string>
     <string name="albaqara_undo">تراجع عن آخر إضافة</string>
     <string name="albaqara_tap_hint">اضغط الزر بعد إتمام قراءة السورة كاملة</string>
