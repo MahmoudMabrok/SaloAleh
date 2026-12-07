@@ -726,6 +726,16 @@
     <string name="settings_mushaf_frame_spacing_subtitle">Space between the text, the frame, and the page edge</string>
     <string name="settings_mushaf_frame_spacing_default">Default</string>
     <string name="settings_mushaf_frame_spacing_wide">Wider</string>
+    <string name="settings_mushaf_text_size">Text size</string>
+    <string name="settings_mushaf_text_size_subtitle">Make page ayah text larger or smaller within the frame</string>
+    <string name="settings_mushaf_text_size_small">Smaller</string>
+    <string name="settings_mushaf_text_size_default">Default</string>
+    <string name="settings_mushaf_text_size_large">Larger</string>
+    <string name="settings_mushaf_text_size_larger">Largest</string>
+    <string name="settings_mushaf_line_spacing">Line spacing</string>
+    <string name="settings_mushaf_line_spacing_subtitle">Vertical space between ayah lines inside the frame</string>
+    <string name="settings_mushaf_line_spacing_compact">Tight</string>
+    <string name="settings_mushaf_line_spacing_normal">Normal</string>
     <string name="settings_daily_leaderboard">Daily leaderboard</string>
     <string name="settings_daily_leaderboard_subtitle">Ranking based on today\'s prayers only</string>
     <string name="settings_sync_header">Sync</string>

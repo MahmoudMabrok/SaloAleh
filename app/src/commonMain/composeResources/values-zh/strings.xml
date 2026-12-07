@@ -697,6 +697,16 @@
     <string name="settings_mushaf_frame_spacing_subtitle">经文、边框与页边之间的间距</string>
     <string name="settings_mushaf_frame_spacing_default">默认</string>
     <string name="settings_mushaf_frame_spacing_wide">更宽</string>
+    <string name="settings_mushaf_text_size">文字大小</string>
+    <string name="settings_mushaf_text_size_subtitle">在页框内放大或缩小经文字号</string>
+    <string name="settings_mushaf_text_size_small">较小</string>
+    <string name="settings_mushaf_text_size_default">默认</string>
+    <string name="settings_mushaf_text_size_large">较大</string>
+    <string name="settings_mushaf_text_size_larger">最大</string>
+    <string name="settings_mushaf_line_spacing">行距</string>
+    <string name="settings_mushaf_line_spacing_subtitle">页框内经文行之间的垂直间距</string>
+    <string name="settings_mushaf_line_spacing_compact">紧凑</string>
+    <string name="settings_mushaf_line_spacing_normal">正常</string>
     <string name="settings_daily_leaderboard">每日排行榜</string>
     <string name="settings_daily_leaderboard_subtitle">仅基于今日祈祷的排名</string>
     <string name="settings_sync_header">同步</string>

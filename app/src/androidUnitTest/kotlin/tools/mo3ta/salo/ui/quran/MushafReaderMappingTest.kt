@@ -12,9 +12,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import androidx.compose.ui.unit.dp
 import tools.mo3ta.salo.data.quran.MushafFrameSpacing
+import tools.mo3ta.salo.data.quran.MushafLineSpacing
 import tools.mo3ta.salo.data.quran.MushafPageNumberSize
 import tools.mo3ta.salo.data.quran.MushafStyle
+import tools.mo3ta.salo.data.quran.MushafTextSize
 
 class MushafReaderMappingTest {
 
@@ -44,6 +47,28 @@ class MushafReaderMappingTest {
         assertEquals(MushafSpread.Auto, mushafSpread(true))
         assertEquals(MushafColors.Light, mushafColors(false))
         assertEquals(MushafColors.Dark, mushafColors(true))
+        assertEquals(MushafTextSize.LIBRARY_DEFAULT_MAX_FONT_SIZE, mushafMaxFontSize(MushafTextSize.Default))
+        assertEquals(48f, mushafMaxFontSize(MushafTextSize.Larger))
+        assertEquals(true, MushafTextSize.Larger.scrollableLayout)
+        assertEquals(1.36f, MushafTextSize.Larger.layoutHeightFactor)
+    }
+
+    @Test
+    fun fittedPageHeightAndCanvasSizing() {
+        assertFalse(mushafUsesFittedPageHeight(MushafLineSpacing.Normal, MushafTextSize.Default))
+        assertFalse(mushafUsesFittedPageHeight(MushafLineSpacing.Normal, MushafTextSize.Small))
+        assertTrue(mushafUsesFittedPageHeight(MushafLineSpacing.Compact, MushafTextSize.Default))
+        assertTrue(mushafUsesFittedPageHeight(MushafLineSpacing.Normal, MushafTextSize.Large))
+        assertTrue(mushafUsesFittedPageHeight(MushafLineSpacing.Compact, MushafTextSize.Larger))
+
+        assertEquals(
+            411.dp * MUSHAF_PAGE_ASPECT * 1f * 0.90f,
+            mushafPageCanvasHeight(411.dp, MushafTextSize.Default, MushafLineSpacing.Compact),
+        )
+        assertEquals(
+            411.dp * MUSHAF_PAGE_ASPECT * 1.36f * 0.90f,
+            mushafPageCanvasHeight(411.dp, MushafTextSize.Larger, MushafLineSpacing.Compact),
+        )
     }
 
     @Test

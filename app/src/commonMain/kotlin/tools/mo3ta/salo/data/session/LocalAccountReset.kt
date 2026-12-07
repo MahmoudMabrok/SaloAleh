@@ -87,6 +87,8 @@ class LocalAccountReset(private val settings: Settings) {
             "mushaf_style",
             "mushaf_page_number",
             "mushaf_frame_spacing",
+            "mushaf_text_size",
+            "mushaf_line_spacing",
             "update_prompt_dismissed_version",
             "eng_review_last_shown",
         )
