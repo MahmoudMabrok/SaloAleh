@@ -3,19 +3,30 @@ package tools.mo3ta.salo.ui.albaqara
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.russhwolf.settings.MapSettings
+import io.github.sherifshabans.mushaf.Quran
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -27,13 +38,14 @@ import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
 import tools.mo3ta.salo.data.firebase.FirestoreMirror
 import tools.mo3ta.salo.data.quran.KhatmaStore
+import tools.mo3ta.salo.data.quran.MushafReaderPreferences
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.ALBAQARA_MUSHAF_START_PAGE
 import tools.mo3ta.salo.presentation.AlBaqaraChallengeViewModel
 import tools.mo3ta.salo.ui.AlBaqaraChallengeScreen
-import tools.mo3ta.salo.ui.quran.QuranMushafReader
+import tools.mo3ta.salo.ui.quran.MushafReaderBody
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h1400dp-xhdpi")
@@ -45,15 +57,37 @@ class AlBaqaraMushafScreenshotTest {
 
     private fun outDir(): File = File(repoRoot(), "docs/screenshots/baqara-mushaf").apply { mkdirs() }
 
-    private fun capture(activity: ComponentActivity?, name: String) {
-        runCatching {
-            val view = activity!!.window.decorView
-            val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-            view.draw(Canvas(bitmap))
-            File(outDir(), "$name.png").outputStream().use {
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
-            }
+    private fun AndroidComposeUiTest<ComponentActivity>.captureDecor(
+        name: String,
+        verifyMushafInk: Boolean = false,
+    ) {
+        val file = File(outDir(), "$name.png")
+        val bitmap = renderDecorBitmap()
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        if (verifyMushafInk) bitmap.assertShowsRenderedMushaf()
+    }
+
+    private fun AndroidComposeUiTest<ComponentActivity>.renderDecorBitmap(): Bitmap {
+        val view = activity!!.window.decorView
+        val full = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(full))
+        // Phone-sized frame at the top — skip the long empty scroll canvas below.
+        val cropHeight = minOf(full.height, (780 * view.resources.displayMetrics.density).toInt())
+        return Bitmap.createBitmap(full, 0, 0, full.width, cropHeight)
+    }
+
+    private fun Bitmap.assertShowsRenderedMushaf() {
+        val sample = IntArray(width * height)
+        getPixels(sample, 0, width, 0, 0, width, height)
+        val colors = sample.map { it and 0x00FFFFFF }.toSet()
+        check(colors.size > 24) { "expected a painted mushaf, but only ${colors.size} colors in capture" }
+        val darkTextish = colors.count { rgb ->
+            val r = (rgb shr 16) and 0xFF
+            val g = (rgb shr 8) and 0xFF
+            val b = rgb and 0xFF
+            r + g + b < 280
         }
+        check(darkTextish > 8) { "expected dark mushaf ink in capture, saw $darkTextish shades" }
     }
 
     private fun analytics(): AnalyticsManager = object : AnalyticsManager {
@@ -90,25 +124,54 @@ class AlBaqaraMushafScreenshotTest {
         }
         waitForIdle()
         onNodeWithText("اقرأ البقرة في المصحف").assertIsDisplayed()
-        capture(activity, "challenge-screen-mushaf-action")
+        captureDecor("challenge-screen-mushaf-action")
     }
 
     @Test
     fun mushafReader_opensOnBaqaraFirstPage() = runAndroidComposeUiTest<ComponentActivity> {
-        setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                QuranMushafReader(
-                    initialPage = ALBAQARA_MUSHAF_START_PAGE,
-                    alreadyCounted = emptySet(),
-                    onPageQualified = {},
-                    onClose = {},
-                    modifier = Modifier.fillMaxSize(),
-                    persistLastPage = false,
-                )
+        val appContext = activity!!.applicationContext
+        runBlocking(Dispatchers.Default) {
+            val ayahs = Quran.load(appContext)
+            check(ayahs.any { it.page == ALBAQARA_MUSHAF_START_PAGE }) {
+                "Quran data missing for mushaf page $ALBAQARA_MUSHAF_START_PAGE"
             }
         }
-        waitForIdle()
-        onNodeWithText("البقرة", substring = true).assertIsDisplayed()
-        capture(activity, "mushaf-reader-page-2")
+        GlobalContext.get().get<MushafReaderPreferences>().pageCurl = false
+
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                // Render the pager on the activity window — Dialog content is not drawn into decorView.
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .height(780.dp)
+                        .background(Color.White),
+                ) {
+                    MushafReaderBody(
+                        startPage = ALBAQARA_MUSHAF_START_PAGE,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+        }
+        for (attempt in 0 until 50) {
+            mainClock.advanceTimeBy(400)
+            waitForIdle()
+            val headerVisible = try {
+                onNodeWithText("البقرة", substring = true, useUnmergedTree = true).assertExists()
+                true
+            } catch (_: AssertionError) {
+                false
+            }
+            val painted = try {
+                renderDecorBitmap().assertShowsRenderedMushaf()
+                true
+            } catch (_: IllegalStateException) {
+                false
+            }
+            if (headerVisible && painted) break
+        }
+        onNodeWithText("البقرة", substring = true, useUnmergedTree = true).assertIsDisplayed()
+        captureDecor("mushaf-reader-page-2", verifyMushafInk = true)
     }
 }
