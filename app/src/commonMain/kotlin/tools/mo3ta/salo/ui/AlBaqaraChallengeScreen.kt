@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,6 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,7 +56,9 @@ import tools.mo3ta.salo.generated.resources.albaqara_times
 import tools.mo3ta.salo.generated.resources.challenge_sheet_goal
 import tools.mo3ta.salo.generated.resources.challenge_sheet_lifetime
 import tools.mo3ta.salo.generated.resources.challenge_sheet_today
+import tools.mo3ta.salo.domain.ALBAQARA_MUSHAF_START_PAGE
 import tools.mo3ta.salo.generated.resources.albaqara_add
+import tools.mo3ta.salo.generated.resources.albaqara_read_in_mushaf
 import tools.mo3ta.salo.generated.resources.albaqara_back_cd
 import tools.mo3ta.salo.generated.resources.albaqara_phrase
 import tools.mo3ta.salo.generated.resources.albaqara_rank_number
@@ -69,6 +75,10 @@ import tools.mo3ta.salo.ui.albaqara.AlBaqaraHeroBackground
 import tools.mo3ta.salo.ui.albaqara.AlBaqaraLeaderboardSheet
 import tools.mo3ta.salo.ui.albaqara.AlBaqaraQuranCreditDialog
 import tools.mo3ta.salo.ui.albaqara.AlBaqaraSpacing
+import tools.mo3ta.salo.ui.quran.QuranMushafReader
+import tools.mo3ta.salo.ui.quran.mushafReaderAvailable
+import tools.mo3ta.salo.ui.quran.rememberMushafAccess
+import tools.mo3ta.salo.ui.quran.MushafStatus
 
 @Composable
 fun AlBaqaraChallengeScreen(
@@ -78,6 +88,9 @@ fun AlBaqaraChallengeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val analyticsManager: AnalyticsManager = koinInject()
     val lifecycleOwner = LocalLifecycleOwner.current
+    var showMushaf by remember { mutableStateOf(false) }
+    val mushaf = rememberMushafAccess()
+    val mushafReady = mushafReaderAvailable && mushaf.status == MushafStatus.Ready
 
     LaunchedEffect(Unit) {
         viewModel.onScreenEntered()
@@ -163,6 +176,46 @@ fun AlBaqaraChallengeScreen(
             )
 
             Spacer(Modifier.height(28.dp))
+
+            if (mushafReady) {
+                Surface(
+                    onClick = {
+                        showMushaf = true
+                        analyticsManager.logAction(AppAnalytics.ALBAQARA_OPEN_MUSHAF)
+                        analyticsManager.logAction(AppAnalytics.OPEN_MUSHAF)
+                    },
+                    enabled = !state.isLoading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = AlBaqaraSpacing.ScreenHorizontal),
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color.White.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 16.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MenuBook,
+                            contentDescription = null,
+                            tint = Color.White.copy(alpha = 0.9f),
+                            modifier = Modifier.size(22.dp),
+                        )
+                        Spacer(Modifier.size(8.dp))
+                        Text(
+                            text = stringResource(Res.string.albaqara_read_in_mushaf),
+                            color = Color.White.copy(alpha = 0.9f),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
 
             // Primary action: record one completed reading
             Surface(
@@ -280,6 +333,26 @@ fun AlBaqaraChallengeScreen(
             isCrediting = state.isCreditingQuran,
             onConfirm = { viewModel.creditQuranPages() },
             onDismiss = { viewModel.onQuranCreditDismissed() },
+        )
+    }
+
+    if (showMushaf) {
+        QuranMushafReader(
+            initialPage = ALBAQARA_MUSHAF_START_PAGE,
+            alreadyCounted = viewModel.countedPagesToday(),
+            onPageQualified = { page ->
+                viewModel.onMushafPageQualified(page)
+                analyticsManager.logAction(
+                    AppAnalytics.QURAN_PAGE_COUNTED,
+                    mapOf(AppAnalytics.PARAM_COUNT to page.toString()),
+                )
+            },
+            onClose = {
+                showMushaf = false
+                viewModel.onMushafReaderClosed()
+            },
+            modifier = Modifier.fillMaxSize(),
+            persistLastPage = false,
         )
     }
 }

@@ -56,6 +56,7 @@ actual fun QuranMushafReader(
     onPageQualified: (Int) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier,
+    persistLastPage: Boolean,
 ) {
     val context = LocalContext.current
     val prefs: MushafReaderPreferences = koinInject()
@@ -77,9 +78,11 @@ actual fun QuranMushafReader(
     val frameOwnsChrome = decoration.pageFrame && decoration.divisionMarks
 
     // A page counts after it has been on screen for a while (PageDwellCounter).
-    LaunchedEffect(state, counter) {
+    LaunchedEffect(state, counter, persistLastPage) {
         snapshotFlow { state.currentPage + 1 }.collect { page ->
-            MushafLastPagePrefs.setLastPage(context, page)
+            if (persistLastPage) {
+                MushafLastPagePrefs.setLastPage(context, page)
+            }
             counter.onPageRendered(page, SystemClock.elapsedRealtime())?.let(credit)
         }
     }
