@@ -71,10 +71,14 @@ class MushafFontScreenshotTest {
         411f * MUSHAF_PAGE_ASPECT * textSize.layoutHeightFactor * lineSpacing.canvasHeightMultiplier
 
     @Composable
-    private fun CapturePageOne(textSize: MushafTextSize, lineSpacing: MushafLineSpacing) {
+    private fun CapturePage(
+        page: Int,
+        textSize: MushafTextSize,
+        lineSpacing: MushafLineSpacing,
+    ) {
         val context = LocalContext.current
-        val ayahs by produceState<List<io.github.sherifshabans.mushaf.Ayah>?>(null) {
-            value = Quran.load(context).filter { it.page == 1 }
+        val ayahs by produceState<List<io.github.sherifshabans.mushaf.Ayah>?>(null, page) {
+            value = Quran.load(context).filter { it.page == page }
         }
         val decoration = mushafDecoration(
             MushafStyle.Classic,
@@ -107,7 +111,7 @@ class MushafFontScreenshotTest {
     fun readerDefaultTextSize() = runAndroidComposeUiTest<ComponentActivity> {
         val textSize = MushafTextSize.Default
         val lineSpacing = MushafLineSpacing.Compact
-        setContent { CapturePageOne(textSize, lineSpacing) }
+        setContent { CapturePage(1, textSize, lineSpacing) }
         waitUntil(timeoutMillis = 15_000) {
             onAllNodesWithTag(MUSHAF_PAGE_CAPTURE_TAG).fetchSemanticsNodes().isNotEmpty()
         }
@@ -119,7 +123,7 @@ class MushafFontScreenshotTest {
     fun readerLargeTextSize() = runAndroidComposeUiTest<ComponentActivity> {
         val textSize = MushafTextSize.Large
         val lineSpacing = MushafLineSpacing.Compact
-        setContent { CapturePageOne(textSize, lineSpacing) }
+        setContent { CapturePage(1, textSize, lineSpacing) }
         waitUntil(timeoutMillis = 15_000) {
             onAllNodesWithTag(MUSHAF_PAGE_CAPTURE_TAG).fetchSemanticsNodes().isNotEmpty()
         }
@@ -131,13 +135,45 @@ class MushafFontScreenshotTest {
     fun readerLargestTextSize() = runAndroidComposeUiTest<ComponentActivity> {
         val textSize = MushafTextSize.Larger
         val lineSpacing = MushafLineSpacing.Compact
-        setContent { CapturePageOne(textSize, lineSpacing) }
+        setContent { CapturePage(1, textSize, lineSpacing) }
         waitUntil(timeoutMillis = 15_000) {
             onAllNodesWithTag(MUSHAF_PAGE_CAPTURE_TAG).fetchSemanticsNodes().isNotEmpty()
         }
         waitForIdle()
         captureDecorCrop(activity, 411f, pageHeightDp(textSize, lineSpacing), "reader-largest")
     }
+
+    private fun captureMushafPage(
+        page: Int,
+        textSize: MushafTextSize,
+        lineSpacing: MushafLineSpacing,
+        outputName: String,
+    ) = runAndroidComposeUiTest<ComponentActivity> {
+        setContent { CapturePage(page, textSize, lineSpacing) }
+        waitUntil(timeoutMillis = 15_000) {
+            onAllNodesWithTag(MUSHAF_PAGE_CAPTURE_TAG).fetchSemanticsNodes().isNotEmpty()
+        }
+        waitForIdle()
+        captureDecorCrop(activity, 411f, pageHeightDp(textSize, lineSpacing), outputName)
+    }
+
+    @Test fun page5BeforeDefaultSpacing() =
+        captureMushafPage(5, MushafTextSize.Default, MushafLineSpacing.Normal, "page-5-before")
+
+    @Test fun page5AfterDefaultSpacing() =
+        captureMushafPage(5, MushafTextSize.Default, MushafLineSpacing.Compact, "page-5-after")
+
+    @Test fun page11BeforeDefaultSpacing() =
+        captureMushafPage(11, MushafTextSize.Default, MushafLineSpacing.Normal, "page-11-before")
+
+    @Test fun page11AfterDefaultSpacing() =
+        captureMushafPage(11, MushafTextSize.Default, MushafLineSpacing.Compact, "page-11-after")
+
+    @Test fun page5LargestText() =
+        captureMushafPage(5, MushafTextSize.Larger, MushafLineSpacing.Compact, "page-5-largest")
+
+    @Test fun page11LargestText() =
+        captureMushafPage(11, MushafTextSize.Larger, MushafLineSpacing.Compact, "page-11-largest")
 
     @Test
     fun settingsTextSizeControl() = runAndroidComposeUiTest<ComponentActivity> {
