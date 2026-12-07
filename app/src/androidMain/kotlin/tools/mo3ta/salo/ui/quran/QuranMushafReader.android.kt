@@ -66,6 +66,7 @@ actual fun QuranMushafReader(
     // Collected, so a change in Settings reaches an open reader. Absent key is curl.
     val pageCurl by prefs.pageCurlFlow.collectAsState()
     val textSize by prefs.textSizeFlow.collectAsState()
+    val lineSpacing by prefs.lineSpacingFlow.collectAsState()
     val decoration = remember(
         prefs.style,
         prefs.divisionMarks,
@@ -81,7 +82,8 @@ actual fun QuranMushafReader(
             textSize,
         )
     }
-    val pageTurn = mushafPageTurn(pageCurl)
+    val fittedHeight = mushafUsesFittedPageHeight(lineSpacing, textSize)
+    val pageTurn = if (fittedHeight) PageTurn.Slide else mushafPageTurn(pageCurl)
     val spread = mushafSpread(prefs.twoPageSpread)
     val maxFontSize = mushafMaxFontSize(textSize)
     val state = rememberMushafPagerState(initialPage = startPage)
@@ -129,10 +131,11 @@ actual fun QuranMushafReader(
                     colors = colors,
                     decoration = decoration,
                     showHeaders = false,
-                    pageTurn = if (textSize.scrollableLayout) PageTurn.Slide else pageTurn,
+                    pageTurn = pageTurn,
                     spread = spread,
                     maxFontSize = maxFontSize,
                     textSize = textSize,
+                    lineSpacing = lineSpacing,
                     pagePadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
                 )
             }

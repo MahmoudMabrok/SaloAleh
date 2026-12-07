@@ -702,6 +702,10 @@
     <string name="settings_mushaf_text_size_default">طے شدہ</string>
     <string name="settings_mushaf_text_size_large">بڑا</string>
     <string name="settings_mushaf_text_size_larger">سب سے بڑا</string>
+    <string name="settings_mushaf_line_spacing">سطروں کا فاصلہ</string>
+    <string name="settings_mushaf_line_spacing_subtitle">فریم کے اندر آیتوں کی سطروں کے درمیان عمودی فاصلہ</string>
+    <string name="settings_mushaf_line_spacing_compact">تنگ</string>
+    <string name="settings_mushaf_line_spacing_normal">عام</string>
     <string name="settings_daily_leaderboard">روزانہ لیڈر بورڈ</string>
     <string name="settings_daily_leaderboard_subtitle">صرف آج کی نمازوں کی بنیاد پر درجہ بندی</string>
     <string name="settings_sync_header">مطابقت پذیری</string>

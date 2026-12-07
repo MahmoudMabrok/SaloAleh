@@ -73,6 +73,24 @@ class MushafReaderPreferences(private val settings: Settings) {
 
     val textSizeFlow: StateFlow<MushafTextSize> = textSizeState.asStateFlow()
 
+    private val lineSpacingState =
+        MutableStateFlow(
+            MushafLineSpacing.fromKey(settings.getString(KEY_LINE_SPACING, MushafLineSpacing.Compact.key)),
+        )
+
+    /**
+     * Vertical pitch between the fifteen page lines (shorter page canvas in the reader).
+     * [lineSpacingFlow] is what the open reader collects; writes update the flow and store together.
+     */
+    var lineSpacing: MushafLineSpacing
+        get() = lineSpacingState.value
+        set(value) {
+            lineSpacingState.value = value
+            settings.putString(KEY_LINE_SPACING, value.key)
+        }
+
+    val lineSpacingFlow: StateFlow<MushafLineSpacing> = lineSpacingState.asStateFlow()
+
     private companion object {
         const val KEY_STYLE = "mushaf_style"
         const val KEY_DARK = "mushaf_dark"
@@ -82,6 +100,7 @@ class MushafReaderPreferences(private val settings: Settings) {
         const val KEY_PAGE_NUMBER = "mushaf_page_number"
         const val KEY_FRAME_SPACING = "mushaf_frame_spacing"
         const val KEY_TEXT_SIZE = "mushaf_text_size"
+        const val KEY_LINE_SPACING = "mushaf_line_spacing"
     }
 }
 
@@ -152,6 +171,20 @@ enum class MushafTextSize(val key: String, val maxFontSizeSp: Float) {
         const val LIBRARY_DEFAULT_MAX_FONT_SIZE = 34f
 
         fun fromKey(key: String): MushafTextSize = entries.firstOrNull { it.key == key } ?: Default
+    }
+}
+
+/**
+ * Line spacing in the reader. The library lays out fifteen lines in the page height it is given;
+ * [Compact] uses a shorter canvas ([canvasHeightMultiplier] on width × aspect) so lines sit closer.
+ */
+enum class MushafLineSpacing(val key: String, val canvasHeightMultiplier: Float) {
+    Compact("compact", 0.90f),
+    Normal("normal", 1f),
+    ;
+
+    companion object {
+        fun fromKey(key: String): MushafLineSpacing = entries.firstOrNull { it.key == key } ?: Compact
     }
 }
 

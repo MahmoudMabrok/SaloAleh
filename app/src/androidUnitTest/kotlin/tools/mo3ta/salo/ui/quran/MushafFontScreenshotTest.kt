@@ -35,6 +35,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.data.quran.MushafFrameSpacing
+import tools.mo3ta.salo.data.quran.MushafLineSpacing
 import tools.mo3ta.salo.data.quran.MushafPageNumberSize
 import tools.mo3ta.salo.data.quran.MushafStyle
 import tools.mo3ta.salo.data.quran.MushafTextSize
@@ -66,11 +67,11 @@ class MushafFontScreenshotTest {
         saveBitmap(cropped, name)
     }
 
-    private fun pageHeightDp(textSize: MushafTextSize): Float =
-        411f * MUSHAF_PAGE_ASPECT * textSize.layoutHeightFactor
+    private fun pageHeightDp(textSize: MushafTextSize, lineSpacing: MushafLineSpacing): Float =
+        411f * MUSHAF_PAGE_ASPECT * textSize.layoutHeightFactor * lineSpacing.canvasHeightMultiplier
 
     @Composable
-    private fun CapturePageOne(textSize: MushafTextSize) {
+    private fun CapturePageOne(textSize: MushafTextSize, lineSpacing: MushafLineSpacing) {
         val context = LocalContext.current
         val ayahs by produceState<List<io.github.sherifshabans.mushaf.Ayah>?>(null) {
             value = Quran.load(context).filter { it.page == 1 }
@@ -82,7 +83,7 @@ class MushafFontScreenshotTest {
             MushafFrameSpacing.Default,
             textSize,
         )
-        val pageHeight = pageHeightDp(textSize).dp
+        val pageHeight = pageHeightDp(textSize, lineSpacing).dp
         if (ayahs != null) {
             Box(
                 Modifier
@@ -96,7 +97,7 @@ class MushafFontScreenshotTest {
                     colors = MushafColors.Light,
                     decoration = decoration,
                     maxFontSize = mushafMaxFontSize(textSize),
-                    textSize = textSize,
+                    pageHeight = pageHeight,
                 )
             }
         }
@@ -105,34 +106,37 @@ class MushafFontScreenshotTest {
     @Test
     fun readerDefaultTextSize() = runAndroidComposeUiTest<ComponentActivity> {
         val textSize = MushafTextSize.Default
-        setContent { CapturePageOne(textSize) }
+        val lineSpacing = MushafLineSpacing.Compact
+        setContent { CapturePageOne(textSize, lineSpacing) }
         waitUntil(timeoutMillis = 15_000) {
             onAllNodesWithTag(MUSHAF_PAGE_CAPTURE_TAG).fetchSemanticsNodes().isNotEmpty()
         }
         waitForIdle()
-        captureDecorCrop(activity, 411f, pageHeightDp(textSize), "reader-default")
+        captureDecorCrop(activity, 411f, pageHeightDp(textSize, lineSpacing), "reader-default")
     }
 
     @Test
     fun readerLargeTextSize() = runAndroidComposeUiTest<ComponentActivity> {
         val textSize = MushafTextSize.Large
-        setContent { CapturePageOne(textSize) }
+        val lineSpacing = MushafLineSpacing.Compact
+        setContent { CapturePageOne(textSize, lineSpacing) }
         waitUntil(timeoutMillis = 15_000) {
             onAllNodesWithTag(MUSHAF_PAGE_CAPTURE_TAG).fetchSemanticsNodes().isNotEmpty()
         }
         waitForIdle()
-        captureDecorCrop(activity, 411f, pageHeightDp(textSize), "reader-large")
+        captureDecorCrop(activity, 411f, pageHeightDp(textSize, lineSpacing), "reader-large")
     }
 
     @Test
     fun readerLargestTextSize() = runAndroidComposeUiTest<ComponentActivity> {
         val textSize = MushafTextSize.Larger
-        setContent { CapturePageOne(textSize) }
+        val lineSpacing = MushafLineSpacing.Compact
+        setContent { CapturePageOne(textSize, lineSpacing) }
         waitUntil(timeoutMillis = 15_000) {
             onAllNodesWithTag(MUSHAF_PAGE_CAPTURE_TAG).fetchSemanticsNodes().isNotEmpty()
         }
         waitForIdle()
-        captureDecorCrop(activity, 411f, pageHeightDp(textSize), "reader-largest")
+        captureDecorCrop(activity, 411f, pageHeightDp(textSize, lineSpacing), "reader-largest")
     }
 
     @Test
@@ -150,6 +154,7 @@ class MushafFontScreenshotTest {
         onNodeWithTag("settings_hub_mushaf").performClick()
         waitForIdle()
         onNodeWithTag("settings_mushaf_text_size").assertExists()
+        onNodeWithTag("settings_mushaf_line_spacing").assertExists()
         val decor = activity?.window?.decorView ?: return@runAndroidComposeUiTest
         val bitmap = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
         Canvas(bitmap).let { decor.draw(it) }

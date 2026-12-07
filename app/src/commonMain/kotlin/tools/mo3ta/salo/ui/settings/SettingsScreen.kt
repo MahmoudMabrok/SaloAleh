@@ -127,6 +127,7 @@ fun SettingsScreen(
     var mushafDark by remember { mutableStateOf(mushafPrefs.darkPaper) }
     val mushafCurl by mushafPrefs.pageCurlFlow.collectAsState()
     val mushafTextSize by mushafPrefs.textSizeFlow.collectAsState()
+    val mushafLineSpacing by mushafPrefs.lineSpacingFlow.collectAsState()
     var mushafSpread by remember { mutableStateOf(mushafPrefs.twoPageSpread) }
     var mushafMarks by remember { mutableStateOf(mushafPrefs.divisionMarks) }
     var mushafPageNumber by remember { mutableStateOf(mushafPrefs.pageNumberSize) }
@@ -258,6 +259,10 @@ fun SettingsScreen(
                 textSize = mushafTextSize,
                 onTextSize = { size ->
                     mushafPrefs.textSize = size
+                },
+                lineSpacing = mushafLineSpacing,
+                onLineSpacing = { spacing ->
+                    mushafPrefs.lineSpacing = spacing
                 },
                 pageNumberSize = mushafPageNumber,
                 onPageNumberSize = { size ->

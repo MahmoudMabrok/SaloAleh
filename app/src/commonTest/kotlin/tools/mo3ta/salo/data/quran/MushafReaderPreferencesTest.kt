@@ -25,6 +25,9 @@ class MushafReaderPreferencesTest {
         assertEquals(MushafTextSize.LIBRARY_DEFAULT_MAX_FONT_SIZE, prefs.textSize.maxFontSizeSp)
         assertEquals(MushafTextSize.LIBRARY_DEFAULT_MAX_FONT_SIZE, MushafTextSize.Default.maxFontSizeSp)
         assertEquals(MushafTextSize.Default, prefs.textSizeFlow.value)
+        assertEquals(MushafLineSpacing.Compact, prefs.lineSpacing)
+        assertEquals(0.90f, prefs.lineSpacing.canvasHeightMultiplier)
+        assertEquals(MushafLineSpacing.Compact, prefs.lineSpacingFlow.value)
         assertEquals(8f, prefs.frameSpacing.textGap)
         assertEquals(5f, prefs.frameSpacing.outer)
         assertEquals(2f, prefs.frameSpacing.inner)
@@ -45,6 +48,7 @@ class MushafReaderPreferencesTest {
         prefs.pageNumberSize = MushafPageNumberSize.Large
         prefs.frameSpacing = MushafFrameSpacing.Wide
         prefs.textSize = MushafTextSize.Larger
+        prefs.lineSpacing = MushafLineSpacing.Normal
 
         val again = MushafReaderPreferences(settings)
         assertEquals(MushafStyle.Diyanet, again.style)
@@ -58,6 +62,8 @@ class MushafReaderPreferencesTest {
         assertEquals(MushafTextSize.Larger, again.textSize)
         assertEquals(48f, again.textSize.maxFontSizeSp)
         assertEquals(MushafTextSize.Larger, again.textSizeFlow.value)
+        assertEquals(MushafLineSpacing.Normal, again.lineSpacing)
+        assertEquals(MushafLineSpacing.Normal, again.lineSpacingFlow.value)
         assertEquals(9f, again.frameSpacing.outer)
         assertEquals(19f, again.frameSpacing.bottom)
         assertEquals(5f, again.frameSpacing.textGap)
@@ -66,10 +72,21 @@ class MushafReaderPreferencesTest {
         settings.putString("mushaf_page_number", "nope")
         settings.putString("mushaf_frame_spacing", "nope")
         settings.putString("mushaf_text_size", "nope")
+        settings.putString("mushaf_line_spacing", "nope")
         assertEquals(MushafStyle.Classic, prefs.style)
         assertEquals(MushafPageNumberSize.Default, prefs.pageNumberSize)
         assertEquals(MushafFrameSpacing.Default, prefs.frameSpacing)
         assertEquals(MushafTextSize.Default, MushafReaderPreferences(settings).textSize)
+        assertEquals(MushafLineSpacing.Compact, MushafReaderPreferences(settings).lineSpacing)
+    }
+
+    @Test
+    fun lineSpacingFlowFollowsWrites() {
+        val prefs = MushafReaderPreferences(MapSettings())
+        prefs.lineSpacing = MushafLineSpacing.Normal
+        assertEquals(MushafLineSpacing.Normal, prefs.lineSpacingFlow.value)
+        prefs.lineSpacing = MushafLineSpacing.Compact
+        assertEquals(MushafLineSpacing.Compact, prefs.lineSpacingFlow.value)
     }
 
     @Test

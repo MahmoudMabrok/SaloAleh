@@ -1,10 +1,12 @@
 package tools.mo3ta.salo.ui.quran
 
+import androidx.compose.ui.unit.Dp
 import io.github.sherifshabans.mushaf.MushafColors
 import io.github.sherifshabans.mushaf.MushafDecoration
 import io.github.sherifshabans.mushaf.MushafSpread
 import io.github.sherifshabans.mushaf.PageTurn
 import tools.mo3ta.salo.data.quran.MushafFrameSpacing
+import tools.mo3ta.salo.data.quran.MushafLineSpacing
 import tools.mo3ta.salo.data.quran.MushafPageNumberSize
 import tools.mo3ta.salo.data.quran.MushafStyle
 import tools.mo3ta.salo.data.quran.MushafTextSize
@@ -77,3 +79,14 @@ internal fun mushafSpread(twoPageSpread: Boolean): MushafSpread =
     if (twoPageSpread) MushafSpread.Auto else MushafSpread.Single
 
 internal fun mushafMaxFontSize(textSize: MushafTextSize): Float = textSize.maxFontSizeSp
+
+/**
+ * True when each page should use a fixed canvas height (not fill the viewport).
+ * ضيّق always; أكبر / أكبر جدًا always; عادي on أصغر/افتراضي uses library pager (full viewport).
+ */
+internal fun mushafUsesFittedPageHeight(lineSpacing: MushafLineSpacing, textSize: MushafTextSize): Boolean =
+    lineSpacing == MushafLineSpacing.Compact || textSize.scrollableLayout
+
+/** Page canvas height in dp: width × [MUSHAF_PAGE_ASPECT] × text layout × line-spacing multiplier. */
+internal fun mushafPageCanvasHeight(width: Dp, textSize: MushafTextSize, lineSpacing: MushafLineSpacing): Dp =
+    width * MUSHAF_PAGE_ASPECT * textSize.layoutHeightFactor * lineSpacing.canvasHeightMultiplier

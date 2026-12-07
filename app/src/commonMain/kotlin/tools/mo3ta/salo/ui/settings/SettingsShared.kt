@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.data.billing.SupportTier
 import tools.mo3ta.salo.data.quran.MushafFrameSpacing
+import tools.mo3ta.salo.data.quran.MushafLineSpacing
 import tools.mo3ta.salo.data.quran.MushafPageNumberSize
 import tools.mo3ta.salo.data.quran.MushafStyle
 import tools.mo3ta.salo.data.quran.MushafTextSize
@@ -356,6 +357,8 @@ internal fun MushafSettingsSection(
     onDivisionMarks: (Boolean) -> Unit,
     textSize: MushafTextSize,
     onTextSize: (MushafTextSize) -> Unit,
+    lineSpacing: MushafLineSpacing,
+    onLineSpacing: (MushafLineSpacing) -> Unit,
     pageNumberSize: MushafPageNumberSize,
     onPageNumberSize: (MushafPageNumberSize) -> Unit,
     frameSpacing: MushafFrameSpacing,
@@ -415,6 +418,24 @@ internal fun MushafSettingsSection(
         testTag = "settings_mushaf_text_size",
     )
     Text(
+        text = stringResource(Res.string.settings_mushaf_line_spacing),
+        color = Color.White.copy(alpha = 0.7f),
+        fontSize = 13.sp,
+        modifier = Modifier.padding(top = 8.dp),
+    )
+    Text(
+        text = stringResource(Res.string.settings_mushaf_line_spacing_subtitle),
+        color = Color.White.copy(alpha = 0.5f),
+        fontSize = 12.sp,
+    )
+    SettingsChoiceChips(
+        options = MushafLineSpacing.entries,
+        selected = lineSpacing,
+        label = { mushafLineSpacingLabel(it) },
+        onSelected = onLineSpacing,
+        testTag = "settings_mushaf_line_spacing",
+    )
+    Text(
         text = stringResource(Res.string.settings_mushaf_page_number),
         color = Color.White.copy(alpha = 0.7f),
         fontSize = 13.sp,
@@ -458,6 +479,12 @@ private fun mushafStyleLabel(style: MushafStyle): String = when (style) {
     MushafStyle.Cairo -> stringResource(Res.string.settings_mushaf_style_cairo)
     MushafStyle.Diyanet -> stringResource(Res.string.settings_mushaf_style_diyanet)
     MushafStyle.IndoPak -> stringResource(Res.string.settings_mushaf_style_indopak)
+}
+
+@Composable
+private fun mushafLineSpacingLabel(spacing: MushafLineSpacing): String = when (spacing) {
+    MushafLineSpacing.Compact -> stringResource(Res.string.settings_mushaf_line_spacing_compact)
+    MushafLineSpacing.Normal -> stringResource(Res.string.settings_mushaf_line_spacing_normal)
 }
 
 @Composable
