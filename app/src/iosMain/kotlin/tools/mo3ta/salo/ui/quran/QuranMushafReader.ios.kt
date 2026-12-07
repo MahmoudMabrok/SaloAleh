@@ -21,6 +21,7 @@ actual fun QuranMushafReader(
     onPageQualified: (Int) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier,
+    persistLastPage: Boolean,
 ) {
     LaunchedEffect(Unit) { onClose() }
 }

@@ -211,6 +211,7 @@
     <string name="albaqara_phrase">诵读黄牛章；诵读它是福分，舍弃它是遗憾，术士也无法胜过它</string>
     <string name="albaqara_today">今天</string>
     <string name="albaqara_times">次</string>
+    <string name="albaqara_read_in_mushaf">在《古兰经》中阅读黄牛章</string>
     <string name="albaqara_add">我读了黄牛章</string>
     <string name="albaqara_undo">撤销上次记录</string>
     <string name="albaqara_tap_hint">完整诵读整章后点击按钮</string>

@@ -13,6 +13,9 @@ const val ALBAQARA_CHALLENGE_DAILY_GOAL = 1
  */
 const val ALBAQARA_PAGE_COUNT = 48
 
+/** Madinah mushaf page where Surah Al-Baqara begins (page 1 is Al-Fatiha). */
+const val ALBAQARA_MUSHAF_START_PAGE = 2
+
 data class AlBaqaraChallengeDayStats(
     val rank: Int = 0,
     val participantCount: Int = 0,

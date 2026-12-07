@@ -40,6 +40,7 @@ object AppAnalytics {
     const val OPEN_ALBAQARA_CHALLENGE = "open_albaqara_challenge"
     const val ALBAQARA_TAP = "albaqara_tap"
     const val ALBAQARA_SCREEN_VIEW = "albaqara_screen_view"
+    const val ALBAQARA_OPEN_MUSHAF = "albaqara_open_mushaf"
 
     const val OPEN_GHARS_CHALLENGE = "open_ghars_challenge"
     const val GHARS_TAP = "ghars_tap"
