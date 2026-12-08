@@ -21,6 +21,8 @@ class ChallengesHubModelsTest {
             streaks = mapOf(ChallengeType.DHIKR to 9, ChallengeType.GHARS to 3),
         )
         assertEquals(2, summary.completed)
+        assertEquals(1, summary.inProgress)
+        assertEquals(0, summary.notStarted)
         assertEquals(3, summary.total)
         assertEquals(9, summary.longestStreak)
     }

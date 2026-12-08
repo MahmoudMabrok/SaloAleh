@@ -12,8 +12,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
+import tools.mo3ta.salo.notification.KhatmaReminderScheduler
 import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeStore
 import tools.mo3ta.salo.data.alfhasana.AlfHasanaChallengeStore
 import tools.mo3ta.salo.data.baqiyat.BaqiyatStore
@@ -157,6 +159,27 @@ class ChallengesViewModel(
     fun dismissLayoutHint() {
         layoutStore.layoutHintSeen = true
         _showLayoutHint.value = false
+    }
+
+    fun saveKhatmaGoalSettings(goalDate: LocalDate?, reminderEnabled: Boolean, hour: Int, minute: Int) {
+        val today = Clock.System.todayIn(cairoZone)
+        val number = khatmaStore.current(today).number
+        khatmaStore.setGoal(number, goalDate)
+        khatmaStore.setWirdReminderEnabled(reminderEnabled)
+        khatmaStore.setWirdReminderTime(hour, minute)
+        KhatmaReminderScheduler.apply(reminderEnabled, hour, minute)
+        refreshLocalSnapshots(today)
+    }
+
+    fun saveKhatmaWirdEdit(goalDate: LocalDate, reminderEnabled: Boolean, hour: Int, minute: Int) {
+        val today = Clock.System.todayIn(cairoZone)
+        if (goalDate < today) return
+        val number = khatmaStore.current(today).number
+        khatmaStore.setGoal(number, goalDate)
+        khatmaStore.setWirdReminderEnabled(reminderEnabled)
+        khatmaStore.setWirdReminderTime(hour, minute)
+        KhatmaReminderScheduler.apply(reminderEnabled, hour, minute)
+        refreshLocalSnapshots(today)
     }
 
     fun refreshWeeklyGoals() {
@@ -394,9 +417,13 @@ class ChallengesViewModel(
         ): ChallengesDaySummary {
             val tracked = CHALLENGES_DAILY_SUMMARY_TYPES.mapNotNull { challengeSnapshots[it] } + albaqara
             val completed = tracked.count { it.isComplete }
+            val inProgress = tracked.count { !it.isComplete && it.todayCount > 0 }
+            val notStarted = tracked.count { !it.isComplete && it.todayCount == 0 }
             val longestStreak = streaks.values.maxOrNull() ?: 0
             return ChallengesDaySummary(
                 completed = completed,
+                inProgress = inProgress,
+                notStarted = notStarted,
                 total = tracked.size,
                 longestStreak = longestStreak,
             )

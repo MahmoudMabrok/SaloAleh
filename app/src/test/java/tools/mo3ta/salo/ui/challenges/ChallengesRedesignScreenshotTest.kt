@@ -45,7 +45,7 @@ import tools.mo3ta.salo.presentation.ChallengesDaySummary
 import tools.mo3ta.salo.presentation.ChallengesQuranHeroState
 import tools.mo3ta.salo.presentation.KhatmaPhase2Ui
 import tools.mo3ta.salo.presentation.KhatmaUi
-import tools.mo3ta.salo.ui.ChallengesCountdownLine
+import tools.mo3ta.salo.ui.ChallengesCountdownPill
 import tools.mo3ta.salo.ui.ChallengesHubShortcutChips
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import tools.mo3ta.salo.ui.settings.SettingsScreen
@@ -70,24 +70,27 @@ class ChallengesRedesignScreenshotTest {
 
     private val sampleHero = ChallengesQuranHeroState(
         khatma = KhatmaUi(
-            readCount = 142,
-            remaining = KHATMA_PAGE_COUNT - 142,
-            percent = 23,
-            lastPage = 142,
-            firstUnread = 143,
-            todayNewForKhatma = 8,
+            number = 2,
+            days = 14,
+            readCount = 212,
+            remaining = KHATMA_PAGE_COUNT - 212,
+            percent = 35,
+            lastPage = 212,
+            surahName = "يونس",
+            firstUnread = 213,
+            todayNewForKhatma = 3,
             phase2 = KhatmaPhase2Ui(
                 goalDate = LocalDate(2026, 12, 31),
-                dailyWirdTarget = 12,
-                newUniquePagesToday = 8,
-                wirdProgress = 8f / 12f,
+                dailyWirdTarget = 5,
+                newUniquePagesToday = 3,
+                wirdProgress = 3f / 5f,
             ),
         ),
         phase2 = KhatmaPhase2Ui(
             goalDate = LocalDate(2026, 12, 31),
-            dailyWirdTarget = 12,
-            newUniquePagesToday = 8,
-            wirdProgress = 8f / 12f,
+            dailyWirdTarget = 5,
+            newUniquePagesToday = 3,
+            wirdProgress = 3f / 5f,
             forecast = KhatmaFinishForecast(
                 averagePagesPerDay = 6.5,
                 projectedFinishDate = LocalDate(2027, 2, 1),
@@ -198,7 +201,13 @@ class ChallengesRedesignScreenshotTest {
                     ChallengesHubContent(
                         layoutMode = layoutMode,
                         showLayoutHint = hintVisible,
-                        daySummary = ChallengesDaySummary(completed = 4, total = 10, longestStreak = 12),
+                        daySummary = ChallengesDaySummary(
+                            completed = 3,
+                            inProgress = 5,
+                            notStarted = 2,
+                            total = 10,
+                            longestStreak = 42,
+                        ),
                         quranHero = sampleHero,
                         albaqara = albaqara,
                         snapshots = sampleSnapshots,
@@ -206,27 +215,29 @@ class ChallengesRedesignScreenshotTest {
                         onLayoutModeChange = { layoutMode = it },
                         onDismissLayoutHint = { hintVisible = false },
                         onQuranPrimaryAction = {},
+                        onQuranEditAction = {},
+                        quranStreak = 42,
                         header = {
                             ChallengesHubHeaderRow(
                                 title = "التحديات",
                                 layoutMode = layoutMode,
                                 onLayoutModeChange = { layoutMode = it },
-                                countdownLine = { ChallengesCountdownLine(fixedRemainingSeconds = 29_742L) },
-                                shortcuts = {
-                                    ChallengesHubShortcutChips(
-                                        showHeroesChip = true,
-                                        onHeroesClick = {},
-                                        onAhlAdhikr = {},
-                                        onAhlAlfadl = {},
-                                    )
-                                },
+                                countdownPill = { ChallengesCountdownPill(fixedRemainingSeconds = 29_742L) },
+                            )
+                        },
+                        shortcuts = {
+                            ChallengesHubShortcutChips(
+                                showHeroesChip = true,
+                                onHeroesClick = {},
+                                onAhlAdhikr = {},
+                                onAhlAlfadl = {},
                             )
                         },
                         ramadanCard = {},
                         albaqaraCard = cards.albaqara,
                         tasbihCards = cards.tasbih,
                         tahleelCards = cards.tahleel,
-                        gridCards = cards.grid,
+                        gridTiles = cards.gridTiles,
                     )
                 }
             }

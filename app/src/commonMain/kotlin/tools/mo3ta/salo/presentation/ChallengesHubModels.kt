@@ -17,6 +17,8 @@ data class ChallengeDailySnapshot(
 
 data class ChallengesDaySummary(
     val completed: Int = 0,
+    val inProgress: Int = 0,
+    val notStarted: Int = 0,
     val total: Int = 0,
     val longestStreak: Int = 0,
 )

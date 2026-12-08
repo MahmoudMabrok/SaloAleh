@@ -26,6 +26,7 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -48,6 +49,10 @@ import tools.mo3ta.salo.generated.resources.heroes_chip_label
 import tools.mo3ta.salo.generated.resources.ahl_adhikr_title
 import tools.mo3ta.salo.generated.resources.ahl_alfadl_title
 import tools.mo3ta.salo.presentation.ChallengesViewModel
+import tools.mo3ta.salo.ui.areNotificationsEnabled
+import tools.mo3ta.salo.ui.openNotificationSettings
+import tools.mo3ta.salo.ui.quran.KhatmaGoalSheet
+import tools.mo3ta.salo.ui.quran.KhatmaWirdEditSheet
 import tools.mo3ta.salo.ui.challenges.ChallengeHubCallbacks
 import tools.mo3ta.salo.ui.challenges.ChallengesHubContent
 import tools.mo3ta.salo.ui.challenges.ChallengesHubHeaderRow
@@ -116,6 +121,9 @@ fun ChallengesScreen(
     val daySummary by viewModel.daySummary.collectAsState()
     val quranHero by viewModel.quranHero.collectAsState()
     val snapshots by viewModel.challengeSnapshots.collectAsState()
+    var showKhatmaGoalSheet by remember { mutableStateOf(false) }
+    var showKhatmaWirdEdit by remember { mutableStateOf(false) }
+    val quranStreak = snapshots[ChallengeType.QURAN]?.streak ?: 0
     val albaqaraSnapshot by viewModel.albaqaraSnapshot.collectAsState()
     val weeklyGoalStore: WeeklyGoalStore = koinInject()
     var goalChallenge by remember { mutableStateOf<ChallengeType?>(null) }
@@ -184,7 +192,6 @@ fun ChallengesScreen(
     ChallengesHubContent(
         modifier = Modifier
             .fillMaxSize()
-            .background(MohamedLoversPalette.DeepBlue)
             .statusBarsPadding(),
         layoutMode = layoutMode,
         showLayoutHint = showLayoutHint,
@@ -198,21 +205,37 @@ fun ChallengesScreen(
             analyticsManager.logAction(AppAnalytics.OPEN_QURAN_CHALLENGE, mapOf(AppAnalytics.PARAM_SOURCE to "challenges"))
             onOpenQuranChallenge()
         },
+        onQuranEditAction = {
+            if (quranHero.hasFinishGoal) {
+                showKhatmaWirdEdit = true
+            } else {
+                showKhatmaGoalSheet = true
+            }
+        },
+        quranStreak = quranStreak,
         header = {
             ChallengesHubHeaderRow(
                 title = stringResource(Res.string.challenges_title),
                 layoutMode = layoutMode,
                 onLayoutModeChange = viewModel::setLayoutMode,
-                countdownLine = { ChallengesCountdownLine() },
-                shortcuts = {
-                    ChallengesHubShortcutChips(
-                        showHeroesChip = heroesBoard != null,
-                        onHeroesClick = { viewModel.openHeroesSheet() },
-                        onAhlAdhikr = onOpenAhlAdhikr,
-                        onAhlAlfadl = onOpenAhlAlfadl,
-                    )
-                },
+                countdownPill = { ChallengesCountdownPill() },
             )
+        },
+        shortcuts = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ChallengesHubShortcutChips(
+                    showHeroesChip = heroesBoard != null,
+                    onHeroesClick = { viewModel.openHeroesSheet() },
+                    onAhlAdhikr = onOpenAhlAdhikr,
+                    onAhlAlfadl = onOpenAhlAlfadl,
+                )
+            }
         },
         ramadanCard = {
             RamadanChallengesEntryCard(
@@ -225,7 +248,37 @@ fun ChallengesScreen(
         albaqaraCard = cardLists.albaqara,
         tasbihCards = cardLists.tasbih,
         tahleelCards = cardLists.tahleel,
-        gridCards = cardLists.grid,
+        gridTiles = cardLists.gridTiles,
+    )
+
+    val cairoToday = remember { Clock.System.todayIn(TimeZone.of("Africa/Cairo")) }
+    KhatmaGoalSheet(
+        visible = showKhatmaGoalSheet,
+        phase2 = quranHero.phase2,
+        today = cairoToday,
+        onDismiss = { showKhatmaGoalSheet = false },
+        onSave = { goalDate, reminderEnabled, hour, minute ->
+            if (reminderEnabled && !areNotificationsEnabled()) {
+                openNotificationSettings()
+            }
+            viewModel.saveKhatmaGoalSettings(goalDate, reminderEnabled, hour, minute)
+            showKhatmaGoalSheet = false
+        },
+    )
+    KhatmaWirdEditSheet(
+        visible = showKhatmaWirdEdit,
+        phase2 = quranHero.phase2,
+        readCount = quranHero.khatma.readCount,
+        newUniquePagesToday = quranHero.khatma.todayNewForKhatma,
+        today = cairoToday,
+        onDismiss = { showKhatmaWirdEdit = false },
+        onSave = { goalDate, reminderEnabled, hour, minute ->
+            if (reminderEnabled && !areNotificationsEnabled()) {
+                openNotificationSettings()
+            }
+            viewModel.saveKhatmaWirdEdit(goalDate, reminderEnabled, hour, minute)
+            showKhatmaWirdEdit = false
+        },
     )
 
     if (showHeroesSheet) {
@@ -300,6 +353,40 @@ internal fun ChallengesHubShortcutChips(
     }
     AhlAdhikrChip(onClick = onAhlAdhikr)
     AhlAlfadlChip(onClick = onAhlAlfadl)
+}
+
+@Composable
+fun ChallengesCountdownPill(fixedRemainingSeconds: Long? = null) {
+    val cairoZone = remember { TimeZone.of("Africa/Cairo") }
+    var remainingSeconds by remember(cairoZone, fixedRemainingSeconds) {
+        mutableStateOf(fixedRemainingSeconds ?: secondsUntilCairoMidnight(cairoZone))
+    }
+    LaunchedEffect(cairoZone, fixedRemainingSeconds) {
+        if (fixedRemainingSeconds != null) return@LaunchedEffect
+        while (true) {
+            remainingSeconds = secondsUntilCairoMidnight(cairoZone)
+            delay(1_000)
+        }
+    }
+    val timeText = formatDayCountdown(remainingSeconds)
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = Color.White.copy(alpha = 0.07f),
+        border = BorderStroke(1.dp, Color(0xFFFFF6D2).copy(alpha = 0.16f)),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(Res.string.challenges_day_countdown_label),
+                color = Color(0xFFFFF6D2).copy(alpha = 0.75f),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            TabularCountdown(timeText = timeText, color = Color(0xFFF5D97A))
+        }
+    }
 }
 
 @Composable
