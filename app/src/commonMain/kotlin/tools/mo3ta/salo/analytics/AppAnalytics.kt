@@ -86,6 +86,7 @@ object AppAnalytics {
     const val STREAK_BADGE_ANNOUNCEMENT_OPENED = "streak_badge_announcement_opened"
     const val STREAK_BADGE_ANNOUNCEMENT_DISMISSED = "streak_badge_announcement_dismissed"
     const val OPEN_VOICE_DHIKR = "open_voice_dhikr"
+    const val OPEN_FACEBOOK_PAGE = "open_facebook_page"
     const val OPEN_EXPERIENCES = "open_experiences"
     const val EXPERIENCES_INTRO_OPENED = "experiences_intro_opened"
     const val EXPERIENCES_INTRO_DISMISSED = "experiences_intro_dismissed"
