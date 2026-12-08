@@ -4,6 +4,9 @@ package tools.mo3ta.salo.ui
 internal fun Int.toArabicIndicDigits(): String =
     toString().map { westernDigitToArabicIndic(it) }.joinToString("")
 
+internal fun String.toArabicIndicDigits(): String =
+    map { ch -> if (ch in '0'..'9') westernDigitToArabicIndic(ch) else ch }.joinToString("")
+
 internal fun formatScoreArabicIndic(score: Int): String {
     if (score < 1000) return score.toArabicIndicDigits()
     val thousands = score / 1000

@@ -64,6 +64,8 @@ import tools.mo3ta.salo.ui.components.HeroesSheet
 import tools.mo3ta.salo.ui.ramadan.RamadanChallengesEntryCard
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -341,6 +343,7 @@ fun ChallengesScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChallengesHubShortcutChips(
     showHeroesChip: Boolean,
@@ -348,11 +351,17 @@ internal fun ChallengesHubShortcutChips(
     onAhlAdhikr: () -> Unit,
     onAhlAlfadl: () -> Unit,
 ) {
-    if (showHeroesChip) {
-        HeroOfYesterdayChip(onClick = onHeroesClick)
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (showHeroesChip) {
+            HeroOfYesterdayChip(onClick = onHeroesClick)
+        }
+        AhlAdhikrChip(onClick = onAhlAdhikr)
+        AhlAlfadlChip(onClick = onAhlAlfadl)
     }
-    AhlAdhikrChip(onClick = onAhlAdhikr)
-    AhlAlfadlChip(onClick = onAhlAlfadl)
 }
 
 @Composable
@@ -368,7 +377,7 @@ fun ChallengesCountdownPill(fixedRemainingSeconds: Long? = null) {
             delay(1_000)
         }
     }
-    val timeText = formatDayCountdown(remainingSeconds)
+    val timeText = formatDayCountdown(remainingSeconds).toArabicIndicDigits()
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = Color.White.copy(alpha = 0.07f),
@@ -413,7 +422,10 @@ internal fun ChallengesCountdownLine(fixedRemainingSeconds: Long? = null) {
             lineHeight = 16.sp,
             modifier = Modifier.weight(1f, fill = false),
         )
-        TabularCountdown(timeText = formatDayCountdown(remainingSeconds), color = color)
+        TabularCountdown(
+            timeText = formatDayCountdown(remainingSeconds).toArabicIndicDigits(),
+            color = color,
+        )
     }
 }
 
@@ -486,8 +498,8 @@ private fun TabularCountdown(timeText: String, color: Color) {
     val measurer = rememberTextMeasurer()
     val slotPx = remember(style) {
         maxOf(
-            measurer.measure(text = "0", style = style).size.width,
-            measurer.measure(text = "8", style = style).size.width,
+            measurer.measure(text = "٠", style = style).size.width,
+            measurer.measure(text = "٨", style = style).size.width,
         )
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
