@@ -3,6 +3,9 @@ package tools.mo3ta.salo.presentation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import tools.mo3ta.salo.domain.ChallengeType
+import tools.mo3ta.salo.presentation.KhatmaPhase2Ui
+import tools.mo3ta.salo.presentation.KhatmaUi
+import tools.mo3ta.salo.ui.challenges.quranSectionProgress
 
 class ChallengesHubModelsTest {
 
@@ -20,5 +23,20 @@ class ChallengesHubModelsTest {
         assertEquals(2, summary.completed)
         assertEquals(3, summary.total)
         assertEquals(9, summary.longestStreak)
+    }
+
+    @Test
+    fun quranSectionCountsWirdAndAlBaqara() {
+        val hero = ChallengesQuranHeroState(
+            khatma = KhatmaUi(),
+            phase2 = KhatmaPhase2Ui(dailyWirdTarget = 10, wirdDone = true),
+            hasFinishGoal = true,
+        )
+        val (done, total) = quranSectionProgress(
+            hero,
+            ChallengeDailySnapshot(todayCount = 0, dailyGoal = 1),
+        )
+        assertEquals(2, total)
+        assertEquals(1, done)
     }
 }

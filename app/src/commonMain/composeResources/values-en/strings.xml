@@ -92,8 +92,9 @@
     <string name="challenges_section_tasbih">Tasbih &amp; tahmid</string>
     <string name="challenges_section_tahleel">Tahlil, hawqala &amp; istighfar</string>
     <string name="challenges_section_progress">%1$s of %2$s today</string>
-    <string name="challenges_card_progress">%1$s of %2$s today · %3$s left</string>
-    <string name="challenges_card_community">Today %1$s · Total %2$s</string>
+    <string name="challenges_card_progress">%1$s of %2$s today, %3$s left</string>
+    <string name="challenges_card_community">Today %1$s, total %2$s</string>
+    <string name="challenges_header_joiner">, </string>
     <string name="challenges_action_start">Start</string>
     <string name="challenges_action_continue">Continue</string>
     <string name="challenges_action_done">Done</string>
@@ -579,7 +580,7 @@
     <string name="achievements_badge_challenge_istighfar_how">Reach the daily goal of %1$d istighfar — the badge count grows by 1 for every winning day</string>
     <string name="achievements_badge_challenge_quran_how">Reach the daily goal of %1$d pages — the badge count grows by 1 for every winning day</string>
     <string name="achievements_badge_challenge_zabad_how">Reach the daily goal of %1$d tasbeehat — the badge count grows by 1 for every winning day</string>
-    <string name="achievements_challenge_streak_days">%1$d days in a row</string>
+    <string name="achievements_challenge_streak_days">%1$s days in a row</string>
     <string name="achievements_challenge_streak_best">Longest streak: %1$d days</string>
     <string name="achievements_badge_rank_title">Rank %1$d</string>
     <string name="achievements_badge_rank_how">Achieve rank %1$d in any competitive round</string>

@@ -42,7 +42,7 @@ import tools.mo3ta.salo.domain.ramadan.RamadanSectionPhase
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.challenges_cairo_time_note
 import tools.mo3ta.salo.generated.resources.challenges_day_countdown_label
-import tools.mo3ta.salo.generated.resources.challenges_meta_joiner
+import tools.mo3ta.salo.generated.resources.challenges_header_joiner
 import tools.mo3ta.salo.generated.resources.challenges_title
 import tools.mo3ta.salo.generated.resources.heroes_chip_label
 import tools.mo3ta.salo.generated.resources.ahl_adhikr_title
@@ -203,13 +203,14 @@ fun ChallengesScreen(
                 title = stringResource(Res.string.challenges_title),
                 layoutMode = layoutMode,
                 onLayoutModeChange = viewModel::setLayoutMode,
-                countdownLine = { CairoDayCountdownLine() },
+                countdownLine = { ChallengesCountdownLine() },
                 shortcuts = {
-                    if (heroesBoard != null) {
-                        HeroOfYesterdayChip(onClick = { viewModel.openHeroesSheet() })
-                    }
-                    AhlAdhikrChip(onClick = onOpenAhlAdhikr)
-                    AhlAlfadlChip(onClick = onOpenAhlAlfadl)
+                    ChallengesHubShortcutChips(
+                        showHeroesChip = heroesBoard != null,
+                        onHeroesClick = { viewModel.openHeroesSheet() },
+                        onAhlAdhikr = onOpenAhlAdhikr,
+                        onAhlAlfadl = onOpenAhlAlfadl,
+                    )
                 },
             )
         },
@@ -288,6 +289,48 @@ fun ChallengesScreen(
 }
 
 @Composable
+internal fun ChallengesHubShortcutChips(
+    showHeroesChip: Boolean,
+    onHeroesClick: () -> Unit,
+    onAhlAdhikr: () -> Unit,
+    onAhlAlfadl: () -> Unit,
+) {
+    if (showHeroesChip) {
+        HeroOfYesterdayChip(onClick = onHeroesClick)
+    }
+    AhlAdhikrChip(onClick = onAhlAdhikr)
+    AhlAlfadlChip(onClick = onAhlAlfadl)
+}
+
+@Composable
+internal fun ChallengesCountdownLine(fixedRemainingSeconds: Long? = null) {
+    val cairoZone = remember { TimeZone.of("Africa/Cairo") }
+    var remainingSeconds by remember(cairoZone, fixedRemainingSeconds) {
+        mutableStateOf(fixedRemainingSeconds ?: secondsUntilCairoMidnight(cairoZone))
+    }
+    LaunchedEffect(cairoZone, fixedRemainingSeconds) {
+        if (fixedRemainingSeconds != null) return@LaunchedEffect
+        while (true) {
+            remainingSeconds = secondsUntilCairoMidnight(cairoZone)
+            delay(1_000)
+        }
+    }
+    val color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.45f)
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(Res.string.challenges_cairo_time_note) +
+                stringResource(Res.string.challenges_header_joiner) +
+                stringResource(Res.string.challenges_day_countdown_label),
+            color = color,
+            fontSize = 11.sp,
+            lineHeight = 16.sp,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        TabularCountdown(timeText = formatDayCountdown(remainingSeconds), color = color)
+    }
+}
+
+@Composable
 private fun HeroOfYesterdayChip(onClick: () -> Unit) {
     val accent = MohamedLoversPalette.GoldHighlight
     Surface(
@@ -347,33 +390,6 @@ private fun AhlAlfadlChip(onClick: () -> Unit) {
             Icon(Icons.Default.PersonAdd, null, tint = accent, modifier = Modifier.size(14.dp))
             Text(stringResource(Res.string.ahl_alfadl_title), color = accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
-    }
-}
-
-@Composable
-private fun CairoDayCountdownLine() {
-    val cairoZone = remember { TimeZone.of("Africa/Cairo") }
-    var remainingSeconds by remember(cairoZone) {
-        mutableStateOf(secondsUntilCairoMidnight(cairoZone))
-    }
-    LaunchedEffect(cairoZone) {
-        while (true) {
-            remainingSeconds = secondsUntilCairoMidnight(cairoZone)
-            delay(1_000)
-        }
-    }
-    val color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.45f)
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = stringResource(Res.string.challenges_cairo_time_note) +
-                stringResource(Res.string.challenges_meta_joiner) +
-                stringResource(Res.string.challenges_day_countdown_label),
-            color = color,
-            fontSize = 11.sp,
-            lineHeight = 16.sp,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        TabularCountdown(timeText = formatDayCountdown(remainingSeconds), color = color)
     }
 }
 

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -172,20 +173,21 @@ fun ChallengesHubContent(
                 modifier = Modifier.testTagChallenges("challenges_day_summary"),
             )
         }
-        item {
-            QuranHeroCard(
-                hero = quranHero,
-                onPrimaryAction = onQuranPrimaryAction,
-                modifier = Modifier.testTagChallenges("challenges_quran_hero"),
-            )
-        }
         when (layoutMode) {
             ChallengesLayoutMode.LIST -> {
+                val (quranDone, quranTotal) = quranSectionProgress(quranHero, albaqara)
                 item {
                     ChallengesSectionHeader(
                         titleRes = Res.string.challenges_section_quran,
-                        completed = if (albaqara.isComplete) 1 else 0,
-                        total = 1,
+                        completed = quranDone,
+                        total = quranTotal,
+                    )
+                }
+                item {
+                    QuranHeroCard(
+                        hero = quranHero,
+                        onPrimaryAction = onQuranPrimaryAction,
+                        modifier = Modifier.testTagChallenges("challenges_quran_hero"),
                     )
                 }
                 item {
@@ -226,6 +228,13 @@ fun ChallengesHubContent(
                 }
             }
             ChallengesLayoutMode.GRID -> {
+                item {
+                    QuranHeroCard(
+                        hero = quranHero,
+                        onPrimaryAction = onQuranPrimaryAction,
+                        modifier = Modifier.testTagChallenges("challenges_quran_hero"),
+                    )
+                }
                 gridCards.chunked(2).forEachIndexed { index, row ->
                     item(key = "grid_row_$index") {
                         Row(
@@ -385,36 +394,91 @@ private fun ChallengesLayoutHintCard(onDismiss: () -> Unit, modifier: Modifier =
 
 @Composable
 private fun ChallengesDaySummaryStrip(summary: ChallengesDaySummary, modifier: Modifier = Modifier) {
+    val progress = if (summary.total > 0) {
+        summary.completed.toFloat() / summary.total.toFloat()
+    } else {
+        0f
+    }
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         color = Color(0xFF121A32),
         border = BorderStroke(1.dp, MohamedLoversPalette.GoldHighlight.copy(alpha = 0.2f)),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Text(
-                text = stringResource(
-                    Res.string.challenges_today_summary,
-                    summary.completed.toArabicIndicDigits(),
-                    summary.total.toArabicIndicDigits(),
-                ),
-                color = MohamedLoversPalette.GoldGlow,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-            if (summary.longestStreak > 0) {
-                Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(
-                        Res.string.challenges_today_streak,
-                        summary.longestStreak.toArabicIndicDigits(),
+                        Res.string.challenges_today_summary,
+                        summary.completed.toArabicIndicDigits(),
+                        summary.total.toArabicIndicDigits(),
                     ),
-                    color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.65f),
-                    fontSize = 12.sp,
+                    color = MohamedLoversPalette.GoldGlow,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
                 )
+                if (summary.longestStreak > 0) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(
+                            Res.string.challenges_today_streak,
+                            summary.longestStreak.toArabicIndicDigits(),
+                        ),
+                        color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.65f),
+                        fontSize = 12.sp,
+                    )
+                }
             }
+            DaySummaryProgressRing(
+                completed = summary.completed,
+                total = summary.total,
+                progress = progress.coerceIn(0f, 1f),
+            )
         }
     }
+}
+
+@Composable
+private fun DaySummaryProgressRing(completed: Int, total: Int, progress: Float) {
+    val accent = MohamedLoversPalette.GoldHighlight
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(52.dp)) {
+        Canvas(modifier = Modifier.size(52.dp)) {
+            val stroke = 4.dp.toPx()
+            drawCircle(color = Color.White.copy(alpha = 0.08f), style = Stroke(width = stroke))
+            drawArc(
+                color = accent,
+                startAngle = -90f,
+                sweepAngle = 360f * progress,
+                useCenter = false,
+                style = Stroke(width = stroke, cap = StrokeCap.Round),
+            )
+        }
+        Text(
+            text = "${completed.toArabicIndicDigits()}/${total.toArabicIndicDigits()}",
+            color = accent,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+internal fun quranSectionProgress(
+    hero: ChallengesQuranHeroState,
+    albaqara: ChallengeDailySnapshot,
+): Pair<Int, Int> {
+    val wirdCounts = hero.hasFinishGoal && hero.phase2.dailyWirdTarget > 0
+    val total = 1 + if (wirdCounts) 1 else 0
+    var completed = 0
+    if (albaqara.isComplete) completed++
+    if (wirdCounts && hero.phase2.wirdDone) completed++
+    return completed to total
 }
 
 @Composable

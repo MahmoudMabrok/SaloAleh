@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.achievements_challenge_streak_days
+import tools.mo3ta.salo.ui.toArabicIndicDigits
 
 /**
  * Small "🔥 N days in a row" pill surfacing a single challenge's live daily streak, shown on that
@@ -38,7 +39,7 @@ fun ChallengeStreakChip(
         border = BorderStroke(1.dp, color.copy(alpha = 0.45f)),
     ) {
         Text(
-            text = "🔥 " + stringResource(Res.string.achievements_challenge_streak_days, streak),
+            text = "🔥 " + stringResource(Res.string.achievements_challenge_streak_days, streak.toArabicIndicDigits()),
             color = color,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,

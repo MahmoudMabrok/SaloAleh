@@ -45,6 +45,8 @@ import tools.mo3ta.salo.presentation.ChallengesDaySummary
 import tools.mo3ta.salo.presentation.ChallengesQuranHeroState
 import tools.mo3ta.salo.presentation.KhatmaPhase2Ui
 import tools.mo3ta.salo.presentation.KhatmaUi
+import tools.mo3ta.salo.ui.ChallengesCountdownLine
+import tools.mo3ta.salo.ui.ChallengesHubShortcutChips
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import tools.mo3ta.salo.ui.settings.SettingsScreen
 
@@ -209,8 +211,15 @@ class ChallengesRedesignScreenshotTest {
                                 title = "التحديات",
                                 layoutMode = layoutMode,
                                 onLayoutModeChange = { layoutMode = it },
-                                countdownLine = {},
-                                shortcuts = {},
+                                countdownLine = { ChallengesCountdownLine(fixedRemainingSeconds = 29_742L) },
+                                shortcuts = {
+                                    ChallengesHubShortcutChips(
+                                        showHeroesChip = true,
+                                        onHeroesClick = {},
+                                        onAhlAdhikr = {},
+                                        onAhlAlfadl = {},
+                                    )
+                                },
                             )
                         },
                         ramadanCard = {},

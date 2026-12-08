@@ -92,8 +92,9 @@
     <string name="challenges_section_tasbih">التسبيح والتحميد</string>
     <string name="challenges_section_tahleel">التهليل والحوقلة والاستغفار</string>
     <string name="challenges_section_progress">%1$s من %2$s اليوم</string>
-    <string name="challenges_card_progress">%1$s من %2$s اليوم · باقي %3$s</string>
-    <string name="challenges_card_community">اليوم %1$s · المجموع %2$s</string>
+    <string name="challenges_card_progress">%1$s من %2$s اليوم ، باقي %3$s</string>
+    <string name="challenges_card_community">اليوم %1$s ، المجموع %2$s</string>
+    <string name="challenges_header_joiner"> ، </string>
     <string name="challenges_action_start">ابدأ</string>
     <string name="challenges_action_continue">تابع</string>
     <string name="challenges_action_done">تمّت</string>
@@ -584,7 +585,7 @@
     <string name="achievements_badge_challenge_istighfar_how">أكمل هدف اليوم (%1$d استغفاراً) — تزيد الشارة 1 مع كل يوم فوز</string>
     <string name="achievements_badge_challenge_quran_how">أكمل هدف اليوم (%1$d صفحات) — تزيد الشارة 1 مع كل يوم فوز</string>
     <string name="achievements_badge_challenge_zabad_how">أكمل هدف اليوم (%1$d تسبيحة) — تزيد الشارة 1 مع كل يوم فوز</string>
-    <string name="achievements_challenge_streak_days">%1$d يوم متتالي</string>
+    <string name="achievements_challenge_streak_days">%1$s يوم متتالي</string>
     <string name="achievements_challenge_streak_best">أطول سلسلة: %1$d يوم</string>
     <string name="achievements_badge_rank_title">المركز %1$d</string>
     <string name="achievements_badge_rank_how">احصل على المركز %1$d في أي جولة تنافسية</string>
