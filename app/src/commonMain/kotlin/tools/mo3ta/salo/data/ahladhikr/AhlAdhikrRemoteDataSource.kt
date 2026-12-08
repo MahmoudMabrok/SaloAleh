@@ -25,9 +25,14 @@ internal data class AhlAdhikrEntryDto(
     val name: String = "",
     val streak: Int = 0,
     val countryCode: String = "",
+    val isSupporter: Boolean = false,
 ) {
     fun toDomain(): AhlAdhikrEntry? =
-        if (id.isBlank() || streak <= 0) null else AhlAdhikrEntry(id, name.ifBlank { id }, streak, countryCode)
+        if (id.isBlank() || streak <= 0) {
+            null
+        } else {
+            AhlAdhikrEntry(id, name.ifBlank { id }, streak, countryCode, isSupporter)
+        }
 }
 
 @Serializable

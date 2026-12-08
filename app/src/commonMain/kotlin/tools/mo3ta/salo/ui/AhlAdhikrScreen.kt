@@ -53,6 +53,10 @@ import tools.mo3ta.salo.domain.AhlAdhikrSnapshot
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.*
 import tools.mo3ta.salo.presentation.AhlAdhikrViewModel
+import tools.mo3ta.salo.ui.components.SupporterBadgeLabel
+import tools.mo3ta.salo.ui.components.SupporterRowSurface
+import tools.mo3ta.salo.ui.components.supporterRowHighlight
+import tools.mo3ta.salo.ui.toArabicIndicDigits
 
 // Same visual language as the other dark screens (HadithList / Achievements).
 private val AANavy = Color(0xFF09142B)
@@ -228,7 +232,7 @@ private fun ChallengeChip(label: String, selected: Boolean, onClick: () -> Unit)
 
 /** One section per challenge — every challenge is always shown, filtered to `milestone`. */
 @Composable
-private fun ChallengeSections(
+internal fun ChallengeSections(
     snapshot: AhlAdhikrSnapshot,
     milestone: AhlAdhikrMilestone,
     modifier: Modifier = Modifier,
@@ -273,7 +277,7 @@ private fun EmptySectionRow(challenge: AhlAdhikrChallenge) {
 }
 
 @Composable
-private fun ChallengeSection(
+internal fun ChallengeSection(
     challenge: AhlAdhikrChallenge,
     entries: List<AhlAdhikrEntry>,
 ) {
@@ -297,14 +301,14 @@ private fun ChallengeSection(
         entries
             .sortedByDescending { it.streak }
             .forEachIndexed { index, entry ->
-                EntryRow(rank = index + 1, entry = entry)
+                AhlAdhikrEntryRow(rank = index + 1, entry = entry)
                 Spacer(Modifier.height(6.dp))
             }
     }
 }
 
 @Composable
-private fun EntryRow(rank: Int, entry: AhlAdhikrEntry) {
+internal fun AhlAdhikrEntryRow(rank: Int, entry: AhlAdhikrEntry) {
     // One quiet line under the name: the public id and/or country code, only
     // when they add something the name does not already say.
     val meta = ahlAdhikrMetaLine(entry.name, entry.id, entry.countryCode)
@@ -314,6 +318,11 @@ private fun EntryRow(rank: Int, entry: AhlAdhikrEntry) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(AACardNavy)
+            .supporterRowHighlight(
+                shape = RoundedCornerShape(12.dp),
+                isSupporter = entry.isSupporter,
+                surface = SupporterRowSurface.Dark,
+            )
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Box(
@@ -324,7 +333,7 @@ private fun EntryRow(rank: Int, entry: AhlAdhikrEntry) {
         ) {
             // Podium colors for the top three; muted beyond that.
             Text(
-                "$rank",
+                rank.toArabicIndicDigits(),
                 color = when (rank) {
                     1 -> AAGold
                     2 -> Color(0xFFC8D1E0)
@@ -343,20 +352,30 @@ private fun EntryRow(rank: Int, entry: AhlAdhikrEntry) {
         Spacer(Modifier.width(10.dp))
 
         Column(Modifier.weight(1f)) {
-            Text(
-                entry.name,
-                color = AACream,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Text(
+                    entry.name,
+                    color = AACream,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
+                )
+                if (entry.isSupporter) {
+                    SupporterBadgeLabel(highlightColor = AAGold, fontSize = 9.sp)
+                }
+            }
             if (meta != null) {
                 Text(meta, color = AAMuted, fontSize = 11.sp, maxLines = 1)
             }
         }
         Text(
-            stringResource(Res.string.ahl_adhikr_entry_streak, entry.streak),
+            stringResource(Res.string.ahl_adhikr_entry_streak, entry.streak).let { raw ->
+                raw.replace(Regex("\\d+")) { it.value.toIntOrNull()?.toArabicIndicDigits() ?: it.value }
+            },
             color = AAGold,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
@@ -392,7 +411,7 @@ internal fun ahlAdhikrMetaLine(name: String, id: String, countryCode: String): S
     val code = countryCode.trim()
     return listOf(if (showsId) id else null, code.ifBlank { null })
         .filterNotNull()
-        .joinToString(" · ")
+        .joinToString("، ")
         .ifBlank { null }
 }
 

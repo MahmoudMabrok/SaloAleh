@@ -46,6 +46,7 @@ data class AhlAdhikrEntry(
     val name: String,
     val streak: Int,
     val countryCode: String = "",
+    val isSupporter: Boolean = false,
 )
 
 /** A parsed snapshot: which day it covers and every challenge's milestone lists. */

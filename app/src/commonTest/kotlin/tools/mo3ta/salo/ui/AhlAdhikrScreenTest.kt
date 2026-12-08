@@ -20,7 +20,7 @@ class AhlAdhikrScreenTest {
 
     @Test
     fun metaLine_withNicknameAndCountry_showsIdAndCountry() {
-        assertEquals("2FD00B · EG", ahlAdhikrMetaLine(name = "محمود", id = "2FD00B", countryCode = "EG"))
+        assertEquals("2FD00B، EG", ahlAdhikrMetaLine(name = "محمود", id = "2FD00B", countryCode = "EG"))
     }
 
     @Test

@@ -3,7 +3,10 @@ const assert = require('node:assert/strict');
 const {
   awardChallengeMedals,
   attachChallengeMedals,
+  attachMohamedLoversSupporterStatus,
+  attachHeroesSupporterStatus,
   DHIKR_CHALLENGE_ROOT,
+  MOHAMED_LOVERS_ROOT,
 } = require('./leaderboard-utils');
 
 // RTDB stub supporting the surface the medal helpers use: get() on a path (returns
@@ -134,5 +137,48 @@ describe('awardChallengeMedals', () => {
 
     assert.equal(db.updates.length, 0);
     assert.equal(store[`${DHIKR_CHALLENGE_ROOT}/2026-07-24/medalsAwarded`], true);
+  });
+});
+
+describe('attachHeroesSupporterStatus', () => {
+  it('stamps isSupporter and strips uid from heroes entries', async () => {
+    const store = {
+      [`${MOHAMED_LOVERS_ROOT}/users/premium-uid/isSupporter`]: true,
+    };
+    const db = makeFakeDb(store);
+    const heroes = {
+      challenges: {
+        salawat: [
+          { rank: 1, name: 'Premium', count: 10, uid: 'premium-uid' },
+          { rank: 2, name: 'Plain', count: 5, uid: 'plain-uid' },
+        ],
+      },
+    };
+
+    await attachHeroesSupporterStatus(db, heroes);
+
+    assert.equal(heroes.challenges.salawat[0].isSupporter, true);
+    assert.equal(heroes.challenges.salawat[0].uid, undefined);
+    assert.equal(heroes.challenges.salawat[1].isSupporter, undefined);
+    assert.equal(heroes.challenges.salawat[1].uid, undefined);
+  });
+});
+
+describe('attachMohamedLoversSupporterStatus', () => {
+  it('stamps isSupporter from mohamed_lovers/users when true', async () => {
+    const store = {
+      [`${MOHAMED_LOVERS_ROOT}/users/premium-uid/isSupporter`]: true,
+      [`${MOHAMED_LOVERS_ROOT}/users/plain-uid/isSupporter`]: false,
+    };
+    const db = makeFakeDb(store);
+    const entries = [
+      ['0', { uid: 'premium-uid', count: 100, rank: 1 }],
+      ['1', { uid: 'plain-uid', count: 50, rank: 2 }],
+    ];
+
+    await attachMohamedLoversSupporterStatus(db, entries);
+
+    assert.equal(entries[0][1].isSupporter, true);
+    assert.equal(entries[1][1].isSupporter, undefined);
   });
 });

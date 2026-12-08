@@ -33,6 +33,7 @@ const {
   roundDayNumber,
   ABNORMAL_DAILY_THRESHOLD,
   PACE_DAILY_INCREMENT,
+  attachHeroesSupporterStatus,
 } = require('./leaderboard-utils');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -729,6 +730,7 @@ async function persistHeroes(db, dailyLeaderboardSnap) {
           name: heroName(entry),
           count: entry.score || 0,
           countryCode: entry.countryCode || '',
+          uid: entry.uid,
         });
       }
     }
@@ -744,6 +746,7 @@ async function persistHeroes(db, dailyLeaderboardSnap) {
       name: heroName(user),
       count: user.count || 0,
       countryCode: user.countryCode || '',
+      uid: user.uid,
     }));
   }
 
@@ -765,6 +768,8 @@ async function persistHeroes(db, dailyLeaderboardSnap) {
     updatedAt: new Date().toISOString(),
     challenges: { salawat, dhikr, baqiyat, istighfar, quran, zabad, ghars, albaqara, alf_hasana: alfHasana, kalimat, hawqala },
   };
+
+  await attachHeroesSupporterStatus(db, heroes);
 
   // RTDB is the source of truth; overwrite the whole node so stale entries from
   // yesterday never linger.

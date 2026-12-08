@@ -98,6 +98,14 @@ describe('bucketByMilestone — thresholds', () => {
     }
   });
 
+  it('includes isSupporter when supporterByUid marks the uid', () => {
+    const uid = 'aaaaaaaa-bbbb-cccc-dddd-uid123456789';
+    const supporterBuckets = bucketByMilestone([user(uid, 30, 'داعم')], { [uid]: true });
+    const entry = supporterBuckets['30_days'].find(e => e.id === publicId(uid));
+    assert.equal(entry.isSupporter, true);
+    assert.deepEqual(Object.keys(entry).sort(), ['countryCode', 'id', 'isSupporter', 'name', 'streak']);
+  });
+
   it('normalizes a valid country code and hides malformed values', () => {
     const entries = bucketByMilestone([
       user('egyptian', 30, '', ' eg '),

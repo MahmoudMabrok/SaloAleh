@@ -20,4 +20,5 @@ data class GharsLeaderboardEntry(
     val goldMedals: Int = 0,
     val silverMedals: Int = 0,
     val bronzeMedals: Int = 0,
+    val isSupporter: Boolean = false,
 )
