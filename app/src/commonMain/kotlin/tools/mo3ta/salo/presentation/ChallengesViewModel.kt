@@ -12,23 +12,39 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
+import tools.mo3ta.salo.notification.KhatmaReminderScheduler
+import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeStore
 import tools.mo3ta.salo.data.alfhasana.AlfHasanaChallengeStore
 import tools.mo3ta.salo.data.baqiyat.BaqiyatStore
 import tools.mo3ta.salo.data.dhikr.DhikrChallengeStore
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.ChallengesLayoutMode
+import tools.mo3ta.salo.data.engagement.ChallengesLayoutStore
 import tools.mo3ta.salo.data.engagement.WeeklyGoalProgress
 import tools.mo3ta.salo.data.engagement.WeeklyGoalStore
 import tools.mo3ta.salo.data.ghars.GharsChallengeStore
 import tools.mo3ta.salo.data.hawqala.HawqalaChallengeStore
 import tools.mo3ta.salo.data.istighfar.IstighfarChallengeStore
 import tools.mo3ta.salo.data.kalimat.KalimatChallengeStore
+import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
 import tools.mo3ta.salo.data.zabad.ZabadChallengeStore
+import tools.mo3ta.salo.domain.ALBAQARA_CHALLENGE_DAILY_GOAL
+import tools.mo3ta.salo.domain.ALF_HASANA_CHALLENGE_DAILY_GOAL
+import tools.mo3ta.salo.domain.BAQIYAT_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.ChallengeType
+import tools.mo3ta.salo.domain.DHIKR_CHALLENGE_DAILY_GOAL
+import tools.mo3ta.salo.domain.GHARS_CHALLENGE_DAILY_GOAL
+import tools.mo3ta.salo.domain.HAWQALA_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.HeroesBoard
+import tools.mo3ta.salo.domain.ISTIGHFAR_CHALLENGE_DAILY_GOAL
+import tools.mo3ta.salo.domain.KALIMAT_CHALLENGE_DAILY_GOAL
+import tools.mo3ta.salo.domain.QURAN_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.RoundStreakSnapshot
+import tools.mo3ta.salo.domain.ZABAD_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.parseHeroesBoard
 
 data class ChallengesTotals(
@@ -64,12 +80,15 @@ data class ChallengesOverallTotals(
 class ChallengesViewModel(
     private val challengeBadgeStore: ChallengeBadgeStore,
     private val weeklyGoalStore: WeeklyGoalStore,
+    private val layoutStore: ChallengesLayoutStore,
     private val dhikrStore: DhikrChallengeStore,
     private val baqiyatStore: BaqiyatStore,
     private val istighfarStore: IstighfarChallengeStore,
     private val zabadStore: ZabadChallengeStore,
     private val gharsStore: GharsChallengeStore,
     private val quranStore: QuranChallengeStore,
+    private val khatmaStore: KhatmaStore,
+    private val alBaqaraStore: AlBaqaraChallengeStore,
     private val alfHasanaStore: AlfHasanaChallengeStore,
     private val kalimatStore: KalimatChallengeStore,
     private val hawqalaStore: HawqalaChallengeStore,
@@ -109,6 +128,60 @@ class ChallengesViewModel(
     private val _weekly = MutableStateFlow(weeklyGoalStore.snapshotAll(Clock.System.todayIn(cairoZone)))
     val weekly: StateFlow<Map<ChallengeType, WeeklyGoalProgress>> = _weekly.asStateFlow()
 
+    private val _layoutMode = MutableStateFlow(layoutStore.layoutMode)
+    val layoutMode: StateFlow<ChallengesLayoutMode> = _layoutMode.asStateFlow()
+
+    private val _showLayoutHint = MutableStateFlow(!layoutStore.layoutHintSeen)
+    val showLayoutHint: StateFlow<Boolean> = _showLayoutHint.asStateFlow()
+
+    private val _challengeSnapshots = MutableStateFlow<Map<ChallengeType, ChallengeDailySnapshot>>(emptyMap())
+    val challengeSnapshots: StateFlow<Map<ChallengeType, ChallengeDailySnapshot>> = _challengeSnapshots.asStateFlow()
+
+    private val _albaqaraSnapshot = MutableStateFlow(ChallengeDailySnapshot())
+    val albaqaraSnapshot: StateFlow<ChallengeDailySnapshot> = _albaqaraSnapshot.asStateFlow()
+
+    private val _quranHero = MutableStateFlow(ChallengesQuranHeroState())
+    val quranHero: StateFlow<ChallengesQuranHeroState> = _quranHero.asStateFlow()
+
+    private val _daySummary = MutableStateFlow(ChallengesDaySummary())
+    val daySummary: StateFlow<ChallengesDaySummary> = _daySummary.asStateFlow()
+
+    fun setLayoutMode(mode: ChallengesLayoutMode) {
+        layoutStore.layoutMode = mode
+        _layoutMode.value = mode
+    }
+
+    fun reloadLayoutPreference() {
+        _layoutMode.value = layoutStore.layoutMode
+        _showLayoutHint.value = !layoutStore.layoutHintSeen
+    }
+
+    fun dismissLayoutHint() {
+        layoutStore.layoutHintSeen = true
+        _showLayoutHint.value = false
+    }
+
+    fun saveKhatmaGoalSettings(goalDate: LocalDate?, reminderEnabled: Boolean, hour: Int, minute: Int) {
+        val today = Clock.System.todayIn(cairoZone)
+        val number = khatmaStore.current(today).number
+        khatmaStore.setGoal(number, goalDate)
+        khatmaStore.setWirdReminderEnabled(reminderEnabled)
+        khatmaStore.setWirdReminderTime(hour, minute)
+        KhatmaReminderScheduler.apply(reminderEnabled, hour, minute)
+        refreshLocalSnapshots(today)
+    }
+
+    fun saveKhatmaWirdEdit(goalDate: LocalDate, reminderEnabled: Boolean, hour: Int, minute: Int) {
+        val today = Clock.System.todayIn(cairoZone)
+        if (goalDate < today) return
+        val number = khatmaStore.current(today).number
+        khatmaStore.setGoal(number, goalDate)
+        khatmaStore.setWirdReminderEnabled(reminderEnabled)
+        khatmaStore.setWirdReminderTime(hour, minute)
+        KhatmaReminderScheduler.apply(reminderEnabled, hour, minute)
+        refreshLocalSnapshots(today)
+    }
+
     fun refreshWeeklyGoals() {
         _weekly.value = weeklyGoalStore.snapshotAll(Clock.System.todayIn(cairoZone))
     }
@@ -117,10 +190,12 @@ class ChallengesViewModel(
         val today = Clock.System.todayIn(cairoZone)
         _streaks.value = challengeBadgeStore.getCurrentStreaks(today)
         _participatedToday.value = challengeBadgeStore.getActiveChallenges(today)
+        _layoutMode.value = layoutStore.layoutMode
+        refreshLocalSnapshots(today)
         hydrateWeekly(today)
         _heroesLoading.value = _heroesBoard.value == null
         viewModelScope.launch {
-            val dateKey = Clock.System.todayIn(cairoZone).toString()
+            val dateKey = today.toString()
             val db = runCatching { Firebase.database }.getOrNull() ?: run {
                 _heroesLoading.value = false
                 return@launch
@@ -180,6 +255,8 @@ class ChallengesViewModel(
                 )
             }
 
+            refreshLocalSnapshots(Clock.System.todayIn(cairoZone))
+
             _heroesBoard.value = heroes.await()
             _heroesLoading.value = false
         }
@@ -196,6 +273,100 @@ class ChallengesViewModel(
         val today = Clock.System.todayIn(cairoZone)
         challengeBadgeStore.activateFreeze(challenge, days, today)
         _streaks.value = challengeBadgeStore.getCurrentStreaks(today)
+    }
+
+    private fun refreshLocalSnapshots(today: kotlinx.datetime.LocalDate) {
+        val totals = _totals.value
+        val overall = _overallTotals.value
+        val streakMap = _streaks.value
+
+        _challengeSnapshots.value = mapOf(
+            ChallengeType.DHIKR to snapshot(
+                dhikrStore.todayCount(today),
+                DHIKR_CHALLENGE_DAILY_GOAL,
+                totals.dhikr,
+                overall.dhikr,
+                streakMap[ChallengeType.DHIKR] ?: 0,
+            ),
+            ChallengeType.BAQIYAT to snapshot(
+                baqiyatStore.todayCount(today),
+                BAQIYAT_CHALLENGE_DAILY_GOAL,
+                totals.baqiyat,
+                overall.baqiyat,
+                streakMap[ChallengeType.BAQIYAT] ?: 0,
+            ),
+            ChallengeType.ISTIGHFAR to snapshot(
+                istighfarStore.todayCount(today),
+                ISTIGHFAR_CHALLENGE_DAILY_GOAL,
+                totals.istighfar,
+                overall.istighfar,
+                streakMap[ChallengeType.ISTIGHFAR] ?: 0,
+            ),
+            ChallengeType.ZABAD to snapshot(
+                zabadStore.todayCount(today),
+                ZABAD_CHALLENGE_DAILY_GOAL,
+                totals.zabad,
+                overall.zabad,
+                streakMap[ChallengeType.ZABAD] ?: 0,
+            ),
+            ChallengeType.GHARS to snapshot(
+                gharsStore.todayCount(today),
+                GHARS_CHALLENGE_DAILY_GOAL,
+                totals.ghars,
+                overall.ghars,
+                streakMap[ChallengeType.GHARS] ?: 0,
+            ),
+            ChallengeType.QURAN to snapshot(
+                quranStore.todayCount(today),
+                QURAN_CHALLENGE_DAILY_GOAL,
+                totals.quran,
+                overall.quran,
+                streakMap[ChallengeType.QURAN] ?: 0,
+            ),
+            ChallengeType.ALF_HASANA to snapshot(
+                alfHasanaStore.todayCount(today),
+                ALF_HASANA_CHALLENGE_DAILY_GOAL,
+                totals.alfHasana,
+                overall.alfHasana,
+                streakMap[ChallengeType.ALF_HASANA] ?: 0,
+            ),
+            ChallengeType.KALIMAT to snapshot(
+                kalimatStore.todayCount(today),
+                KALIMAT_CHALLENGE_DAILY_GOAL,
+                totals.kalimat,
+                overall.kalimat,
+                streakMap[ChallengeType.KALIMAT] ?: 0,
+            ),
+            ChallengeType.HAWQALA to snapshot(
+                hawqalaStore.todayCount(today),
+                HAWQALA_CHALLENGE_DAILY_GOAL,
+                totals.hawqala,
+                overall.hawqala,
+                streakMap[ChallengeType.HAWQALA] ?: 0,
+            ),
+        )
+
+        _albaqaraSnapshot.value = snapshot(
+            alBaqaraStore.todayCount(today),
+            ALBAQARA_CHALLENGE_DAILY_GOAL,
+            totals.albaqara,
+            overall.albaqara,
+            streak = 0,
+        )
+
+        val khatmaUi = khatmaStore.toKhatmaUi(today)
+        _quranHero.value = ChallengesQuranHeroState(
+            khatma = khatmaUi,
+            phase2 = khatmaUi.phase2,
+            challengeTodayCount = quranStore.todayCount(today),
+            hasFinishGoal = khatmaUi.phase2.goalDate != null,
+        )
+
+        _daySummary.value = buildDaySummary(
+            challengeSnapshots = _challengeSnapshots.value,
+            albaqara = _albaqaraSnapshot.value,
+            streaks = streakMap,
+        )
     }
 
     private fun hydrateWeekly(today: kotlinx.datetime.LocalDate) {
@@ -222,5 +393,40 @@ class ChallengesViewModel(
         return runCatching {
             (db.reference(path).valueEvents.first().value as? Number)?.toInt() ?: 0
         }.getOrDefault(0)
+    }
+
+    private fun snapshot(
+        todayCount: Int,
+        dailyGoal: Int,
+        communityToday: Int,
+        lifetimeTotal: Int,
+        streak: Int,
+    ) = ChallengeDailySnapshot(
+        todayCount = todayCount,
+        dailyGoal = dailyGoal,
+        communityToday = communityToday,
+        lifetimeTotal = lifetimeTotal,
+        streak = streak,
+    )
+
+    companion object {
+        fun buildDaySummary(
+            challengeSnapshots: Map<ChallengeType, ChallengeDailySnapshot>,
+            albaqara: ChallengeDailySnapshot,
+            streaks: Map<ChallengeType, Int>,
+        ): ChallengesDaySummary {
+            val tracked = CHALLENGES_DAILY_SUMMARY_TYPES.mapNotNull { challengeSnapshots[it] } + albaqara
+            val completed = tracked.count { it.isComplete }
+            val inProgress = tracked.count { !it.isComplete && it.todayCount > 0 }
+            val notStarted = tracked.count { !it.isComplete && it.todayCount == 0 }
+            val longestStreak = streaks.values.maxOrNull() ?: 0
+            return ChallengesDaySummary(
+                completed = completed,
+                inProgress = inProgress,
+                notStarted = notStarted,
+                total = tracked.size,
+                longestStreak = longestStreak,
+            )
+        }
     }
 }
