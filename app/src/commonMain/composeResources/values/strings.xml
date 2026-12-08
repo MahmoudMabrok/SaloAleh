@@ -1122,8 +1122,15 @@
     <string name="daily_badge_sheet_subtitle">اجمع الشارات بالصلاة على النبي ﷺ يومياً</string>
 
     <!-- Motivation: Rank movement -->
-    <string name="rank_climbed">⬆ صعدت %1$d مراكز</string>
-    <string name="rank_dropped">⬇ نزلت %1$d مراكز</string>
+    <string name="rank_climbed_one">⬆ صعدت مركزًا واحدًا</string>
+    <string name="rank_climbed_two">⬆ صعدت مركزين</string>
+    <string name="rank_climbed_few">⬆ صعدت %1$d مراكز</string>
+    <string name="rank_climbed_many">⬆ صعدت %1$d مركزًا</string>
+    <string name="rank_dropped_one">⬇ نزلت مركزًا واحدًا</string>
+    <string name="rank_dropped_two">⬇ نزلت مركزين</string>
+    <string name="rank_dropped_few">⬇ نزلت %1$d مراكز</string>
+    <string name="rank_dropped_many">⬇ نزلت %1$d مركزًا</string>
+    <string name="rank_drop_encouragement">زوّد صلواتك وارجع للمقدمة</string>
     <string name="since_last_visit">منذ آخر زيارة</string>
 
     <!-- Idle salawat banner -->

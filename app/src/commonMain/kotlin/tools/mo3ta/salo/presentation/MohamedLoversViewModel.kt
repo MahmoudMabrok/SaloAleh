@@ -40,6 +40,7 @@ import tools.mo3ta.salo.domain.DailyBadgeAdjustmentLog
 import tools.mo3ta.salo.domain.FirebaseLeaderboard
 import tools.mo3ta.salo.domain.MohamedLoversCompetitionWindow
 import tools.mo3ta.salo.domain.MohamedLoversMedals
+import tools.mo3ta.salo.domain.RankMovement
 import tools.mo3ta.salo.domain.MohamedLoversPlayer
 import tools.mo3ta.salo.domain.Achievement
 import tools.mo3ta.salo.domain.RoundResultsOverlayLogic
@@ -1488,11 +1489,14 @@ class MohamedLoversViewModel(
         var newRank = 0
         if (!rankMovementShown && authoritativeRank > 0) {
             val storedRank = sessionStore.getLastKnownRank()
-            if (storedRank > 0 && storedRank != authoritativeRank) {
-                rankDelta = storedRank - authoritativeRank
-                oldRank = storedRank
-                newRank = authoritativeRank
-                rankMovementShown = true
+            if (storedRank > 0) {
+                val movement = RankMovement.snapshot(storedRank, authoritativeRank)
+                if (movement.shouldShow) {
+                    rankDelta = movement.delta
+                    oldRank = movement.oldRank
+                    newRank = movement.newRank
+                    rankMovementShown = true
+                }
             }
         }
         if (authoritativeRank > 0) sessionStore.saveLastKnownRank(authoritativeRank)

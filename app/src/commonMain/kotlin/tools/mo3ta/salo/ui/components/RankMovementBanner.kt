@@ -22,14 +22,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import tools.mo3ta.salo.domain.RankMovement
 import tools.mo3ta.salo.generated.resources.Res
-import tools.mo3ta.salo.generated.resources.rank_climbed
-import tools.mo3ta.salo.generated.resources.rank_dropped
+import tools.mo3ta.salo.generated.resources.rank_climbed_few
+import tools.mo3ta.salo.generated.resources.rank_climbed_many
+import tools.mo3ta.salo.generated.resources.rank_climbed_one
+import tools.mo3ta.salo.generated.resources.rank_climbed_two
+import tools.mo3ta.salo.generated.resources.rank_drop_encouragement
+import tools.mo3ta.salo.generated.resources.rank_dropped_few
+import tools.mo3ta.salo.generated.resources.rank_dropped_many
+import tools.mo3ta.salo.generated.resources.rank_dropped_one
+import tools.mo3ta.salo.generated.resources.rank_dropped_two
 import tools.mo3ta.salo.generated.resources.since_last_visit
 
 @Composable
@@ -39,26 +48,48 @@ fun RankMovementBanner(
     newRank: Int,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    skipAutoDismissForTest: Boolean = false,
 ) {
+    val movement = remember(oldRank, newRank) { RankMovement.snapshot(oldRank, newRank) }
     var visible by remember { mutableStateOf(false) }
 
-    LaunchedEffect(delta) {
-        if (delta != null) {
+    LaunchedEffect(delta, movement.shouldShow) {
+        if (delta != null && movement.shouldShow) {
             visible = true
-            delay(4000)
-            visible = false
-            delay(300)
-            onDismiss()
+            if (!skipAutoDismissForTest) {
+                delay(4000)
+                visible = false
+                delay(300)
+                onDismiss()
+            }
         }
     }
 
-    val isClimb = (delta ?: 0) > 0
-    val bgColor = if (isClimb) Color(0xFF1A2A1A) else Color(0xFF2A1A1A)
-    val borderColor = if (isClimb) Color(0xFF4A8A4A) else Color(0xFF8A4A4A)
-    val textColor = if (isClimb) Color(0xFF4AEE4A) else Color(0xFFEE4A4A)
+    RankMovementBannerContent(
+        movement = movement,
+        visible = visible,
+        onDismiss = {
+            visible = false
+            onDismiss()
+        },
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun RankMovementBannerContent(
+    movement: RankMovement.Snapshot,
+    visible: Boolean,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val rose = movement.direction == RankMovement.Direction.Rose
+    val bgColor = if (rose) Color(0xFF1A2A1A) else Color(0xFF252320)
+    val accentColor = if (rose) Color(0xFF4A8A4A) else Color(0xFF8A7A50)
+    val textColor = if (rose) Color(0xFF4AEE4A) else Color(0xFFD4C49A)
 
     AnimatedVisibility(
-        visible = visible,
+        visible = visible && movement.shouldShow,
         enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
         exit = fadeOut(),
         modifier = modifier,
@@ -66,6 +97,7 @@ fun RankMovementBanner(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
+                .testTag("rank_movement_banner")
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
                 .background(
@@ -75,32 +107,51 @@ fun RankMovementBanner(
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },
-                ) {
-                    visible = false
-                    onDismiss()
-                }
+                ) { onDismiss() }
                 .padding(horizontal = 18.dp, vertical = 14.dp),
         ) {
             Text(
                 text = stringResource(Res.string.since_last_visit),
                 style = MaterialTheme.typography.bodySmall,
-                color = borderColor,
+                color = accentColor,
             )
             Text(
-                text = if (isClimb) {
-                    stringResource(Res.string.rank_climbed, delta ?: 0)
-                } else {
-                    stringResource(Res.string.rank_dropped, -(delta ?: 0))
-                },
+                text = rankMovementHeadline(rose = rose, count = movement.positions),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = textColor,
             )
+            if (!rose) {
+                Text(
+                    text = stringResource(Res.string.rank_drop_encouragement),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFF9A9080),
+                )
+            }
             Text(
-                text = "#$oldRank → #$newRank",
+                text = RankMovement.rankTransitionLabel(movement.oldRank, movement.newRank),
                 style = MaterialTheme.typography.bodySmall,
                 color = Color(0xFF666666),
             )
+        }
+    }
+}
+
+@Composable
+private fun rankMovementHeadline(rose: Boolean, count: Int): String {
+    return if (rose) {
+        when (count) {
+            1 -> stringResource(Res.string.rank_climbed_one)
+            2 -> stringResource(Res.string.rank_climbed_two)
+            in 3..10 -> stringResource(Res.string.rank_climbed_few, count)
+            else -> stringResource(Res.string.rank_climbed_many, count)
+        }
+    } else {
+        when (count) {
+            1 -> stringResource(Res.string.rank_dropped_one)
+            2 -> stringResource(Res.string.rank_dropped_two)
+            in 3..10 -> stringResource(Res.string.rank_dropped_few, count)
+            else -> stringResource(Res.string.rank_dropped_many, count)
         }
     }
 }

@@ -1047,6 +1047,18 @@
     <string name="daily_badge_sheet_title">یومیہ صلوٰۃ کے بیجز</string>
     <string name="daily_badge_sheet_subtitle">نبی ﷺ پر روزانہ درود بھیج کر بیجز حاصل کریں</string>
 
+    <!-- Motivation: Rank movement -->
+    <string name="rank_climbed_one">⬆ آپ 1 درجہ اوپر آئے</string>
+    <string name="rank_climbed_two">⬆ آپ 2 درجے اوپر آئے</string>
+    <string name="rank_climbed_few">⬆ آپ %1$d درجے اوپر آئے</string>
+    <string name="rank_climbed_many">⬆ آپ %1$d درجے اوپر آئے</string>
+    <string name="rank_dropped_one">⬇ آپ 1 درجہ نیچے گئے</string>
+    <string name="rank_dropped_two">⬇ آپ 2 درجے نیچے گئے</string>
+    <string name="rank_dropped_few">⬇ آپ %1$d درجے نیچے گئے</string>
+    <string name="rank_dropped_many">⬇ آپ %1$d درجے نیچے گئے</string>
+    <string name="rank_drop_encouragement">درود زیادہ کریں اور واپس آئیں</string>
+    <string name="since_last_visit">آخری دورے سے</string>
+
     <!-- Language -->
     <string name="settings_language_header">زبان</string>
     <string name="settings_language_ar">العربية</string>

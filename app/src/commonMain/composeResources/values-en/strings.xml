@@ -1110,8 +1110,15 @@
     <string name="daily_badge_sheet_subtitle">Earn badges by sending salawat upon the Prophet ﷺ daily</string>
 
     <!-- Motivation: Rank movement -->
-    <string name="rank_climbed">⬆ You climbed %1$d ranks</string>
-    <string name="rank_dropped">⬇ You dropped %1$d ranks</string>
+    <string name="rank_climbed_one">⬆ You climbed 1 rank</string>
+    <string name="rank_climbed_two">⬆ You climbed 2 ranks</string>
+    <string name="rank_climbed_few">⬆ You climbed %1$d ranks</string>
+    <string name="rank_climbed_many">⬆ You climbed %1$d ranks</string>
+    <string name="rank_dropped_one">⬇ You dropped 1 rank</string>
+    <string name="rank_dropped_two">⬇ You dropped 2 ranks</string>
+    <string name="rank_dropped_few">⬇ You dropped %1$d ranks</string>
+    <string name="rank_dropped_many">⬇ You dropped %1$d ranks</string>
+    <string name="rank_drop_encouragement">Keep up your salawat and climb back</string>
     <string name="since_last_visit">Since last visit</string>
 
     <!-- Idle salawat banner -->
