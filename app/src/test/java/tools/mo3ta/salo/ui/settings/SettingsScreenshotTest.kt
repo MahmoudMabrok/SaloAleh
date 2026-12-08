@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
@@ -52,6 +53,7 @@ class SettingsScreenshotTest {
         }
         waitForIdle()
         onNodeWithTag("settings_hub").assertExists()
+        onNodeWithText("تطبيقات ننصح بتجربتها").assertExists()
         capture(activity, "main-hub")
 
         onNodeWithTag("settings_hub_mushaf").performClick()
