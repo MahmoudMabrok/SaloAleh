@@ -29,6 +29,9 @@ import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.dailyWirdTarget
 import tools.mo3ta.salo.domain.daysUntilGoalInclusive
 import tools.mo3ta.salo.domain.goalDateForDailyWird
+import tools.mo3ta.salo.domain.isLongerThanRecommendedKhatmaPlan
+import tools.mo3ta.salo.domain.khatmaPlanFromInclusiveDays
+import tools.mo3ta.salo.domain.matchingDurationPreset
 import tools.mo3ta.salo.domain.remainingPagesAtDayStart
 import tools.mo3ta.salo.domain.validWirdPagesPerDay
 import tools.mo3ta.salo.generated.resources.Res
@@ -119,6 +122,16 @@ internal fun KhatmaWirdEditSheetContent(
         pagesError = target < 1
     }
 
+    fun applyPresetDays(days: Int) {
+        val plan = khatmaPlanFromInclusiveDays(today, days, remainingAtStart) ?: return
+        syncPagesFromGoal(plan.goalDate)
+        pagesInput = plan.pagesPerDay.toString()
+        pagesError = false
+    }
+
+    val selectedPreset = matchingDurationPreset(today, goalDate)
+    val inclusiveDays = goalDate?.let { daysUntilGoalInclusive(today, it) }
+
     Column(
         modifier
             .fillMaxWidth()
@@ -131,6 +144,14 @@ internal fun KhatmaWirdEditSheetContent(
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
         )
+        KhatmaDurationPresetRow(
+            selectedPresetDays = selectedPreset,
+            onPresetSelected = ::applyPresetDays,
+        )
+        KhatmaHadithGuidanceCard()
+        if (inclusiveDays != null && isLongerThanRecommendedKhatmaPlan(inclusiveDays)) {
+            KhatmaLongPlanHint()
+        }
         OutlinedTextField(
             value = pagesInput,
             onValueChange = { raw ->

@@ -36,13 +36,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import tools.mo3ta.salo.domain.daysUntilGoalInclusive
+import tools.mo3ta.salo.domain.isLongerThanRecommendedKhatmaPlan
+import tools.mo3ta.salo.domain.khatmaPlanFromInclusiveDays
+import tools.mo3ta.salo.domain.matchingDurationPreset
+import tools.mo3ta.salo.domain.remainingPagesAtDayStart
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.backup_restore_cancel
 import tools.mo3ta.salo.generated.resources.khatma_goal_clear
 import tools.mo3ta.salo.generated.resources.khatma_goal_custom_days
-import tools.mo3ta.salo.generated.resources.khatma_goal_preset_days
+import tools.mo3ta.salo.generated.resources.khatma_goal_pages_summary
 import tools.mo3ta.salo.generated.resources.khatma_goal_save
 import tools.mo3ta.salo.generated.resources.khatma_goal_sheet_title
+import tools.mo3ta.salo.generated.resources.khatma_goal_summary
 import tools.mo3ta.salo.generated.resources.khatma_reminder_time
 import tools.mo3ta.salo.generated.resources.khatma_wird_reminder
 import tools.mo3ta.salo.presentation.KhatmaPhase2Ui
@@ -52,6 +58,8 @@ import tools.mo3ta.salo.presentation.KhatmaPhase2Ui
 internal fun KhatmaGoalSheet(
     visible: Boolean,
     phase2: KhatmaPhase2Ui,
+    readCount: Int,
+    newUniquePagesToday: Int,
     today: LocalDate,
     onDismiss: () -> Unit,
     onSave: (goalDate: LocalDate?, reminderEnabled: Boolean, hour: Int, minute: Int) -> Unit,
@@ -65,6 +73,8 @@ internal fun KhatmaGoalSheet(
     ) {
         KhatmaGoalSheetContent(
             phase2 = phase2,
+            readCount = readCount,
+            newUniquePagesToday = newUniquePagesToday,
             today = today,
             onDismiss = onDismiss,
             onSave = onSave,
@@ -77,16 +87,38 @@ internal fun KhatmaGoalSheet(
 @Composable
 internal fun KhatmaGoalSheetContent(
     phase2: KhatmaPhase2Ui,
+    readCount: Int,
+    newUniquePagesToday: Int,
     today: LocalDate,
     onDismiss: () -> Unit = {},
     onSave: (goalDate: LocalDate?, reminderEnabled: Boolean, hour: Int, minute: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val remainingAtStart = remember(readCount, newUniquePagesToday) {
+        remainingPagesAtDayStart(readCount, newUniquePagesToday)
+    }
     var reminderOn by remember(phase2.reminderEnabled) { mutableStateOf(phase2.reminderEnabled) }
     var hour by remember(phase2.reminderHour) { mutableIntStateOf(phase2.reminderHour) }
     var minute by remember(phase2.reminderMinute) { mutableIntStateOf(phase2.reminderMinute) }
-    var customDays by remember { mutableStateOf("") }
+    var customDays by remember(phase2.goalDate) {
+        mutableStateOf(
+            phase2.goalDate?.let { daysUntilGoalInclusive(today, it).toString() }.orEmpty(),
+        )
+    }
     var pickedGoal by remember(phase2.goalDate) { mutableStateOf(phase2.goalDate) }
+    var planPagesPerDay by remember(phase2.dailyWirdTarget) {
+        mutableIntStateOf(phase2.dailyWirdTarget.coerceAtLeast(0))
+    }
+
+    val selectedPreset = matchingDurationPreset(today, pickedGoal)
+    val inclusiveDays = pickedGoal?.let { daysUntilGoalInclusive(today, it) }
+
+    fun applyInclusiveDays(days: Int) {
+        val plan = khatmaPlanFromInclusiveDays(today, days, remainingAtStart) ?: return
+        pickedGoal = plan.goalDate
+        customDays = plan.inclusiveDays.toString()
+        planPagesPerDay = plan.pagesPerDay
+    }
 
     Column(
         modifier
@@ -100,24 +132,46 @@ internal fun KhatmaGoalSheetContent(
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(30, 60, 90).forEach { days ->
-                GoalPresetChip(
-                    label = stringResource(Res.string.khatma_goal_preset_days, days),
-                    selected = pickedGoal == today.plusDays(days),
-                    onClick = { pickedGoal = today.plusDays(days) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
+        KhatmaDurationPresetRow(
+            selectedPresetDays = selectedPreset,
+            onPresetSelected = ::applyInclusiveDays,
+        )
+        KhatmaHadithGuidanceCard()
+        if (inclusiveDays != null && isLongerThanRecommendedKhatmaPlan(inclusiveDays)) {
+            KhatmaLongPlanHint()
         }
         OutlinedTextField(
             value = customDays,
-            onValueChange = { customDays = it.filter { ch -> ch.isDigit() }.take(3) },
+            onValueChange = { raw ->
+                customDays = raw.filter { ch -> ch.isDigit() }.take(3)
+                val days = customDays.toIntOrNull() ?: return@OutlinedTextField
+                if (days < 1) return@OutlinedTextField
+                applyInclusiveDays(days)
+            },
             label = { Text(stringResource(Res.string.khatma_goal_custom_days)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
+        pickedGoal?.let { goal ->
+            Text(
+                text = stringResource(Res.string.khatma_goal_summary, goal.toString()),
+                color = QuranColors.Muted,
+                fontSize = 13.sp,
+            )
+            if (planPagesPerDay > 0 && inclusiveDays != null) {
+                Text(
+                    text = stringResource(
+                        Res.string.khatma_goal_pages_summary,
+                        planPagesPerDay,
+                        inclusiveDays,
+                    ),
+                    color = QuranColors.Teal,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -169,7 +223,11 @@ internal fun KhatmaGoalSheetContent(
                 filled = true,
                 onClick = {
                     val days = customDays.toIntOrNull()
-                    val goal = if (days != null && days > 0) today.plusDays(days) else pickedGoal
+                    val goal = when {
+                        days != null && days > 0 ->
+                            khatmaPlanFromInclusiveDays(today, days, remainingAtStart)?.goalDate
+                        else -> pickedGoal
+                    }
                     onSave(goal, reminderOn, hour, minute)
                     onDismiss()
                 },
@@ -241,31 +299,6 @@ internal fun KhatmaReminderTimePickerRow(
 }
 
 @Composable
-private fun GoalPresetChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) QuranColors.GoldDeep else QuranColors.Cream,
-        border = BorderStroke(1.dp, QuranColors.Gold),
-    ) {
-        Text(
-            text = label,
-            color = if (selected) Color.White else QuranColors.Ink,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 4.dp),
-        )
-    }
-}
-
-@Composable
 internal fun KhatmaSheetButton(
     label: String,
     filled: Boolean,
@@ -289,6 +322,3 @@ internal fun KhatmaSheetButton(
         )
     }
 }
-
-private fun LocalDate.plusDays(days: Int): LocalDate =
-    LocalDate.fromEpochDays(toEpochDays() + days)
