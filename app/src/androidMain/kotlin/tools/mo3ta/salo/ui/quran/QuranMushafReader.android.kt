@@ -1,15 +1,24 @@
 package tools.mo3ta.salo.ui.quran
 
 import android.os.SystemClock
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -17,12 +26,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.LayoutDirection
@@ -38,7 +52,10 @@ import io.github.sherifshabans.mushaf.PageTurn
 import io.github.sherifshabans.mushaf.rememberMushafPagerState
 import io.github.sherifshabans.mushaf.toArabicDigits
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.generated.resources.mushaf_reader_settings_cd
 import tools.mo3ta.salo.data.quran.MushafLastPagePrefs
 import tools.mo3ta.salo.data.quran.MushafLineSpacing
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
@@ -66,29 +83,23 @@ actual fun QuranMushafReader(
     val startPage = remember(initialPage) {
         (initialPage ?: MushafLastPagePrefs.lastPage(context) ?: 1).coerceIn(1, Quran.PAGE_COUNT)
     }
-    val colors = mushafColors(prefs.darkPaper)
-    // Collected, so a change in Settings reaches an open reader. Absent key is curl.
+    val prefsRevision by prefs.revisionFlow.collectAsState()
     val pageCurl by prefs.pageCurlFlow.collectAsState()
     val textSize by prefs.textSizeFlow.collectAsState()
     val lineSpacing by prefs.lineSpacingFlow.collectAsState()
-    val decoration = remember(
-        prefs.style,
-        prefs.divisionMarks,
-        prefs.pageNumberSize,
-        prefs.frameSpacing,
-        textSize,
-    ) {
-        mushafDecoration(
-            prefs.style,
-            prefs.divisionMarks,
-            prefs.pageNumberSize,
-            prefs.frameSpacing,
-            textSize,
-        )
+    val darkPaper = remember(prefsRevision) { prefs.darkPaper }
+    val twoPageSpread = remember(prefsRevision) { prefs.twoPageSpread }
+    val style = remember(prefsRevision) { prefs.style }
+    val divisionMarks = remember(prefsRevision) { prefs.divisionMarks }
+    val pageNumberSize = remember(prefsRevision) { prefs.pageNumberSize }
+    val frameSpacing = remember(prefsRevision) { prefs.frameSpacing }
+    val colors = mushafColors(darkPaper)
+    val decoration = remember(style, divisionMarks, pageNumberSize, frameSpacing, textSize) {
+        mushafDecoration(style, divisionMarks, pageNumberSize, frameSpacing, textSize)
     }
     val fittedHeight = mushafUsesFittedPageHeight(lineSpacing, textSize)
     val pageTurn = if (fittedHeight) PageTurn.Slide else mushafPageTurn(pageCurl)
-    val spread = mushafSpread(prefs.twoPageSpread)
+    val spread = mushafSpread(twoPageSpread)
     val maxFontSize = mushafMaxFontSize(textSize)
     val state = rememberMushafPagerState(initialPage = startPage)
     val counter = remember { PageDwellCounter(alreadyCounted) }
@@ -134,6 +145,7 @@ actual fun QuranMushafReader(
                 textSize = textSize,
                 lineSpacing = lineSpacing,
                 frameOwnsChrome = frameOwnsChrome,
+                showSettingsChrome = true,
                 modifier = modifier,
             )
         }
@@ -147,53 +159,98 @@ internal fun MushafReaderBody(
     modifier: Modifier = Modifier,
     state: PagerState = rememberMushafPagerState(initialPage = startPage),
     prefs: MushafReaderPreferences = koinInject(),
-    colors: MushafColors = mushafColors(prefs.darkPaper),
-    decoration: io.github.sherifshabans.mushaf.MushafDecoration = remember(
-        prefs.style,
-        prefs.divisionMarks,
-        prefs.pageNumberSize,
-        prefs.frameSpacing,
-        prefs.textSize,
+    colors: MushafColors? = null,
+    decoration: io.github.sherifshabans.mushaf.MushafDecoration? = null,
+    pageTurn: io.github.sherifshabans.mushaf.PageTurn? = null,
+    spread: io.github.sherifshabans.mushaf.MushafSpread? = null,
+    maxFontSize: Float? = null,
+    textSize: MushafTextSize? = null,
+    lineSpacing: MushafLineSpacing? = null,
+    frameOwnsChrome: Boolean? = null,
+    showSettingsChrome: Boolean = false,
+) {
+    val prefsRevision by prefs.revisionFlow.collectAsState()
+    val pageCurl by prefs.pageCurlFlow.collectAsState()
+    val flowTextSize by prefs.textSizeFlow.collectAsState()
+    val flowLineSpacing by prefs.lineSpacingFlow.collectAsState()
+    val resolvedTextSize = textSize ?: flowTextSize
+    val resolvedLineSpacing = lineSpacing ?: flowLineSpacing
+    val darkPaper = remember(prefsRevision) { prefs.darkPaper }
+    val resolvedColors = colors ?: mushafColors(darkPaper)
+    val resolvedDecoration = decoration ?: remember(
+        prefsRevision,
+        resolvedTextSize,
     ) {
         mushafDecoration(
             prefs.style,
             prefs.divisionMarks,
             prefs.pageNumberSize,
             prefs.frameSpacing,
-            prefs.textSize,
+            resolvedTextSize,
         )
-    },
-    pageTurn: io.github.sherifshabans.mushaf.PageTurn = run {
-        val fitted = mushafUsesFittedPageHeight(prefs.lineSpacing, prefs.textSize)
-        if (fitted) PageTurn.Slide else mushafPageTurn(prefs.pageCurl)
-    },
-    spread: io.github.sherifshabans.mushaf.MushafSpread = mushafSpread(prefs.twoPageSpread),
-    maxFontSize: Float = mushafMaxFontSize(prefs.textSize),
-    textSize: MushafTextSize = prefs.textSize,
-    lineSpacing: MushafLineSpacing = prefs.lineSpacing,
-    frameOwnsChrome: Boolean = decoration.pageFrame && decoration.divisionMarks,
-) {
-    Column(
+    }
+    val fitted = mushafUsesFittedPageHeight(resolvedLineSpacing, resolvedTextSize)
+    val resolvedPageTurn = pageTurn ?: if (fitted) PageTurn.Slide else mushafPageTurn(pageCurl)
+    val resolvedSpread = spread ?: mushafSpread(prefs.twoPageSpread)
+    val resolvedMaxFontSize = maxFontSize ?: mushafMaxFontSize(resolvedTextSize)
+    val ownsChrome = frameOwnsChrome ?: (resolvedDecoration.pageFrame && resolvedDecoration.divisionMarks)
+    var showSettingsSheet by remember { mutableStateOf(false) }
+
+    Box(
         modifier
             .fillMaxSize()
-            .background(colors.paper),
+            .background(resolvedColors.paper),
     ) {
-        if (!frameOwnsChrome) {
-            ReaderRunningHeader(page = state.currentPage + 1, colors = colors)
+        Column(Modifier.fillMaxSize()) {
+            if (!ownsChrome) {
+                ReaderRunningHeader(page = state.currentPage + 1, colors = resolvedColors)
+            }
+            MushafReaderPager(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                state = state,
+                colors = resolvedColors,
+                decoration = resolvedDecoration,
+                showHeaders = false,
+                pageTurn = resolvedPageTurn,
+                spread = resolvedSpread,
+                maxFontSize = resolvedMaxFontSize,
+                textSize = resolvedTextSize,
+                lineSpacing = resolvedLineSpacing,
+                pagePadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+            )
         }
-        MushafReaderPager(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            state = state,
-            colors = colors,
-            decoration = decoration,
-            showHeaders = false,
-            pageTurn = pageTurn,
-            spread = spread,
-            maxFontSize = maxFontSize,
-            textSize = textSize,
-            lineSpacing = lineSpacing,
-            pagePadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
-        )
+        if (showSettingsChrome) {
+            IconButton(
+                onClick = { showSettingsSheet = true },
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(6.dp)
+                    .testTag("mushaf_reader_settings"),
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = resolvedColors.paper.copy(alpha = 0.88f),
+                    shadowElevation = 2.dp,
+                    border = BorderStroke(
+                        1.dp,
+                        Color.Black.copy(alpha = if (darkPaper) 0.35f else 0.12f),
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = stringResource(Res.string.mushaf_reader_settings_cd),
+                        tint = if (darkPaper) Color(0xFFD4C4A8) else Color(0xFF3D5A45),
+                        modifier = Modifier.padding(8.dp).size(22.dp),
+                    )
+                }
+            }
+        }
+        if (showSettingsSheet) {
+            MushafReaderSettingsSheet(
+                onDismiss = { showSettingsSheet = false },
+                paperIsDark = darkPaper,
+            )
+        }
     }
 }
 

@@ -253,6 +253,11 @@
     <string name="albaqara_quran_credit_after">بعد الإضافة</string>
     <string name="albaqara_quran_credit_confirm">نعم، أضِف %1$d صفحة</string>
     <string name="albaqara_quran_credit_dismiss">سجّلتها بالفعل</string>
+    <string name="albaqara_complete_title">ما شاء الله! أتممت قراءة سورة البقرة</string>
+    <string name="albaqara_complete_today">اليوم</string>
+    <string name="albaqara_complete_lifetime">إجمالي المرات</string>
+    <string name="albaqara_complete_close">العودة للتحدي</string>
+    <string name="mushaf_reader_settings_cd">إعدادات المصحف</string>
 
     <string name="quran_back_cd">رجوع</string>
     <string name="quran_phrase">إِنَّ قَوْمِي اتَّخَذُوا هَٰذَا الْقُرْآنَ مَهْجُورًا</string>

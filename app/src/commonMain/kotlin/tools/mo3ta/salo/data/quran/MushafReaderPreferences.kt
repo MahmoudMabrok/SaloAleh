@@ -16,14 +16,28 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 class MushafReaderPreferences(private val settings: Settings) {
     private val pageCurlState = MutableStateFlow(settings.getBoolean(KEY_CURL, true))
+    private val revisionState = MutableStateFlow(0)
+
+    /** Bumps when any reader option changes so an open mushaf can recompose. */
+    val revisionFlow: StateFlow<Int> = revisionState.asStateFlow()
+
+    private fun bumpRevision() {
+        revisionState.value = revisionState.value + 1
+    }
 
     var style: MushafStyle
         get() = MushafStyle.fromKey(settings.getString(KEY_STYLE, MushafStyle.Classic.key))
-        set(value) = settings.putString(KEY_STYLE, value.key)
+        set(value) {
+            settings.putString(KEY_STYLE, value.key)
+            bumpRevision()
+        }
 
     var darkPaper: Boolean
         get() = settings.getBoolean(KEY_DARK, false)
-        set(value) = settings.putBoolean(KEY_DARK, value)
+        set(value) {
+            settings.putBoolean(KEY_DARK, value)
+            bumpRevision()
+        }
 
     /**
      * Leaf turn. Absent key means on, so an install that never opened the
@@ -36,26 +50,39 @@ class MushafReaderPreferences(private val settings: Settings) {
         set(value) {
             pageCurlState.value = value
             settings.putBoolean(KEY_CURL, value)
+            bumpRevision()
         }
 
     val pageCurlFlow: StateFlow<Boolean> = pageCurlState.asStateFlow()
 
     var twoPageSpread: Boolean
         get() = settings.getBoolean(KEY_SPREAD, false)
-        set(value) = settings.putBoolean(KEY_SPREAD, value)
+        set(value) {
+            settings.putBoolean(KEY_SPREAD, value)
+            bumpRevision()
+        }
 
     /** Margin medallions and the running head inside the frame. */
     var divisionMarks: Boolean
         get() = settings.getBoolean(KEY_MARKS, false)
-        set(value) = settings.putBoolean(KEY_MARKS, value)
+        set(value) {
+            settings.putBoolean(KEY_MARKS, value)
+            bumpRevision()
+        }
 
     var pageNumberSize: MushafPageNumberSize
         get() = MushafPageNumberSize.fromKey(settings.getString(KEY_PAGE_NUMBER, MushafPageNumberSize.Default.key))
-        set(value) = settings.putString(KEY_PAGE_NUMBER, value.key)
+        set(value) {
+            settings.putString(KEY_PAGE_NUMBER, value.key)
+            bumpRevision()
+        }
 
     var frameSpacing: MushafFrameSpacing
         get() = MushafFrameSpacing.fromKey(settings.getString(KEY_FRAME_SPACING, MushafFrameSpacing.Default.key))
-        set(value) = settings.putString(KEY_FRAME_SPACING, value.key)
+        set(value) {
+            settings.putString(KEY_FRAME_SPACING, value.key)
+            bumpRevision()
+        }
 
     private val textSizeState =
         MutableStateFlow(MushafTextSize.fromKey(settings.getString(KEY_TEXT_SIZE, MushafTextSize.Default.key)))
@@ -69,6 +96,7 @@ class MushafReaderPreferences(private val settings: Settings) {
         set(value) {
             textSizeState.value = value
             settings.putString(KEY_TEXT_SIZE, value.key)
+            bumpRevision()
         }
 
     val textSizeFlow: StateFlow<MushafTextSize> = textSizeState.asStateFlow()
@@ -87,6 +115,7 @@ class MushafReaderPreferences(private val settings: Settings) {
         set(value) {
             lineSpacingState.value = value
             settings.putString(KEY_LINE_SPACING, value.key)
+            bumpRevision()
         }
 
     val lineSpacingFlow: StateFlow<MushafLineSpacing> = lineSpacingState.asStateFlow()
