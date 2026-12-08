@@ -441,13 +441,13 @@
     <string name="khatma_preset_chip_3">٣ أيام</string>
     <string name="khatma_preset_chip_7">٧ أيام</string>
     <string name="khatma_preset_chip_30">٣٠ يوم</string>
-    <string name="khatma_goal_pages_summary">%1$d pages/day · %2$d days</string>
+    <string name="khatma_goal_pages_summary">%1$s pages/day · %2$s days</string>
     <string name="khatma_hadith_guidance_title">Guidance on finishing the Qur’an</string>
     <string name="khatma_hadith_one">عن عبد الله بن عمرو رضي الله عنهما أن النبي ﷺ قال: «اقْرَأِ القُرْآنَ فِي شَهْرٍ»، قلت: إني أجد قوة، حتى قال: «فَاقْرَأْهُ فِي سَبْعٍ وَلَا تَزِدْ عَلَى ذَلِكَ» — رواه البخاري (٥٠٥٤) ومسلم (١١٥٩)</string>
-    <string name="khatma_hadith_two">قال رسول الله ﷺ: «لَا يَفْقَهُ مَنْ قَرَأَ الْقُرْآنَ فِي أَقَلَّ مِنْ ثَلَاثٍ» — رواه أبو داود (١٣٩٤) والترمذي (٢٩٤٩) وصححه</string>
+    <string name="khatma_hadith_two">قال رسول الله ﷺ: «لَا يَفْقَهُ مَنْ قَرَأَ الْقُرْآنَ فِي أَقَلَّ مِنْ ثَلَاثٍ» — رواه أبو داود (١٣٩٤) والترمذي (٢٩٤٩) وقال الترمذي: حسن صحيح</string>
     <string name="khatma_scholar_plan_note_label">Scholarly guidance (not a hadith)</string>
     <string name="khatma_scholar_plan_note">وكره بعض العلماء أن يمر على المسلم أكثر من أربعين يومًا لا يختم فيها القرآن</string>
-    <string name="khatma_long_plan_hint">Your plan is longer than a month. The hadith says: «اقْرَأِ القُرْآنَ فِي شَهْرٍ» — the «٣٠ يوم» chip aligns with that guidance.</string>
+    <string name="khatma_long_plan_hint">الخطة أطول من شهر. في الحديث: «اقْرَأِ القُرْآنَ فِي شَهْرٍ» — اختيار «٣٠ يوم» أقرب لهذا التوجيه.</string>
     <string name="khatma_goal_custom_days">Days from today</string>
     <string name="khatma_goal_save">Save</string>
     <string name="khatma_goal_clear">Clear goal</string>

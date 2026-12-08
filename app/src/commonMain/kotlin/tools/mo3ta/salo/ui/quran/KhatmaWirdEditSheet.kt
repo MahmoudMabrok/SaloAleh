@@ -43,6 +43,7 @@ import tools.mo3ta.salo.generated.resources.khatma_wird_edit_pages_label
 import tools.mo3ta.salo.generated.resources.khatma_wird_edit_title
 import tools.mo3ta.salo.generated.resources.khatma_wird_reminder
 import tools.mo3ta.salo.presentation.KhatmaPhase2Ui
+import tools.mo3ta.salo.ui.toArabicIndicDigits
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.ui.graphics.Color
@@ -153,9 +154,9 @@ internal fun KhatmaWirdEditSheetContent(
             KhatmaLongPlanHint()
         }
         OutlinedTextField(
-            value = pagesInput,
+            value = pagesInput.toKhatmaNumericDisplay(),
             onValueChange = { raw ->
-                pagesInput = raw.filter { ch -> ch.isDigit() }.take(3)
+                pagesInput = raw.filterKhatmaNumericInput()
                 val parsed = pagesInput.toIntOrNull() ?: run {
                     pagesError = pagesInput.isNotEmpty()
                     return@OutlinedTextField
@@ -166,7 +167,12 @@ internal fun KhatmaWirdEditSheetContent(
             isError = pagesError,
             supportingText = {
                 if (pagesError) {
-                    Text(stringResource(Res.string.khatma_wird_edit_pages_error, remainingAtStart))
+                    Text(
+                        stringResource(
+                            Res.string.khatma_wird_edit_pages_error,
+                            remainingAtStart.toArabicIndicDigits(),
+                        ),
+                    )
                 }
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -174,9 +180,9 @@ internal fun KhatmaWirdEditSheetContent(
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
-            value = daysInput,
+            value = daysInput.toKhatmaNumericDisplay(),
             onValueChange = { raw ->
-                daysInput = raw.filter { ch -> ch.isDigit() }.take(3)
+                daysInput = raw.filterKhatmaNumericInput()
                 val days = daysInput.toIntOrNull() ?: return@OutlinedTextField
                 if (days < 1) {
                     pagesError = true
@@ -196,7 +202,7 @@ internal fun KhatmaWirdEditSheetContent(
         )
         goalDate?.let { goal ->
             Text(
-                text = stringResource(Res.string.khatma_goal_summary, goal.toString()),
+                text = stringResource(Res.string.khatma_goal_summary, goal.toKhatmaGoalDateLabel()),
                 color = QuranColors.Muted,
                 fontSize = 13.sp,
             )

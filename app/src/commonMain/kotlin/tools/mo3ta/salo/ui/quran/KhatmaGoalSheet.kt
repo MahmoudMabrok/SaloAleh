@@ -141,9 +141,9 @@ internal fun KhatmaGoalSheetContent(
             KhatmaLongPlanHint()
         }
         OutlinedTextField(
-            value = customDays,
+            value = customDays.toKhatmaNumericDisplay(),
             onValueChange = { raw ->
-                customDays = raw.filter { ch -> ch.isDigit() }.take(3)
+                customDays = raw.filterKhatmaNumericInput()
                 val days = customDays.toIntOrNull() ?: return@OutlinedTextField
                 if (days < 1) return@OutlinedTextField
                 applyInclusiveDays(days)
@@ -155,16 +155,17 @@ internal fun KhatmaGoalSheetContent(
         )
         pickedGoal?.let { goal ->
             Text(
-                text = stringResource(Res.string.khatma_goal_summary, goal.toString()),
+                text = stringResource(Res.string.khatma_goal_summary, goal.toKhatmaGoalDateLabel()),
                 color = QuranColors.Muted,
                 fontSize = 13.sp,
             )
             if (planPagesPerDay > 0 && inclusiveDays != null) {
+                val (pagesLabel, daysLabel) = formatKhatmaPagesSummary(planPagesPerDay, inclusiveDays)
                 Text(
                     text = stringResource(
                         Res.string.khatma_goal_pages_summary,
-                        planPagesPerDay,
-                        inclusiveDays,
+                        pagesLabel,
+                        daysLabel,
                     ),
                     color = QuranColors.Teal,
                     fontSize = 14.sp,
