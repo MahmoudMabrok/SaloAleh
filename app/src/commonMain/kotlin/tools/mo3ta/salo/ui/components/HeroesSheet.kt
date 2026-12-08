@@ -57,57 +57,71 @@ fun HeroesSheet(
         containerColor = MohamedLoversPalette.SkyTop,
         contentColor = MohamedLoversPalette.GoldGlow,
     ) {
-        Column(
+        HeroesSheetPanel(
+            board = board,
+            isLoading = isLoading,
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = stringResource(Res.string.heroes_sheet_title),
-                color = MohamedLoversPalette.GoldHighlight,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = stringResource(Res.string.heroes_sheet_subtitle),
-                color = MohamedLoversPalette.GoldBase.copy(alpha = 0.6f),
-                fontSize = 12.sp,
-                modifier = Modifier.padding(top = 2.dp, bottom = 4.dp),
-            )
-            when {
-                isLoading -> {
-                    Spacer(Modifier.height(32.dp))
-                    CircularProgressIndicator(color = MohamedLoversPalette.GoldHighlight)
-                    Spacer(Modifier.height(32.dp))
-                }
-                board == null -> {
-                    Spacer(Modifier.height(24.dp))
-                    Text(
-                        text = stringResource(Res.string.heroes_challenge_empty),
-                        color = MohamedLoversPalette.GoldBase.copy(alpha = 0.6f),
-                        fontSize = 13.sp,
-                    )
-                    Spacer(Modifier.height(24.dp))
-                }
-                else -> {
-                    if (board.date.isNotBlank()) {
-                        Text(
-                            text = board.date,
-                            color = MohamedLoversPalette.GoldBase.copy(alpha = 0.45f),
-                            fontSize = 11.sp,
-                            modifier = Modifier.padding(bottom = 16.dp),
-                        )
-                    } else {
-                        Spacer(Modifier.height(12.dp))
-                    }
+        )
+    }
+}
 
-                    board.challenges.forEach { challenge ->
-                        ChallengeSection(challenge)
-                        Spacer(Modifier.height(12.dp))
-                    }
+/** Sheet body without [ModalBottomSheet] — used in-app and Robolectric screenshots. */
+@Composable
+internal fun HeroesSheetPanel(
+    board: HeroesBoard?,
+    isLoading: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(Res.string.heroes_sheet_title),
+            color = MohamedLoversPalette.GoldHighlight,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = stringResource(Res.string.heroes_sheet_subtitle),
+            color = MohamedLoversPalette.GoldBase.copy(alpha = 0.6f),
+            fontSize = 12.sp,
+            modifier = Modifier.padding(top = 2.dp, bottom = 4.dp),
+        )
+        when {
+            isLoading -> {
+                Spacer(Modifier.height(32.dp))
+                CircularProgressIndicator(color = MohamedLoversPalette.GoldHighlight)
+                Spacer(Modifier.height(32.dp))
+            }
+            board == null -> {
+                Spacer(Modifier.height(24.dp))
+                Text(
+                    text = stringResource(Res.string.heroes_challenge_empty),
+                    color = MohamedLoversPalette.GoldBase.copy(alpha = 0.6f),
+                    fontSize = 13.sp,
+                )
+                Spacer(Modifier.height(24.dp))
+            }
+            else -> {
+                if (board.date.isNotBlank()) {
+                    Text(
+                        text = board.date,
+                        color = MohamedLoversPalette.GoldBase.copy(alpha = 0.45f),
+                        fontSize = 11.sp,
+                        modifier = Modifier.padding(bottom = 16.dp),
+                    )
+                } else {
+                    Spacer(Modifier.height(12.dp))
+                }
+
+                board.challenges.forEach { challenge ->
+                    HeroesChallengeSection(challenge)
+                    Spacer(Modifier.height(12.dp))
                 }
             }
         }
@@ -115,7 +129,7 @@ fun HeroesSheet(
 }
 
 @Composable
-private fun ChallengeSection(challenge: HeroChallenge) {
+internal fun HeroesChallengeSection(challenge: HeroChallenge) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -163,11 +177,11 @@ private fun HeroRow(entry: HeroEntry) {
             text = medalFor(entry.rank),
             fontSize = 16.sp,
         )
-        Text(
-            text = entry.name,
-            color = MohamedLoversPalette.GoldGlow,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
+        ChallengeLeaderboardNicknameLine(
+            nickname = entry.name,
+            isSupporter = entry.isSupporter,
+            nameColor = MohamedLoversPalette.GoldGlow,
+            supporterHighlight = MohamedLoversPalette.GoldHighlight,
             modifier = Modifier.weight(1f),
         )
         if (entry.countryCode.isNotBlank()) {

@@ -630,6 +630,30 @@ async function readMohamedLoversSupporterFlags(db, uids) {
   return supporterByUid;
 }
 
+// Stamps isSupporter on persisted heroes entries from mohamed_lovers/users/{uid}.
+// Each entry may carry a temporary `uid` field; it is stripped before the write.
+async function attachHeroesSupporterStatus(db, heroes) {
+  const entries = [];
+  const challenges = heroes && heroes.challenges;
+  if (!challenges || typeof challenges !== 'object') return;
+  for (const list of Object.values(challenges)) {
+    if (!Array.isArray(list)) continue;
+    for (const entry of list) {
+      if (entry && typeof entry.uid === 'string' && entry.uid.length > 0) {
+        entries.push(entry);
+      }
+    }
+  }
+  const uids = [...new Set(entries.map(e => e.uid))];
+  if (uids.length === 0) return;
+
+  const supporterByUid = await readMohamedLoversSupporterFlags(db, uids);
+  for (const entry of entries) {
+    if (supporterByUid[entry.uid] === true) entry.isSupporter = true;
+    delete entry.uid;
+  }
+}
+
 // Builds/writes the mohamed_lovers leaderboard + dailyLeaderboard + per-player ranks
 // for a single round, and (when the round is not final) sends top-3/dropout/idle
 // notifications. Shared by populate-leaderboard.js (periodic runs against whichever
@@ -918,6 +942,7 @@ module.exports = {
   awardChallengeMedals,
   attachChallengeMedals,
   attachMohamedLoversSupporterStatus,
+  attachHeroesSupporterStatus,
   readMohamedLoversSupporterFlags,
   cairoToday,
   addDaysToDateKey,

@@ -37,7 +37,12 @@ import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.domain.AhlAdhikrChallenge
 import tools.mo3ta.salo.domain.AhlAdhikrEntry
 import tools.mo3ta.salo.domain.DhikrLeaderboardEntry
+import tools.mo3ta.salo.domain.HeroChallenge
+import tools.mo3ta.salo.domain.HeroChallengeType
+import tools.mo3ta.salo.domain.HeroEntry
+import tools.mo3ta.salo.domain.HeroesBoard
 import tools.mo3ta.salo.presentation.MohamedLoversLeaderboardEntry
+import tools.mo3ta.salo.ui.components.HeroesSheetPanel
 import tools.mo3ta.salo.ui.components.LeaderboardCard
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import tools.mo3ta.salo.ui.dhikr.DhikrColors
@@ -114,6 +119,33 @@ class PremiumSupporterBannerScreenshotTest {
             nickname = "أنا",
             streak = 1,
         ),
+    )
+
+    private fun sampleYesterdayHeroesBoard(): HeroesBoard = HeroesBoard(
+        date = "٢٠٢٦-٠٧-٠٩",
+        challenges = listOf(
+            HeroChallenge(
+                type = HeroChallengeType.Salawat,
+                entries = listOf(
+                    HeroEntry(1, "محمود", 4_820, "EG", isSupporter = true),
+                    HeroEntry(2, "سارة", 3_905, "SA"),
+                    HeroEntry(3, "يوسف", 3_210, "JO"),
+                ),
+            ),
+            HeroChallenge(
+                type = HeroChallengeType.Dhikr,
+                entries = listOf(
+                    HeroEntry(1, "نور", 186, "AE"),
+                    HeroEntry(2, "خالد", 172, "EG"),
+                ),
+            ),
+            HeroChallenge(
+                type = HeroChallengeType.Baqiyat,
+                entries = listOf(
+                    HeroEntry(1, "ريم", 24, "KW"),
+                ),
+            ),
+        ) + HeroChallengeType.entries.drop(3).map { HeroChallenge(it, emptyList()) },
     )
 
     private fun sampleAhlAdhikrEntries(): List<AhlAdhikrEntry> = listOf(
@@ -242,6 +274,35 @@ class PremiumSupporterBannerScreenshotTest {
         waitForIdle()
         onNodeWithText(supporterLabel, substring = true).assertIsDisplayed()
         saveScreenshot("challenges-leaderboard-sheet", activity!!)
+    }
+
+    @Test
+    fun yesterdayHero_showsSupporterBadge() = runAndroidComposeUiTest<ComponentActivity> {
+        activity!!.window.decorView.setBackgroundColor(AndroidColor.parseColor("#0D1B2A"))
+        setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(
+                        Modifier
+                            .width(411.dp)
+                            .height(720.dp)
+                            .background(MohamedLoversPalette.SkyTop)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    ) {
+                        HeroesSheetPanel(
+                            board = sampleYesterdayHeroesBoard(),
+                            isLoading = false,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText(supporterLabel, substring = true).assertIsDisplayed()
+        onNodeWithText("بطل الأمس", substring = true).assertIsDisplayed()
+        onNodeWithText("محمود", substring = true).assertIsDisplayed()
+        saveScreenshot("yesterday-hero", activity!!)
     }
 
     @Test

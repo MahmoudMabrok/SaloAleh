@@ -6,6 +6,7 @@ data class HeroEntry(
     val name: String,
     val count: Int,
     val countryCode: String = "",
+    val isSupporter: Boolean = false,
 )
 
 /** Ordered list of the challenges shown in the heroes sheet. */
@@ -76,5 +77,6 @@ private fun Any?.toHeroEntry(): HeroEntry? {
         name = name,
         count = (map["count"] as? Number)?.toInt() ?: 0,
         countryCode = map["countryCode"] as? String ?: "",
+        isSupporter = map["isSupporter"] == true,
     )
 }

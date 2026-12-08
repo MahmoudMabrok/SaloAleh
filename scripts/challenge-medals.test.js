@@ -4,6 +4,7 @@ const {
   awardChallengeMedals,
   attachChallengeMedals,
   attachMohamedLoversSupporterStatus,
+  attachHeroesSupporterStatus,
   DHIKR_CHALLENGE_ROOT,
   MOHAMED_LOVERS_ROOT,
 } = require('./leaderboard-utils');
@@ -136,6 +137,30 @@ describe('awardChallengeMedals', () => {
 
     assert.equal(db.updates.length, 0);
     assert.equal(store[`${DHIKR_CHALLENGE_ROOT}/2026-07-24/medalsAwarded`], true);
+  });
+});
+
+describe('attachHeroesSupporterStatus', () => {
+  it('stamps isSupporter and strips uid from heroes entries', async () => {
+    const store = {
+      [`${MOHAMED_LOVERS_ROOT}/users/premium-uid/isSupporter`]: true,
+    };
+    const db = makeFakeDb(store);
+    const heroes = {
+      challenges: {
+        salawat: [
+          { rank: 1, name: 'Premium', count: 10, uid: 'premium-uid' },
+          { rank: 2, name: 'Plain', count: 5, uid: 'plain-uid' },
+        ],
+      },
+    };
+
+    await attachHeroesSupporterStatus(db, heroes);
+
+    assert.equal(heroes.challenges.salawat[0].isSupporter, true);
+    assert.equal(heroes.challenges.salawat[0].uid, undefined);
+    assert.equal(heroes.challenges.salawat[1].isSupporter, undefined);
+    assert.equal(heroes.challenges.salawat[1].uid, undefined);
   });
 });
 
