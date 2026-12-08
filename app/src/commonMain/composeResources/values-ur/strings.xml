@@ -497,6 +497,10 @@
     <string name="khatma_forecast_on_track">ہدف پر — جاری رکھیں</string>
     <string name="khatma_forecast_behind">ہدف سے پیچھے — ورد بڑھائیں</string>
     <string name="khatma_wird_reminder">روزانہ ورد کی یاددہانی</string>
+    <string name="quran_abandonment_reminder_toggle">قرآن نہ چھوڑنے کی یاددہانی</string>
+    <string name="quran_abandonment_notif_title">قرآن نہ چھوڑیں 🌿</string>
+    <string name="quran_abandonment_notif_verse">اور رسول نے عرض کیا: اے میرے رب! میری قوم نے اس قرآن کو محجور (چھوڑ دیا) کر لیا۔ [الفرقان: ٣٠]</string>
+    <string name="quran_abandonment_notif_nudge">دو دن سے کوئی قراءت نہیں — آج کم از کم ایک صفحہ پڑھیں۔</string>
     <string name="khatma_reminder_time">وقت (قاہرہ)</string>
     <string name="manual_istighfar_title">🤲 بیرونی استغفار درج کریں</string>
     <string name="manual_istighfar_subtitle">اللہ سے خاموشی سے، انگلیوں پر، یا تسبیح سے استغفار کیا؟\nجو پڑھا اسے درج کریں — ایپ سے دور ہونے کی وجہ سے استغفار نہ چھوڑیں</string>

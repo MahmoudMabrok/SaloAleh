@@ -522,6 +522,10 @@
     <string name="khatma_forecast_on_track">على المسار — تقدر توصل للهدف</string>
     <string name="khatma_forecast_behind">متأخر عن الهدف — زوّد الورد</string>
     <string name="khatma_wird_reminder">تذكير ورد يومي</string>
+    <string name="quran_abandonment_reminder_toggle">تذكير بعدم هجر القرآن</string>
+    <string name="quran_abandonment_notif_title">لا تهجر القرآن 🌿</string>
+    <string name="quran_abandonment_notif_verse">وَقَالَ الرَّسُولُ يَا رَبِّ إِنَّ قَوْمِي اتَّخَذُوا هَٰذَا الْقُرْآنَ مَهْجُورًا [الفرقان: ٣٠]</string>
+    <string name="quran_abandonment_notif_nudge">مرّ يومان دون قراءة، اقرأ ولو صفحة واحدة اليوم</string>
     <string name="khatma_reminder_time">الساعة (توقيت القاهرة)</string>
     <string name="manual_istighfar_title">🤲 تسجيل استغفار خارجي</string>
     <string name="manual_istighfar_subtitle">استغفرت الله بصمت أو على أصابعك أو بالمسبحة؟\nسجّل ما استغفرت — لا تتوقف عن الاستغفار لأنك بعيد عن التطبيق</string>

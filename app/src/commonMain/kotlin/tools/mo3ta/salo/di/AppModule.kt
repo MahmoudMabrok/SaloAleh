@@ -22,6 +22,7 @@ import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
+import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.data.alfhasana.AlfHasanaChallengeFirebaseClient
 import tools.mo3ta.salo.data.alfhasana.AlfHasanaChallengeStore
 import tools.mo3ta.salo.data.kalimat.KalimatChallengeFirebaseClient
@@ -144,6 +145,7 @@ val appModule = module {
     single { GharsChallengeFirebaseClient(get(), get()) }
     single { QuranChallengeStore(get()) }
     single { KhatmaStore(get()) }
+    single { QuranReadActivityStore(get()) }
     single { MushafReaderPreferences(get()) }
     single { QuranChallengeFirebaseClient(get(), get()) }
     single { AlfHasanaChallengeStore(get()) }
@@ -202,10 +204,10 @@ val appModule = module {
     viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { DhikrChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { IstighfarChallengeViewModel(get(), get(), get(), get(), get()) }
-    viewModel { AlBaqaraChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { AlBaqaraChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { ZabadChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { GharsChallengeViewModel(get(), get(), get(), get(), get()) }
-    viewModel { QuranChallengeViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { QuranChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { AlfHasanaChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { KalimatChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { HawqalaChallengeViewModel(get(), get(), get(), get(), get()) }
@@ -214,7 +216,7 @@ val appModule = module {
     viewModel { AccountBackupViewModel(get()) }
     viewModel {
         ChallengesViewModel(
-            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
         )
     }
     viewModel { HadithListViewModel(get()) }

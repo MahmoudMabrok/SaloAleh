@@ -257,7 +257,7 @@ class KhatmaPhase2ScreenshotTest {
                         readCount = sampleKhatma.readCount,
                         newUniquePagesToday = sampleKhatma.todayNewForKhatma,
                         today = today,
-                        onSave = { _, _, _, _ -> },
+                        onSave = { _, _, _, _, _ -> },
                     )
                 }
             }

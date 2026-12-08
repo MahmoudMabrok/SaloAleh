@@ -1,10 +1,21 @@
 package tools.mo3ta.salo.notification
 
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import tools.mo3ta.salo.R
+import tools.mo3ta.salo.domain.formatQuranAbandonmentNotificationBody
+import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.generated.resources.quran_abandonment_notif_nudge
+import tools.mo3ta.salo.generated.resources.quran_abandonment_notif_title
+import tools.mo3ta.salo.generated.resources.quran_abandonment_notif_verse
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.getString
+import java.time.LocalDate
+import java.time.ZonedDateTime
 
 object AndroidReminderNotifier {
 
@@ -84,8 +95,29 @@ object AndroidReminderNotifier {
         )
     }
 
+    private fun canPostOnChannel(context: Context, channelId: String): Boolean {
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return false
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            manager.getNotificationChannel(channelId)?.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
     fun postKhatmaWird(context: Context, hasGoal: Boolean, wirdTarget: Int, newToday: Int) {
-        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+        if (!canPostOnChannel(context, NotificationChannels.CHANNEL_KHATMA_WIRD)) return
+        val now = ZonedDateTime.now()
+        val today = now.toLocalDate()
+        val store = QuranAbandonmentReminderScheduler.readStore(context)
+        QuranDailyReminderGate.deliver(
+            today,
+            readWirdDate = { store.khatmaWirdNotifiedLocalDate()?.let(LocalDate::parse) },
+            readInactivityDate = { inactivityDate(store.lastAbandonmentNotifiedAtMs(), now.zone) },
+        ) {
+            postKhatmaWirdNotification(context, hasGoal, wirdTarget, newToday)
+            store.recordKhatmaWirdNotified(today.toString())
+        }
+    }
+
+    private fun postKhatmaWirdNotification(context: Context, hasGoal: Boolean, wirdTarget: Int, newToday: Int) {
         val title = "ورد الختمة 📖"
         val body = if (hasGoal && wirdTarget > 0) {
             val left = (wirdTarget - newToday).coerceAtLeast(0)
@@ -112,6 +144,38 @@ object AndroidReminderNotifier {
                 )
                 .build(),
         )
+    }
+
+    fun postQuranAbandonment(context: Context): Boolean {
+        if (!canPostOnChannel(context, NotificationChannels.CHANNEL_QURAN_ABANDONMENT)) return false
+        val (title, body) = runBlocking {
+            val title = getString(Res.string.quran_abandonment_notif_title)
+            val body = formatQuranAbandonmentNotificationBody(
+                getString(Res.string.quran_abandonment_notif_verse),
+                getString(Res.string.quran_abandonment_notif_nudge),
+            )
+            title to body
+        }
+        NotificationManagerCompat.from(context).notify(
+            NotificationChannels.NOTIF_ID_QURAN_ABANDONMENT,
+            NotificationCompat.Builder(context, NotificationChannels.CHANNEL_QURAN_ABANDONMENT)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setAutoCancel(true)
+                .setContentIntent(
+                    openAppPendingIntent(
+                        context,
+                        NotificationChannels.NOTIF_ID_QURAN_ABANDONMENT,
+                        title,
+                        body,
+                        NotificationAction.OPEN_QURAN_KHATMA,
+                    ),
+                )
+                .build(),
+        )
+        return true
     }
 
     fun postRetention(context: Context, missedDays: Int) {

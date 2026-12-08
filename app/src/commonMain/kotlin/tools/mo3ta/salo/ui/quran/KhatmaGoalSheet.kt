@@ -62,7 +62,7 @@ internal fun KhatmaGoalSheet(
     newUniquePagesToday: Int = 0,
     today: LocalDate,
     onDismiss: () -> Unit,
-    onSave: (goalDate: LocalDate?, reminderEnabled: Boolean, hour: Int, minute: Int) -> Unit,
+    onSave: (goalDate: LocalDate?, reminderEnabled: Boolean, hour: Int, minute: Int, abandonmentReminderEnabled: Boolean) -> Unit,
 ) {
     if (!visible) return
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -91,13 +91,16 @@ internal fun KhatmaGoalSheetContent(
     newUniquePagesToday: Int,
     today: LocalDate,
     onDismiss: () -> Unit = {},
-    onSave: (goalDate: LocalDate?, reminderEnabled: Boolean, hour: Int, minute: Int) -> Unit,
+    onSave: (goalDate: LocalDate?, reminderEnabled: Boolean, hour: Int, minute: Int, abandonmentReminderEnabled: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val remainingAtStart = remember(readCount, newUniquePagesToday) {
         remainingPagesAtDayStart(readCount, newUniquePagesToday)
     }
     var reminderOn by remember(phase2.reminderEnabled) { mutableStateOf(phase2.reminderEnabled) }
+    var abandonmentOn by remember(phase2.abandonmentReminderEnabled) {
+        mutableStateOf(phase2.abandonmentReminderEnabled)
+    }
     var hour by remember(phase2.reminderHour) { mutableIntStateOf(phase2.reminderHour) }
     var minute by remember(phase2.reminderMinute) { mutableIntStateOf(phase2.reminderMinute) }
     var customDays by remember(phase2.goalDate) {
@@ -207,13 +210,17 @@ internal fun KhatmaGoalSheetContent(
                 },
             )
         }
+        KhatmaAbandonmentReminderRow(
+            checked = abandonmentOn,
+            onCheckedChange = { abandonmentOn = it },
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (pickedGoal != null) {
                 KhatmaSheetButton(
                     label = stringResource(Res.string.khatma_goal_clear),
                     filled = false,
                     onClick = {
-                        onSave(null, reminderOn, hour, minute)
+                        onSave(null, reminderOn, hour, minute, abandonmentOn)
                         onDismiss()
                     },
                     modifier = Modifier.weight(1f),
@@ -229,7 +236,7 @@ internal fun KhatmaGoalSheetContent(
                             khatmaPlanFromInclusiveDays(today, days, remainingAtStart)?.goalDate
                         else -> pickedGoal
                     }
-                    onSave(goal, reminderOn, hour, minute)
+                    onSave(goal, reminderOn, hour, minute, abandonmentOn)
                     onDismiss()
                 },
                 modifier = Modifier.weight(1f),

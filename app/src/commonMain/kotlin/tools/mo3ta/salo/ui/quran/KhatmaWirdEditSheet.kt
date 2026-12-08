@@ -57,7 +57,7 @@ internal fun KhatmaWirdEditSheet(
     newUniquePagesToday: Int,
     today: LocalDate,
     onDismiss: () -> Unit,
-    onSave: (goalDate: LocalDate, reminderEnabled: Boolean, hour: Int, minute: Int) -> Unit,
+    onSave: (goalDate: LocalDate, reminderEnabled: Boolean, hour: Int, minute: Int, abandonmentReminderEnabled: Boolean) -> Unit,
 ) {
     if (!visible) return
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -85,7 +85,7 @@ internal fun KhatmaWirdEditSheetContent(
     newUniquePagesToday: Int,
     today: LocalDate,
     onDismiss: () -> Unit = {},
-    onSave: (goalDate: LocalDate, reminderEnabled: Boolean, hour: Int, minute: Int) -> Unit,
+    onSave: (goalDate: LocalDate, reminderEnabled: Boolean, hour: Int, minute: Int, abandonmentReminderEnabled: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val remainingAtStart = remember(readCount, newUniquePagesToday) {
@@ -102,6 +102,9 @@ internal fun KhatmaWirdEditSheetContent(
     var goalDate by remember(phase2.goalDate) { mutableStateOf(phase2.goalDate) }
     var pagesError by remember { mutableStateOf(false) }
     var reminderOn by remember(phase2.reminderEnabled) { mutableStateOf(phase2.reminderEnabled) }
+    var abandonmentOn by remember(phase2.abandonmentReminderEnabled) {
+        mutableStateOf(phase2.abandonmentReminderEnabled)
+    }
     var hour by remember(phase2.reminderHour) { mutableIntStateOf(phase2.reminderHour) }
     var minute by remember(phase2.reminderMinute) { mutableIntStateOf(phase2.reminderMinute) }
 
@@ -241,6 +244,10 @@ internal fun KhatmaWirdEditSheetContent(
                 },
             )
         }
+        KhatmaAbandonmentReminderRow(
+            checked = abandonmentOn,
+            onCheckedChange = { abandonmentOn = it },
+        )
         KhatmaSheetButton(
             label = stringResource(Res.string.khatma_goal_save),
             filled = true,
@@ -251,7 +258,7 @@ internal fun KhatmaWirdEditSheetContent(
                     pagesError = true
                     return@KhatmaSheetButton
                 }
-                onSave(goal, reminderOn, hour, minute)
+                onSave(goal, reminderOn, hour, minute, abandonmentOn)
                 onDismiss()
             },
             modifier = Modifier.fillMaxWidth(),

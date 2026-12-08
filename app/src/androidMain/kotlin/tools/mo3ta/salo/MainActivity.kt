@@ -39,6 +39,7 @@ import tools.mo3ta.salo.notification.NotificationAction
 import tools.mo3ta.salo.notification.NotificationChannels
 import tools.mo3ta.salo.notification.NotificationMessage
 import tools.mo3ta.salo.notification.NotificationScheduler
+import tools.mo3ta.salo.notification.QuranAbandonmentReminderScheduler
 import tools.mo3ta.salo.ui.FloatingBubbleService
 import tools.mo3ta.salo.ui.TouchDiagnostics
 
@@ -271,5 +272,6 @@ class MainActivity : ComponentActivity() {
             notificationSettingsStore.fridayEnabled,
             notificationSettingsStore.eveningEnabled,
         )
+        QuranAbandonmentReminderScheduler.reapplyStored(this, replace = false)
     }
 }

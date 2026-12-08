@@ -497,6 +497,10 @@
     <string name="khatma_forecast_on_track">进度正常，可达目标</string>
     <string name="khatma_forecast_behind">落后目标——请增加诵读</string>
     <string name="khatma_wird_reminder">每日诵读提醒</string>
+    <string name="quran_abandonment_reminder_toggle">勿荒废《古兰经》提醒</string>
+    <string name="quran_abandonment_notif_title">勿荒废《古兰经》🌿</string>
+    <string name="quran_abandonment_notif_verse">使者说：我的主啊，我的民众确已把这部《古兰经》抛在身后了。[众信者章：30]</string>
+    <string name="quran_abandonment_notif_nudge">已有两天未诵读，今天请至少读一页。</string>
     <string name="khatma_reminder_time">时间（开罗）</string>
     <string name="manual_istighfar_title">🤲 记录外部求饶</string>
     <string name="manual_istighfar_subtitle">默默地、用手指或用念珠向真主求饶了？\n记录您所诵念的 - 不要因为不在应用中就停止求饶</string>

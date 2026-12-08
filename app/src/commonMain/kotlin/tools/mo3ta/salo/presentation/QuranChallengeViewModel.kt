@@ -22,11 +22,13 @@ import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.MushafLastPageReader
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
+import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
 import tools.mo3ta.salo.domain.QURAN_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.planKhatmaLog
 import tools.mo3ta.salo.notification.KhatmaReminderScheduler
+import tools.mo3ta.salo.notification.QuranAbandonmentReminderScheduler
 
 class QuranChallengeViewModel(
     private val store: QuranChallengeStore,
@@ -36,6 +38,7 @@ class QuranChallengeViewModel(
     private val challengeBadgeStore: ChallengeBadgeStore,
     private val khatmaStore: KhatmaStore,
     private val mushafLastPage: MushafLastPageReader,
+    private val quranReadActivityStore: QuranReadActivityStore,
 ) : ViewModel() {
 
     // Property initializers run in source order, and init blocks run as they
@@ -141,6 +144,7 @@ class QuranChallengeViewModel(
     }
 
     private fun publishPageCount(today: LocalDate, updated: Int) {
+        touchQuranRead()
         maybeRecordWin(today, updated)
         // Celebrate once when today's goal is first reached, not on every extra page.
         val isMilestone = updated == QURAN_CHALLENGE_DAILY_GOAL
@@ -190,6 +194,7 @@ class QuranChallengeViewModel(
         val updated = store.addToday(today, plan.challengeCount, cap)
         val applied = (updated - before).coerceAtLeast(0)
         val mark = khatmaStore.markPages(today, plan.pages.take(applied))
+        if (applied > 0) touchQuranRead()
         maybeRecordWin(today, updated)
         val crossedMilestone = before < QURAN_CHALLENGE_DAILY_GOAL && updated >= QURAN_CHALLENGE_DAILY_GOAL
         _state.update {
@@ -398,33 +403,52 @@ class QuranChallengeViewModel(
 
     private fun refreshKhatma(today: LocalDate, celebrate: Boolean = false) {
         val khatma = khatmaStore.toKhatmaUi(today)
+        val phase2 = khatma.phase2.copy(
+            abandonmentReminderEnabled = quranReadActivityStore.abandonmentReminderEnabled(),
+        )
         _state.update {
             it.copy(
-                khatma = khatma,
+                khatma = khatma.copy(phase2 = phase2),
                 showKhatmaCelebration = it.showKhatmaCelebration || celebrate,
                 khatmaSeedPage = offerKhatmaSeed(today),
             )
         }
     }
 
-    fun saveKhatmaGoalSettings(goalDate: LocalDate?, reminderEnabled: Boolean, hour: Int, minute: Int) {
+    fun saveKhatmaGoalSettings(
+        goalDate: LocalDate?,
+        reminderEnabled: Boolean,
+        hour: Int,
+        minute: Int,
+        abandonmentReminderEnabled: Boolean,
+    ) {
         val today = today()
         val number = khatmaStore.current(today).number
         khatmaStore.setGoal(number, goalDate)
         khatmaStore.setWirdReminderEnabled(reminderEnabled)
         khatmaStore.setWirdReminderTime(hour, minute)
+        quranReadActivityStore.setAbandonmentReminderEnabled(abandonmentReminderEnabled)
         rescheduleKhatmaReminder()
+        rescheduleAbandonmentReminder()
         refreshKhatma(today)
     }
 
-    fun saveKhatmaWirdEdit(goalDate: LocalDate, reminderEnabled: Boolean, hour: Int, minute: Int) {
+    fun saveKhatmaWirdEdit(
+        goalDate: LocalDate,
+        reminderEnabled: Boolean,
+        hour: Int,
+        minute: Int,
+        abandonmentReminderEnabled: Boolean,
+    ) {
         val today = today()
         if (goalDate < today) return
         val number = khatmaStore.current(today).number
         khatmaStore.setGoal(number, goalDate)
         khatmaStore.setWirdReminderEnabled(reminderEnabled)
         khatmaStore.setWirdReminderTime(hour, minute)
+        quranReadActivityStore.setAbandonmentReminderEnabled(abandonmentReminderEnabled)
         rescheduleKhatmaReminder()
+        rescheduleAbandonmentReminder()
         refreshKhatma(today)
     }
 
@@ -432,6 +456,14 @@ class QuranChallengeViewModel(
         val enabled = khatmaStore.wirdReminderEnabled()
         val (hour, minute) = khatmaStore.wirdReminderTime()
         KhatmaReminderScheduler.apply(enabled, hour, minute)
+    }
+
+    private fun rescheduleAbandonmentReminder() {
+        QuranAbandonmentReminderScheduler.apply(quranReadActivityStore.abandonmentReminderEnabled())
+    }
+
+    private fun touchQuranRead() {
+        quranReadActivityStore.recordQuranRead(Clock.System.now().toEpochMilliseconds())
     }
 
     private fun offerKhatmaSeed(today: LocalDate): Int? {

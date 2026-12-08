@@ -345,11 +345,11 @@ fun QuranChallengeScreen(
             newUniquePagesToday = state.khatma.todayNewForKhatma,
             today = cairoToday,
             onDismiss = { showKhatmaGoalSheet = false },
-            onSave = { goalDate, reminderEnabled, hour, minute ->
-                if (reminderEnabled && !areNotificationsEnabled()) {
+            onSave = { goalDate, reminderEnabled, hour, minute, abandonmentReminderEnabled ->
+                if ((reminderEnabled || abandonmentReminderEnabled) && !areNotificationsEnabled()) {
                     openNotificationSettings()
                 }
-                viewModel.saveKhatmaGoalSettings(goalDate, reminderEnabled, hour, minute)
+                viewModel.saveKhatmaGoalSettings(goalDate, reminderEnabled, hour, minute, abandonmentReminderEnabled)
             },
         )
         KhatmaWirdEditSheet(
@@ -359,11 +359,11 @@ fun QuranChallengeScreen(
             newUniquePagesToday = state.khatma.todayNewForKhatma,
             today = cairoToday,
             onDismiss = { showKhatmaWirdEdit = false },
-            onSave = { goalDate, reminderEnabled, hour, minute ->
-                if (reminderEnabled && !areNotificationsEnabled()) {
+            onSave = { goalDate, reminderEnabled, hour, minute, abandonmentReminderEnabled ->
+                if ((reminderEnabled || abandonmentReminderEnabled) && !areNotificationsEnabled()) {
                     openNotificationSettings()
                 }
-                viewModel.saveKhatmaWirdEdit(goalDate, reminderEnabled, hour, minute)
+                viewModel.saveKhatmaWirdEdit(goalDate, reminderEnabled, hour, minute, abandonmentReminderEnabled)
             },
         )
         if (state.showKhatmaCelebration) {

@@ -522,6 +522,10 @@
     <string name="khatma_forecast_on_track">On track for your goal</string>
     <string name="khatma_forecast_behind">Behind your goal — increase your werd</string>
     <string name="khatma_wird_reminder">Daily werd reminder</string>
+    <string name="quran_abandonment_reminder_toggle">Don't abandon the Quran reminder</string>
+    <string name="quran_abandonment_notif_title">Don't abandon the Quran 🌿</string>
+    <string name="quran_abandonment_notif_verse">And the Messenger said: \"My Lord, indeed my people have taken this Qur'an as [a thing] abandoned.\" [Al-Furqan: 30]</string>
+    <string name="quran_abandonment_notif_nudge">Two days without reading — read at least one page today.</string>
     <string name="khatma_reminder_time">Time (Cairo)</string>
     <string name="manual_istighfar_title">🤲 Log External Istighfar</string>
     <string name="manual_istighfar_subtitle">Sought Allah\'s forgiveness silently, on your fingers, or with a tasbih?\nLog what you recited — don\'t stop your istighfar just because you\'re away from the app</string>
