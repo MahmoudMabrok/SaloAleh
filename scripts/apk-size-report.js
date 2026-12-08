@@ -48,7 +48,7 @@ function fileBytes(filePath) {
   return fs.statSync(filePath).size;
 }
 
-function buildReport({ mode, baseLabel, headLabel, rows }) {
+function buildReport({ mode, baseLabel, headLabel, rows, baseBuildFailed = false }) {
   const compared = mode === 'pr';
   const lines = [];
   if (compared) {
@@ -69,6 +69,13 @@ function buildReport({ mode, baseLabel, headLabel, rows }) {
       );
     }
     lines.push('');
+    if (baseBuildFailed) {
+      lines.push(
+        '> The base-branch debug APK was not produced (the base `assembleDebug` step failed). ' +
+          'Sizes below are for the pull request head only.',
+      );
+      lines.push('');
+    }
     lines.push(`Base: ${baseLabel}`);
     lines.push(`Head: ${headLabel}`);
   } else {
@@ -131,14 +138,18 @@ function main(argv = process.argv.slice(2), env = process.env) {
   if (rows[0].afterBytes == null) {
     throw new Error(`Head debug APK not found at ${args.head || '(missing --head)'}.`);
   }
-  if (mode === 'pr' && rows[0].beforeBytes == null) {
-    throw new Error(`Base debug APK not found at ${args.base || '(missing --base)'}.`);
+  const baseBuildFailed = mode === 'pr' && rows[0].beforeBytes == null;
+  if (baseBuildFailed) {
+    console.warn(
+      `Base debug APK not found at ${args.base || '(missing --base)'}; reporting head size with a note.`,
+    );
   }
   const report = buildReport({
     mode,
     baseLabel: args['base-label'] || 'base',
     headLabel: args['head-label'] || 'head',
     rows,
+    baseBuildFailed,
   });
   const summaryPath = args.summary || env.GITHUB_STEP_SUMMARY;
   if (summaryPath) fs.appendFileSync(summaryPath, `${report.summary}\n`);

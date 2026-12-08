@@ -56,6 +56,19 @@ describe('buildReport', () => {
     assert.match(report.summary, /grew by 1.0 KiB/);
   });
 
+  it('notes when the base APK is missing but still posts a PR comment', () => {
+    const report = buildReport({
+      mode: 'pr',
+      baseLabel: '`main` @ `abc`',
+      headLabel: '`feature` @ `def`',
+      rows: [{ name: 'app-debug.apk', beforeBytes: null, afterBytes: 4096 }],
+      baseBuildFailed: true,
+    });
+    assert.match(report.comment, /base-branch debug APK was not produced/i);
+    assert.match(report.comment, /only on head/);
+    assert.match(report.summary, /4.0 KiB/);
+  });
+
   it('records a single artifact and no comment when there is no pull request', () => {
     const report = buildReport({
       mode: 'dispatch',
@@ -89,5 +102,34 @@ describe('main', () => {
     ], {});
     assert.match(fs.readFileSync(summary, 'utf8'), /grew by 1.0 KiB/);
     assert.match(fs.readFileSync(comment, 'utf8'), new RegExp(COMMENT_MARKER));
+  });
+
+  it('succeeds when the base APK file is missing on a pull request run', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'apk-size-'));
+    const head = path.join(dir, 'head.apk');
+    const summary = path.join(dir, 'summary.md');
+    const comment = path.join(dir, 'comment.md');
+    fs.writeFileSync(head, Buffer.alloc(2024));
+    main(
+      [
+        '--mode',
+        'pr',
+        '--base',
+        path.join(dir, 'missing-base.apk'),
+        '--head',
+        head,
+        '--base-label',
+        '`main` @ `abc`',
+        '--head-label',
+        '`feature` @ `def`',
+        '--summary',
+        summary,
+        '--comment',
+        comment,
+      ],
+      {},
+    );
+    assert.match(fs.readFileSync(summary, 'utf8'), /not produced/);
+    assert.match(fs.readFileSync(comment, 'utf8'), /not produced/);
   });
 });
