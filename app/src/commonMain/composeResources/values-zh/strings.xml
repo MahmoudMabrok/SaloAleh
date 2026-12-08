@@ -1047,6 +1047,18 @@
     <string name="daily_badge_sheet_title">每日赞圣徽章</string>
     <string name="daily_badge_sheet_subtitle">每天为先知 ﷺ 赞圣，赢取徽章</string>
 
+    <!-- Motivation: Rank movement -->
+    <string name="rank_climbed_one">⬆ 上升了 1 名</string>
+    <string name="rank_climbed_two">⬆ 上升了 2 名</string>
+    <string name="rank_climbed_few">⬆ 上升了 %1$d 名</string>
+    <string name="rank_climbed_many">⬆ 上升了 %1$d 名</string>
+    <string name="rank_dropped_one">⬇ 下降了 1 名</string>
+    <string name="rank_dropped_two">⬇ 下降了 2 名</string>
+    <string name="rank_dropped_few">⬇ 下降了 %1$d 名</string>
+    <string name="rank_dropped_many">⬇ 下降了 %1$d 名</string>
+    <string name="rank_drop_encouragement">多赞颂，重返前列</string>
+    <string name="since_last_visit">自上次访问</string>
+
     <!-- Language -->
     <string name="settings_language_header">语言</string>
     <string name="settings_language_ar">العربية</string>
