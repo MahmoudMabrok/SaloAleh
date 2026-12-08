@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.DhikrLeaderboardEntry
+import tools.mo3ta.salo.ui.components.ChallengeLeaderboardNicknameLine
+import tools.mo3ta.salo.ui.components.supporterRowHighlight
 import tools.mo3ta.salo.ui.components.ChallengeMedalPills
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.dhikr_leaderboard_empty
@@ -63,53 +63,71 @@ fun DhikrLeaderboardSheet(
         containerColor = DhikrColors.Cream,
         contentColor = DhikrColors.Ink,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 32.dp),
-        ) {
-            SheetHeader(participantCount = participantCount)
+        DhikrLeaderboardPanel(
+            entries = entries,
+            currentUid = currentUid,
+            participantCount = participantCount,
+            isLoading = isLoading,
+            modifier = Modifier.padding(bottom = 32.dp),
+        )
+    }
+}
 
-            HorizontalDivider(color = DhikrColors.Stroke, modifier = Modifier.padding(horizontal = 20.dp))
+/** Sheet body without [ModalBottomSheet] — used in Robolectric screenshots and the live sheet. */
+@Composable
+internal fun DhikrLeaderboardPanel(
+    entries: List<DhikrLeaderboardEntry>,
+    currentUid: String,
+    participantCount: Int,
+    isLoading: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .background(DhikrColors.Cream),
+    ) {
+        SheetHeader(participantCount = participantCount)
 
-            Spacer(Modifier.height(8.dp))
+        HorizontalDivider(color = DhikrColors.Stroke, modifier = Modifier.padding(horizontal = 20.dp))
 
-            when {
-                isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().height(200.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator(
-                            color = DhikrColors.Green,
-                            modifier = Modifier.size(32.dp),
+        Spacer(Modifier.height(8.dp))
+
+        when {
+            isLoading -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(200.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(
+                        color = DhikrColors.Green,
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
+            }
+
+            entries.isEmpty() -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(160.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.dhikr_leaderboard_empty),
+                        color = DhikrColors.Muted,
+                        fontSize = 14.sp,
+                    )
+                }
+            }
+
+            else -> {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    entries.forEach { entry ->
+                        LeaderboardRow(
+                            entry = entry,
+                            isCurrentUser = entry.uid == currentUid,
                         )
                     }
-                }
-
-                entries.isEmpty() -> {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().height(160.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.dhikr_leaderboard_empty),
-                            color = DhikrColors.Muted,
-                            fontSize = 14.sp,
-                        )
-                    }
-                }
-
-                else -> {
-                    LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                        items(entries, key = { it.uid }) { entry ->
-                            LeaderboardRow(
-                                entry = entry,
-                                isCurrentUser = entry.uid == currentUid,
-                            )
-                        }
-                        item { Spacer(Modifier.height(8.dp)) }
-                    }
+                    Spacer(Modifier.height(8.dp))
                 }
             }
         }
@@ -155,8 +173,6 @@ private fun LeaderboardRow(
     entry: DhikrLeaderboardEntry,
     isCurrentUser: Boolean,
 ) {
-    val bgColor = if (isCurrentUser) DhikrColors.Green.copy(alpha = 0.07f) else Color.Transparent
-    val borderColor = if (isCurrentUser) DhikrColors.LightGreen.copy(alpha = 0.35f) else Color.Transparent
     val rankColor = when (entry.rank) {
         1 -> Gold
         2 -> Silver
@@ -169,8 +185,13 @@ private fun LeaderboardRow(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 3.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(bgColor)
-            .border(1.dp, borderColor, RoundedCornerShape(14.dp))
+            .supporterRowHighlight(
+                shape = RoundedCornerShape(14.dp),
+                isSupporter = entry.isSupporter,
+                isCurrentUser = isCurrentUser,
+                currentUserFill = DhikrColors.Green.copy(alpha = 0.07f),
+                currentUserBorder = DhikrColors.LightGreen.copy(alpha = 0.35f),
+            )
             .padding(horizontal = 8.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -216,14 +237,12 @@ private fun LeaderboardRow(
 
         // Nickname (if present)
         Column(modifier = Modifier.weight(1f)) {
-            if (entry.nickname.isNotBlank()) {
-                Text(
-                    text = entry.nickname,
-                    color = if (isCurrentUser) DhikrColors.Green else DhikrColors.Ink,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
+            ChallengeLeaderboardNicknameLine(
+                nickname = entry.nickname,
+                isSupporter = entry.isSupporter,
+                nameColor = if (isCurrentUser) DhikrColors.Green else DhikrColors.Ink,
+                supporterHighlight = Gold,
+            )
             if (entry.streak > 0 || entry.goldMedals > 0 || entry.silverMedals > 0 || entry.bronzeMedals > 0) {
                 Row(
                     modifier = Modifier.padding(top = 3.dp),

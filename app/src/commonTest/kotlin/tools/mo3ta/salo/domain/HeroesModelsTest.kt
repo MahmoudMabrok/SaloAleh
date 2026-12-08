@@ -95,4 +95,21 @@ class HeroesModelsTest {
         assertNull(parseHeroesBoard(null))
         assertNull(parseHeroesBoard("not-a-map"))
     }
+
+    @Test
+    fun parses_isSupporter_flag_default_false() {
+        val withSupporter = mapOf(
+            "date" to "2026-07-10",
+            "challenges" to mapOf(
+                "salawat" to listOf(
+                    entry(1, "Premium", 100).plus("isSupporter" to true),
+                    entry(2, "Regular", 50),
+                ),
+            ),
+        )
+        val board = parseHeroesBoard(withSupporter)!!
+        val salawat = board.challenges.first { it.type == HeroChallengeType.Salawat }
+        assertTrue(salawat.entries[0].isSupporter)
+        assertFalse(salawat.entries[1].isSupporter)
+    }
 }

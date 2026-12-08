@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.ZabadLeaderboardEntry
+import tools.mo3ta.salo.ui.components.ChallengeLeaderboardNicknameLine
+import tools.mo3ta.salo.ui.components.supporterRowHighlight
 import tools.mo3ta.salo.ui.components.ChallengeMedalPills
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.zabad_leaderboard_empty
@@ -155,8 +157,6 @@ private fun LeaderboardRow(
     entry: ZabadLeaderboardEntry,
     isCurrentUser: Boolean,
 ) {
-    val bgColor = if (isCurrentUser) ZabadColors.Amber.copy(alpha = 0.07f) else Color.Transparent
-    val borderColor = if (isCurrentUser) ZabadColors.LightAmber.copy(alpha = 0.35f) else Color.Transparent
     val rankColor = when (entry.rank) {
         1 -> Gold
         2 -> Silver
@@ -169,8 +169,13 @@ private fun LeaderboardRow(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 3.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(bgColor)
-            .border(1.dp, borderColor, RoundedCornerShape(14.dp))
+            .supporterRowHighlight(
+                shape = RoundedCornerShape(14.dp),
+                isSupporter = entry.isSupporter,
+                isCurrentUser = isCurrentUser,
+                currentUserFill = ZabadColors.Amber.copy(alpha = 0.07f),
+                currentUserBorder = ZabadColors.LightAmber.copy(alpha = 0.35f),
+            )
             .padding(horizontal = 8.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -216,14 +221,12 @@ private fun LeaderboardRow(
 
         // Nickname (if present)
         Column(modifier = Modifier.weight(1f)) {
-            if (entry.nickname.isNotBlank()) {
-                Text(
-                    text = entry.nickname,
-                    color = if (isCurrentUser) ZabadColors.Amber else ZabadColors.Ink,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
+            ChallengeLeaderboardNicknameLine(
+                nickname = entry.nickname,
+                isSupporter = entry.isSupporter,
+                nameColor = if (isCurrentUser) ZabadColors.Amber else ZabadColors.Ink,
+                supporterHighlight = Gold,
+            )
             if (entry.streak > 0 || entry.goldMedals > 0 || entry.silverMedals > 0 || entry.bronzeMedals > 0) {
                 Row(
                     modifier = Modifier.padding(top = 3.dp),

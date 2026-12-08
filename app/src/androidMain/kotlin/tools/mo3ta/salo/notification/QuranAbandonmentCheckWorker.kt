@@ -4,14 +4,12 @@ import android.content.Context
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.russhwolf.settings.SharedPreferencesSettings
-import tools.mo3ta.salo.data.quran.KhatmaStore
-import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.domain.QuranAbandonmentReminderInput
 import tools.mo3ta.salo.domain.shouldSendQuranAbandonmentReminder
+import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZonedDateTime
 
 class QuranAbandonmentCheckWorker(
     context: Context,
@@ -19,57 +17,56 @@ class QuranAbandonmentCheckWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        if (!NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) {
-            return Result.success()
+        val context = applicationContext
+        val now = ZonedDateTime.now()
+        val window = reminderWindow(context, now)
+        if (window != null && now in window && NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+            maybePost(context, now.toInstant().toEpochMilli())
         }
-        maybePost(applicationContext, System.currentTimeMillis())
+        QuranAbandonmentReminderScheduler.scheduleAfterCheck(
+            context,
+            now,
+            skipToday = window == null || !now.isBefore(window.start),
+        )
         return Result.success()
     }
 
     companion object {
+        private fun reminderWindow(context: Context, now: ZonedDateTime): QuranReminderWindow? =
+            quranReminderWindow(now.toLocalDate(), now.zone, QuranAbandonmentReminderScheduler.wirdCairo(context))
+
         internal fun maybePost(context: Context, nowMs: Long) {
-            val activityStore = quranReadStore(context)
-            val khatmaStore = khatmaStore(context)
-            val zone = ZoneId.systemDefault()
-            val localTime = LocalTime.now(zone)
-            val todayLocal = LocalDate.now(zone).toString()
-            val (wirdHour, wirdMinute) = khatmaStore.wirdReminderTime()
+            val now = Instant.ofEpochMilli(nowMs).atZone(ZoneId.systemDefault())
+            val window = reminderWindow(context, now) ?: return
+            if (now !in window) return
+            val store = QuranAbandonmentReminderScheduler.readStore(context)
+            val today = now.toLocalDate()
             val input = QuranAbandonmentReminderInput(
-                reminderEnabled = activityStore.abandonmentReminderEnabled(),
-                lastQuranReadAtMs = activityStore.lastQuranReadAtMs(),
-                lastNotifiedAtMs = activityStore.lastAbandonmentNotifiedAtMs(),
+                reminderEnabled = store.abandonmentReminderEnabled(),
+                lastQuranReadAtMs = store.lastQuranReadAtMs(),
+                lastNotifiedAtMs = store.lastAbandonmentNotifiedAtMs(),
                 nowMs = nowMs,
-                localHour = localTime.hour,
-                localMinute = localTime.minute,
-                wirdReminderEnabled = khatmaStore.wirdReminderEnabled(),
-                wirdReminderHour = wirdHour,
-                wirdReminderMinute = wirdMinute,
-                khatmaWirdNotifiedLocalDate = activityStore.khatmaWirdNotifiedLocalDate(),
-                todayLocalDate = todayLocal,
+                localHour = now.hour,
+                localMinute = now.minute,
+                wirdReminderEnabled = true,
+                wirdReminderHour = window.start.hour,
+                wirdReminderMinute = window.start.minute,
+                khatmaWirdNotifiedLocalDate = store.khatmaWirdNotifiedLocalDate(),
+                todayLocalDate = today.toString(),
             )
             if (!shouldSendQuranAbandonmentReminder(input)) return
-            AndroidReminderNotifier.postQuranAbandonment(context)
-            activityStore.recordAbandonmentNotified(nowMs)
-        }
-
-        private fun quranReadStore(context: Context): QuranReadActivityStore =
-            QuranReadActivityStore(
-                SharedPreferencesSettings(
-                    context.getSharedPreferences("ml_session", Context.MODE_PRIVATE),
-                ),
-            )
-
-        private fun khatmaStore(context: Context): KhatmaStore =
-            KhatmaStore(
-                SharedPreferencesSettings(
-                    context.getSharedPreferences("ml_session", Context.MODE_PRIVATE),
-                ),
-            )
-
-        internal fun markKhatmaWirdPosted(context: Context) {
-            val zone = ZoneId.systemDefault()
-            val todayLocal = LocalDate.now(zone).toString()
-            quranReadStore(context).recordKhatmaWirdNotified(todayLocal)
+            QuranDailyReminderGate.deliver(
+                today,
+                readWirdDate = { store.khatmaWirdNotifiedLocalDate()?.let(LocalDate::parse) },
+                readInactivityDate = { inactivityDate(store.lastAbandonmentNotifiedAtMs(), now.zone) },
+            ) {
+                if (AndroidReminderNotifier.postQuranAbandonment(context)) {
+                    store.recordAbandonmentNotified(nowMs)
+                }
+            }
         }
     }
 }
+
+internal fun inactivityDate(timestamp: Long, zone: ZoneId) =
+    timestamp.takeIf { it > 0 }?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }

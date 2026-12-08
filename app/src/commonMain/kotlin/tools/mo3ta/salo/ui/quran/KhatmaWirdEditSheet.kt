@@ -29,6 +29,9 @@ import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.dailyWirdTarget
 import tools.mo3ta.salo.domain.daysUntilGoalInclusive
 import tools.mo3ta.salo.domain.goalDateForDailyWird
+import tools.mo3ta.salo.domain.isLongerThanRecommendedKhatmaPlan
+import tools.mo3ta.salo.domain.khatmaPlanFromInclusiveDays
+import tools.mo3ta.salo.domain.matchingDurationPreset
 import tools.mo3ta.salo.domain.remainingPagesAtDayStart
 import tools.mo3ta.salo.domain.validWirdPagesPerDay
 import tools.mo3ta.salo.generated.resources.Res
@@ -40,6 +43,7 @@ import tools.mo3ta.salo.generated.resources.khatma_wird_edit_pages_label
 import tools.mo3ta.salo.generated.resources.khatma_wird_edit_title
 import tools.mo3ta.salo.generated.resources.khatma_wird_reminder
 import tools.mo3ta.salo.presentation.KhatmaPhase2Ui
+import tools.mo3ta.salo.ui.toArabicIndicDigits
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.ui.graphics.Color
@@ -122,6 +126,16 @@ internal fun KhatmaWirdEditSheetContent(
         pagesError = target < 1
     }
 
+    fun applyPresetDays(days: Int) {
+        val plan = khatmaPlanFromInclusiveDays(today, days, remainingAtStart) ?: return
+        syncPagesFromGoal(plan.goalDate)
+        pagesInput = plan.pagesPerDay.toString()
+        pagesError = false
+    }
+
+    val selectedPreset = matchingDurationPreset(today, goalDate)
+    val inclusiveDays = goalDate?.let { daysUntilGoalInclusive(today, it) }
+
     Column(
         modifier
             .fillMaxWidth()
@@ -134,10 +148,18 @@ internal fun KhatmaWirdEditSheetContent(
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
         )
+        KhatmaDurationPresetRow(
+            selectedPresetDays = selectedPreset,
+            onPresetSelected = ::applyPresetDays,
+        )
+        KhatmaHadithGuidanceCard()
+        if (inclusiveDays != null && isLongerThanRecommendedKhatmaPlan(inclusiveDays)) {
+            KhatmaLongPlanHint()
+        }
         OutlinedTextField(
-            value = pagesInput,
+            value = pagesInput.toKhatmaNumericDisplay(),
             onValueChange = { raw ->
-                pagesInput = raw.filter { ch -> ch.isDigit() }.take(3)
+                pagesInput = raw.filterKhatmaNumericInput()
                 val parsed = pagesInput.toIntOrNull() ?: run {
                     pagesError = pagesInput.isNotEmpty()
                     return@OutlinedTextField
@@ -148,7 +170,12 @@ internal fun KhatmaWirdEditSheetContent(
             isError = pagesError,
             supportingText = {
                 if (pagesError) {
-                    Text(stringResource(Res.string.khatma_wird_edit_pages_error, remainingAtStart))
+                    Text(
+                        stringResource(
+                            Res.string.khatma_wird_edit_pages_error,
+                            remainingAtStart.toArabicIndicDigits(),
+                        ),
+                    )
                 }
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -156,9 +183,9 @@ internal fun KhatmaWirdEditSheetContent(
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
-            value = daysInput,
+            value = daysInput.toKhatmaNumericDisplay(),
             onValueChange = { raw ->
-                daysInput = raw.filter { ch -> ch.isDigit() }.take(3)
+                daysInput = raw.filterKhatmaNumericInput()
                 val days = daysInput.toIntOrNull() ?: return@OutlinedTextField
                 if (days < 1) {
                     pagesError = true
@@ -178,7 +205,7 @@ internal fun KhatmaWirdEditSheetContent(
         )
         goalDate?.let { goal ->
             Text(
-                text = stringResource(Res.string.khatma_goal_summary, goal.toString()),
+                text = stringResource(Res.string.khatma_goal_summary, goal.toKhatmaGoalDateLabel()),
                 color = QuranColors.Muted,
                 fontSize = 13.sp,
             )

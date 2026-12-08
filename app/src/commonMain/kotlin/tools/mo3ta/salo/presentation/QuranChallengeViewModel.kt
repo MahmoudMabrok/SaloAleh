@@ -52,7 +52,6 @@ class QuranChallengeViewModel(
     init {
         refreshKhatma(today())
         rescheduleKhatmaReminder()
-        rescheduleAbandonmentReminder()
     }
 
     fun onLeaderboardOpened() {

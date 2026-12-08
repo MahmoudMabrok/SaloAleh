@@ -23,4 +23,7 @@ data class AlBaqaraChallengeUiState(
     val showQuranCreditDialog: Boolean = false,
     val quranTodayCount: Int = 0,
     val isCreditingQuran: Boolean = false,
+    val showCompletionCelebration: Boolean = false,
+    /** Set when the mushaf reader should close (e.g. after auto-completion). */
+    val dismissMushafReader: Boolean = false,
 )

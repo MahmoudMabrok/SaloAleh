@@ -24,6 +24,7 @@ import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.ALBAQARA_PAGE_COUNT
 import tools.mo3ta.salo.domain.AlBaqaraLeaderboardEntry
+import tools.mo3ta.salo.domain.BaqaraMushafCompletion
 import tools.mo3ta.salo.domain.ChallengeType
 import tools.mo3ta.salo.domain.QURAN_CHALLENGE_DAILY_GOAL
 
@@ -44,6 +45,11 @@ class AlBaqaraChallengeViewModel(
 
     private val _state = MutableStateFlow(AlBaqaraChallengeUiState())
     val state: StateFlow<AlBaqaraChallengeUiState> = _state.asStateFlow()
+
+    /** Baqara today count when the previous mushaf session closed (manual-before-mushaf guard). */
+    private var todayCountAtLastMushafClose: Int = 0
+    private var mushafSessionOpen: Boolean = false
+    private var baqaraRecordedThisMushafSession: Boolean = false
 
     fun onLeaderboardOpened() {
         _state.update { it.copy(showLeaderboard = true) }
@@ -125,15 +131,46 @@ class AlBaqaraChallengeViewModel(
     }
 
     fun onReadTap() {
+        if (mushafSessionOpen && baqaraRecordedThisMushafSession) {
+            _state.update {
+                it.copy(showQuranCreditDialog = true, errorMessage = null)
+            }
+            return
+        }
+        recordBaqaraReading(showCelebration = false, closeMushaf = false)
+    }
+
+    fun onMushafReaderOpened() {
+        mushafSessionOpen = true
+        baqaraRecordedThisMushafSession = false
+    }
+
+    fun onCompletionCelebrationDismissed() {
+        _state.update {
+            it.copy(
+                showCompletionCelebration = false,
+                showQuranCreditDialog = true,
+            )
+        }
+    }
+
+    fun onMushafDismissConsumed() {
+        _state.update { it.copy(dismissMushafReader = false) }
+    }
+
+    private fun recordBaqaraReading(showCelebration: Boolean, closeMushaf: Boolean) {
         val today = today()
         val updated = store.incrementToday(today)
+        baqaraRecordedThisMushafSession = true
         _state.update {
             it.copy(
                 dateKey = today.toString(),
                 todayCount = updated,
                 lifetimeCount = store.lifetimeCount(),
                 quranTodayCount = quranStore.todayCount(today),
-                showQuranCreditDialog = true,
+                showQuranCreditDialog = !showCelebration,
+                showCompletionCelebration = showCelebration,
+                dismissMushafReader = closeMushaf,
                 errorMessage = null,
             )
         }
@@ -216,10 +253,24 @@ class AlBaqaraChallengeViewModel(
         khatmaStore.markPages(today, listOf(page))
         maybeRecordQuranWin(today, updated)
         _state.update { it.copy(quranTodayCount = updated) }
+
+        val suppressAuto = store.todayCount(today) > todayCountAtLastMushafClose
+        if (
+            BaqaraMushafCompletion.shouldAutoRecord(
+                qualifiedPage = page,
+                mushafSessionOpen = mushafSessionOpen,
+                suppressAutoBecauseCountedSinceLastMushafClose = suppressAuto,
+                alreadyRecordedThisMushafSession = baqaraRecordedThisMushafSession,
+            )
+        ) {
+            recordBaqaraReading(showCelebration = true, closeMushaf = true)
+        }
     }
 
     /** Flush Quran-day progress after closing the in-app Mushaf from this screen. */
     fun onMushafReaderClosed() {
+        mushafSessionOpen = false
+        todayCountAtLastMushafClose = store.todayCount(today())
         publishQuranLifetimeTotal()
         viewModelScope.launch {
             syncMutex.withLock {

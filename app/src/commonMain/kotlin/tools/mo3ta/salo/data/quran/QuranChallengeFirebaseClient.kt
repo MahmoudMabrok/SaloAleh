@@ -28,6 +28,7 @@ private const val NICKNAME_KEY = "nickname"
 private const val GOLD_MEDALS_KEY = "goldMedals"
 private const val SILVER_MEDALS_KEY = "silverMedals"
 private const val BRONZE_MEDALS_KEY = "bronzeMedals"
+private const val IS_SUPPORTER_KEY = "isSupporter"
 private const val GOAL_KEY = "goal"
 private const val COMPLETED_KEY = "completed"
 private const val UPDATED_AT_KEY = "updatedAt"
@@ -255,6 +256,7 @@ private fun Any?.toQuranLeaderboardEntry(): QuranLeaderboardEntry? {
         goldMedals = (entry[GOLD_MEDALS_KEY] as? Number)?.toInt()?.coerceAtLeast(0) ?: 0,
         silverMedals = (entry[SILVER_MEDALS_KEY] as? Number)?.toInt()?.coerceAtLeast(0) ?: 0,
         bronzeMedals = (entry[BRONZE_MEDALS_KEY] as? Number)?.toInt()?.coerceAtLeast(0) ?: 0,
+        isSupporter = entry[IS_SUPPORTER_KEY] as? Boolean ?: false,
     )
 }
 

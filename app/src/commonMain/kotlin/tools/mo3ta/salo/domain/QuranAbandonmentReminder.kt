@@ -23,7 +23,7 @@ data class QuranAbandonmentReminderInput(
     val nowMs: Long,
     val localHour: Int,
     val localMinute: Int,
-    /** Cairo-local wird time when the daily wird reminder is enabled; ignored when [wirdReminderEnabled] is false. */
+    /** Device-local delivery threshold (converted from the Cairo wird time by the caller); ignored when [wirdReminderEnabled] is false. */
     val wirdReminderEnabled: Boolean,
     val wirdReminderHour: Int,
     val wirdReminderMinute: Int,
