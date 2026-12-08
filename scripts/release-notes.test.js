@@ -6,14 +6,20 @@ const {
   parseReleaseList,
   planRelease,
   pullRequestFromMessage,
+  releaseCommitConflict,
   releaseTag,
   selectPreviousRelease,
 } = require('./release-notes');
 
 const REPO = 'MahmoudMabrok/SaloAleh';
 
-// Publish order from the real project: v4.12.1 shipped before the v4.2 line,
-// so a semver "previous tag" and the previous release are not the same tag.
+// GitHub releases as of 2026-12-08, including junk tags and the stale August
+// v4.7.0 release (its body was rewritten by the broken deploy, so `production`
+// is true there even though that tag is not the December build).
+const REAL_RELEASES = require('./release-notes.releases.json');
+
+// v4.12.1 shipped before the v4.2 line. Semver still ranks it above v4.2.2;
+// a production deploy prefers the release whose body says production.
 const HISTORY = [
   { tagName: 'v4.2.2', publishedAt: '2026-11-08T19:24:24Z', isDraft: false },
   { tagName: 'v4.2.1', publishedAt: '2026-11-06T16:07:45Z', isDraft: false },
@@ -52,47 +58,189 @@ describe('releaseTag', () => {
 });
 
 describe('selectPreviousRelease', () => {
-  it('uses the latest published release when the new tag does not exist yet', () => {
+  it('uses the highest lower semver when the new tag does not exist yet', () => {
     assert.equal(selectPreviousRelease(HISTORY, 'v4.2.3'), 'v4.2.2');
   });
 
-  it('ignores a higher semver that was published earlier', () => {
-    // v4.13.0 is above v4.12.1 by semver, but the release that actually
-    // shipped last is v4.2.2.
-    assert.equal(selectPreviousRelease(HISTORY, 'v4.13.0'), 'v4.2.2');
+  it('uses the highest lower semver, including one published earlier', () => {
+    // v4.12.1 is above v4.2.2 by semver even though it shipped first.
+    assert.equal(selectPreviousRelease(HISTORY, 'v4.13.0'), 'v4.12.1');
   });
 
-  it('ignores the current tag and uses the release published immediately before it', () => {
+  it('prefers a production release over a higher internal semver', () => {
+    const releases = HISTORY.map((release) => ({
+      ...release,
+      production: release.tagName === 'v4.2.2',
+    }));
+    assert.equal(
+      selectPreviousRelease(releases, 'v4.13.0', { track: 'production' }),
+      'v4.2.2',
+    );
+  });
+
+  it('ignores the current tag and uses the next lower semver', () => {
     assert.equal(selectPreviousRelease(HISTORY, 'v4.2.2'), 'v4.2.1');
     assert.equal(selectPreviousRelease(HISTORY, 'v4.2.0'), 'v4.1.8');
   });
 
-  it('does not treat a later release as the base when re-running an older version', () => {
-    assert.equal(selectPreviousRelease(HISTORY, 'v4.1.8'), 'v4.12.1');
+  it('does not treat a higher semver as the base of an older version', () => {
+    assert.equal(selectPreviousRelease(HISTORY, 'v4.1.8'), null);
   });
 
-  it('skips drafts, missing dates, and junk entries', () => {
+  it('ignores junk tags and an internal build above the last production release', () => {
+    const releases = [
+      { tagName: 'vtesyuuu', publishedAt: '2026-12-08T00:00:00Z', isDraft: false, production: false },
+      { tagName: 'v4.6.5.1', publishedAt: '2026-11-28T16:35:53Z', isDraft: false, production: false },
+      { tagName: 'v4.6.1', publishedAt: '2026-12-07T16:25:08Z', isDraft: false, production: true },
+      { tagName: 'v4.7.0', publishedAt: '2026-08-07T22:31:22Z', isDraft: false, production: true },
+      { tagName: 'v1.2.3', publishedAt: '2026-11-14T19:43:18Z', isDraft: false, production: false },
+      { tagName: 'v333', publishedAt: '2026-11-15T05:50:52Z', isDraft: false, production: false },
+    ];
+    assert.equal(selectPreviousRelease(releases, 'v4.7.0', { track: 'production' }), 'v4.6.1');
+    assert.equal(selectPreviousRelease(releases, 'v4.7.0', { track: 'internal' }), 'v4.6.5.1');
+    assert.equal(selectPreviousRelease([...releases].reverse(), 'v4.7.0', { track: 'production' }), 'v4.6.1');
+  });
+
+  it('falls back to the highest semver when no candidate was published to production', () => {
+    const releases = [
+      { tagName: 'v1.2.0', publishedAt: '2026-05-01T00:00:00Z', isDraft: false, production: false },
+      { tagName: 'v1.1.0', publishedAt: '2026-06-01T00:00:00Z', isDraft: false, production: false },
+    ];
+    assert.equal(selectPreviousRelease(releases, 'v1.3.0', { track: 'production' }), 'v1.2.0');
+  });
+
+  it('counts a two-part tag and a fourth numeric part', () => {
+    const releases = [
+      { tagName: 'v4.8', publishedAt: '2026-09-14T09:33:53Z', isDraft: false, production: true },
+      { tagName: 'v4.6.5', publishedAt: '2026-11-01T00:00:00Z', isDraft: false, production: true },
+      { tagName: 'v4.6.5.1', publishedAt: '2026-11-28T00:00:00Z', isDraft: false, production: false },
+    ];
+    assert.equal(selectPreviousRelease(releases, 'v4.8.1', { track: 'production' }), 'v4.8');
+    assert.equal(selectPreviousRelease(releases, 'v4.6.6', { track: 'internal' }), 'v4.6.5.1');
+    assert.equal(selectPreviousRelease(releases, 'v4.6.6', { track: 'production' }), 'v4.6.5');
+  });
+
+  it('skips drafts and tags that are not a semver', () => {
     const releases = [
       { tagName: 'v9.9.9', publishedAt: '2026-12-01T00:00:00Z', isDraft: true },
       { tagName: '', publishedAt: '2026-12-01T00:00:00Z', isDraft: false },
+      { tagName: 'vtest3', publishedAt: '2026-12-01T00:00:00Z', isDraft: false },
       { tagName: 'v4.2.2', publishedAt: null, isDraft: false },
       { tagName: 'v4.2.1', publishedAt: 'not-a-date', isDraft: false },
       { tagName: 'v4.2.0', publishedAt: '2026-11-06T09:44:05Z', isDraft: false },
     ];
-    assert.equal(selectPreviousRelease(releases, 'v4.2.3'), 'v4.2.0');
+    assert.equal(selectPreviousRelease(releases, 'v4.2.3'), 'v4.2.2');
   });
 
-  it('returns null when this is the first published release', () => {
+  it('returns null when nothing lower is a semver release', () => {
     assert.equal(selectPreviousRelease([], 'v1.0.0'), null);
     assert.equal(selectPreviousRelease(HISTORY, 'vytu'), null);
   });
 
-  it('breaks identical timestamps by tag name so the choice is stable', () => {
-    const releases = [
+  it('breaks equal versions by publish time, then by tag name', () => {
+    const sameInstant = [
+      { tagName: 'v1.0', publishedAt: '2026-01-01T00:00:00Z', isDraft: false },
       { tagName: 'v1.0.0', publishedAt: '2026-01-01T00:00:00Z', isDraft: false },
-      { tagName: 'v1.0.1', publishedAt: '2026-01-01T00:00:00Z', isDraft: false },
     ];
-    assert.equal(selectPreviousRelease(releases, 'v2.0.0'), 'v1.0.1');
+    assert.equal(selectPreviousRelease(sameInstant, 'v2.0.0'), 'v1.0.0');
+    const laterTwoPart = [
+      { tagName: 'v1.0.0', publishedAt: '2026-01-01T00:00:00Z', isDraft: false },
+      { tagName: 'v1.0', publishedAt: '2026-06-01T00:00:00Z', isDraft: false },
+    ];
+    assert.equal(selectPreviousRelease(laterTwoPart, 'v2.0.0'), 'v1.0');
+  });
+});
+
+describe('selectPreviousRelease with the real tag list', () => {
+  const STALE_V470 = 'a6982dfbd24ad48f631bbfcd63dd08ae65c316d6';
+  const BUMP_V470 = '503f83bb3bb6dcdb46ed41e1bf242efb256896da';
+
+  it('picks v4.6.1 for production 4.7.0 and not the junk tag before the stale release', () => {
+    const stale = REAL_RELEASES.find((release) => release.tagName === 'v4.7.0');
+    const publishedEarlier = REAL_RELEASES
+      .filter((release) => !release.isDraft
+        && release.tagName !== 'v4.7.0'
+        && Date.parse(release.publishedAt) < Date.parse(stale.publishedAt))
+      .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+    assert.equal(stale.publishedAt, '2026-08-07T22:31:22Z');
+    assert.equal(publishedEarlier[0].tagName, 'vtesyuuu');
+    assert.equal(selectPreviousRelease(REAL_RELEASES, 'v4.7.0', { track: 'production' }), 'v4.6.1');
+    assert.equal(
+      selectPreviousRelease([...REAL_RELEASES].reverse(), 'v4.7.0', { track: 'production' }),
+      'v4.6.1',
+    );
+  });
+
+  it('uses the higher internal semver when the deploy itself is internal', () => {
+    assert.equal(selectPreviousRelease(REAL_RELEASES, 'v4.7.0', { track: 'internal' }), 'v4.6.5.1');
+  });
+
+  it('keeps v4.8 as the predecessor of 4.8.1 and v4.10.2 as the predecessor of 4.13.0', () => {
+    assert.equal(selectPreviousRelease(REAL_RELEASES, 'v4.8.1', { track: 'production' }), 'v4.8');
+    // 4.12.1 is internal and 4.10.2 is the highest production semver below 4.13.0.
+    // v4.6.1 shipped later, but its version is lower.
+    assert.equal(selectPreviousRelease(REAL_RELEASES, 'v4.13.0', { track: 'production' }), 'v4.10.2');
+  });
+
+  it('builds 4.7.0 notes from v4.6.1 when that tag is free', () => {
+    const plan = planRelease({
+      version: '4.7.0',
+      versionCode: '208',
+      androidResult: 'success',
+      iosResult: '',
+      track: 'production',
+      repo: REPO,
+      releases: REAL_RELEASES,
+      existing: { exists: false, body: '' },
+      compare: { commits: [], total_commits: 0 },
+    });
+    assert.equal(plan.action, 'create');
+    assert.equal(plan.previous, 'v4.6.1');
+    assert.match(plan.notes, /compare\/v4\.6\.1\.\.\.v4\.7\.0/);
+    assert.doesNotMatch(plan.notes, /vtesyuuu/);
+    assert.equal(isReplaceableNotes(plan.notes), true);
+  });
+
+  it('refuses to edit the August v4.7.0 tag from the December build', () => {
+    const plan = planRelease({
+      version: '4.7.0',
+      versionCode: '208',
+      androidResult: 'success',
+      iosResult: '',
+      track: 'production',
+      repo: REPO,
+      releases: REAL_RELEASES,
+      existing: { exists: true, body: '## v4.7.0\n\nWritten by hand.\n' },
+      compare: null,
+      tagCommit: STALE_V470,
+      targetCommit: BUMP_V470,
+    });
+    assert.equal(plan.action, 'refuse');
+    assert.equal(plan.notes, null);
+    assert.equal(plan.previous, 'v4.6.1');
+    assert.match(plan.reason, new RegExp(STALE_V470));
+    assert.match(plan.reason, new RegExp(BUMP_V470));
+    assert.match(plan.reason, /not moved or deleted/);
+    assert.match(plan.reason, /v4\.6\.1/);
+  });
+
+  it('updates notes when the existing tag already points at this commit', () => {
+    const plan = planRelease({
+      version: '4.7.0',
+      versionCode: '208',
+      androidResult: 'success',
+      iosResult: '',
+      track: 'production',
+      repo: REPO,
+      releases: REAL_RELEASES,
+      existing: { exists: true, body: '' },
+      compare: { commits: [], total_commits: 0 },
+      tagCommit: STALE_V470,
+      targetCommit: STALE_V470.slice(0, 12),
+    });
+    assert.equal(plan.action, 'update');
+    assert.equal(plan.previous, 'v4.6.1');
+    assert.match(plan.notes, /compare\/v4\.6\.1\.\.\.v4\.7\.0/);
   });
 });
 
@@ -291,6 +439,8 @@ describe('planRelease', () => {
       version: '4.2.2',
       existing: { exists: true, body: '## v4.2.2\n\nWritten by hand.\n' },
       compare: null,
+      tagCommit: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      targetCommit: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
     });
     assert.equal(plan.action, 'keep');
     assert.equal(plan.notes, null);
@@ -340,8 +490,46 @@ describe('parseReleaseList', () => {
       + '{"tagName":"v4.2.1","publishedAt":"2026-11-06T16:07:45Z","isDraft":true}\n',
     );
     assert.deepEqual(parsed, [
-      { tagName: 'v4.2.2', publishedAt: '2026-11-08T19:24:24Z', isDraft: false },
-      { tagName: 'v4.2.1', publishedAt: '2026-11-06T16:07:45Z', isDraft: true },
+      { tagName: 'v4.2.2', publishedAt: '2026-11-08T19:24:24Z', isDraft: false, production: false },
+      { tagName: 'v4.2.1', publishedAt: '2026-11-06T16:07:45Z', isDraft: true, production: false },
     ]);
+  });
+
+  it('reads a production flag from the release body when the boolean is absent', () => {
+    const parsed = parseReleaseList(
+      '{"tagName":"v4.6.1","publishedAt":"2026-12-07T16:25:08Z","isDraft":false,'
+      + '"body":"- ✅ Android published to Google Play (production)"}\n',
+    );
+    assert.equal(parsed[0].production, true);
+  });
+});
+
+describe('releaseCommitConflict', () => {
+  it('is silent when the tag is new or the shas were not supplied', () => {
+    assert.equal(releaseCommitConflict({
+      exists: false,
+      tag: 'v4.7.0',
+      tagCommit: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      targetCommit: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+    }), null);
+    assert.equal(releaseCommitConflict({ exists: true, tag: 'v4.7.0' }), null);
+  });
+
+  it('matches a short sha and rejects a different commit', () => {
+    const full = '503f83bb3bb6dcdb46ed41e1bf242efb256896da';
+    assert.equal(releaseCommitConflict({
+      exists: true,
+      tag: 'v4.7.0',
+      tagCommit: full,
+      targetCommit: '503f83b',
+    }), null);
+    const reason = releaseCommitConflict({
+      exists: true,
+      tag: 'v4.7.0',
+      tagCommit: 'a6982dfbd24ad48f631bbfcd63dd08ae65c316d6',
+      targetCommit: '',
+    });
+    assert.match(reason, /unknown/);
+    assert.match(reason, /not moved or deleted/);
   });
 });

@@ -1,14 +1,29 @@
 // Builds the GitHub Release body for the deploy workflow.
 //
-// The previous release is the latest published GitHub Release other than the
-// tag being written, or — when that tag already exists — the latest release
-// published strictly earlier. Publish time is the order releases actually
-// shipped. A semver sort picks the wrong base in this repo: v4.12.1 shipped
-// before v4.2.0, and stray tags (vtest3, vytu, …) are not releases.
+// The previous release is the highest semver tag strictly below this version
+// that already has a published, non-draft GitHub Release. A tag counts when it
+// is vMAJOR.MINOR, vMAJOR.MINOR.PATCH, or those plus a fourth numeric part
+// (v4.6.5.1). Two numeric parts are included because this repo shipped v4.8.
+// Anything else (vtesyuuu, vtest3, v333, vr.t.y) is ignored.
 //
-// Notes that were edited by hand are left alone. Empty notes, the old
-// status-only body, and a body this script still recognizes as its own are
-// safe to replace.
+// On a production deploy, candidates whose body says the build was published
+// to the production Play track win, when at least one such release is
+// eligible. That keeps an internal tag such as v4.6.5.1 from becoming the
+// base of production v4.7.0. Publish time is only a tie-break.
+//
+// The old rule sorted by publish time and, when the tag already existed,
+// ignored every release published later than that tag. A leftover August
+// v4.7.0 therefore hid v4.6.1 (published 2026-12-07) and selected vtesyuuu,
+// the newest junk release from earlier that same day. Version numbers here
+// are not monotonic (v4.12.1 shipped before the v4.2 line), so a version name
+// above 4.12 treats v4.10.2, not the later v4.6.1, as the previous production
+// release. That follows from the semver rule above.
+//
+// If a tag for this version already exists and points at a different commit
+// than the one being released, the step fails. The tag is not moved or
+// deleted. Notes that were edited by hand are left alone when the tag does
+// point at this commit. Empty notes, the old status-only body, and a body
+// this script still recognizes as its own are safe to replace.
 
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -52,27 +67,85 @@ function assertRepo(repo) {
   }
 }
 
-function selectPreviousRelease(releases, currentTag) {
-  const published = (releases || [])
-    .filter((release) => {
-      if (!release || release.isDraft) return false;
-      if (typeof release.tagName !== 'string' || release.tagName.length === 0) return false;
-      return Number.isFinite(Date.parse(release.publishedAt));
-    })
-    .sort((a, b) => {
-      const byDate = Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
-      if (byDate !== 0) return byDate;
-      if (a.tagName === b.tagName) return 0;
-      return a.tagName < b.tagName ? 1 : -1;
-    });
+const PRODUCTION_BODY = /Android published to Google Play \(production\)/;
 
-  const current = published.find((release) => release.tagName === currentTag);
-  const earlier = published.filter((release) => {
+// 2, 3, or 4 numeric components. v4.8 is a real production tag; v4.6.5.1 is
+// the internal build that must not outrank v4.6.1 on a production deploy.
+function parseVersionTag(tag) {
+  if (typeof tag !== 'string') return null;
+  const match = /^v(\d+(?:\.\d+){1,3})$/.exec(tag);
+  if (!match) return null;
+  return match[1].split('.').map((part) => Number(part));
+}
+
+function compareVersion(left, right) {
+  const width = Math.max(left.length, right.length);
+  for (let i = 0; i < width; i += 1) {
+    const diff = (left[i] || 0) - (right[i] || 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+function isProductionRelease(release) {
+  if (!release) return false;
+  if (release.production === true) return true;
+  return PRODUCTION_BODY.test(String(release.body || ''));
+}
+
+function selectPreviousRelease(releases, currentTag, options) {
+  const current = parseVersionTag(currentTag);
+  if (!current) return null;
+  const track = options && options.track != null ? String(options.track).trim() : '';
+
+  const candidates = (releases || []).filter((release) => {
+    if (!release || release.isDraft) return false;
     if (release.tagName === currentTag) return false;
-    if (!current) return true;
-    return Date.parse(release.publishedAt) < Date.parse(current.publishedAt);
+    const version = parseVersionTag(release.tagName);
+    if (!version) return false;
+    return compareVersion(version, current) < 0;
   });
-  return earlier.length > 0 ? earlier[0].tagName : null;
+
+  let pool = candidates;
+  if (track === 'production') {
+    const production = candidates.filter(isProductionRelease);
+    if (production.length > 0) pool = production;
+  }
+
+  pool.sort((a, b) => {
+    const byVersion = compareVersion(parseVersionTag(b.tagName), parseVersionTag(a.tagName));
+    if (byVersion !== 0) return byVersion;
+    const aDate = Date.parse(a.publishedAt);
+    const bDate = Date.parse(b.publishedAt);
+    const aOk = Number.isFinite(aDate);
+    const bOk = Number.isFinite(bDate);
+    if (aOk && bOk && aDate !== bDate) return bDate - aDate;
+    if (aOk !== bOk) return aOk ? -1 : 1;
+    if (a.tagName === b.tagName) return 0;
+    return a.tagName < b.tagName ? 1 : -1;
+  });
+  return pool.length > 0 ? pool[0].tagName : null;
+}
+
+function sameCommit(left, right) {
+  const a = String(left || '').trim().toLowerCase();
+  const b = String(right || '').trim().toLowerCase();
+  if (!/^[0-9a-f]{7,40}$/.test(a) || !/^[0-9a-f]{7,40}$/.test(b)) return false;
+  const [shorter, longer] = a.length <= b.length ? [a, b] : [b, a];
+  return longer.startsWith(shorter);
+}
+
+// Null when the existing tag is the commit being released, or when the caller
+// did not supply either sha (unit tests of note generation). A release that
+// already exists must pass both shas from main(); a missing sha then refuses.
+function releaseCommitConflict({ exists, tag, tagCommit, targetCommit }) {
+  if (!exists) return null;
+  if (tagCommit == null && targetCommit == null) return null;
+  if (sameCommit(tagCommit, targetCommit)) return null;
+  const at = tagCommit || 'unknown';
+  const want = targetCommit || 'unknown';
+  return `Tag ${tag} already exists and points at ${at}, but this release is commit ${want}. `
+    + 'Refusing to edit that release. The tag was not moved or deleted.';
 }
 
 function isAutoLine(line) {
@@ -240,11 +313,18 @@ function planRelease({
   existing,
   compare,
   compareError,
+  tagCommit,
+  targetCommit,
 }) {
   assertRepo(repo);
   const tag = releaseTag(version);
-  const previous = selectPreviousRelease(releases, tag);
+  const previous = selectPreviousRelease(releases, tag, { track });
   const exists = Boolean(existing && existing.exists);
+  const conflict = releaseCommitConflict({ exists, tag, tagCommit, targetCommit });
+  if (conflict) {
+    const base = previous ? ` The changelog base would have been ${previous}.` : '';
+    return { action: 'refuse', tag, previous, notes: null, reason: `${conflict}${base}` };
+  }
   if (exists && !isReplaceableNotes(existing.body)) {
     return { action: 'keep', tag, previous, notes: null };
   }
@@ -282,6 +362,7 @@ function parseReleaseList(ndjson) {
       tagName: typeof row.tagName === 'string' ? row.tagName : '',
       publishedAt: row.publishedAt || null,
       isDraft: Boolean(row.isDraft),
+      production: row.production === true || PRODUCTION_BODY.test(String(row.body || '')),
     });
   }
   return releases;
@@ -314,7 +395,7 @@ function fetchReleaseList(repo) {
     '--paginate',
     `repos/${repo}/releases?per_page=100`,
     '--jq',
-    '.[] | {tagName:.tag_name, publishedAt:.published_at, isDraft:.draft}',
+    '.[] | {tagName:.tag_name, publishedAt:.published_at, isDraft:.draft, production:((.body // "") | test("Android published to Google Play \\\\(production\\\\)"))}',
   ]);
   return parseReleaseList(raw);
 }
@@ -351,6 +432,58 @@ function runGhVisible(args) {
   }
 }
 
+function fetchCommitSha(repo, ref) {
+  const raw = runGh([
+    'api',
+    `repos/${repo}/commits/${encodeURIComponent(ref)}`,
+    '--jq',
+    '.sha',
+  ]);
+  const sha = raw.trim().toLowerCase();
+  if (!/^[0-9a-f]{40}$/.test(sha)) {
+    throw new Error(`Could not resolve a commit for '${ref}'.`);
+  }
+  return sha;
+}
+
+function gitOutput(args) {
+  try {
+    return execFileSync('git', args, {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch (err) {
+    return '';
+  }
+}
+
+// The deploy job commits the version bump and pushes it before this script
+// runs, on the branch named by RELEASE_TARGET. That local HEAD is the commit
+// being released. A branch name that is not the checkout falls back to the
+// GitHub commit API (a dry-run from another branch).
+function resolveReleaseCommit(repo, target) {
+  const requested = String(target || '').trim();
+  if (/^[0-9a-f]{7,40}$/i.test(requested)) return requested.toLowerCase();
+  const head = gitOutput(['rev-parse', 'HEAD']);
+  const branch = gitOutput(['rev-parse', '--abbrev-ref', 'HEAD']);
+  const headSha = /^[0-9a-f]{40}$/i.test(head) ? head.toLowerCase() : '';
+  if (headSha && requested && requested === branch) return headSha;
+  if (!requested || requested === 'HEAD') {
+    if (headSha) return headSha;
+    throw new Error('Could not resolve the commit being released.');
+  }
+  return fetchCommitSha(repo, requested);
+}
+
+function readCommitSha(repo, ref) {
+  try {
+    return fetchCommitSha(repo, ref);
+  } catch (err) {
+    console.error(err && err.message ? err.message : err);
+    return '';
+  }
+}
+
 function writeRelease({ tag, notes, exists, target }) {
   const notesFile = path.join(process.env.RUNNER_TEMP || os.tmpdir(), `release-notes-${tag}.md`);
   fs.writeFileSync(notesFile, notes.endsWith('\n') ? notes : `${notes}\n`);
@@ -372,16 +505,37 @@ function main() {
   const repo = process.env.RELEASE_REPO || process.env.GITHUB_REPOSITORY || '';
   assertRepo(repo);
   const tag = releaseTag(version);
+  const track = process.env.RELEASE_TRACK || '';
   const releases = fetchReleaseList(repo);
   const existing = readExistingRelease(tag);
-  const previous = selectPreviousRelease(releases, tag);
+  const previous = selectPreviousRelease(releases, tag, { track });
   console.log(previous
     ? `Previous release tag: ${previous}`
     : 'No previous release tag (first release).');
 
+  let tagCommit = null;
+  let targetCommit = null;
+  if (existing.exists) {
+    const target = process.env.RELEASE_TARGET || process.env.GITHUB_REF_NAME || 'HEAD';
+    tagCommit = readCommitSha(repo, tag);
+    try {
+      targetCommit = resolveReleaseCommit(repo, target);
+    } catch (err) {
+      console.error(err && err.message ? err.message : err);
+      targetCommit = '';
+    }
+    console.log(`Existing tag ${tag} points at ${tagCommit || 'unknown'}; release commit is ${targetCommit || 'unknown'}.`);
+  }
+  const conflict = releaseCommitConflict({
+    exists: existing.exists,
+    tag,
+    tagCommit,
+    targetCommit,
+  });
+
   let compare = null;
   let compareError = false;
-  if (previous && !(existing.exists && !isReplaceableNotes(existing.body))) {
+  if (!conflict && previous && !(existing.exists && !isReplaceableNotes(existing.body))) {
     const head = existing.exists
       ? tag
       : (process.env.RELEASE_TARGET || process.env.GITHUB_REF_NAME || 'HEAD');
@@ -401,14 +555,19 @@ function main() {
     versionCode: process.env.RELEASE_VERSION_CODE || '',
     androidResult: process.env.RELEASE_ANDROID_RESULT || '',
     iosResult: process.env.RELEASE_IOS_RESULT || '',
-    track: process.env.RELEASE_TRACK || '',
+    track,
     repo,
     releases,
     existing,
     compare,
     compareError,
+    tagCommit,
+    targetCommit,
   });
 
+  if (plan.action === 'refuse') {
+    throw new Error(plan.reason);
+  }
   if (plan.action === 'keep') {
     console.log(`Release ${tag} already has notes that were not generated by this workflow; leaving them unchanged.`);
     return;
@@ -432,6 +591,7 @@ module.exports = {
   AUTO_MARKER_LINE,
   releaseTag,
   selectPreviousRelease,
+  releaseCommitConflict,
   isReplaceableNotes,
   buildStatusSection,
   pullRequestFromMessage,
