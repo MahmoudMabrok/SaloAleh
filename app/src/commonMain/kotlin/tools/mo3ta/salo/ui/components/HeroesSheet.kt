@@ -43,6 +43,8 @@ import tools.mo3ta.salo.generated.resources.heroes_challenge_zabad
 import tools.mo3ta.salo.generated.resources.heroes_challenge_salawat
 import tools.mo3ta.salo.generated.resources.heroes_sheet_subtitle
 import tools.mo3ta.salo.generated.resources.heroes_sheet_title
+import tools.mo3ta.salo.ui.components.SupporterRowSurface
+import tools.mo3ta.salo.ui.components.supporterRowHighlight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -169,7 +171,14 @@ private fun HeroRow(entry: HeroEntry) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 2.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .supporterRowHighlight(
+                shape = RoundedCornerShape(10.dp),
+                isSupporter = entry.isSupporter,
+                surface = SupporterRowSurface.Dark,
+            )
+            .padding(horizontal = 6.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

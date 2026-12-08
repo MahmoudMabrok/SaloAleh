@@ -54,6 +54,8 @@ import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.*
 import tools.mo3ta.salo.presentation.AhlAdhikrViewModel
 import tools.mo3ta.salo.ui.components.SupporterBadgeLabel
+import tools.mo3ta.salo.ui.components.SupporterRowSurface
+import tools.mo3ta.salo.ui.components.supporterRowHighlight
 import tools.mo3ta.salo.ui.toArabicIndicDigits
 
 // Same visual language as the other dark screens (HadithList / Achievements).
@@ -316,6 +318,11 @@ internal fun AhlAdhikrEntryRow(rank: Int, entry: AhlAdhikrEntry) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(AACardNavy)
+            .supporterRowHighlight(
+                shape = RoundedCornerShape(12.dp),
+                isSupporter = entry.isSupporter,
+                surface = SupporterRowSurface.Dark,
+            )
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Box(

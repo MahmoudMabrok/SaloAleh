@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.QuranLeaderboardEntry
 import tools.mo3ta.salo.ui.components.ChallengeLeaderboardNicknameLine
+import tools.mo3ta.salo.ui.components.supporterRowHighlight
 import tools.mo3ta.salo.ui.components.ChallengeMedalPills
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.quran_leaderboard_empty
@@ -156,8 +157,6 @@ private fun LeaderboardRow(
     entry: QuranLeaderboardEntry,
     isCurrentUser: Boolean,
 ) {
-    val bgColor = if (isCurrentUser) QuranColors.Teal.copy(alpha = 0.07f) else Color.Transparent
-    val borderColor = if (isCurrentUser) QuranColors.LightTeal.copy(alpha = 0.35f) else Color.Transparent
     val rankColor = when (entry.rank) {
         1 -> Gold
         2 -> Silver
@@ -170,8 +169,13 @@ private fun LeaderboardRow(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 3.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(bgColor)
-            .border(1.dp, borderColor, RoundedCornerShape(14.dp))
+            .supporterRowHighlight(
+                shape = RoundedCornerShape(14.dp),
+                isSupporter = entry.isSupporter,
+                isCurrentUser = isCurrentUser,
+                currentUserFill = QuranColors.Teal.copy(alpha = 0.07f),
+                currentUserBorder = QuranColors.LightTeal.copy(alpha = 0.35f),
+            )
             .padding(horizontal = 8.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

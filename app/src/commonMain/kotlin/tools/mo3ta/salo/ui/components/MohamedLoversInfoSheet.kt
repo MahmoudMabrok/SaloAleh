@@ -887,12 +887,6 @@ private fun LeaderboardRow(
         else -> MohamedLoversPalette.GoldGlow.copy(alpha = 0.45f)
     }
     val isMe = entry.isCurrentUser
-    val backgroundColor = if (isMe) MohamedLoversPalette.GoldBase.copy(alpha = 0.12f) else Color.Transparent
-    val borderColor = when {
-        isMe -> MohamedLoversPalette.GoldBase.copy(alpha = 0.4f)
-        entry.isSupporter -> MohamedLoversPalette.GoldHighlight.copy(alpha = 0.35f)
-        else -> Color.Transparent
-    }
     val scoreLabel = stringResource(Res.string.leaderboard_score_label)
     val tagParts = entry.displayTag.split(" • ", limit = 2)
     val countryCode = if (tagParts.size == 2) tagParts[0] else entry.displayTag.take(2)
@@ -902,8 +896,14 @@ private fun LeaderboardRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(backgroundColor)
-            .border(1.dp, borderColor, RoundedCornerShape(12.dp))
+            .supporterRowHighlight(
+                shape = RoundedCornerShape(12.dp),
+                isSupporter = entry.isSupporter,
+                isCurrentUser = isMe,
+                currentUserFill = MohamedLoversPalette.GoldBase.copy(alpha = 0.12f),
+                currentUserBorder = MohamedLoversPalette.GoldBase.copy(alpha = 0.4f),
+                surface = SupporterRowSurface.Dark,
+            )
             .clickable(enabled = entry.uid.isNotBlank()) { onUserClick(entry.uid, entry.displayTag) }
             // Tight start (the right edge in RTL) so the name gets the room, not the rank gutter.
             .padding(start = 4.dp, end = 10.dp, top = 9.dp, bottom = 9.dp),

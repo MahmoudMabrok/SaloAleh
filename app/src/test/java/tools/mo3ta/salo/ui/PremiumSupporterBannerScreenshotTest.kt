@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
@@ -57,6 +59,11 @@ class PremiumSupporterBannerScreenshotTest {
 
     private val supporterLabel = "⭐ داعم"
     private val ahlNavy = Color(0xFF09142B)
+
+    private fun ComposeUiTest.assertSupporterBadgeShown(minCount: Int = 1) {
+        val count = onAllNodesWithText(supporterLabel, substring = true).fetchSemanticsNodes().size
+        assertTrue("expected >= $minCount supporter badge(s), got $count", count >= minCount)
+    }
 
     private fun repoRoot(): File = File(System.getProperty("user.dir")!!).parentFile!!
 
@@ -118,6 +125,7 @@ class PremiumSupporterBannerScreenshotTest {
             rankChange = "same",
             nickname = "أنا",
             streak = 1,
+            isSupporter = true,
         ),
     )
 
@@ -197,7 +205,7 @@ class PremiumSupporterBannerScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithText(supporterLabel, substring = true).assertIsDisplayed()
+        assertSupporterBadgeShown()
         saveScreenshot("salawat-leaderboard", activity!!)
     }
 
@@ -232,10 +240,67 @@ class PremiumSupporterBannerScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithText(supporterLabel, substring = true).assertIsDisplayed()
+        assertSupporterBadgeShown(minCount = 2)
         onNodeWithText("محمود", substring = true).assertIsDisplayed()
         onNodeWithText("سارة", substring = true).assertIsDisplayed()
         saveScreenshot("dhikr-challenge-leaderboard", activity!!)
+    }
+
+    @Test
+    fun dhikrLeaderboard_currentUserAndSupporter_rowHighlight() = runAndroidComposeUiTest<ComponentActivity> {
+        activity!!.window.decorView.setBackgroundColor(AndroidColor.parseColor("#0B6135"))
+        val entries = listOf(
+            DhikrLeaderboardEntry(
+                uid = "uid-1",
+                countryCode = "EG",
+                count = 213,
+                rank = 1,
+                rankChange = "same",
+                nickname = "محمود",
+                isSupporter = true,
+            ),
+            DhikrLeaderboardEntry(
+                uid = "me",
+                countryCode = "EG",
+                count = 198,
+                rank = 2,
+                rankChange = "up",
+                nickname = "أنا",
+                streak = 4,
+                isSupporter = true,
+            ),
+            DhikrLeaderboardEntry(
+                uid = "uid-3",
+                countryCode = "SA",
+                count = 176,
+                rank = 3,
+                rankChange = "down",
+                nickname = "سارة",
+            ),
+        )
+        setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(
+                        Modifier
+                            .width(411.dp)
+                            .height(420.dp)
+                            .background(DhikrColors.Cream),
+                    ) {
+                        DhikrLeaderboardPanel(
+                            entries = entries,
+                            currentUid = "me",
+                            participantCount = 64,
+                            isLoading = false,
+                        )
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        assertSupporterBadgeShown(minCount = 2)
+        onNodeWithText("أنا", substring = true).assertIsDisplayed()
+        saveScreenshot("dhikr-leaderboard-me-supporter", activity!!)
     }
 
     @Test
@@ -272,7 +337,7 @@ class PremiumSupporterBannerScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithText(supporterLabel, substring = true).assertIsDisplayed()
+        assertSupporterBadgeShown(minCount = 2)
         saveScreenshot("challenges-leaderboard-sheet", activity!!)
     }
 
@@ -299,7 +364,7 @@ class PremiumSupporterBannerScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithText(supporterLabel, substring = true).assertIsDisplayed()
+        assertSupporterBadgeShown()
         onNodeWithText("بطل الأمس", substring = true).assertIsDisplayed()
         onNodeWithText("محمود", substring = true).assertIsDisplayed()
         saveScreenshot("yesterday-hero", activity!!)
@@ -327,7 +392,7 @@ class PremiumSupporterBannerScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithText(supporterLabel, substring = true).assertIsDisplayed()
+        assertSupporterBadgeShown()
         onNodeWithText("2FD00B، EG", substring = true).assertIsDisplayed()
         onNodeWithText("محمود", substring = true).assertIsDisplayed()
         saveScreenshot("ahl-adhikr-list", activity!!)

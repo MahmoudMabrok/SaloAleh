@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.AlBaqaraLeaderboardEntry
 import tools.mo3ta.salo.ui.components.ChallengeLeaderboardNicknameLine
+import tools.mo3ta.salo.ui.components.supporterRowHighlight
 import tools.mo3ta.salo.ui.components.ChallengeMedalPills
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.albaqara_count_unit
@@ -157,8 +158,6 @@ private fun LeaderboardRow(
     entry: AlBaqaraLeaderboardEntry,
     isCurrentUser: Boolean,
 ) {
-    val bgColor = if (isCurrentUser) AlBaqaraColors.Accent.copy(alpha = 0.07f) else Color.Transparent
-    val borderColor = if (isCurrentUser) AlBaqaraColors.LightAccent.copy(alpha = 0.35f) else Color.Transparent
     val rankColor = when (entry.rank) {
         1 -> Gold
         2 -> Silver
@@ -171,8 +170,13 @@ private fun LeaderboardRow(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 3.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(bgColor)
-            .border(1.dp, borderColor, RoundedCornerShape(14.dp))
+            .supporterRowHighlight(
+                shape = RoundedCornerShape(14.dp),
+                isSupporter = entry.isSupporter,
+                isCurrentUser = isCurrentUser,
+                currentUserFill = AlBaqaraColors.Accent.copy(alpha = 0.07f),
+                currentUserBorder = AlBaqaraColors.LightAccent.copy(alpha = 0.35f),
+            )
             .padding(horizontal = 8.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

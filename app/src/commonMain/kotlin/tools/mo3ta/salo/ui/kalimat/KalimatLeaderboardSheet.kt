@@ -42,6 +42,7 @@ import tools.mo3ta.salo.generated.resources.kalimat_leaderboard_title
 import tools.mo3ta.salo.generated.resources.kalimat_rank_subtitle
 import tools.mo3ta.salo.generated.resources.kalimat_times
 import tools.mo3ta.salo.ui.components.ChallengeLeaderboardNicknameLine
+import tools.mo3ta.salo.ui.components.supporterRowHighlight
 import tools.mo3ta.salo.ui.components.ChallengeMedalPills
 
 private val Gold = Color(0xFFC9A84C)
@@ -157,8 +158,6 @@ private fun LeaderboardRow(
     entry: KalimatLeaderboardEntry,
     isCurrentUser: Boolean,
 ) {
-    val bgColor = if (isCurrentUser) KalimatColors.Gold.copy(alpha = 0.07f) else Color.Transparent
-    val borderColor = if (isCurrentUser) KalimatColors.LightGold.copy(alpha = 0.45f) else Color.Transparent
     val rankColor = when (entry.rank) {
         1 -> Gold
         2 -> Silver
@@ -171,8 +170,13 @@ private fun LeaderboardRow(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 3.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(bgColor)
-            .border(1.dp, borderColor, RoundedCornerShape(14.dp))
+            .supporterRowHighlight(
+                shape = RoundedCornerShape(14.dp),
+                isSupporter = entry.isSupporter,
+                isCurrentUser = isCurrentUser,
+                currentUserFill = KalimatColors.Gold.copy(alpha = 0.07f),
+                currentUserBorder = KalimatColors.LightGold.copy(alpha = 0.45f),
+            )
             .padding(horizontal = 8.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
