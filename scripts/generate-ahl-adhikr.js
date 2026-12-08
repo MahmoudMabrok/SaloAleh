@@ -54,6 +54,7 @@ const {
   HAWQALA_CHALLENGE_ROOT,
   MOHAMED_LOVERS_ROOT,
   readChallengeRankedUsers,
+  readMohamedLoversSupporterFlags,
   cairoToday,
 } = require('./leaderboard-utils');
 
@@ -272,7 +273,18 @@ async function main() {
   const challenges = await readChallengeStreaks(db, dateStr);
   const salawatStreaks = await readSalawatStreaks(db, dateStr);
 
-  const snapshot = buildSnapshot({ dateStr, challenges, salawatStreaks });
+  const allUids = new Set();
+  for (const key of Object.keys(CHALLENGE_ROOTS)) {
+    for (const user of challenges[key] || []) {
+      if (user && typeof user.uid === 'string' && user.uid) allUids.add(user.uid);
+    }
+  }
+  for (const uid of Object.keys(salawatStreaks || {})) {
+    if (uid) allUids.add(uid);
+  }
+  const supporterByUid = await readMohamedLoversSupporterFlags(db, [...allUids]);
+
+  const snapshot = buildSnapshot({ dateStr, challenges, salawatStreaks, supporterByUid });
   const counts = validateSnapshot(snapshot);
 
   const total = Object.values(counts)

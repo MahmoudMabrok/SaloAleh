@@ -60,6 +60,23 @@ class DhikrChallengeFirebaseClientTest {
     }
 
     @Test
+    fun parseDhikrLeaderboardEntries_parsesSupporterFlag() {
+        val entries = parseDhikrLeaderboardEntries(
+            listOf(
+                mapOf(
+                    "count" to 100,
+                    "countryCode" to "EG",
+                    "rank" to 1,
+                    "uid" to "supporter",
+                    "nickname" to "داعم",
+                    "isSupporter" to true,
+                ),
+            ),
+        )
+        assertEquals(true, entries.single().isSupporter)
+    }
+
+    @Test
     fun parseDhikrLeaderboardEntries_parsesMedalCounts() {
         val entries = parseDhikrLeaderboardEntries(
             listOf(

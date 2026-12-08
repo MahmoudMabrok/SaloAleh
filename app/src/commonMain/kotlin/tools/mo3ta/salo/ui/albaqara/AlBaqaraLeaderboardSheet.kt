@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.AlBaqaraLeaderboardEntry
+import tools.mo3ta.salo.ui.components.ChallengeLeaderboardNicknameLine
 import tools.mo3ta.salo.ui.components.ChallengeMedalPills
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.albaqara_count_unit
@@ -213,17 +214,13 @@ private fun LeaderboardRow(
 
         Spacer(Modifier.width(12.dp))
 
-        if (entry.nickname.isNotBlank()) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = entry.nickname,
-                    color = if (isCurrentUser) AlBaqaraColors.Accent else AlBaqaraColors.Ink,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
-        } else {
-            Spacer(Modifier.weight(1f))
+        Column(modifier = Modifier.weight(1f)) {
+            ChallengeLeaderboardNicknameLine(
+                nickname = entry.nickname,
+                isSupporter = entry.isSupporter,
+                nameColor = if (isCurrentUser) AlBaqaraColors.Accent else AlBaqaraColors.Ink,
+                supporterHighlight = Gold,
+            )
         }
 
         ChallengeMedalPills(

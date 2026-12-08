@@ -27,7 +27,7 @@ const MILESTONES = [
 // Identity fields published for each user — the public uid suffix the app already
 // shows when no nickname exists (generate-stats.js uses uid.slice(-6) too), plus the
 // optional nickname and coarse country code. Nothing else (no tokens, codes, email, totals) leaves.
-const ALLOWED_ENTRY_FIELDS = new Set(['id', 'name', 'streak', 'countryCode']);
+const ALLOWED_ENTRY_FIELDS = new Set(['id', 'name', 'streak', 'countryCode', 'isSupporter']);
 
 // Forbidden anywhere in the snapshot — a hard stop in validateSnapshot so a future
 // schema change can never silently leak credentials.
@@ -63,15 +63,19 @@ function publicCountryCode(value) {
 
 // Challenge users → milestone buckets. `users` come straight from
 // readChallengeRankedUsers (uid, count, nickname, streak); only the streak matters here.
-function bucketByMilestone(users) {
+function bucketByMilestone(users, supporterByUid = {}) {
   const entries = users
     .filter(u => typeof u.streak === 'number' && u.streak >= MILESTONES[0].min)
-    .map(u => ({
-      id: publicId(u.uid),
-      name: entryName(u),
-      streak: u.streak,
-      countryCode: publicCountryCode(u.countryCode),
-    }))
+    .map(u => {
+      const entry = {
+        id: publicId(u.uid),
+        name: entryName(u),
+        streak: u.streak,
+        countryCode: publicCountryCode(u.countryCode),
+      };
+      if (supporterByUid[u.uid] === true) entry.isSupporter = true;
+      return entry;
+    })
     .sort((a, b) => b.streak - a.streak || a.id.localeCompare(b.id));
 
   const buckets = Object.fromEntries(MILESTONES.map(({ key }) => [key, []]));
@@ -103,11 +107,11 @@ function salawatStreaksFromPlayers(players) {
 // Full snapshot object. generatedAt is derived from the Cairo date (not the wall
 // clock) so re-running the same day produces the exact same file — the issue's
 // idempotency requirement.
-function buildSnapshot({ dateStr, challenges, salawatStreaks, source = 'firebase-rtdb' }) {
+function buildSnapshot({ dateStr, challenges, salawatStreaks, supporterByUid = {}, source = 'firebase-rtdb' }) {
   const out = { generatedAt: `${dateStr}T12:00:00Z`, date: dateStr, source, challenges: {} };
   for (const key of CHALLENGE_KEYS) {
     const users = key === 'salawat' ? toUsers(salawatStreaks) : (challenges[key] || []);
-    out.challenges[key] = bucketByMilestone(users);
+    out.challenges[key] = bucketByMilestone(users, supporterByUid);
   }
   return out;
 }
@@ -162,6 +166,9 @@ function validateSnapshot(snap) {
         }
         if (entry.countryCode !== undefined && (typeof entry.countryCode !== 'string' || (entry.countryCode !== '' && !/^[A-Z]{2,3}$/.test(entry.countryCode)))) {
           throw new Error(`${key}.${mKey} entry countryCode is invalid`);
+        }
+        if (entry.isSupporter !== undefined && entry.isSupporter !== true) {
+          throw new Error(`${key}.${mKey} entry isSupporter must be true when present`);
         }
       }
       counts[key][mKey] = list.length;

@@ -41,6 +41,7 @@ import tools.mo3ta.salo.generated.resources.hawqala_leaderboard_rank_new
 import tools.mo3ta.salo.generated.resources.hawqala_leaderboard_title
 import tools.mo3ta.salo.generated.resources.hawqala_rank_subtitle
 import tools.mo3ta.salo.generated.resources.hawqala_times
+import tools.mo3ta.salo.ui.components.ChallengeLeaderboardNicknameLine
 import tools.mo3ta.salo.ui.components.ChallengeMedalPills
 
 private val Gold = Color(0xFFC9A84C)
@@ -214,14 +215,12 @@ private fun LeaderboardRow(
         Spacer(Modifier.width(12.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            if (entry.nickname.isNotBlank()) {
-                Text(
-                    text = entry.nickname,
-                    color = if (isCurrentUser) HawqalaColors.Accent else HawqalaColors.Ink,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
+            ChallengeLeaderboardNicknameLine(
+                nickname = entry.nickname,
+                isSupporter = entry.isSupporter,
+                nameColor = if (isCurrentUser) HawqalaColors.Accent else HawqalaColors.Ink,
+                supporterHighlight = Gold,
+            )
             if (entry.streak > 0 || entry.goldMedals > 0 || entry.silverMedals > 0 || entry.bronzeMedals > 0) {
                 Row(
                     modifier = Modifier.padding(top = 3.dp),

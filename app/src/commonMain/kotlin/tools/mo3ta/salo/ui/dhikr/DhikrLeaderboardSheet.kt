@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.DhikrLeaderboardEntry
+import tools.mo3ta.salo.ui.components.ChallengeLeaderboardNicknameLine
 import tools.mo3ta.salo.ui.components.ChallengeMedalPills
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.dhikr_leaderboard_empty
@@ -216,14 +217,12 @@ private fun LeaderboardRow(
 
         // Nickname (if present)
         Column(modifier = Modifier.weight(1f)) {
-            if (entry.nickname.isNotBlank()) {
-                Text(
-                    text = entry.nickname,
-                    color = if (isCurrentUser) DhikrColors.Green else DhikrColors.Ink,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
+            ChallengeLeaderboardNicknameLine(
+                nickname = entry.nickname,
+                isSupporter = entry.isSupporter,
+                nameColor = if (isCurrentUser) DhikrColors.Green else DhikrColors.Ink,
+                supporterHighlight = Gold,
+            )
             if (entry.streak > 0 || entry.goldMedals > 0 || entry.silverMedals > 0 || entry.bronzeMedals > 0) {
                 Row(
                     modifier = Modifier.padding(top = 3.dp),

@@ -606,6 +606,30 @@ async function attachChallengeMedals(db, rootPath, leaderboardEntries) {
   }
 }
 
+// Reads mohamed_lovers/users/{uid}/isSupporter (same source the salawat leaderboard
+// uses) and stamps isSupporter on each entry object. Mutates in place.
+async function attachMohamedLoversSupporterStatus(db, leaderboardEntries) {
+  const uids = [...new Set(
+    leaderboardEntries.map(([, entry]) => entry && entry.uid).filter(uid => typeof uid === 'string' && uid.length > 0),
+  )];
+  if (uids.length === 0) return;
+
+  const supporterByUid = await readMohamedLoversSupporterFlags(db, uids);
+  for (const [, entry] of leaderboardEntries) {
+    if (entry && supporterByUid[entry.uid] === true) entry.isSupporter = true;
+  }
+}
+
+// uid → true when mohamed_lovers/users/{uid}/isSupporter is set (player node mirrors it too).
+async function readMohamedLoversSupporterFlags(db, uids) {
+  const supporterByUid = {};
+  await Promise.all(uids.map(async uid => {
+    const snap = await db.ref(`${MOHAMED_LOVERS_ROOT}/users/${uid}/isSupporter`).get();
+    if (snap.val() === true) supporterByUid[uid] = true;
+  }));
+  return supporterByUid;
+}
+
 // Builds/writes the mohamed_lovers leaderboard + dailyLeaderboard + per-player ranks
 // for a single round, and (when the round is not final) sends top-3/dropout/idle
 // notifications. Shared by populate-leaderboard.js (periodic runs against whichever
@@ -893,6 +917,8 @@ module.exports = {
   readChallengeRankedUsers,
   awardChallengeMedals,
   attachChallengeMedals,
+  attachMohamedLoversSupporterStatus,
+  readMohamedLoversSupporterFlags,
   cairoToday,
   addDaysToDateKey,
   populateMohamedLoversRound,

@@ -53,6 +53,8 @@ import tools.mo3ta.salo.domain.AhlAdhikrSnapshot
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.*
 import tools.mo3ta.salo.presentation.AhlAdhikrViewModel
+import tools.mo3ta.salo.ui.components.SupporterBadgeLabel
+import tools.mo3ta.salo.ui.toArabicIndicDigits
 
 // Same visual language as the other dark screens (HadithList / Achievements).
 private val AANavy = Color(0xFF09142B)
@@ -228,7 +230,7 @@ private fun ChallengeChip(label: String, selected: Boolean, onClick: () -> Unit)
 
 /** One section per challenge — every challenge is always shown, filtered to `milestone`. */
 @Composable
-private fun ChallengeSections(
+internal fun ChallengeSections(
     snapshot: AhlAdhikrSnapshot,
     milestone: AhlAdhikrMilestone,
     modifier: Modifier = Modifier,
@@ -324,7 +326,7 @@ private fun EntryRow(rank: Int, entry: AhlAdhikrEntry) {
         ) {
             // Podium colors for the top three; muted beyond that.
             Text(
-                "$rank",
+                rank.toArabicIndicDigits(),
                 color = when (rank) {
                     1 -> AAGold
                     2 -> Color(0xFFC8D1E0)
@@ -343,20 +345,30 @@ private fun EntryRow(rank: Int, entry: AhlAdhikrEntry) {
         Spacer(Modifier.width(10.dp))
 
         Column(Modifier.weight(1f)) {
-            Text(
-                entry.name,
-                color = AACream,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Text(
+                    entry.name,
+                    color = AACream,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
+                )
+                if (entry.isSupporter) {
+                    SupporterBadgeLabel(highlightColor = AAGold, fontSize = 9.sp)
+                }
+            }
             if (meta != null) {
                 Text(meta, color = AAMuted, fontSize = 11.sp, maxLines = 1)
             }
         }
         Text(
-            stringResource(Res.string.ahl_adhikr_entry_streak, entry.streak),
+            stringResource(Res.string.ahl_adhikr_entry_streak, entry.streak).let { raw ->
+                raw.replace(Regex("\\d+")) { it.value.toIntOrNull()?.toArabicIndicDigits() ?: it.value }
+            },
             color = AAGold,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
@@ -392,7 +404,7 @@ internal fun ahlAdhikrMetaLine(name: String, id: String, countryCode: String): S
     val code = countryCode.trim()
     return listOf(if (showsId) id else null, code.ifBlank { null })
         .filterNotNull()
-        .joinToString(" · ")
+        .joinToString("، ")
         .ifBlank { null }
 }
 

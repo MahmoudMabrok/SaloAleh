@@ -24,6 +24,7 @@ const {
   buildKalimatChallengeDailyRanking,
   buildHawqalaChallengeDailyRanking,
   attachChallengeMedals,
+  attachMohamedLoversSupporterStatus,
   buildOldRankMap,
   computeRankChange,
   computeTop3Changes,
@@ -183,6 +184,7 @@ async function populateDhikrChallengeToday(db, limit = LEADERBOARD_LIMIT) {
   });
 
   await attachChallengeMedals(db, DHIKR_CHALLENGE_ROOT, leaderboardEntries);
+  await attachMohamedLoversSupporterStatus(db, leaderboardEntries);
 
   const updates = {
     ...dailyRanking.rankUpdates,
@@ -252,6 +254,7 @@ async function populateBaqiyatChallengeToday(db, limit = LEADERBOARD_LIMIT) {
   });
 
   await attachChallengeMedals(db, BAQIYAT_CHALLENGE_ROOT, leaderboardEntries);
+  await attachMohamedLoversSupporterStatus(db, leaderboardEntries);
 
   const updates = {
     ...dailyRanking.rankUpdates,
@@ -319,6 +322,7 @@ async function populateIstighfarChallengeToday(db, limit = LEADERBOARD_LIMIT) {
   });
 
   await attachChallengeMedals(db, ISTIGHFAR_CHALLENGE_ROOT, leaderboardEntries);
+  await attachMohamedLoversSupporterStatus(db, leaderboardEntries);
 
   const updates = {
     ...dailyRanking.rankUpdates,
@@ -386,6 +390,7 @@ async function populateQuranChallengeToday(db, limit = LEADERBOARD_LIMIT) {
   });
 
   await attachChallengeMedals(db, QURAN_CHALLENGE_ROOT, leaderboardEntries);
+  await attachMohamedLoversSupporterStatus(db, leaderboardEntries);
 
   const updates = {
     ...dailyRanking.rankUpdates,
@@ -456,6 +461,7 @@ async function populateAlfHasanaChallengeToday(db, limit = LEADERBOARD_LIMIT) {
   });
 
   await attachChallengeMedals(db, ALF_HASANA_CHALLENGE_ROOT, leaderboardEntries);
+  await attachMohamedLoversSupporterStatus(db, leaderboardEntries);
 
   const updates = {
     ...dailyRanking.rankUpdates,
@@ -518,6 +524,7 @@ async function populateHawqalaChallengeToday(db, limit = LEADERBOARD_LIMIT) {
   });
 
   await attachChallengeMedals(db, HAWQALA_CHALLENGE_ROOT, leaderboardEntries);
+  await attachMohamedLoversSupporterStatus(db, leaderboardEntries);
 
   const updates = {
     ...dailyRanking.rankUpdates,
@@ -580,6 +587,7 @@ async function populateKalimatChallengeToday(db, limit = LEADERBOARD_LIMIT) {
   });
 
   await attachChallengeMedals(db, KALIMAT_CHALLENGE_ROOT, leaderboardEntries);
+  await attachMohamedLoversSupporterStatus(db, leaderboardEntries);
 
   const updates = {
     ...dailyRanking.rankUpdates,
@@ -643,6 +651,7 @@ async function populateAlBaqaraChallengeToday(db, limit = LEADERBOARD_LIMIT) {
   });
 
   await attachChallengeMedals(db, ALBAQARA_CHALLENGE_ROOT, leaderboardEntries);
+  await attachMohamedLoversSupporterStatus(db, leaderboardEntries);
 
   const updates = {
     ...dailyRanking.rankUpdates,
@@ -708,6 +717,7 @@ async function populateZabadChallengeToday(db, limit = LEADERBOARD_LIMIT) {
   });
 
   await attachChallengeMedals(db, ZABAD_CHALLENGE_ROOT, leaderboardEntries);
+  await attachMohamedLoversSupporterStatus(db, leaderboardEntries);
 
   const updates = {
     ...dailyRanking.rankUpdates,
@@ -775,6 +785,7 @@ async function populateGharsChallengeToday(db, limit = LEADERBOARD_LIMIT) {
   });
 
   await attachChallengeMedals(db, GHARS_CHALLENGE_ROOT, leaderboardEntries);
+  await attachMohamedLoversSupporterStatus(db, leaderboardEntries);
 
   const updates = {
     ...dailyRanking.rankUpdates,

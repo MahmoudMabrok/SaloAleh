@@ -113,7 +113,6 @@ import tools.mo3ta.salo.generated.resources.mohamed_lovers_rank_pending_top
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_winner_placeholder
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_winner_title
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_share_rank
-import tools.mo3ta.salo.generated.resources.info_sheet_supporter_label
 import tools.mo3ta.salo.generated.resources.info_sheet_notif_disabled
 import tools.mo3ta.salo.generated.resources.leaderboard_join_supporters
 import tools.mo3ta.salo.generated.resources.leaderboard_live_button
@@ -974,16 +973,9 @@ private fun LeaderboardRow(
                         color = if (isMe) MohamedLoversPalette.GoldHighlight else MohamedLoversPalette.GoldGlow.copy(alpha = 0.92f),
                     )
                     if (entry.isSupporter) {
-                        Text(
-                            text = stringResource(Res.string.info_sheet_supporter_label),
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.W600,
-                            color = MohamedLoversPalette.GoldHighlight,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(MohamedLoversPalette.GoldHighlight.copy(alpha = 0.18f))
-                                .clickable { onSupporterClick() }
-                                .padding(horizontal = 5.dp, vertical = 2.dp),
+                        SupporterBadgeLabel(
+                            highlightColor = MohamedLoversPalette.GoldHighlight,
+                            onClick = onSupporterClick,
                         )
                     }
                     if (entry.dailyBadge != null) {

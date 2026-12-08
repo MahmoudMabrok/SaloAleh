@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.GharsLeaderboardEntry
+import tools.mo3ta.salo.ui.components.ChallengeLeaderboardNicknameLine
 import tools.mo3ta.salo.ui.components.ChallengeMedalPills
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.ghars_unit
@@ -215,15 +216,13 @@ private fun LeaderboardRow(
         Spacer(Modifier.width(12.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            if (entry.nickname.isNotBlank()) {
-                Text(
-                    text = entry.nickname,
-                    color = if (isCurrentUser) GharsColors.Accent else GharsColors.SheetInk,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    fontFamily = ibmPlexArabicFamily(),
-                )
-            }
+            ChallengeLeaderboardNicknameLine(
+                nickname = entry.nickname,
+                isSupporter = entry.isSupporter,
+                nameColor = if (isCurrentUser) GharsColors.Accent else GharsColors.SheetInk,
+                supporterHighlight = Gold,
+                fontFamily = ibmPlexArabicFamily(),
+            )
             if (entry.streak > 0 || entry.goldMedals > 0 || entry.silverMedals > 0 || entry.bronzeMedals > 0) {
                 Row(
                     modifier = Modifier.padding(top = 3.dp),
