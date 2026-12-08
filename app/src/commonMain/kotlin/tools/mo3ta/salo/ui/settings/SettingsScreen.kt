@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -52,6 +53,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -376,6 +380,23 @@ fun SettingsScreen(
                 onClick = { uriHandler.openUri("mailto:mahmoudmabrok3579@gmail.com") },
             )
             SettingLinkRow(
+                label = stringResource(Res.string.settings_facebook_page),
+                subtitle = stringResource(Res.string.settings_facebook_page_subtitle),
+                onClick = {
+                    analyticsManager.logAction(AppAnalytics.OPEN_FACEBOOK_PAGE)
+                    uriHandler.openUri(SALO_FACEBOOK_PAGE_URL)
+                },
+                testTag = "settings_facebook_link",
+                leadingIcon = {
+                    Image(
+                        painter = painterResource(Res.drawable.ic_facebook),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                        contentScale = ContentScale.Fit,
+                    )
+                },
+            )
+            SettingLinkRow(
                 label = stringResource(Res.string.settings_experiences),
                 labelColor = MohamedLoversPalette.GoldGlow,
                 onClick = {
@@ -572,6 +593,7 @@ private fun SettingsHubScaffold(
                 title = stringResource(Res.string.settings_referral_header),
                 subtitle = stringResource(Res.string.settings_category_share_subtitle),
                 onClick = { onOpenSubpage(SettingsSubpage.Share) },
+                testTag = "settings_hub_share",
             )
             if (showSupportEntry) {
                 SettingsHubEntryRow(
