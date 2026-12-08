@@ -1,0 +1,243 @@
+package tools.mo3ta.salo.ui.challenges
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.runAndroidComposeUiTest
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import java.io.File
+import kotlinx.datetime.LocalDate
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.koin.compose.KoinContext
+import org.koin.core.context.GlobalContext
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import tools.mo3ta.salo.TestApplication
+import tools.mo3ta.salo.data.engagement.ChallengesLayoutMode
+import tools.mo3ta.salo.data.engagement.ChallengesLayoutStore
+import tools.mo3ta.salo.domain.ChallengeType
+import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
+import tools.mo3ta.salo.domain.KhatmaFinishForecast
+import tools.mo3ta.salo.presentation.ChallengeDailySnapshot
+import tools.mo3ta.salo.presentation.ChallengesDaySummary
+import tools.mo3ta.salo.presentation.ChallengesQuranHeroState
+import tools.mo3ta.salo.presentation.KhatmaPhase2Ui
+import tools.mo3ta.salo.presentation.KhatmaUi
+import tools.mo3ta.salo.ui.components.MohamedLoversPalette
+import tools.mo3ta.salo.ui.settings.SettingsScreen
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h900dp-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@OptIn(ExperimentalTestApi::class)
+class ChallengesRedesignScreenshotTest {
+
+    private val sampleSnapshots = mapOf(
+        ChallengeType.GHARS to ChallengeDailySnapshot(100, 100, 12_400, 890_000, streak = 5),
+        ChallengeType.ZABAD to ChallengeDailySnapshot(60, 100, 8_200, 450_000, streak = 3),
+        ChallengeType.ALF_HASANA to ChallengeDailySnapshot(0, 100, 5_100, 210_000, streak = 0),
+        ChallengeType.KALIMAT to ChallengeDailySnapshot(3, 3, 1_200, 88_000, streak = 12),
+        ChallengeType.BAQIYAT to ChallengeDailySnapshot(4, 10, 900, 44_000, streak = 2),
+        ChallengeType.DHIKR to ChallengeDailySnapshot(25, 100, 15_000, 1_200_000, streak = 7),
+        ChallengeType.HAWQALA to ChallengeDailySnapshot(100, 100, 3_300, 120_000, streak = 4),
+        ChallengeType.ISTIGHFAR to ChallengeDailySnapshot(10, 70, 2_800, 95_000, streak = 1),
+        ChallengeType.QURAN to ChallengeDailySnapshot(1, 1, 500, 30_000, streak = 6),
+    )
+
+    private val sampleHero = ChallengesQuranHeroState(
+        khatma = KhatmaUi(
+            readCount = 142,
+            remaining = KHATMA_PAGE_COUNT - 142,
+            percent = 23,
+            lastPage = 142,
+            firstUnread = 143,
+            todayNewForKhatma = 8,
+            phase2 = KhatmaPhase2Ui(
+                goalDate = LocalDate(2026, 12, 31),
+                dailyWirdTarget = 12,
+                newUniquePagesToday = 8,
+                wirdProgress = 8f / 12f,
+            ),
+        ),
+        phase2 = KhatmaPhase2Ui(
+            goalDate = LocalDate(2026, 12, 31),
+            dailyWirdTarget = 12,
+            newUniquePagesToday = 8,
+            wirdProgress = 8f / 12f,
+            forecast = KhatmaFinishForecast(
+                averagePagesPerDay = 6.5,
+                projectedFinishDate = LocalDate(2027, 2, 1),
+                onTrack = false,
+            ),
+        ),
+        challengeTodayCount = 1,
+        hasFinishGoal = true,
+    )
+
+    private val emptyCallbacks = ChallengeHubCallbacks(
+        onOpenGhars = {},
+        onOpenZabad = {},
+        onOpenAlfHasana = {},
+        onOpenKalimat = {},
+        onOpenBaqiyat = {},
+        onOpenDhikr = {},
+        onOpenHawqala = {},
+        onOpenIstighfar = {},
+        onOpenAlBaqara = {},
+        onStreakClick = {},
+    )
+
+    @Test
+    fun listLayoutScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val albaqara = ChallengeDailySnapshot(0, 1, 320, 12_000, streak = 0)
+        setContent {
+            HubSample(mode = ChallengesLayoutMode.LIST, showHint = false, albaqara = albaqara, scrollIndex = 0)
+        }
+        waitForIdle()
+        capture(activity, "list")
+    }
+
+    @Test
+    fun listScrolledScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val albaqara = ChallengeDailySnapshot(0, 1, 320, 12_000, streak = 0)
+        setContent {
+            HubSample(mode = ChallengesLayoutMode.LIST, showHint = false, albaqara = albaqara, scrollIndex = 9)
+        }
+        waitForIdle()
+        onNodeWithTag("challenges_hub_list").performTouchInput { repeat(2) { swipeUp() } }
+        waitForIdle()
+        capture(activity, "list-scrolled")
+    }
+
+    @Test
+    fun gridLayoutScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val albaqara = ChallengeDailySnapshot(0, 1, 320, 12_000, streak = 0)
+        setContent {
+            HubSample(mode = ChallengesLayoutMode.GRID, showHint = false, albaqara = albaqara, scrollIndex = 0)
+        }
+        waitForIdle()
+        capture(activity, "grid")
+    }
+
+    @Test
+    fun layoutHintScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val albaqara = ChallengeDailySnapshot(0, 1, 320, 12_000, streak = 0)
+        setContent {
+            HubSample(mode = ChallengesLayoutMode.LIST, showHint = true, albaqara = albaqara, scrollIndex = 0)
+        }
+        waitForIdle()
+        onNodeWithText("تمام", substring = true).assertExists()
+        capture(activity, "hint")
+    }
+
+    @Test
+    fun settingsChallengesLayoutToggle() = runAndroidComposeUiTest<ComponentActivity> {
+        GlobalContext.get().get<ChallengesLayoutStore>().layoutMode = ChallengesLayoutMode.GRID
+        setContent {
+            KoinContext {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(Modifier.fillMaxSize()) {
+                        SettingsScreen(onBack = {}, showBackButton = false)
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag("settings_hub").assertExists()
+        onNodeWithTag("settings_hub_content").performClick()
+        waitForIdle()
+        onNodeWithTag("settings_challenges_layout_grid").assertExists()
+        capture(activity, "settings-toggle")
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun HubSample(
+        mode: ChallengesLayoutMode,
+        showHint: Boolean,
+        albaqara: ChallengeDailySnapshot,
+        scrollIndex: Int,
+    ) {
+        KoinContext {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                var layoutMode by remember { mutableStateOf(mode) }
+                var hintVisible by remember { mutableStateOf(showHint) }
+                val listState = rememberLazyListState(
+                    initialFirstVisibleItemIndex = scrollIndex,
+                )
+                val cards = rememberChallengeHubCards(sampleSnapshots, albaqara, emptyCallbacks)
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .height(900.dp)
+                        .background(MohamedLoversPalette.DeepBlue),
+                ) {
+                    ChallengesHubContent(
+                        layoutMode = layoutMode,
+                        showLayoutHint = hintVisible,
+                        daySummary = ChallengesDaySummary(completed = 4, total = 10, longestStreak = 12),
+                        quranHero = sampleHero,
+                        albaqara = albaqara,
+                        snapshots = sampleSnapshots,
+                        listState = listState,
+                        onLayoutModeChange = { layoutMode = it },
+                        onDismissLayoutHint = { hintVisible = false },
+                        onQuranPrimaryAction = {},
+                        header = {
+                            ChallengesHubHeaderRow(
+                                title = "التحديات",
+                                layoutMode = layoutMode,
+                                onLayoutModeChange = { layoutMode = it },
+                                countdownLine = {},
+                                shortcuts = {},
+                            )
+                        },
+                        ramadanCard = {},
+                        albaqaraCard = cards.albaqara,
+                        tasbihCards = cards.tasbih,
+                        tahleelCards = cards.tahleel,
+                        gridCards = cards.grid,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun capture(act: ComponentActivity?, name: String) {
+        val activity = act ?: return
+        val view = activity.window.decorView
+        if (view.width <= 0 || view.height <= 0) return
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val out = File(repoRoot(), "docs/screenshots/challenges-redesign/$name.png")
+        out.parentFile?.mkdirs()
+        out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun repoRoot(): File {
+        var dir = File(System.getProperty("user.dir")!!)
+        if (!File(dir, "app").isDirectory) dir = dir.parentFile!!
+        return dir
+    }
+}

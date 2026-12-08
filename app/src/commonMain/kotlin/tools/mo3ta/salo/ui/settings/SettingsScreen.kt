@@ -52,12 +52,18 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import tools.mo3ta.salo.analytics.AnalyticsManager
 import tools.mo3ta.salo.analytics.AppAnalytics
 import tools.mo3ta.salo.data.billing.BillingManager
+import tools.mo3ta.salo.data.engagement.ChallengesLayoutMode
+import tools.mo3ta.salo.data.engagement.ChallengesLayoutStore
 import tools.mo3ta.salo.data.hadith.DailyHadithStore
 import tools.mo3ta.salo.data.language.LanguageStore
 import tools.mo3ta.salo.data.notification.NotificationSettingsStore
@@ -120,6 +126,8 @@ fun SettingsScreen(
     var exactAlarmGranted by remember { mutableStateOf(canScheduleExactAlarms()) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
+    val challengesLayoutStore: ChallengesLayoutStore = koinInject()
+    var challengesLayout by remember { mutableStateOf(challengesLayoutStore.layoutMode) }
     val languageStore: LanguageStore = koinInject()
     var selectedLanguage by remember { mutableStateOf(languageStore.language) }
     val mushafPrefs: MushafReaderPreferences = koinInject()
@@ -220,6 +228,13 @@ fun SettingsScreen(
                 onToggle = { checked ->
                     showRankChip = checked
                     store.showRankChip = checked
+                },
+            )
+            ChallengesLayoutSettingRow(
+                selected = challengesLayout,
+                onSelected = { mode ->
+                    challengesLayout = mode
+                    challengesLayoutStore.layoutMode = mode
                 },
             )
         }
@@ -535,6 +550,7 @@ private fun SettingsHubScaffold(
                 title = stringResource(Res.string.settings_content_header),
                 subtitle = stringResource(Res.string.settings_category_content_subtitle),
                 onClick = { onOpenSubpage(SettingsSubpage.Content) },
+                testTag = "settings_hub_content",
             )
             if (showMushafEntry) {
                 SettingsHubEntryRow(
@@ -713,4 +729,54 @@ private fun SettingsNotificationsContent(
             viewModel.setLeaderboardNotifsEnabled(checked)
         },
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChallengesLayoutSettingRow(
+    selected: ChallengesLayoutMode,
+    onSelected: (ChallengesLayoutMode) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        Text(
+            text = stringResource(Res.string.settings_challenges_layout_label),
+            color = MohamedLoversPalette.GoldGlow,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        ) {
+            listOf(
+                ChallengesLayoutMode.LIST to stringResource(Res.string.settings_challenges_layout_list),
+                ChallengesLayoutMode.GRID to stringResource(Res.string.settings_challenges_layout_grid),
+            ).forEach { (mode, label) ->
+                val isSelected = mode == selected
+                FilterChip(
+                    selected = isSelected,
+                    onClick = { onSelected(mode) },
+                    label = { Text(label, fontSize = 14.sp) },
+                    modifier = Modifier.testTag(
+                        if (mode == ChallengesLayoutMode.LIST) {
+                            "settings_challenges_layout_list"
+                        } else {
+                            "settings_challenges_layout_grid"
+                        },
+                    ),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MohamedLoversPalette.GoldGlow.copy(alpha = 0.2f),
+                        selectedLabelColor = MohamedLoversPalette.GoldGlow,
+                        labelColor = Color.White.copy(alpha = 0.7f),
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        borderColor = Color.White.copy(alpha = 0.2f),
+                        selectedBorderColor = MohamedLoversPalette.GoldGlow.copy(alpha = 0.5f),
+                        enabled = true,
+                        selected = isSelected,
+                    ),
+                )
+            }
+        }
+    }
 }
