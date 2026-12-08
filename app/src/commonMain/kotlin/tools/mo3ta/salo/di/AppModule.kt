@@ -216,7 +216,7 @@ val appModule = module {
     viewModel { AccountBackupViewModel(get()) }
     viewModel {
         ChallengesViewModel(
-            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
         )
     }
     viewModel { HadithListViewModel(get()) }

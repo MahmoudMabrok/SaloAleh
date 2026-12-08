@@ -16,6 +16,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.notification.KhatmaReminderScheduler
+import tools.mo3ta.salo.notification.QuranAbandonmentReminderScheduler
 import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeStore
 import tools.mo3ta.salo.data.alfhasana.AlfHasanaChallengeStore
 import tools.mo3ta.salo.data.baqiyat.BaqiyatStore
@@ -31,6 +32,7 @@ import tools.mo3ta.salo.data.istighfar.IstighfarChallengeStore
 import tools.mo3ta.salo.data.kalimat.KalimatChallengeStore
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
+import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.data.zabad.ZabadChallengeStore
 import tools.mo3ta.salo.domain.ALBAQARA_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.ALF_HASANA_CHALLENGE_DAILY_GOAL
@@ -88,6 +90,7 @@ class ChallengesViewModel(
     private val gharsStore: GharsChallengeStore,
     private val quranStore: QuranChallengeStore,
     private val khatmaStore: KhatmaStore,
+    private val quranReadActivityStore: QuranReadActivityStore,
     private val alBaqaraStore: AlBaqaraChallengeStore,
     private val alfHasanaStore: AlfHasanaChallengeStore,
     private val kalimatStore: KalimatChallengeStore,
@@ -161,24 +164,40 @@ class ChallengesViewModel(
         _showLayoutHint.value = false
     }
 
-    fun saveKhatmaGoalSettings(goalDate: LocalDate?, reminderEnabled: Boolean, hour: Int, minute: Int) {
+    fun saveKhatmaGoalSettings(
+        goalDate: LocalDate?,
+        reminderEnabled: Boolean,
+        hour: Int,
+        minute: Int,
+        abandonmentReminderEnabled: Boolean,
+    ) {
         val today = Clock.System.todayIn(cairoZone)
         val number = khatmaStore.current(today).number
         khatmaStore.setGoal(number, goalDate)
         khatmaStore.setWirdReminderEnabled(reminderEnabled)
         khatmaStore.setWirdReminderTime(hour, minute)
+        quranReadActivityStore.setAbandonmentReminderEnabled(abandonmentReminderEnabled)
         KhatmaReminderScheduler.apply(reminderEnabled, hour, minute)
+        QuranAbandonmentReminderScheduler.apply(abandonmentReminderEnabled)
         refreshLocalSnapshots(today)
     }
 
-    fun saveKhatmaWirdEdit(goalDate: LocalDate, reminderEnabled: Boolean, hour: Int, minute: Int) {
+    fun saveKhatmaWirdEdit(
+        goalDate: LocalDate,
+        reminderEnabled: Boolean,
+        hour: Int,
+        minute: Int,
+        abandonmentReminderEnabled: Boolean,
+    ) {
         val today = Clock.System.todayIn(cairoZone)
         if (goalDate < today) return
         val number = khatmaStore.current(today).number
         khatmaStore.setGoal(number, goalDate)
         khatmaStore.setWirdReminderEnabled(reminderEnabled)
         khatmaStore.setWirdReminderTime(hour, minute)
+        quranReadActivityStore.setAbandonmentReminderEnabled(abandonmentReminderEnabled)
         KhatmaReminderScheduler.apply(reminderEnabled, hour, minute)
+        QuranAbandonmentReminderScheduler.apply(abandonmentReminderEnabled)
         refreshLocalSnapshots(today)
     }
 
@@ -355,9 +374,12 @@ class ChallengesViewModel(
         )
 
         val khatmaUi = khatmaStore.toKhatmaUi(today)
+        val phase2 = khatmaUi.phase2.copy(
+            abandonmentReminderEnabled = quranReadActivityStore.abandonmentReminderEnabled(),
+        )
         _quranHero.value = ChallengesQuranHeroState(
             khatma = khatmaUi,
-            phase2 = khatmaUi.phase2,
+            phase2 = phase2,
             challengeTodayCount = quranStore.todayCount(today),
             hasFinishGoal = khatmaUi.phase2.goalDate != null,
         )
