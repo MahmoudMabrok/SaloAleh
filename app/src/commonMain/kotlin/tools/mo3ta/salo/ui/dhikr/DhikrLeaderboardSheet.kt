@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -64,53 +62,71 @@ fun DhikrLeaderboardSheet(
         containerColor = DhikrColors.Cream,
         contentColor = DhikrColors.Ink,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 32.dp),
-        ) {
-            SheetHeader(participantCount = participantCount)
+        DhikrLeaderboardPanel(
+            entries = entries,
+            currentUid = currentUid,
+            participantCount = participantCount,
+            isLoading = isLoading,
+            modifier = Modifier.padding(bottom = 32.dp),
+        )
+    }
+}
 
-            HorizontalDivider(color = DhikrColors.Stroke, modifier = Modifier.padding(horizontal = 20.dp))
+/** Sheet body without [ModalBottomSheet] — used in Robolectric screenshots and the live sheet. */
+@Composable
+internal fun DhikrLeaderboardPanel(
+    entries: List<DhikrLeaderboardEntry>,
+    currentUid: String,
+    participantCount: Int,
+    isLoading: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .background(DhikrColors.Cream),
+    ) {
+        SheetHeader(participantCount = participantCount)
 
-            Spacer(Modifier.height(8.dp))
+        HorizontalDivider(color = DhikrColors.Stroke, modifier = Modifier.padding(horizontal = 20.dp))
 
-            when {
-                isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().height(200.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator(
-                            color = DhikrColors.Green,
-                            modifier = Modifier.size(32.dp),
+        Spacer(Modifier.height(8.dp))
+
+        when {
+            isLoading -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(200.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(
+                        color = DhikrColors.Green,
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
+            }
+
+            entries.isEmpty() -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(160.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.dhikr_leaderboard_empty),
+                        color = DhikrColors.Muted,
+                        fontSize = 14.sp,
+                    )
+                }
+            }
+
+            else -> {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    entries.forEach { entry ->
+                        LeaderboardRow(
+                            entry = entry,
+                            isCurrentUser = entry.uid == currentUid,
                         )
                     }
-                }
-
-                entries.isEmpty() -> {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().height(160.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.dhikr_leaderboard_empty),
-                            color = DhikrColors.Muted,
-                            fontSize = 14.sp,
-                        )
-                    }
-                }
-
-                else -> {
-                    LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                        items(entries, key = { it.uid }) { entry ->
-                            LeaderboardRow(
-                                entry = entry,
-                                isCurrentUser = entry.uid == currentUid,
-                            )
-                        }
-                        item { Spacer(Modifier.height(8.dp)) }
-                    }
+                    Spacer(Modifier.height(8.dp))
                 }
             }
         }

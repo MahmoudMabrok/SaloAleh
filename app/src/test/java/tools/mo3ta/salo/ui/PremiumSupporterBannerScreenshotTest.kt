@@ -2,15 +2,22 @@ package tools.mo3ta.salo.ui
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color as AndroidColor
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -20,49 +27,106 @@ import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.io.File
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
-import tools.mo3ta.salo.domain.AhlAdhikrEntry
 import tools.mo3ta.salo.domain.AhlAdhikrChallenge
-import tools.mo3ta.salo.domain.AhlAdhikrMilestone
-import tools.mo3ta.salo.domain.AhlAdhikrSnapshot
+import tools.mo3ta.salo.domain.AhlAdhikrEntry
 import tools.mo3ta.salo.domain.DhikrLeaderboardEntry
 import tools.mo3ta.salo.presentation.MohamedLoversLeaderboardEntry
-import tools.mo3ta.salo.ui.components.ChallengeLeaderboardNicknameLine
 import tools.mo3ta.salo.ui.components.LeaderboardCard
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
-import tools.mo3ta.salo.ui.dhikr.DhikrLeaderboardSheet
+import tools.mo3ta.salo.ui.dhikr.DhikrColors
+import tools.mo3ta.salo.ui.dhikr.DhikrLeaderboardPanel
+import tools.mo3ta.salo.ui.dhikr.DhikrShapes
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h1400dp-xhdpi")
+@Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h900dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @OptIn(ExperimentalTestApi::class)
 class PremiumSupporterBannerScreenshotTest {
 
     private val supporterLabel = "⭐ داعم"
+    private val ahlNavy = Color(0xFF09142B)
 
     private fun repoRoot(): File = File(System.getProperty("user.dir")!!).parentFile!!
 
     private fun saveScreenshot(name: String, activity: ComponentActivity) {
         val view = activity.window.decorView
+        assertTrue(view.width > 0)
+        assertTrue(view.height > 0)
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
         val out = File(repoRoot(), "docs/screenshots/premium-banner/$name.png").apply {
             parentFile?.mkdirs()
         }
         out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        File("build/screenshots/premium-banner/$name.png")
-            .apply { parentFile?.mkdirs() }
-            .outputStream()
-            .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue(out.length() > 8_000)
     }
+
+    private fun sampleDhikrLeaderboard(): List<DhikrLeaderboardEntry> = listOf(
+        DhikrLeaderboardEntry(
+            uid = "uid-1",
+            countryCode = "EG",
+            count = 213,
+            rank = 1,
+            rankChange = "same",
+            nickname = "محمود",
+            streak = 12,
+            isSupporter = true,
+        ),
+        DhikrLeaderboardEntry(
+            uid = "uid-2",
+            countryCode = "SA",
+            count = 198,
+            rank = 2,
+            rankChange = "down",
+            nickname = "سارة",
+            streak = 5,
+        ),
+        DhikrLeaderboardEntry(
+            uid = "uid-3",
+            countryCode = "JO",
+            count = 176,
+            rank = 3,
+            rankChange = "up",
+            nickname = "يوسف",
+            streak = 3,
+        ),
+        DhikrLeaderboardEntry(
+            uid = "uid-4",
+            countryCode = "AE",
+            count = 150,
+            rank = 4,
+            rankChange = "new",
+            nickname = "نور",
+        ),
+        DhikrLeaderboardEntry(
+            uid = "me",
+            countryCode = "EG",
+            count = 134,
+            rank = 5,
+            rankChange = "same",
+            nickname = "أنا",
+            streak = 1,
+        ),
+    )
+
+    private fun sampleAhlAdhikrEntries(): List<AhlAdhikrEntry> = listOf(
+        AhlAdhikrEntry("2FD00B", "محمود", streak = 21, countryCode = "EG", isSupporter = true),
+        AhlAdhikrEntry("7A1C92", "سارة", streak = 18, countryCode = "SA"),
+        AhlAdhikrEntry("B4E881", "يوسف", streak = 15, countryCode = "JO"),
+        AhlAdhikrEntry("19F3AA", "نور", streak = 14, countryCode = "AE"),
+        AhlAdhikrEntry("C0D7E2", "خالد", streak = 12, countryCode = "EG"),
+    )
 
     @Test
     fun salawatLeaderboard_showsSupporterBadge() = runAndroidComposeUiTest<ComponentActivity> {
+        activity!!.window.decorView.setBackgroundColor(AndroidColor.TRANSPARENT)
         val supporter = MohamedLoversLeaderboardEntry(
             rank = 1,
             displayTag = "EG • داعم",
@@ -71,22 +135,32 @@ class PremiumSupporterBannerScreenshotTest {
             uid = "supporter-1",
             isSupporter = true,
         )
+        val peer = MohamedLoversLeaderboardEntry(
+            rank = 2,
+            displayTag = "SA • سارة",
+            totalCount = 9_800,
+            isCurrentUser = false,
+            uid = "peer-1",
+        )
         setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Box(
-                    Modifier
-                        .width(411.dp)
-                        .background(MohamedLoversPalette.SkyTop)
-                        .padding(12.dp),
-                ) {
-                    LeaderboardCard(
-                        topPlayers = listOf(supporter),
-                        selfEntry = null,
-                        selfInTop = false,
-                        isDaily = false,
-                        isSwitching = false,
-                        onToggleLeaderboardType = {},
-                    )
+            MaterialTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(
+                        Modifier
+                            .width(411.dp)
+                            .height(520.dp)
+                            .background(MohamedLoversPalette.SkyTop)
+                            .padding(12.dp),
+                    ) {
+                        LeaderboardCard(
+                            topPlayers = listOf(supporter, peer),
+                            selfEntry = null,
+                            selfInTop = false,
+                            isDaily = false,
+                            isSwitching = false,
+                            onToggleLeaderboardType = {},
+                        )
+                    }
                 }
             }
         }
@@ -97,96 +171,104 @@ class PremiumSupporterBannerScreenshotTest {
 
     @Test
     fun dhikrChallengeLeaderboard_showsSupporterBadge() = runAndroidComposeUiTest<ComponentActivity> {
-        val entries = listOf(
-            DhikrLeaderboardEntry(
-                uid = "supporter",
-                countryCode = "EG",
-                count = 150,
-                rank = 1,
-                rankChange = "same",
-                nickname = "ذاكر مميز",
-                isSupporter = true,
-            ),
-        )
+        activity!!.window.decorView.setBackgroundColor(AndroidColor.parseColor("#0B6135"))
         setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Box(Modifier.width(411.dp)) {
-                    DhikrLeaderboardSheet(
-                        entries = entries,
-                        currentUid = "other",
-                        participantCount = 42,
-                        isLoading = false,
-                        onDismiss = {},
-                    )
+            MaterialTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(
+                        Modifier
+                            .width(411.dp)
+                            .height(640.dp)
+                            .background(Brush.verticalGradient(listOf(Color(0xFF0B6135), Color(0xFF064B2A))))
+                            .padding(top = 56.dp, start = 8.dp, end = 8.dp),
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(DhikrShapes.Hero)
+                                .background(DhikrColors.Cream),
+                        ) {
+                            DhikrLeaderboardPanel(
+                                entries = sampleDhikrLeaderboard(),
+                                currentUid = "me",
+                                participantCount = 128,
+                                isLoading = false,
+                            )
+                        }
+                    }
                 }
             }
         }
         waitForIdle()
         onNodeWithText(supporterLabel, substring = true).assertIsDisplayed()
+        onNodeWithText("محمود", substring = true).assertIsDisplayed()
+        onNodeWithText("سارة", substring = true).assertIsDisplayed()
         saveScreenshot("dhikr-challenge-leaderboard", activity!!)
     }
 
     @Test
-    fun ahlAdhikrList_showsSupporterBadge() = runAndroidComposeUiTest<ComponentActivity> {
-        val snapshot = AhlAdhikrSnapshot(
-            generatedAt = "2026-12-08T12:00:00Z",
-            date = "2026-12-08",
-            challenges = mapOf(
-                AhlAdhikrChallenge.DHIKR.key to mapOf(
-                    AhlAdhikrMilestone.D7.key to listOf(
-                        AhlAdhikrEntry(
-                            id = "A1B2C3",
-                            name = "أهل الذكر",
-                            streak = 14,
-                            countryCode = "EG",
-                            isSupporter = true,
-                        ),
-                    ),
-                ),
-            ),
-        )
+    fun challengesScreen_leaderboardSheet_showsSupporterBadge() = runAndroidComposeUiTest<ComponentActivity> {
+        activity!!.window.decorView.setBackgroundColor(AndroidColor.parseColor("#0B6135"))
         setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Box(
-                    Modifier
-                        .width(411.dp)
-                        .background(Color(0xFF09142B))
-                        .padding(12.dp),
-                ) {
-                    ChallengeSections(
-                        snapshot = snapshot,
-                        milestone = AhlAdhikrMilestone.D7,
-                    )
+            MaterialTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Column(
+                        Modifier
+                            .width(411.dp)
+                            .height(700.dp)
+                            .fillMaxSize()
+                            .background(Brush.verticalGradient(listOf(Color(0xFF0B6135), Color(0xFF064B2A))))
+                            .padding(16.dp),
+                    ) {
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                                .background(Color(0xFFFFFCF7)),
+                        ) {
+                            DhikrLeaderboardPanel(
+                                entries = sampleDhikrLeaderboard(),
+                                currentUid = "me",
+                                participantCount = 128,
+                                isLoading = false,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                    }
                 }
             }
         }
         waitForIdle()
         onNodeWithText(supporterLabel, substring = true).assertIsDisplayed()
-        saveScreenshot("ahl-adhikr-list", activity!!)
+        saveScreenshot("challenges-leaderboard-sheet", activity!!)
     }
 
-    /** Minimal dhikr-row preview used if the full sheet is flaky under Robolectric. */
     @Test
-    fun challengeNicknameLine_matchesSalawatMarker() = runAndroidComposeUiTest<ComponentActivity> {
+    fun ahlAdhikrList_showsSupporterBadge() = runAndroidComposeUiTest<ComponentActivity> {
+        activity!!.window.decorView.setBackgroundColor(AndroidColor.parseColor("#09142B"))
         setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Column(
-                    Modifier
-                        .width(411.dp)
-                        .background(Color.White)
-                        .padding(16.dp),
-                ) {
-                    ChallengeLeaderboardNicknameLine(
-                        nickname = "ذاكر",
-                        isSupporter = true,
-                        nameColor = Color.Black,
-                        supporterHighlight = Color(0xFFC9A84C),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+            MaterialTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(
+                        Modifier
+                            .width(411.dp)
+                            .height(560.dp)
+                            .background(ahlNavy)
+                            .padding(horizontal = 12.dp, vertical = 16.dp),
+                    ) {
+                        ChallengeSection(
+                            challenge = AhlAdhikrChallenge.DHIKR,
+                            entries = sampleAhlAdhikrEntries(),
+                        )
+                    }
                 }
             }
         }
         waitForIdle()
         onNodeWithText(supporterLabel, substring = true).assertIsDisplayed()
+        onNodeWithText("2FD00B، EG", substring = true).assertIsDisplayed()
+        onNodeWithText("محمود", substring = true).assertIsDisplayed()
+        saveScreenshot("ahl-adhikr-list", activity!!)
     }
 }

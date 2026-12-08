@@ -55,6 +55,8 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build debug APK
+        # Base branch may be broken while a fix is in flight on the PR head (see head build below).
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTOR: ${{ github.actor }}

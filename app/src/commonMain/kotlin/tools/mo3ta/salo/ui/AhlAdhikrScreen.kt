@@ -275,7 +275,7 @@ private fun EmptySectionRow(challenge: AhlAdhikrChallenge) {
 }
 
 @Composable
-private fun ChallengeSection(
+internal fun ChallengeSection(
     challenge: AhlAdhikrChallenge,
     entries: List<AhlAdhikrEntry>,
 ) {
@@ -299,14 +299,14 @@ private fun ChallengeSection(
         entries
             .sortedByDescending { it.streak }
             .forEachIndexed { index, entry ->
-                EntryRow(rank = index + 1, entry = entry)
+                AhlAdhikrEntryRow(rank = index + 1, entry = entry)
                 Spacer(Modifier.height(6.dp))
             }
     }
 }
 
 @Composable
-private fun EntryRow(rank: Int, entry: AhlAdhikrEntry) {
+internal fun AhlAdhikrEntryRow(rank: Int, entry: AhlAdhikrEntry) {
     // One quiet line under the name: the public id and/or country code, only
     // when they add something the name does not already say.
     val meta = ahlAdhikrMetaLine(entry.name, entry.id, entry.countryCode)

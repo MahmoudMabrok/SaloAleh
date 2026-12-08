@@ -58,8 +58,8 @@ import tools.mo3ta.salo.presentation.KhatmaPhase2Ui
 internal fun KhatmaGoalSheet(
     visible: Boolean,
     phase2: KhatmaPhase2Ui,
-    readCount: Int,
-    newUniquePagesToday: Int,
+    readCount: Int = 0,
+    newUniquePagesToday: Int = 0,
     today: LocalDate,
     onDismiss: () -> Unit,
     onSave: (goalDate: LocalDate?, reminderEnabled: Boolean, hour: Int, minute: Int) -> Unit,
