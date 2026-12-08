@@ -1363,7 +1363,7 @@
     <string name="settings_category_support_subtitle">支持应用与权益</string>
     <string name="settings_category_about_subtitle">指南、隐私与赞念措辞</string>
     <string name="settings_featured_apps_title">精选应用</string>
-    <string name="settings_featured_apps_subtitle">同一团队的更多应用</string>
+    <string name="settings_featured_apps_subtitle">我们推荐体验的应用</string>
     <string name="settings_featured_apps_offline">显示已保存列表 — 联网后可更新</string>
     <string name="settings_featured_apps_empty">暂无应用可显示</string>
     <string name="settings_featured_apps_download">下载</string>

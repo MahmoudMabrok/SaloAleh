@@ -5,7 +5,13 @@ import tools.mo3ta.salo.ui.toArabicIndicDigits
 
 /** Goal/finish date as dd/mm/yyyy with Arabic-Indic digits, LTR-isolated for RTL UI. */
 internal fun LocalDate.toKhatmaGoalDateLabel(): String {
-    val western = "%02d/%02d/%04d".format(dayOfMonth, monthNumber, year)
+    val western = buildString {
+        append(dayOfMonth.toString().padStart(2, '0'))
+        append('/')
+        append(monthNumber.toString().padStart(2, '0'))
+        append('/')
+        append(year.toString().padStart(4, '0'))
+    }
     val indic = western.map { ch ->
         if (ch.isDigit()) westernDigitToArabicIndic(ch) else ch
     }.joinToString("")

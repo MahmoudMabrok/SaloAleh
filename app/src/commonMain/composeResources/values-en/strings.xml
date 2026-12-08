@@ -1401,7 +1401,7 @@
     <string name="settings_category_support_subtitle">Support the app and perks</string>
     <string name="settings_category_about_subtitle">Guide, privacy, and salawat wording</string>
     <string name="settings_featured_apps_title">Featured apps</string>
-    <string name="settings_featured_apps_subtitle">More apps from the same team</string>
+    <string name="settings_featured_apps_subtitle">Apps we recommend trying</string>
     <string name="settings_featured_apps_offline">Showing a saved list — connect to refresh</string>
     <string name="settings_featured_apps_empty">No apps to show right now</string>
     <string name="settings_featured_apps_download">Get</string>

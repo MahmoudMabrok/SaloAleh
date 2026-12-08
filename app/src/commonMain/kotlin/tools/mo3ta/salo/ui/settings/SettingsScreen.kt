@@ -110,7 +110,10 @@ fun SettingsScreen(
     onOpenExperiences: () -> Unit = {},
     onOpenAccountBackup: () -> Unit = {},
 ) {
-    var subpage by remember { mutableStateOf<SettingsSubpage?>(null) }
+    val navigation = rememberSettingsNavigation()
+    SettingsSystemBackHandler(navigation)
+    val subpage = navigation.subpage
+    val setSubpage: (SettingsSubpage?) -> Unit = { navigation.subpage = it }
 
     val store: NotificationSettingsStore = koinInject()
     val hadithStore: DailyHadithStore = koinInject()
@@ -146,7 +149,6 @@ fun SettingsScreen(
     var mushafFrameSpacing by remember { mutableStateOf(mushafPrefs.frameSpacing) }
     val salawatVariantStore: SalawatVariantStore = koinInject()
     var selectedSalawatVariant by remember { mutableStateOf(salawatVariantStore.variantIndex) }
-    var showSalawatVariantSheet by remember { mutableStateOf(false) }
     val analyticsManager: AnalyticsManager = koinInject()
     val billingManager: BillingManager = koinInject()
     val premiumStore: PremiumStore = koinInject()
@@ -157,6 +159,11 @@ fun SettingsScreen(
 
     LaunchedEffect(Unit) {
         analyticsManager.logView("SettingsScreen")
+    }
+    LaunchedEffect(navigation.subpage) {
+        if (navigation.subpage != SettingsSubpage.FeaturedApps) {
+            navigation.featuredAppId = null
+        }
     }
 
     DisposableEffect(lifecycleOwner) {
@@ -171,10 +178,14 @@ fun SettingsScreen(
     }
 
     when (subpage) {
-        SettingsSubpage.FeaturedApps -> FeaturedAppsScreen(onBack = { subpage = null })
+        SettingsSubpage.FeaturedApps -> FeaturedAppsScreen(
+            selectedAppId = navigation.featuredAppId,
+            onSelectedAppIdChange = { navigation.featuredAppId = it },
+            onBack = { navigation.popOneLevel() },
+        )
         SettingsSubpage.Language -> SettingsCategoryScaffold(
             title = stringResource(Res.string.settings_category_language_title),
-            onBack = { subpage = null },
+            onBack = { navigation.popOneLevel() },
             testTag = "settings_category_language",
         ) {
             LanguageChipRow(
@@ -191,7 +202,7 @@ fun SettingsScreen(
         }
         SettingsSubpage.Notifications -> SettingsCategoryScaffold(
             title = stringResource(Res.string.settings_notifications_header),
-            onBack = { subpage = null },
+            onBack = { navigation.popOneLevel() },
         ) {
             SettingsNotificationsContent(
                 notifPermGranted = notifPermGranted,
@@ -214,7 +225,7 @@ fun SettingsScreen(
         }
         SettingsSubpage.Content -> SettingsCategoryScaffold(
             title = stringResource(Res.string.settings_content_header),
-            onBack = { subpage = null },
+            onBack = { navigation.popOneLevel() },
         ) {
             SettingToggleRow(
                 label = stringResource(Res.string.settings_hadith_on_open),
@@ -244,7 +255,7 @@ fun SettingsScreen(
         }
         SettingsSubpage.Mushaf -> SettingsCategoryScaffold(
             title = stringResource(Res.string.settings_mushaf_header),
-            onBack = { subpage = null },
+            onBack = { navigation.popOneLevel() },
             testTag = "settings_category_mushaf",
         ) {
             MushafSettingsSection(
@@ -297,7 +308,7 @@ fun SettingsScreen(
         }
         SettingsSubpage.Nickname -> SettingsCategoryScaffold(
             title = stringResource(Res.string.settings_nickname_header),
-            onBack = { subpage = null },
+            onBack = { navigation.popOneLevel() },
         ) {
             OutlinedTextField(
                 value = nicknameText,
@@ -338,7 +349,7 @@ fun SettingsScreen(
         }
         SettingsSubpage.Account -> SettingsCategoryScaffold(
             title = stringResource(Res.string.settings_account_header),
-            onBack = { subpage = null },
+            onBack = { navigation.popOneLevel() },
         ) {
             SettingLinkRow(
                 label = stringResource(Res.string.settings_account_backup),
@@ -367,7 +378,7 @@ fun SettingsScreen(
         }
         SettingsSubpage.Sync -> SettingsCategoryScaffold(
             title = stringResource(Res.string.settings_sync_header),
-            onBack = { subpage = null },
+            onBack = { navigation.popOneLevel() },
         ) {
             // Hidden for now
             // SettingLinkRow(
@@ -382,7 +393,7 @@ fun SettingsScreen(
         }
         SettingsSubpage.Share -> SettingsCategoryScaffold(
             title = stringResource(Res.string.settings_referral_header),
-            onBack = { subpage = null },
+            onBack = { navigation.popOneLevel() },
         ) {
             val uriHandler = LocalUriHandler.current
             SettingLinkRow(
@@ -426,7 +437,7 @@ fun SettingsScreen(
         }
         SettingsSubpage.Support -> SettingsCategoryScaffold(
             title = stringResource(Res.string.settings_support_header),
-            onBack = { subpage = null },
+            onBack = { navigation.popOneLevel() },
         ) {
             if (supporterTier != null) {
                 SupporterStatusCard(tier = supporterTier, onClick = onOpenPaywall)
@@ -440,7 +451,7 @@ fun SettingsScreen(
         }
         SettingsSubpage.About -> SettingsCategoryScaffold(
             title = stringResource(Res.string.settings_about_header),
-            onBack = { subpage = null },
+            onBack = { navigation.popOneLevel() },
         ) {
             val uriHandler = LocalUriHandler.current
             SettingLinkRow(
@@ -457,7 +468,7 @@ fun SettingsScreen(
             )
             SalawatVariantButton(
                 selectedIndex = selectedSalawatVariant,
-                onClick = { showSalawatVariantSheet = true },
+                onClick = { navigation.salawatVariantSheetOpen = true },
             )
             Row(
                 modifier = Modifier
@@ -484,14 +495,14 @@ fun SettingsScreen(
             onBack = onBack,
             showMushafEntry = showMushafSettings,
             showSupportEntry = billingManager.isEnabled,
-            onOpenSubpage = { subpage = it },
+            onOpenSubpage = setSubpage,
         )
     }
 
-    if (showSalawatVariantSheet) {
+    if (navigation.salawatVariantSheetOpen) {
         SalawatVariantSelectorSheet(
             selectedIndex = selectedSalawatVariant,
-            onDismiss = { showSalawatVariantSheet = false },
+            onDismiss = { navigation.salawatVariantSheetOpen = false },
             onSelected = { index ->
                 if (index != selectedSalawatVariant) {
                     selectedSalawatVariant = index
@@ -501,7 +512,7 @@ fun SettingsScreen(
                         mapOf(AppAnalytics.PARAM_VARIANT to (index + 1).toString()),
                     )
                 }
-                showSalawatVariantSheet = false
+                navigation.salawatVariantSheetOpen = false
             },
         )
     }
