@@ -66,7 +66,7 @@ internal fun KhatmaPhase2Section(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(Res.string.khatma_goal_summary, goal.toString()),
+                    text = stringResource(Res.string.khatma_goal_summary, goal.toKhatmaGoalDateLabel()),
                     color = QuranColors.Muted,
                     fontSize = 12.sp,
                 )

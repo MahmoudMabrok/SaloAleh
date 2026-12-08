@@ -254,6 +254,8 @@ class KhatmaPhase2ScreenshotTest {
                 ) {
                     KhatmaGoalSheetContent(
                         phase2 = sampleKhatma.phase2,
+                        readCount = sampleKhatma.readCount,
+                        newUniquePagesToday = sampleKhatma.todayNewForKhatma,
                         today = today,
                         onSave = { _, _, _, _ -> },
                     )
@@ -262,7 +264,7 @@ class KhatmaPhase2ScreenshotTest {
         }
         waitForIdle()
         onNodeWithText("هدف الختمة والتذكير").assertIsDisplayed()
-        onNodeWithText("30 يومًا").assertIsDisplayed()
+        onNodeWithText("٣٠ يوم").assertIsDisplayed()
         onNodeWithText("تذكير ورد يومي").assertIsDisplayed()
         onNodeWithText("٨:٠٠ م").assertIsDisplayed()
         onNodeWithText("توقيت القاهرة", substring = true).assertIsDisplayed()
