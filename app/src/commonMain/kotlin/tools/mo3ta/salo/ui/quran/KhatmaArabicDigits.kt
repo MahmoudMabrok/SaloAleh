@@ -3,11 +3,17 @@ package tools.mo3ta.salo.ui.quran
 import kotlinx.datetime.LocalDate
 import tools.mo3ta.salo.ui.toArabicIndicDigits
 
-/** Goal/finish dates with Arabic-Indic digits (ISO shape kept for clarity). */
-internal fun LocalDate.toKhatmaGoalDateLabel(): String =
-    toString().map { ch ->
+/** Goal/finish date as dd/mm/yyyy with Arabic-Indic digits, LTR-isolated for RTL UI. */
+internal fun LocalDate.toKhatmaGoalDateLabel(): String {
+    val western = "%02d/%02d/%04d".format(dayOfMonth, monthNumber, year)
+    val indic = western.map { ch ->
         if (ch.isDigit()) westernDigitToArabicIndic(ch) else ch
     }.joinToString("")
+    return "$LRI$indic$PDI"
+}
+
+private const val LRI = '\u2066'
+private const val PDI = '\u2069'
 
 /** Numeric fields: accept Western or Arabic-Indic, store Western digits. */
 internal fun String.filterKhatmaNumericInput(maxLength: Int = 3): String =
