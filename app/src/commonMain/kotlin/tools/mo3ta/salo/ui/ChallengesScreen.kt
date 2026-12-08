@@ -257,6 +257,8 @@ fun ChallengesScreen(
     KhatmaGoalSheet(
         visible = showKhatmaGoalSheet,
         phase2 = quranHero.phase2,
+        readCount = quranHero.khatma.readCount,
+        newUniquePagesToday = quranHero.khatma.todayNewForKhatma,
         today = cairoToday,
         onDismiss = { showKhatmaGoalSheet = false },
         onSave = { goalDate, reminderEnabled, hour, minute ->
