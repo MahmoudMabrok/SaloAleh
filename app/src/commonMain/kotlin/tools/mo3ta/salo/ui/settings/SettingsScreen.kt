@@ -568,19 +568,16 @@ private fun SettingsHubScaffold(
             SettingsHubEntryRow(
                 icon = Icons.Filled.Language,
                 title = stringResource(Res.string.settings_category_language_title),
-                subtitle = stringResource(Res.string.settings_category_language_subtitle),
                 onClick = { onOpenSubpage(SettingsSubpage.Language) },
             )
             SettingsHubEntryRow(
                 icon = Icons.Filled.Notifications,
                 title = stringResource(Res.string.settings_notifications_header),
-                subtitle = stringResource(Res.string.settings_category_notifications_subtitle),
                 onClick = { onOpenSubpage(SettingsSubpage.Notifications) },
             )
             SettingsHubEntryRow(
                 icon = Icons.Filled.Tune,
                 title = stringResource(Res.string.settings_content_header),
-                subtitle = stringResource(Res.string.settings_category_content_subtitle),
                 onClick = { onOpenSubpage(SettingsSubpage.Content) },
                 testTag = "settings_hub_content",
             )
@@ -588,7 +585,6 @@ private fun SettingsHubScaffold(
                 SettingsHubEntryRow(
                     icon = Icons.Filled.MenuBook,
                     title = stringResource(Res.string.settings_mushaf_header),
-                    subtitle = stringResource(Res.string.settings_category_mushaf_subtitle),
                     onClick = { onOpenSubpage(SettingsSubpage.Mushaf) },
                     testTag = "settings_hub_mushaf",
                 )
@@ -598,19 +594,16 @@ private fun SettingsHubScaffold(
             SettingsHubEntryRow(
                 icon = Icons.Filled.Person,
                 title = stringResource(Res.string.settings_nickname_header),
-                subtitle = stringResource(Res.string.settings_category_nickname_subtitle),
                 onClick = { onOpenSubpage(SettingsSubpage.Nickname) },
             )
             SettingsHubEntryRow(
                 icon = Icons.Filled.Lock,
                 title = stringResource(Res.string.settings_account_header),
-                subtitle = stringResource(Res.string.settings_category_account_subtitle),
                 onClick = { onOpenSubpage(SettingsSubpage.Account) },
             )
             SettingsHubEntryRow(
                 icon = Icons.Filled.Sync,
                 title = stringResource(Res.string.settings_sync_header),
-                subtitle = stringResource(Res.string.settings_category_sync_subtitle),
                 onClick = { onOpenSubpage(SettingsSubpage.Sync) },
             )
 
@@ -618,7 +611,6 @@ private fun SettingsHubScaffold(
             SettingsHubEntryRow(
                 icon = Icons.Filled.Share,
                 title = stringResource(Res.string.settings_referral_header),
-                subtitle = stringResource(Res.string.settings_category_share_subtitle),
                 onClick = { onOpenSubpage(SettingsSubpage.Share) },
                 testTag = "settings_hub_share",
             )
@@ -626,14 +618,12 @@ private fun SettingsHubScaffold(
                 SettingsHubEntryRow(
                     icon = Icons.Filled.VolunteerActivism,
                     title = stringResource(Res.string.settings_support_header),
-                    subtitle = stringResource(Res.string.settings_category_support_subtitle),
                     onClick = { onOpenSubpage(SettingsSubpage.Support) },
                 )
             }
             SettingsHubEntryRow(
                 icon = Icons.Filled.Apps,
                 title = stringResource(Res.string.settings_featured_apps_title),
-                subtitle = stringResource(Res.string.settings_featured_apps_subtitle),
                 onClick = { onOpenSubpage(SettingsSubpage.FeaturedApps) },
                 testTag = "settings_hub_featured_apps",
                 highlighted = true,
@@ -641,7 +631,6 @@ private fun SettingsHubScaffold(
             SettingsHubEntryRow(
                 icon = Icons.Filled.Info,
                 title = stringResource(Res.string.settings_about_header),
-                subtitle = stringResource(Res.string.settings_category_about_subtitle),
                 onClick = { onOpenSubpage(SettingsSubpage.About) },
             )
         }

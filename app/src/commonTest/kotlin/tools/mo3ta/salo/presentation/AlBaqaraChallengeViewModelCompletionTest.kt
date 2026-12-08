@@ -12,6 +12,7 @@ import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
 import tools.mo3ta.salo.data.firebase.FirestoreMirror
 import tools.mo3ta.salo.data.quran.KhatmaStore
+import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
@@ -37,6 +38,7 @@ class AlBaqaraChallengeViewModelCompletionTest {
             quranFirebaseClient = QuranChallengeFirebaseClient(mirror, analytics),
             challengeBadgeStore = ChallengeBadgeStore(MapSettings()),
             khatmaStore = KhatmaStore(MapSettings()),
+            quranReadActivityStore = QuranReadActivityStore(MapSettings()),
         )
     }
 

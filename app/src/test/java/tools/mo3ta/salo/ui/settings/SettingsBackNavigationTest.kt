@@ -32,10 +32,11 @@ class SettingsBackNavigationTest {
   }
 
   @Test
-  fun hubShowsUpdatedFeaturedAppsSubtitle() = runAndroidComposeUiTest<ComponentActivity> {
+  fun hubShowsFeaturedAppsTitleOnly() = runAndroidComposeUiTest<ComponentActivity> {
     setContent { settingsRoot() }
     waitForIdle()
-    onNodeWithText("تطبيقات ننصح بتجربتها").assertExists()
+    onNodeWithText("تطبيقات مميزة").assertExists()
+    onNodeWithText("تطبيقات ننصح بتجربتها").assertDoesNotExist()
   }
 
   @Test

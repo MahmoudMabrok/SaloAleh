@@ -44,6 +44,7 @@ import tools.mo3ta.salo.domain.EngagementData
 import tools.mo3ta.salo.domain.ExternalCountsGate
 import tools.mo3ta.salo.data.engagement.EngagementStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
+import tools.mo3ta.salo.ui.AppSystemBarsEffect
 import tools.mo3ta.salo.ui.AchievementCelebrationDialog
 import tools.mo3ta.salo.ui.AchievementsScreen
 import tools.mo3ta.salo.ui.AhlAdhikrScreen
@@ -179,6 +180,7 @@ fun App(
         else -> LayoutDirection.Rtl
     }
     CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+        AppSystemBarsEffect()
         var showRationale by remember {
             mutableStateOf(engagementData?.shouldRequestNotifPermission == true)
         }

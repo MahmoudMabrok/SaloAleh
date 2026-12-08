@@ -55,7 +55,7 @@ class KhatmaPresetsScreenshotTest {
                         readCount = 0,
                         newUniquePagesToday = 0,
                         today = today,
-                        onSave = { _, _, _, _ -> },
+                        onSave = { _, _, _, _, _ -> },
                     )
                 }
             }
@@ -90,7 +90,7 @@ class KhatmaPresetsScreenshotTest {
                         readCount = 0,
                         newUniquePagesToday = 0,
                         today = today,
-                        onSave = { _, _, _, _ -> },
+                        onSave = { _, _, _, _, _ -> },
                     )
                 }
             }
