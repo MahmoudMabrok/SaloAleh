@@ -193,6 +193,24 @@ fun ChallengesScreen(
 
     val items = listOf(
         ChallengeItem(
+            titleRes = Res.string.challenge_quran_title,
+            bodyRes = Res.string.challenge_quran_body,
+            icon = Icons.Default.MenuBook,
+            accent = Color(0xFF1F7A5C),
+            total = totals.quran,
+            overallTotal = overallTotals.quran,
+            streak = streaks[ChallengeType.QURAN] ?: 0,
+            participatedToday = ChallengeType.QURAN in participatedToday,
+            type = ChallengeType.QURAN,
+            onClick = {
+                analyticsManager.logAction(
+                    AppAnalytics.OPEN_QURAN_CHALLENGE,
+                    mapOf(AppAnalytics.PARAM_SOURCE to "challenges"),
+                )
+                onOpenQuranChallenge()
+            },
+        ),
+        ChallengeItem(
             titleRes = Res.string.challenge_ghars_title,
             bodyRes = Res.string.challenge_ghars_body,
             icon = Icons.Default.Forest,
@@ -334,24 +352,6 @@ fun ChallengesScreen(
                     mapOf(AppAnalytics.PARAM_SOURCE to "challenges"),
                 )
                 onOpenIstighfarChallenge()
-            },
-        ),
-        ChallengeItem(
-            titleRes = Res.string.challenge_quran_title,
-            bodyRes = Res.string.challenge_quran_body,
-            icon = Icons.Default.MenuBook,
-            accent = Color(0xFF1F7A5C),
-            total = totals.quran,
-            overallTotal = overallTotals.quran,
-            streak = streaks[ChallengeType.QURAN] ?: 0,
-            participatedToday = ChallengeType.QURAN in participatedToday,
-            type = ChallengeType.QURAN,
-            onClick = {
-                analyticsManager.logAction(
-                    AppAnalytics.OPEN_QURAN_CHALLENGE,
-                    mapOf(AppAnalytics.PARAM_SOURCE to "challenges"),
-                )
-                onOpenQuranChallenge()
             },
         ),
         ChallengeItem(
