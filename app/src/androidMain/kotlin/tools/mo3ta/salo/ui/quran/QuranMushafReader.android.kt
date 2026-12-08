@@ -223,8 +223,8 @@ internal fun MushafReaderBody(
             IconButton(
                 onClick = { showSettingsSheet = true },
                 modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(6.dp)
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 10.dp, bottom = 10.dp)
                     .testTag("mushaf_reader_settings"),
             ) {
                 Surface(

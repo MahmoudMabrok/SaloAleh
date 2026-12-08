@@ -254,6 +254,7 @@
     <string name="albaqara_quran_credit_confirm">نعم، أضِف %1$d صفحة</string>
     <string name="albaqara_quran_credit_dismiss">سجّلتها بالفعل</string>
     <string name="albaqara_complete_title">ما شاء الله! أتممت قراءة سورة البقرة</string>
+    <string name="albaqara_complete_subtitle">تقبّل الله منك</string>
     <string name="albaqara_complete_today">اليوم</string>
     <string name="albaqara_complete_lifetime">إجمالي المرات</string>
     <string name="albaqara_complete_close">العودة للتحدي</string>

@@ -184,15 +184,25 @@ class MushafSettingsBaqaraScreenshotTest {
         vm.onMushafPageQualified(49)
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                AlBaqaraCompletionCelebration(
-                    todayCount = vm.state.value.todayCount,
-                    lifetimeCount = vm.state.value.lifetimeCount,
-                    onClose = {},
-                )
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .height(780.dp)
+                        .background(Color(0xFF0F2E1F)),
+                ) {
+                    AlBaqaraCompletionCelebration(
+                        todayCount = vm.state.value.todayCount,
+                        lifetimeCount = vm.state.value.lifetimeCount,
+                        onClose = {},
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
         }
         waitForIdle()
         onNodeWithText("ما شاء الله", substring = true).assertIsDisplayed()
+        onNodeWithText("تقبّل الله منك", substring = true).assertIsDisplayed()
+        onNodeWithText("العودة للتحدي").assertIsDisplayed()
         captureDecor("baqara-complete")
     }
 }

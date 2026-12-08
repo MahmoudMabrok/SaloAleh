@@ -229,6 +229,7 @@
     <string name="albaqara_quran_credit_confirm">是的，添加 %1$d 页</string>
     <string name="albaqara_quran_credit_dismiss">已经记录过了</string>
     <string name="albaqara_complete_title">真主保佑！你已完成《黄牛章》诵读</string>
+    <string name="albaqara_complete_subtitle">愿真主悦纳你的诵读</string>
     <string name="albaqara_complete_today">今日</string>
     <string name="albaqara_complete_lifetime">累计次数</string>
     <string name="albaqara_complete_close">返回挑战</string>
