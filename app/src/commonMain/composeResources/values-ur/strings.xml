@@ -228,6 +228,12 @@
     <string name="albaqara_quran_credit_after">اضافے کے بعد</string>
     <string name="albaqara_quran_credit_confirm">ہاں، %1$d صفحات شامل کریں</string>
     <string name="albaqara_quran_credit_dismiss">پہلے ہی درج کر چکا ہوں</string>
+    <string name="albaqara_complete_title">ما شاء اللہ! آپ نے سورۃ البقرہ مکمل پڑھی</string>
+    <string name="albaqara_complete_subtitle">اللہ آپ سے قبول فرمائے</string>
+    <string name="albaqara_complete_today">آج</string>
+    <string name="albaqara_complete_lifetime">کل مرتبہ</string>
+    <string name="albaqara_complete_close">چیلنج پر واپس</string>
+    <string name="mushaf_reader_settings_cd">مصحف کی ترتیبات</string>
 
     <string name="quran_back_cd">واپس</string>
     <string name="quran_phrase">میری قوم نے اس قرآن کو چھوڑ دیا ہے</string>

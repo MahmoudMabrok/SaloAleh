@@ -69,6 +69,7 @@ import tools.mo3ta.salo.generated.resources.albaqara_today
 import tools.mo3ta.salo.generated.resources.albaqara_undo
 import tools.mo3ta.salo.presentation.AlBaqaraChallengeViewModel
 import tools.mo3ta.salo.ui.albaqara.AlBaqaraColors
+import tools.mo3ta.salo.ui.albaqara.AlBaqaraCompletionCelebration
 import tools.mo3ta.salo.ui.components.ChallengeCountSheet
 import tools.mo3ta.salo.ui.components.creamChallengeSheet
 import tools.mo3ta.salo.ui.albaqara.AlBaqaraHeroBackground
@@ -95,6 +96,13 @@ fun AlBaqaraChallengeScreen(
     LaunchedEffect(Unit) {
         viewModel.onScreenEntered()
         analyticsManager.logAction(AppAnalytics.ALBAQARA_SCREEN_VIEW)
+    }
+
+    LaunchedEffect(state.dismissMushafReader) {
+        if (state.dismissMushafReader) {
+            showMushaf = false
+            viewModel.onMushafDismissConsumed()
+        }
     }
 
     DisposableEffect(lifecycleOwner, viewModel) {
@@ -180,6 +188,7 @@ fun AlBaqaraChallengeScreen(
             if (mushafReady) {
                 Surface(
                     onClick = {
+                        viewModel.onMushafReaderOpened()
                         showMushaf = true
                         analyticsManager.logAction(AppAnalytics.ALBAQARA_OPEN_MUSHAF)
                         analyticsManager.logAction(AppAnalytics.OPEN_MUSHAF)
@@ -333,6 +342,14 @@ fun AlBaqaraChallengeScreen(
             isCrediting = state.isCreditingQuran,
             onConfirm = { viewModel.creditQuranPages() },
             onDismiss = { viewModel.onQuranCreditDismissed() },
+        )
+    }
+
+    if (state.showCompletionCelebration) {
+        AlBaqaraCompletionCelebration(
+            todayCount = state.todayCount,
+            lifetimeCount = state.lifetimeCount,
+            onClose = { viewModel.onCompletionCelebrationDismissed() },
         )
     }
 
