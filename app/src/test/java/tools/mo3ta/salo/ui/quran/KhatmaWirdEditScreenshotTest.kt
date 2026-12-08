@@ -78,7 +78,7 @@ class KhatmaWirdEditScreenshotTest {
                         readCount = khatma.readCount,
                         newUniquePagesToday = khatma.todayNewForKhatma,
                         today = today,
-                        onSave = { _, _, _, _ -> },
+                        onSave = { _, _, _, _, _ -> },
                     )
                 }
             }

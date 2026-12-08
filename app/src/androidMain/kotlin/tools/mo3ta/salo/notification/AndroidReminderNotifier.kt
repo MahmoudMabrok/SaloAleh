@@ -5,6 +5,13 @@ import android.content.Context
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import tools.mo3ta.salo.R
+import tools.mo3ta.salo.domain.formatQuranAbandonmentNotificationBody
+import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.generated.resources.quran_abandonment_notif_nudge
+import tools.mo3ta.salo.generated.resources.quran_abandonment_notif_title
+import tools.mo3ta.salo.generated.resources.quran_abandonment_notif_verse
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.getString
 
 object AndroidReminderNotifier {
 
@@ -86,6 +93,7 @@ object AndroidReminderNotifier {
 
     fun postKhatmaWird(context: Context, hasGoal: Boolean, wirdTarget: Int, newToday: Int) {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+        QuranAbandonmentCheckWorker.markKhatmaWirdPosted(context)
         val title = "ورد الختمة 📖"
         val body = if (hasGoal && wirdTarget > 0) {
             val left = (wirdTarget - newToday).coerceAtLeast(0)
@@ -105,6 +113,37 @@ object AndroidReminderNotifier {
                     openAppPendingIntent(
                         context,
                         NotificationChannels.NOTIF_ID_KHATMA_WIRD,
+                        title,
+                        body,
+                        NotificationAction.OPEN_QURAN_KHATMA,
+                    ),
+                )
+                .build(),
+        )
+    }
+
+    fun postQuranAbandonment(context: Context) {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+        val (title, body) = runBlocking {
+            val title = getString(Res.string.quran_abandonment_notif_title)
+            val body = formatQuranAbandonmentNotificationBody(
+                getString(Res.string.quran_abandonment_notif_verse),
+                getString(Res.string.quran_abandonment_notif_nudge),
+            )
+            title to body
+        }
+        NotificationManagerCompat.from(context).notify(
+            NotificationChannels.NOTIF_ID_QURAN_ABANDONMENT,
+            NotificationCompat.Builder(context, NotificationChannels.CHANNEL_QURAN_ABANDONMENT)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setAutoCancel(true)
+                .setContentIntent(
+                    openAppPendingIntent(
+                        context,
+                        NotificationChannels.NOTIF_ID_QURAN_ABANDONMENT,
                         title,
                         body,
                         NotificationAction.OPEN_QURAN_KHATMA,

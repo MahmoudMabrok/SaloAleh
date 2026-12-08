@@ -24,6 +24,8 @@ object NotificationChannels {
     const val NOTIF_ID_PROTECTION = 1006
     const val CHANNEL_KHATMA_WIRD = "channel_khatma_wird"
     const val NOTIF_ID_KHATMA_WIRD = 1008
+    const val CHANNEL_QURAN_ABANDONMENT = "channel_quran_abandonment"
+    const val NOTIF_ID_QURAN_ABANDONMENT = 1009
 
     fun createAll(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -60,6 +62,10 @@ object NotificationChannels {
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL_KHATMA_WIRD, "ورد الختمة", NotificationManager.IMPORTANCE_DEFAULT)
                     .apply { description = "تذكير يومي بورد قراءة الختمة" }
+            )
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_QURAN_ABANDONMENT, "عدم هجر القرآن", NotificationManager.IMPORTANCE_DEFAULT)
+                    .apply { description = "تذكير بعد يومين دون قراءة القرآن في التطبيق" }
             )
             manager.createNotificationChannel(
                 NotificationChannel(

@@ -20,6 +20,7 @@ import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
+import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.ALBAQARA_PAGE_COUNT
 import tools.mo3ta.salo.domain.AlBaqaraLeaderboardEntry
@@ -35,6 +36,7 @@ class AlBaqaraChallengeViewModel(
     private val quranFirebaseClient: QuranChallengeFirebaseClient,
     private val challengeBadgeStore: ChallengeBadgeStore,
     private val khatmaStore: KhatmaStore,
+    private val quranReadActivityStore: QuranReadActivityStore,
 ) : ViewModel() {
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
@@ -171,6 +173,7 @@ class AlBaqaraChallengeViewModel(
 
                 // 2. Add the pages locally (offline-safe; always happens).
                 quranStore.addToday(today, ALBAQARA_PAGE_COUNT)
+                touchQuranRead()
 
                 // 3. 48 clears the Quran daily goal — record the win and keep the streak alive.
                 challengeBadgeStore.recordActivity(ChallengeType.QURAN, today)
@@ -209,6 +212,7 @@ class AlBaqaraChallengeViewModel(
     fun onMushafPageQualified(page: Int) {
         val today = today()
         val updated = quranStore.countRenderedPage(today, page) ?: return
+        touchQuranRead()
         khatmaStore.markPages(today, listOf(page))
         maybeRecordQuranWin(today, updated)
         _state.update { it.copy(quranTodayCount = updated) }
@@ -343,4 +347,8 @@ class AlBaqaraChallengeViewModel(
     }
 
     private fun today(): LocalDate = Clock.System.todayIn(cairoZone)
+
+    private fun touchQuranRead() {
+        quranReadActivityStore.recordQuranRead(Clock.System.now().toEpochMilliseconds())
+    }
 }

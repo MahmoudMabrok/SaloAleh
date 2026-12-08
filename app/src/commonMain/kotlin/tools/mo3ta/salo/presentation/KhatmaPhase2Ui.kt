@@ -20,6 +20,7 @@ data class KhatmaPhase2Ui(
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 20,
     val reminderMinute: Int = 0,
+    val abandonmentReminderEnabled: Boolean = true,
 )
 
 fun KhatmaStore.phase2Ui(khatma: KhatmaUi, today: LocalDate): KhatmaPhase2Ui {

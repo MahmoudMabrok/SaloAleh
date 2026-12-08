@@ -15,6 +15,7 @@ class NotificationRescheduleReceiver : BroadcastReceiver() {
                 NotificationScheduler.reapplyStoredSettings(context)
                 KhatmaReminderScheduler.reapplyStored(context)
                 RamadanReminderScheduler.reapplyAll()
+                QuranAbandonmentReminderScheduler.reapplyStored(context)
             }
         }
     }

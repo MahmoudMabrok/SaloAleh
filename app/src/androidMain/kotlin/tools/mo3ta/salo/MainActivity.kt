@@ -26,6 +26,7 @@ import tools.mo3ta.salo.analytics.logAutoClickBlocked
 import tools.mo3ta.salo.data.engagement.EngagementStore
 import tools.mo3ta.salo.data.firebase.MohamedLoversFirebaseClient
 import tools.mo3ta.salo.data.notification.NotificationSettingsStore
+import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.data.billing.AndroidBillingManager
 import tools.mo3ta.salo.data.billing.BillingManager
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
@@ -39,6 +40,7 @@ import tools.mo3ta.salo.notification.NotificationAction
 import tools.mo3ta.salo.notification.NotificationChannels
 import tools.mo3ta.salo.notification.NotificationMessage
 import tools.mo3ta.salo.notification.NotificationScheduler
+import tools.mo3ta.salo.notification.QuranAbandonmentReminderScheduler
 import tools.mo3ta.salo.ui.FloatingBubbleService
 import tools.mo3ta.salo.ui.TouchDiagnostics
 
@@ -50,6 +52,7 @@ class MainActivity : ComponentActivity() {
 
     private val engagementStore: EngagementStore by inject()
     private val notificationSettingsStore: NotificationSettingsStore by inject()
+    private val quranReadActivityStore: QuranReadActivityStore by inject()
     private val sessionStore: MohamedLoversSessionStore by inject()
     private val firebaseClient: MohamedLoversFirebaseClient by inject()
     private val billingManager: BillingManager by inject()
@@ -270,6 +273,9 @@ class MainActivity : ComponentActivity() {
             notificationSettingsStore.dailyEnabled,
             notificationSettingsStore.fridayEnabled,
             notificationSettingsStore.eveningEnabled,
+        )
+        QuranAbandonmentReminderScheduler.apply(
+            quranReadActivityStore.abandonmentReminderEnabled(),
         )
     }
 }

@@ -255,7 +255,7 @@ class KhatmaPhase2ScreenshotTest {
                     KhatmaGoalSheetContent(
                         phase2 = sampleKhatma.phase2,
                         today = today,
-                        onSave = { _, _, _, _ -> },
+                        onSave = { _, _, _, _, _ -> },
                     )
                 }
             }

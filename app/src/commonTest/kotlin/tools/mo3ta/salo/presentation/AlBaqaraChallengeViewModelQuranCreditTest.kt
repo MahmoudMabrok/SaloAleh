@@ -20,6 +20,7 @@ import tools.mo3ta.salo.data.firebase.FirestoreMirror
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
+import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.ChallengeType
 import kotlin.test.AfterTest
@@ -95,6 +96,7 @@ class AlBaqaraChallengeViewModelQuranCreditTest {
             quranFirebaseClient = quranClient,
             challengeBadgeStore = challengeBadgeStore,
             khatmaStore = KhatmaStore(MapSettings()),
+            quranReadActivityStore = QuranReadActivityStore(MapSettings()),
         )
     }
 
