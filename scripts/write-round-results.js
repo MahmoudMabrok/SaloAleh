@@ -10,6 +10,7 @@
 //   - stdout: the JSON between JSON_BEGIN / JSON_END markers (readable via job logs)
 const fs = require('fs');
 const { buildRoundResults, extractRoundPlayers, renderRoundResultsMarkdown } = require('./round-results-utils');
+const { loadWeeklyHeroesContext } = require('./competition-heroes-load');
 
 const JSON_BEGIN = '=== ROUND_RESULTS_JSON_BEGIN ===';
 const JSON_END = '=== ROUND_RESULTS_JSON_END ===';
@@ -66,11 +67,23 @@ async function main() {
   // falling back to the sum/count of the players read here.
   const storedTotal = totalSnap.val();
   const storedCount = countSnap.val();
+  let weeklyHeroesContext = { previousRoundScoresByUid: {}, priorAchievementRoundsByUid: {} };
+  try {
+    weeklyHeroesContext = await loadWeeklyHeroesContext(
+      db,
+      round,
+      players.map((p) => p.uid),
+    );
+  } catch (err) {
+    console.warn('[competition-heroes] weekly context skipped:', err.message);
+  }
   const results = buildRoundResults({
     round,
     players,
     roundTotal: typeof storedTotal === 'number' ? storedTotal : roundTotal,
     playerCount: typeof storedCount === 'number' ? storedCount : players.length,
+    previousRoundScoresByUid: weeklyHeroesContext.previousRoundScoresByUid,
+    priorAchievementRoundsByUid: weeklyHeroesContext.priorAchievementRoundsByUid,
   });
   const { summary, log } = formatRoundResultsOutput(results);
   console.log(log);
