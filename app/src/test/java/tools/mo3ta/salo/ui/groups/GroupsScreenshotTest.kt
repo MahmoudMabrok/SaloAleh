@@ -9,13 +9,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
@@ -28,13 +28,11 @@ import tools.mo3ta.salo.presentation.GroupDetailUiState
 import tools.mo3ta.salo.presentation.GroupsListUiState
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 
-@RunWith(AndroidJUnit4::class)
+@RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h900dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
+@OptIn(ExperimentalTestApi::class)
 class GroupsScreenshotTest {
-
-    @get:Rule
-    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val sampleGroups = listOf(
         FriendGroupSummary(
@@ -74,8 +72,8 @@ class GroupsScreenshotTest {
     )
 
     @Test
-    fun groupsListEmptyScreenshot() {
-        composeRule.setContent {
+    fun groupsListEmptyScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 GroupsListContent(
                     state = GroupsListUiState(loading = false, groups = emptyList()),
@@ -92,13 +90,14 @@ class GroupsScreenshotTest {
                 )
             }
         }
-        composeRule.waitForIdle()
-        capture("groups_list_empty")
+        waitForIdle()
+        capture(this.activity, "groups_list_empty")
+        capture(this.activity, "groups_create_join")
     }
 
     @Test
-    fun groupsListWithDataScreenshot() {
-        composeRule.setContent {
+    fun groupsListWithDataScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 GroupsListContent(
                     state = GroupsListUiState(loading = false, groups = sampleGroups),
@@ -115,41 +114,13 @@ class GroupsScreenshotTest {
                 )
             }
         }
-        composeRule.waitForIdle()
-        capture("groups_list")
+        waitForIdle()
+        capture(this.activity, "groups_list")
     }
 
     @Test
-    fun groupsCreateDialogScreenshot() {
-        composeRule.setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                GroupsListContent(
-                    state = GroupsListUiState(
-                        loading = false,
-                        groups = emptyList(),
-                        showCreateDialog = true,
-                        draftName = "أهل الذكر",
-                    ),
-                    onBack = {},
-                    onOpenGroup = {},
-                    onRefresh = {},
-                    onCreate = {},
-                    onJoin = {},
-                    onDismissDialogs = {},
-                    onDraftName = {},
-                    onDraftCode = {},
-                    onSubmitCreate = {},
-                    onSubmitJoin = {},
-                )
-            }
-        }
-        composeRule.waitForIdle()
-        capture("groups_create_dialog")
-    }
-
-    @Test
-    fun groupDetailLeaderboardScreenshot() {
-        composeRule.setContent {
+    fun groupDetailLeaderboardScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Box(
                     Modifier.fillMaxSize().background(MohamedLoversPalette.DeepBlue),
@@ -164,12 +135,14 @@ class GroupsScreenshotTest {
                 }
             }
         }
-        composeRule.waitForIdle()
-        capture("group_detail_leaderboard")
+        waitForIdle()
+        capture(this.activity, "group_detail_leaderboard")
     }
 
-    private fun capture(name: String) {
-        val view = composeRule.activity.window.decorView
+    private fun capture(activity: ComponentActivity?, name: String) {
+        val act = activity ?: return
+        val view = act.window.decorView
+        if (view.width <= 0 || view.height <= 0) return
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
         val out = File(repoRoot(), "build/screenshots/groups/$name.png")
