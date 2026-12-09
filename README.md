@@ -2,6 +2,7 @@
 
 Weekly salawat tap competition — Android & iOS, built with Kotlin Multiplatform.
 
+![Visitors](https://visits.mo3ta.top/c/cfampTm5)
 [![Build](https://github.com/MahmoudMabrok/SaloAleh/actions/workflows/build.yml/badge.svg)](https://github.com/MahmoudMabrok/SaloAleh/actions/workflows/build.yml)
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS-brightgreen)
 ![KMP](https://img.shields.io/badge/Kotlin-Multiplatform-7F52FF?logo=kotlin)
