@@ -109,6 +109,7 @@ import tools.mo3ta.salo.data.billing.PremiumStore
 import tools.mo3ta.salo.data.firebase.MohamedLoversFirebaseApi
 import tools.mo3ta.salo.data.referral.ReferralStore
 import tools.mo3ta.salo.data.reminder.AlKahfReminderStore
+import tools.mo3ta.salo.data.opens.OpensCounterRepository
 import tools.mo3ta.salo.data.update.UpdateChecker
 import tools.mo3ta.salo.data.update.UpdatePrompt
 import tools.mo3ta.salo.domain.isNewerVersion
@@ -310,6 +311,8 @@ fun App(
         val referralStore = koinInject<ReferralStore>()
         val firebaseApi = koinInject<MohamedLoversFirebaseApi>()
         LaunchedEffect(Unit) { analyticsManager.setUserId(sessionStoreApp.getOrCreateUid()) }
+        val opensCounterRepository = koinInject<OpensCounterRepository>()
+        LaunchedEffect(Unit) { opensCounterRepository.recordColdStart() }
         // A challenge bubble dragged onto "open app" jumps directly to its screen.
         LaunchedEffect(openChallenge) {
             when (openChallenge ?: return@LaunchedEffect) {
