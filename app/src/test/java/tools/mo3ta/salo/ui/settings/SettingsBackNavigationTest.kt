@@ -63,8 +63,7 @@ class SettingsBackNavigationTest {
   fun systemBackFromEachCategorySubpageReturnsToHub() = runAndroidComposeUiTest<ComponentActivity> {
     setContent { settingsRoot() }
     val rows = listOf(
-      "الحساب" to "settings_subpage_back",
-      "المزامنة" to "settings_subpage_back",
+      "حسابي" to "settings_subpage_back",
       "شارك الأجر" to "settings_subpage_back",
       "عن التطبيق" to "settings_subpage_back",
       "تطبيقات مميزة" to "featured_apps_back",

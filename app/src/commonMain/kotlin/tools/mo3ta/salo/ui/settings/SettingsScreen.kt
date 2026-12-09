@@ -15,13 +15,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -306,90 +304,33 @@ fun SettingsScreen(
                 },
             )
         }
-        SettingsSubpage.Nickname -> SettingsCategoryScaffold(
-            title = stringResource(Res.string.settings_nickname_header),
+        SettingsSubpage.MyAccount -> SettingsCategoryScaffold(
+            title = stringResource(Res.string.settings_hub_section_account),
             onBack = { navigation.popOneLevel() },
+            testTag = "settings_category_my_account",
         ) {
-            OutlinedTextField(
-                value = nicknameText,
-                onValueChange = { value ->
+            SettingsMyAccountNicknameSection(
+                nicknameText = nicknameText,
+                onNicknameTextChange = { value ->
                     if (value.length <= 20) {
                         nicknameText = value
                         viewModel.updateNicknameLocal(value.ifBlank { null })
                     }
                 },
-                label = { Text(stringResource(Res.string.settings_nickname_label)) },
-                placeholder = { Text(stringResource(Res.string.settings_nickname_placeholder)) },
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White,
-                    focusedBorderColor = MohamedLoversPalette.GoldGlow,
-                    unfocusedBorderColor = Color.White.copy(alpha = 0.3f),
-                    focusedLabelColor = MohamedLoversPalette.GoldGlow,
-                    unfocusedLabelColor = Color.White.copy(alpha = 0.5f),
-                    cursorColor = MohamedLoversPalette.GoldGlow,
-                    focusedPlaceholderColor = Color.White.copy(alpha = 0.3f),
-                    unfocusedPlaceholderColor = Color.White.copy(alpha = 0.3f),
-                ),
-                modifier = Modifier.fillMaxWidth().onFocusChanged { state ->
-                    if (!state.isFocused) viewModel.commitNickname()
-                },
-            )
-            Spacer(Modifier.height(8.dp))
-            SettingToggleRow(
-                label = stringResource(Res.string.settings_nickname_show),
-                subtitle = stringResource(Res.string.settings_nickname_show_subtitle),
-                checked = nicknameEnabled,
-                onToggle = { checked ->
+                nicknameEnabled = nicknameEnabled,
+                onNicknameEnabledChange = { checked ->
                     nicknameEnabled = checked
                     viewModel.setNicknameEnabled(checked)
                 },
+                onCommitNickname = { viewModel.commitNickname() },
             )
-        }
-        SettingsSubpage.Account -> SettingsCategoryScaffold(
-            title = stringResource(Res.string.settings_account_header),
-            onBack = { navigation.popOneLevel() },
-        ) {
-            SettingLinkRow(
-                label = stringResource(Res.string.settings_account_backup),
-                labelColor = MohamedLoversPalette.GoldGlow,
-                onClick = {
+            SettingsMyAccountBackupSection(
+                onOpenAccountBackup = {
                     analyticsManager.logAction(AppAnalytics.OPEN_ACCOUNT_BACKUP)
                     onOpenAccountBackup()
                 },
             )
-            // Hidden for now
-            // Text(
-            //     text = stringResource(Res.string.settings_voice_dhikr_header),
-            //     color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.7f),
-            //     fontSize = 12.sp,
-            //     fontWeight = FontWeight.SemiBold,
-            //     modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
-            // )
-            // SettingLinkRow(
-            //     label = stringResource(Res.string.settings_voice_dhikr_link),
-            //     labelColor = MohamedLoversPalette.GoldGlow,
-            //     onClick = {
-            //         analyticsManager.logAction(AppAnalytics.OPEN_VOICE_DHIKR)
-            //         onOpenVoiceDhikr()
-            //     },
-            // )
-        }
-        SettingsSubpage.Sync -> SettingsCategoryScaffold(
-            title = stringResource(Res.string.settings_sync_header),
-            onBack = { navigation.popOneLevel() },
-        ) {
-            // Hidden for now
-            // SettingLinkRow(
-            //     label = stringResource(Res.string.settings_sync_from_extension),
-            //     onClick = onOpenExtensionQr,
-            // )
-            val uriHandler = LocalUriHandler.current
-            SettingLinkRow(
-                label = stringResource(Res.string.settings_download_chrome_extension),
-                onClick = { uriHandler.openUri("https://mahmoudmabrok.github.io/SaloAleh/landing.html#extension") },
-            )
+            SettingsMyAccountSyncSection()
         }
         SettingsSubpage.Share -> SettingsCategoryScaffold(
             title = stringResource(Res.string.settings_referral_header),
@@ -603,30 +544,17 @@ private fun SettingsHubScaffold(
                 },
             )
 
-            SettingsHubSectionTitle(stringResource(Res.string.settings_hub_section_account))
-            SettingsHubTileGrid(
-                tiles = listOf(
-                    SettingsHubTileSpec(
-                        icon = Icons.Filled.Person,
-                        title = stringResource(Res.string.settings_nickname_header),
-                        onClick = { onOpenSubpage(SettingsSubpage.Nickname) },
-                    ),
-                    SettingsHubTileSpec(
-                        icon = Icons.Filled.Lock,
-                        title = stringResource(Res.string.settings_account_header),
-                        onClick = { onOpenSubpage(SettingsSubpage.Account) },
-                    ),
-                    SettingsHubTileSpec(
-                        icon = Icons.Filled.Sync,
-                        title = stringResource(Res.string.settings_sync_header),
-                        onClick = { onOpenSubpage(SettingsSubpage.Sync) },
-                    ),
-                ),
-            )
-
             SettingsHubSectionTitle(stringResource(Res.string.settings_hub_section_more))
             SettingsHubTileGrid(
                 tiles = buildList {
+                    add(
+                        SettingsHubTileSpec(
+                            icon = Icons.Filled.Person,
+                            title = stringResource(Res.string.settings_hub_section_account),
+                            onClick = { onOpenSubpage(SettingsSubpage.MyAccount) },
+                            testTag = "settings_hub_my_account",
+                        ),
+                    )
                     add(
                         SettingsHubTileSpec(
                             icon = Icons.Filled.Share,
@@ -664,6 +592,65 @@ private fun SettingsHubScaffold(
             )
         }
     }
+}
+
+@Composable
+internal fun SettingsMyAccountNicknameSection(
+    nicknameText: String,
+    onNicknameTextChange: (String) -> Unit,
+    nicknameEnabled: Boolean,
+    onNicknameEnabledChange: (Boolean) -> Unit,
+    onCommitNickname: () -> Unit,
+) {
+    SettingsHubSubsectionTitle(stringResource(Res.string.settings_nickname_header))
+    OutlinedTextField(
+        value = nicknameText,
+        onValueChange = onNicknameTextChange,
+        label = { Text(stringResource(Res.string.settings_nickname_label)) },
+        placeholder = { Text(stringResource(Res.string.settings_nickname_placeholder)) },
+        singleLine = true,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = Color.White,
+            unfocusedTextColor = Color.White,
+            focusedBorderColor = MohamedLoversPalette.GoldGlow,
+            unfocusedBorderColor = Color.White.copy(alpha = 0.3f),
+            focusedLabelColor = MohamedLoversPalette.GoldGlow,
+            unfocusedLabelColor = Color.White.copy(alpha = 0.5f),
+            cursorColor = MohamedLoversPalette.GoldGlow,
+            focusedPlaceholderColor = Color.White.copy(alpha = 0.3f),
+            unfocusedPlaceholderColor = Color.White.copy(alpha = 0.3f),
+        ),
+        modifier = Modifier.fillMaxWidth().onFocusChanged { state ->
+            if (!state.isFocused) onCommitNickname()
+        },
+    )
+    Spacer(Modifier.height(8.dp))
+    SettingToggleRow(
+        label = stringResource(Res.string.settings_nickname_show),
+        subtitle = stringResource(Res.string.settings_nickname_show_subtitle),
+        checked = nicknameEnabled,
+        onToggle = onNicknameEnabledChange,
+    )
+}
+
+@Composable
+internal fun SettingsMyAccountBackupSection(onOpenAccountBackup: () -> Unit) {
+    SettingsHubSubsectionTitle(stringResource(Res.string.settings_account_header))
+    SettingLinkRow(
+        label = stringResource(Res.string.settings_account_backup),
+        labelColor = MohamedLoversPalette.GoldGlow,
+        onClick = onOpenAccountBackup,
+    )
+}
+
+@Composable
+internal fun SettingsMyAccountSyncSection() {
+    SettingsHubSubsectionTitle(stringResource(Res.string.settings_sync_header))
+    val uriHandler = LocalUriHandler.current
+    SettingLinkRow(
+        label = stringResource(Res.string.settings_download_chrome_extension),
+        onClick = { uriHandler.openUri("https://mahmoudmabrok.github.io/SaloAleh/landing.html#extension") },
+    )
 }
 
 @Composable

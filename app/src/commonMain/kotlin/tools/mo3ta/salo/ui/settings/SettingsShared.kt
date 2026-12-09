@@ -61,9 +61,7 @@ internal enum class SettingsSubpage {
     Notifications,
     Content,
     Mushaf,
-    Nickname,
-    Account,
-    Sync,
+    MyAccount,
     Share,
     Support,
     About,
@@ -137,6 +135,19 @@ internal fun SettingsHubSectionTitle(title: String) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 6.dp, bottom = 2.dp, start = 4.dp),
+    )
+}
+
+@Composable
+internal fun SettingsHubSubsectionTitle(title: String) {
+    Text(
+        text = title,
+        color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.75f),
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp, bottom = 6.dp, start = 2.dp),
     )
 }
 
