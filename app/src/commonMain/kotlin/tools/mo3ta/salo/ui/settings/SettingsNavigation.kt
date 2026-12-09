@@ -57,6 +57,7 @@ internal class SettingsNavigationState(
                 val subpage = subpageName?.let { name ->
                     when (name) {
                         "Nickname", "Account", "Sync" -> SettingsSubpage.MyAccount
+                        "Share", "Support" -> SettingsSubpage.About
                         else -> SettingsSubpage.entries.firstOrNull { it.name == name }
                     }
                 }
