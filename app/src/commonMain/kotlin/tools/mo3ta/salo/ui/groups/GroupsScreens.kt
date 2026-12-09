@@ -1,0 +1,638 @@
+package tools.mo3ta.salo.ui.groups
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.GroupAdd
+import androidx.compose.material.icons.filled.PersonRemove
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
+import tools.mo3ta.salo.domain.GroupsFailure
+import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.generated.resources.*
+import tools.mo3ta.salo.presentation.GroupDetailUiState
+import tools.mo3ta.salo.presentation.GroupDetailViewModel
+import tools.mo3ta.salo.presentation.GroupsListViewModel
+import tools.mo3ta.salo.ui.components.MohamedLoversPalette
+import tools.mo3ta.salo.ui.formatLongArabicIndicGrouped
+import tools.mo3ta.salo.ui.shareText
+
+private val GroupsNavy = Color(0xFF09142B)
+private val GroupsGold = Color(0xFFD4AF37)
+private val GroupsCard = Color(0xFF132545)
+private val GroupsMuted = Color(0xFF9FAFC9)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GroupsListScreen(
+    onBack: () -> Unit,
+    onOpenGroup: (String) -> Unit,
+    viewModel: GroupsListViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) { viewModel.refresh() }
+
+  GroupsListContent(
+        state = state,
+        onBack = onBack,
+        onOpenGroup = onOpenGroup,
+        onRefresh = viewModel::refresh,
+        onCreate = viewModel::openCreate,
+        onJoin = viewModel::openJoin,
+        onDismissDialogs = viewModel::dismissDialogs,
+        onDraftName = viewModel::onDraftNameChange,
+        onDraftCode = viewModel::onDraftCodeChange,
+        onSubmitCreate = viewModel::submitCreate,
+        onSubmitJoin = viewModel::submitJoin,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun GroupsListContent(
+    state: tools.mo3ta.salo.presentation.GroupsListUiState,
+    onBack: () -> Unit,
+    onOpenGroup: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onCreate: () -> Unit,
+    onJoin: () -> Unit,
+    onDismissDialogs: () -> Unit,
+    onDraftName: (String) -> Unit,
+    onDraftCode: (String) -> Unit,
+    onSubmitCreate: () -> Unit,
+    onSubmitJoin: () -> Unit,
+) {
+    Scaffold(
+        modifier = Modifier.testTag("groups_list_screen"),
+        containerColor = GroupsNavy,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        stringResource(Res.string.groups_title),
+                        color = MohamedLoversPalette.GoldGlow,
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(Res.string.mohamed_lovers_back_cd),
+                            tint = MohamedLoversPalette.GoldGlow,
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = GroupsNavy),
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 16.dp),
+        ) {
+            Text(
+                text = stringResource(Res.string.groups_subtitle),
+                color = GroupsMuted,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = onCreate,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MohamedLoversPalette.GoldHighlight.copy(alpha = 0.9f),
+                        contentColor = GroupsNavy,
+                    ),
+                ) {
+                    Icon(Icons.Default.GroupAdd, null, modifier = Modifier.size(18.dp))
+                    Text(stringResource(Res.string.groups_create_button))
+                }
+                OutlinedButton(onClick = onJoin) {
+                    Text(stringResource(Res.string.groups_join_button), color = GroupsGold)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            when {
+                state.loading -> {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        color = GroupsGold,
+                    )
+                }
+                state.groups.isEmpty() -> {
+                    GroupsEmptyState(modifier = Modifier.testTag("groups_empty_state"))
+                }
+                else -> {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(state.groups, key = { it.id }) { group ->
+                            GroupSummaryCard(group = group, onClick = { onOpenGroup(group.id) })
+                        }
+                    }
+                }
+            }
+            state.error?.let { failure ->
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = groupsErrorMessage(failure),
+                    color = Color(0xFFFF8A80),
+                    fontSize = 12.sp,
+                )
+            }
+        }
+    }
+
+    if (state.showCreateDialog) {
+        GroupNameDialog(
+            title = stringResource(Res.string.groups_create_dialog_title),
+            value = state.draftName,
+            busy = state.busy,
+            error = state.draftError,
+            onChange = onDraftName,
+            onDismiss = onDismissDialogs,
+            onConfirm = onSubmitCreate,
+        )
+    }
+    if (state.showJoinDialog) {
+        AlertDialog(
+            onDismissRequest = onDismissDialogs,
+            containerColor = GroupsCard,
+            title = {
+                Text(stringResource(Res.string.groups_join_dialog_title), color = GroupsGold)
+            },
+            text = {
+                OutlinedTextField(
+                    value = state.draftCode,
+                    onValueChange = onDraftCode,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(Res.string.groups_invite_code_label)) },
+                    colors = groupsFieldColors(),
+                )
+                state.draftError?.let {
+                    Text(groupsErrorMessage(it), color = Color(0xFFFF8A80), fontSize = 12.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = onSubmitJoin, enabled = !state.busy) {
+                    Text(stringResource(Res.string.groups_join_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismissDialogs) {
+                    Text(stringResource(Res.string.weekly_goal_cancel))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun GroupsEmptyState(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = GroupsCard,
+    ) {
+        Column(Modifier.padding(20.dp)) {
+            Text(
+                stringResource(Res.string.groups_empty_title),
+                color = GroupsGold,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                stringResource(Res.string.groups_empty_body),
+                color = GroupsMuted,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun GroupSummaryCard(
+    group: tools.mo3ta.salo.domain.FriendGroupSummary,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = GroupsCard,
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    group.name,
+                    modifier = Modifier.weight(1f),
+                    color = Color.White,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                if (group.isOwner) {
+                    Text(
+                        stringResource(Res.string.groups_owner_badge),
+                        color = GroupsGold,
+                        fontSize = 11.sp,
+                    )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                stringResource(
+                    Res.string.groups_members_and_today,
+                    formatLongArabicIndicGrouped(group.memberCount.toLong()),
+                    formatLongArabicIndicGrouped(group.totals.today.toLong()),
+                ),
+                color = GroupsMuted,
+                fontSize = 12.sp,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GroupDetailScreen(
+    groupId: String,
+    onBack: () -> Unit,
+    onDeleted: () -> Unit,
+    viewModel: GroupDetailViewModel = koinViewModel { parametersOf(groupId) },
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val detail = state.detail
+
+    Scaffold(
+        modifier = Modifier.testTag("group_detail_screen"),
+        containerColor = GroupsNavy,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        detail?.name ?: stringResource(Res.string.groups_title),
+                        color = MohamedLoversPalette.GoldGlow,
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(Res.string.mohamed_lovers_back_cd),
+                            tint = MohamedLoversPalette.GoldGlow,
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = GroupsNavy),
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 16.dp),
+        ) {
+            if (state.loading && detail == null) {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    color = GroupsGold,
+                )
+                return@Column
+            }
+            detail ?: return@Column
+            GroupDetailBody(
+                state = state,
+                onPeriod = viewModel::setPeriod,
+                onRemoveMember = viewModel::removeMember,
+                onRename = viewModel::openRename,
+                onLeave = { viewModel.leaveGroup(onDeleted) },
+                onDelete = { viewModel.deleteGroup(onDeleted) },
+            )
+        }
+    }
+
+    if (state.showRenameDialog) {
+        GroupNameDialog(
+            title = stringResource(Res.string.groups_rename_title),
+            value = state.renameDraft,
+            busy = state.busy,
+            error = state.toast,
+            onChange = viewModel::onRenameDraft,
+            onDismiss = viewModel::dismissRename,
+            onConfirm = viewModel::submitRename,
+        )
+    }
+}
+
+@Composable
+internal fun GroupDetailPreviewBody(state: GroupDetailUiState) {
+    val detail = state.detail ?: return
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        GroupDetailBody(
+            state = state,
+            onPeriod = {},
+            onRemoveMember = {},
+            onRename = {},
+            onLeave = {},
+            onDelete = {},
+        )
+    }
+}
+
+@Composable
+private fun GroupDetailBody(
+    state: GroupDetailUiState,
+    onPeriod: (GroupLeaderboardPeriod) -> Unit,
+    onRemoveMember: (String) -> Unit,
+    onRename: () -> Unit,
+    onLeave: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val detail = state.detail ?: return
+    PeriodChips(period = state.period, onSelect = onPeriod)
+    Spacer(Modifier.height(8.dp))
+    GroupTotalsRow(detail = detail, period = state.period)
+    Spacer(Modifier.height(8.dp))
+    InviteRow(code = detail.inviteCode, inviteUrl = detail.inviteUrl)
+    Spacer(Modifier.height(12.dp))
+    Text(
+        stringResource(Res.string.groups_leaderboard_title),
+        color = GroupsGold,
+        fontWeight = FontWeight.SemiBold,
+    )
+    Spacer(Modifier.height(8.dp))
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(detail.members, key = { it.uid }) { member ->
+            MemberRow(
+                member = member,
+                period = state.period,
+                isViewer = member.uid == detail.viewerUid,
+                canRemove = detail.isOwner && !member.isOwner,
+                onRemove = { onRemoveMember(member.uid) },
+            )
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    GroupActions(
+        isOwner = detail.isOwner,
+        busy = state.busy,
+        onRename = onRename,
+        onLeave = onLeave,
+        onDelete = onDelete,
+    )
+}
+
+@Composable
+private fun PeriodChips(period: GroupLeaderboardPeriod, onSelect: (GroupLeaderboardPeriod) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        GroupLeaderboardPeriod.entries.forEach { p ->
+            FilterChip(
+                selected = period == p,
+                onClick = { onSelect(p) },
+                label = { Text(periodLabel(p)) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = GroupsGold.copy(alpha = 0.2f),
+                    selectedLabelColor = GroupsGold,
+                    labelColor = GroupsMuted,
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun periodLabel(period: GroupLeaderboardPeriod): String = when (period) {
+    GroupLeaderboardPeriod.TODAY -> stringResource(Res.string.groups_period_today)
+    GroupLeaderboardPeriod.WEEK -> stringResource(Res.string.groups_period_week)
+    GroupLeaderboardPeriod.ALL_TIME -> stringResource(Res.string.groups_period_alltime)
+}
+
+@Composable
+private fun GroupTotalsRow(
+    detail: tools.mo3ta.salo.domain.FriendGroupDetail,
+    period: GroupLeaderboardPeriod,
+) {
+    val total = when (period) {
+        GroupLeaderboardPeriod.TODAY -> detail.totals.today
+        GroupLeaderboardPeriod.WEEK -> detail.totals.week
+        GroupLeaderboardPeriod.ALL_TIME -> detail.totals.allTime
+    }
+    Surface(shape = RoundedCornerShape(12.dp), color = GroupsCard) {
+        Column(Modifier.padding(12.dp)) {
+            Text(
+                stringResource(Res.string.groups_total_label),
+                color = GroupsMuted,
+                fontSize = 12.sp,
+            )
+            Text(
+                formatLongArabicIndicGrouped(total.toLong()),
+                color = GroupsGold,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun InviteRow(code: String, inviteUrl: String) {
+    val shareMessage = stringResource(Res.string.groups_share_message, code, inviteUrl)
+    Surface(shape = RoundedCornerShape(12.dp), color = GroupsCard) {
+        Row(
+            Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(Res.string.groups_invite_code_label), color = GroupsMuted, fontSize = 11.sp)
+                Text(code, color = Color.White, fontWeight = FontWeight.SemiBold)
+            }
+            IconButton(onClick = { shareText(shareMessage) }) {
+                Icon(Icons.Default.Share, null, tint = GroupsGold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MemberRow(
+    member: tools.mo3ta.salo.domain.FriendGroupMemberRow,
+    period: GroupLeaderboardPeriod,
+    isViewer: Boolean,
+    canRemove: Boolean,
+    onRemove: () -> Unit,
+) {
+    val score = member.score(period)
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = if (isViewer) GroupsGold.copy(alpha = 0.08f) else GroupsCard,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                formatLongArabicIndicGrouped(member.rank.toLong()),
+                color = GroupsGold,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(end = 10.dp),
+            )
+            Column(Modifier.weight(1f)) {
+                Text(member.displayName, color = Color.White, fontWeight = FontWeight.Medium)
+                if (member.isOwner) {
+                    Text(
+                        stringResource(Res.string.groups_owner_badge),
+                        color = GroupsMuted,
+                        fontSize = 10.sp,
+                    )
+                }
+            }
+            Text(
+                formatLongArabicIndicGrouped(score.toLong()),
+                color = GroupsGold,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (canRemove) {
+                IconButton(onClick = onRemove) {
+                    Icon(Icons.Default.PersonRemove, null, tint = Color(0xFFFF8A80))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GroupActions(
+    isOwner: Boolean,
+    busy: Boolean,
+    onRename: () -> Unit,
+    onLeave: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    if (isOwner) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onRename, enabled = !busy) {
+                Text(stringResource(Res.string.groups_rename_title), color = GroupsGold)
+            }
+            OutlinedButton(onClick = onDelete, enabled = !busy) {
+                Icon(Icons.Default.Delete, null, tint = Color(0xFFFF8A80), modifier = Modifier.size(16.dp))
+                Text(stringResource(Res.string.groups_delete_button), color = Color(0xFFFF8A80))
+            }
+        }
+    } else {
+        OutlinedButton(onClick = onLeave, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.groups_leave_button), color = GroupsGold)
+        }
+    }
+}
+
+@Composable
+private fun GroupNameDialog(
+    title: String,
+    value: String,
+    busy: Boolean,
+    error: GroupsFailure?,
+    onChange: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = GroupsCard,
+        title = { Text(title, color = GroupsGold) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = onChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(Res.string.groups_name_label)) },
+                    colors = groupsFieldColors(),
+                )
+                error?.let {
+                    Text(groupsErrorMessage(it), color = Color(0xFFFF8A80), fontSize = 12.sp)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = !busy) {
+                Text(stringResource(Res.string.groups_action_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(Res.string.weekly_goal_cancel))
+            }
+        },
+    )
+}
+
+@Composable
+private fun groupsFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = GroupsGold,
+    unfocusedBorderColor = GroupsMuted.copy(alpha = 0.4f),
+    focusedTextColor = Color.White,
+    unfocusedTextColor = Color.White,
+    cursorColor = GroupsGold,
+)
+
+@Composable
+private fun groupsErrorMessage(failure: GroupsFailure): String = when (failure) {
+    GroupsFailure.NotConfigured -> stringResource(Res.string.groups_error_not_configured)
+    GroupsFailure.Unavailable -> stringResource(Res.string.groups_error_unavailable)
+    GroupsFailure.Rejected -> stringResource(Res.string.groups_error_rejected)
+    GroupsFailure.NotFound -> stringResource(Res.string.groups_error_not_found)
+    GroupsFailure.Forbidden -> stringResource(Res.string.groups_error_forbidden)
+    GroupsFailure.GroupLimit -> stringResource(Res.string.groups_error_group_limit)
+    GroupsFailure.MemberLimit -> stringResource(Res.string.groups_error_member_limit)
+    GroupsFailure.OwnerMustDelete -> stringResource(Res.string.groups_error_owner_leave)
+    GroupsFailure.RateLimited -> stringResource(Res.string.groups_error_rate_limited)
+}

@@ -1159,6 +1159,42 @@
     <!-- Heroes / champions of the day -->
     <string name="heroes_chip_label">بطل الأمس</string>
     <string name="heroes_chip_content_description">بطل الأمس</string>
+
+    <!-- Friend groups (Deno community API) -->
+    <string name="groups_chip_label">مجموعاتي</string>
+    <string name="groups_title">مجموعاتي</string>
+    <string name="groups_subtitle">كون فريقًا صغيرًا من الأحباب ونافسوا في الصلاة على النبي ﷺ — اليوم والأسبوع والمجموع.</string>
+    <string name="groups_create_button">إنشاء مجموعة</string>
+    <string name="groups_join_button">انضم بالرمز</string>
+    <string name="groups_empty_title">لا مجموعات بعد</string>
+    <string name="groups_empty_body">أنشئ مجموعة وشارك الرمز مع الأصدقاء، أو انضم برمز دعوة.</string>
+    <string name="groups_create_dialog_title">مجموعة جديدة</string>
+    <string name="groups_join_dialog_title">انضم لمجموعة</string>
+    <string name="groups_join_confirm">انضمام</string>
+    <string name="groups_name_label">اسم المجموعة</string>
+    <string name="groups_invite_code_label">رمز الدعوة</string>
+    <string name="groups_owner_badge">المنشئ</string>
+    <string name="groups_members_and_today">%1$s عضو · اليوم %2$s</string>
+    <string name="groups_leaderboard_title">ترتيب الأعضاء</string>
+    <string name="groups_period_today">اليوم</string>
+    <string name="groups_period_week">هذا الأسبوع</string>
+    <string name="groups_period_alltime">الإجمالي</string>
+    <string name="groups_total_label">مجموع المجموعة</string>
+    <string name="groups_share_message">انضم لمجموعتي في صلوا عليه! الرمز: %1$s\n%2$s</string>
+    <string name="groups_rename_title">تعديل الاسم</string>
+    <string name="groups_leave_button">مغادرة المجموعة</string>
+    <string name="groups_delete_button">حذف المجموعة</string>
+    <string name="groups_action_save">حفظ</string>
+    <string name="groups_error_not_configured">المجموعات غير متاحة في هذا الإصدار بعد.</string>
+    <string name="groups_error_unavailable">تعذّر الاتصال بالخادم. حاول لاحقًا.</string>
+    <string name="groups_error_rejected">تحقق من الاسم أو الرمز وحاول مجددًا.</string>
+    <string name="groups_error_not_found">لم يُعثر على المجموعة أو الرمز.</string>
+    <string name="groups_error_forbidden">لا يمكنك تنفيذ هذا الإجراء.</string>
+    <string name="groups_error_group_limit">وصلت للحد الأقصى (٥ مجموعات).</string>
+    <string name="groups_error_member_limit">المجموعة ممتلئة.</string>
+    <string name="groups_error_owner_leave">لا يمكن للمنشئ المغادرة — احذف المجموعة أو انقل الملكية لاحقًا.</string>
+    <string name="groups_error_rate_limited">محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.</string>
+
     <string name="heroes_sheet_title">بطل الأمس 🌟</string>
     <string name="heroes_sheet_subtitle">المتصدرون في تحدياتنا أمس</string>
     <string name="heroes_challenge_salawat">الصلاة على النبي ﷺ</string>

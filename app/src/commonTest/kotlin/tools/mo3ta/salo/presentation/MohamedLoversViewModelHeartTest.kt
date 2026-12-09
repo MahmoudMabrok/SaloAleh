@@ -84,6 +84,7 @@ class MohamedLoversViewModelHeartTest {
             sessionStore = sessionStore,
             premiumStore = premiumStore,
             heartStore = heartStore,
+            friendGroups = tools.mo3ta.salo.data.groups.NoOpFriendGroups,
             startTimers = false,
         )
     }

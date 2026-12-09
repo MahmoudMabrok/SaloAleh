@@ -68,6 +68,7 @@ class MohamedLoversViewModelSubtractTest {
             sessionStore = sessionStore,
             premiumStore = premiumStore,
             heartStore = HeartStore(MapSettings()),
+            friendGroups = tools.mo3ta.salo.data.groups.NoOpFriendGroups,
             startTimers = false,
         )
     }

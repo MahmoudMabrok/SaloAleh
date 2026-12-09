@@ -1,0 +1,89 @@
+package tools.mo3ta.salo.domain
+
+import kotlinx.serialization.Serializable
+
+enum class GroupLeaderboardPeriod(val wire: String) {
+    TODAY("today"),
+    WEEK("week"),
+    ALL_TIME("alltime"),
+    ;
+
+    companion object {
+        fun fromWire(raw: String?): GroupLeaderboardPeriod = entries.firstOrNull {
+            it.wire == raw?.trim()?.lowercase()
+        } ?: TODAY
+    }
+}
+
+@Serializable
+data class GroupTotals(
+    val today: Int = 0,
+    val week: Int = 0,
+    val allTime: Int = 0,
+)
+
+@Serializable
+data class FriendGroupSummary(
+    val id: String = "",
+    val name: String = "",
+    val inviteCode: String = "",
+    val memberCount: Int = 0,
+    val isOwner: Boolean = false,
+    val totals: GroupTotals = GroupTotals(),
+    val inviteUrl: String = "",
+)
+
+@Serializable
+data class FriendGroupMemberRow(
+    val uid: String = "",
+    val displayName: String = "",
+    val isOwner: Boolean = false,
+    val todayCount: Int = 0,
+    val weekCount: Int = 0,
+    val allTimeCount: Int = 0,
+    val rank: Int = 0,
+) {
+    fun score(period: GroupLeaderboardPeriod): Int = when (period) {
+        GroupLeaderboardPeriod.TODAY -> todayCount
+        GroupLeaderboardPeriod.WEEK -> weekCount
+        GroupLeaderboardPeriod.ALL_TIME -> allTimeCount
+    }
+}
+
+@Serializable
+data class FriendGroupDetail(
+    val id: String = "",
+    val name: String = "",
+    val inviteCode: String = "",
+    val memberCount: Int = 0,
+    val isOwner: Boolean = false,
+    val totals: GroupTotals = GroupTotals(),
+    val members: List<FriendGroupMemberRow> = emptyList(),
+    val viewerUid: String = "",
+    val period: String = GroupLeaderboardPeriod.TODAY.wire,
+    val inviteUrl: String = "",
+)
+
+sealed class GroupsFailure {
+    data object NotConfigured : GroupsFailure()
+    data object Unavailable : GroupsFailure()
+    data object Rejected : GroupsFailure()
+    data object NotFound : GroupsFailure()
+    data object Forbidden : GroupsFailure()
+    data object GroupLimit : GroupsFailure()
+    data object MemberLimit : GroupsFailure()
+    data object OwnerMustDelete : GroupsFailure()
+    data object RateLimited : GroupsFailure()
+}
+
+class GroupsException(val failure: GroupsFailure) : Exception(failure.toString())
+
+fun validateGroupNameInput(name: String): Boolean {
+    val trimmed = name.trim().replace(Regex("\\s+"), " ")
+    if (trimmed.isEmpty() || trimmed.length > GroupLimits.NAME_MAX) return false
+    if (trimmed.contains('<') || trimmed.contains('>')) return false
+    if (Regex("""(?:https?://|www\.|\.com\b|\.net\b|\.org\b|t\.me\b|telegram\.)""", RegexOption.IGNORE_CASE).containsMatchIn(trimmed)) {
+        return false
+    }
+    return true
+}

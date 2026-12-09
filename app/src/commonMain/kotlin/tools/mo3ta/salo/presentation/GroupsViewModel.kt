@@ -1,0 +1,250 @@
+package tools.mo3ta.salo.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import tools.mo3ta.salo.data.groups.FriendGroups
+import tools.mo3ta.salo.domain.FriendGroupDetail
+import tools.mo3ta.salo.domain.FriendGroupSummary
+import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
+import tools.mo3ta.salo.domain.GroupsException
+import tools.mo3ta.salo.domain.GroupsFailure
+import tools.mo3ta.salo.domain.validateGroupNameInput
+
+data class GroupsListUiState(
+    val loading: Boolean = true,
+    val groups: List<FriendGroupSummary> = emptyList(),
+    val error: GroupsFailure? = null,
+    val showCreateDialog: Boolean = false,
+    val showJoinDialog: Boolean = false,
+    val draftName: String = "",
+    val draftCode: String = "",
+    val draftError: GroupsFailure? = null,
+    val busy: Boolean = false,
+    val toast: GroupsFailure? = null,
+)
+
+data class GroupDetailUiState(
+    val loading: Boolean = true,
+    val detail: FriendGroupDetail? = null,
+    val period: GroupLeaderboardPeriod = GroupLeaderboardPeriod.TODAY,
+    val error: GroupsFailure? = null,
+    val busy: Boolean = false,
+    val showRenameDialog: Boolean = false,
+    val renameDraft: String = "",
+    val toast: GroupsFailure? = null,
+)
+
+class GroupsListViewModel(
+    private val groups: FriendGroups,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(GroupsListUiState())
+    val state: StateFlow<GroupsListUiState> = _state.asStateFlow()
+
+    init {
+        refresh()
+    }
+
+    fun refresh() {
+        _state.update { it.copy(loading = true, error = null) }
+        viewModelScope.launch {
+            groups.loadMyGroups()
+                .onSuccess { list ->
+                    _state.update { it.copy(loading = false, groups = list, error = null) }
+                }
+                .onFailure { err ->
+                    _state.update {
+                        it.copy(loading = false, error = err.toFailure())
+                    }
+                }
+        }
+    }
+
+    fun openCreate() {
+        _state.update { it.copy(showCreateDialog = true, draftName = "", draftError = null) }
+    }
+
+    fun openJoin() {
+        _state.update { it.copy(showJoinDialog = true, draftCode = "", draftError = null) }
+    }
+
+    fun dismissDialogs() {
+        _state.update {
+            it.copy(showCreateDialog = false, showJoinDialog = false, draftError = null)
+        }
+    }
+
+    fun onDraftNameChange(value: String) {
+        _state.update { it.copy(draftName = value.take(32), draftError = null) }
+    }
+
+    fun onDraftCodeChange(value: String) {
+        _state.update { it.copy(draftCode = value.uppercase().take(12), draftError = null) }
+    }
+
+    fun submitCreate() {
+        val name = _state.value.draftName
+        if (!validateGroupNameInput(name)) {
+            _state.update { it.copy(draftError = GroupsFailure.Rejected) }
+            return
+        }
+        _state.update { it.copy(busy = true, draftError = null) }
+        viewModelScope.launch {
+            groups.create(name)
+                .onSuccess {
+                    _state.update {
+                        it.copy(busy = false, showCreateDialog = false, draftName = "")
+                    }
+                    refresh()
+                }
+                .onFailure { err ->
+                    _state.update {
+                        it.copy(busy = false, draftError = err.toFailure())
+                    }
+                }
+        }
+    }
+
+    fun submitJoin() {
+        _state.update { it.copy(busy = true, draftError = null) }
+        viewModelScope.launch {
+            groups.join(_state.value.draftCode)
+                .onSuccess {
+                    _state.update {
+                        it.copy(busy = false, showJoinDialog = false, draftCode = "")
+                    }
+                    refresh()
+                }
+                .onFailure { err ->
+                    _state.update {
+                        it.copy(busy = false, draftError = err.toFailure())
+                    }
+                }
+        }
+    }
+
+    fun dismissToast() {
+        _state.update { it.copy(toast = null) }
+    }
+
+    private fun Throwable.toFailure(): GroupsFailure =
+        (this as? GroupsException)?.failure ?: GroupsFailure.Unavailable
+}
+
+class GroupDetailViewModel(
+    private val groups: FriendGroups,
+    groupId: String,
+) : ViewModel() {
+
+    private val groupId = groupId
+    private val _state = MutableStateFlow(GroupDetailUiState())
+    val state: StateFlow<GroupDetailUiState> = _state.asStateFlow()
+
+    init {
+        load(GroupLeaderboardPeriod.TODAY)
+    }
+
+    fun load(period: GroupLeaderboardPeriod) {
+        _state.update { it.copy(loading = true, period = period, error = null) }
+        viewModelScope.launch {
+            groups.loadGroup(groupId, period)
+                .onSuccess { detail ->
+                    _state.update { it.copy(loading = false, detail = detail, error = null) }
+                }
+                .onFailure { err ->
+                    _state.update { it.copy(loading = false, error = err.toFailure()) }
+                }
+        }
+    }
+
+    fun setPeriod(period: GroupLeaderboardPeriod) {
+        if (period == _state.value.period && _state.value.detail != null) return
+        load(period)
+    }
+
+    fun openRename() {
+        val name = _state.value.detail?.name.orEmpty()
+        _state.update { it.copy(showRenameDialog = true, renameDraft = name) }
+    }
+
+    fun dismissRename() {
+        _state.update { it.copy(showRenameDialog = false) }
+    }
+
+    fun onRenameDraft(value: String) {
+        _state.update { it.copy(renameDraft = value.take(32)) }
+    }
+
+    fun submitRename() {
+        val name = _state.value.renameDraft
+        if (!validateGroupNameInput(name)) {
+            _state.update { it.copy(toast = GroupsFailure.Rejected) }
+            return
+        }
+        _state.update { it.copy(busy = true) }
+        viewModelScope.launch {
+            groups.rename(groupId, name)
+                .onSuccess {
+                    _state.update { it.copy(busy = false, showRenameDialog = false) }
+                    load(_state.value.period)
+                }
+                .onFailure { err ->
+                    _state.update { it.copy(busy = false, toast = err.toFailure()) }
+                }
+        }
+    }
+
+    fun leaveGroup(onLeft: () -> Unit) {
+        _state.update { it.copy(busy = true) }
+        viewModelScope.launch {
+            groups.leave(groupId)
+                .onSuccess {
+                    _state.update { it.copy(busy = false) }
+                    onLeft()
+                }
+                .onFailure { err ->
+                    _state.update { it.copy(busy = false, toast = err.toFailure()) }
+                }
+        }
+    }
+
+    fun deleteGroup(onDeleted: () -> Unit) {
+        _state.update { it.copy(busy = true) }
+        viewModelScope.launch {
+            groups.deleteGroup(groupId)
+                .onSuccess {
+                    _state.update { it.copy(busy = false) }
+                    onDeleted()
+                }
+                .onFailure { err ->
+                    _state.update { it.copy(busy = false, toast = err.toFailure()) }
+                }
+        }
+    }
+
+    fun removeMember(targetUid: String) {
+        _state.update { it.copy(busy = true) }
+        viewModelScope.launch {
+            groups.removeMember(groupId, targetUid)
+                .onSuccess {
+                    _state.update { it.copy(busy = false) }
+                    load(_state.value.period)
+                }
+                .onFailure { err ->
+                    _state.update { it.copy(busy = false, toast = err.toFailure()) }
+                }
+        }
+    }
+
+    fun dismissToast() {
+        _state.update { it.copy(toast = null) }
+    }
+
+    private fun Throwable.toFailure(): GroupsFailure =
+        (this as? GroupsException)?.failure ?: GroupsFailure.Unavailable
+}

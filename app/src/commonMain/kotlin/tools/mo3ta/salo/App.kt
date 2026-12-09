@@ -91,6 +91,8 @@ import tools.mo3ta.salo.data.community.ExperiencesIntroStore
 import tools.mo3ta.salo.data.community.shouldPresentExperiencesIntro
 import tools.mo3ta.salo.ui.community.ExperiencesIntroDialog
 import tools.mo3ta.salo.ui.community.ExperiencesScreen
+import tools.mo3ta.salo.ui.groups.GroupDetailScreen
+import tools.mo3ta.salo.ui.groups.GroupsListScreen
 import tools.mo3ta.salo.ui.settings.VoiceDhikrScreen
 import tools.mo3ta.salo.ui.settings.PremiumPromoDialog
 import tools.mo3ta.salo.ui.settings.PurchaseSuccessDialog
@@ -224,6 +226,8 @@ fun App(
         var showHawqalaChallenge by remember { mutableStateOf(false) }
         var showAhlAdhikr by remember { mutableStateOf(false) }
         var showAhlAlfadl by remember { mutableStateOf(false) }
+        var showMyGroups by remember { mutableStateOf(false) }
+        var openGroupId by remember { mutableStateOf<String?>(null) }
         // Set when a challenge push is tapped: the just-opened challenge screen auto-opens
         // its leaderboard sheet once, then clears the flag.
         var openChallengeLeaderboard by remember { mutableStateOf(false) }
@@ -268,6 +272,7 @@ fun App(
                 showHawqalaChallenge ||
                 showAhlAdhikr ||
                 showAhlAlfadl ||
+                showMyGroups ||
                 showTakbeerSession ||
                 showTenDays ||
                 showRamadanDiary ||
@@ -295,6 +300,9 @@ fun App(
                 showHawqalaChallenge -> showHawqalaChallenge = false
                 showAhlAdhikr -> showAhlAdhikr = false
                 showAhlAlfadl -> showAhlAlfadl = false
+                showMyGroups -> {
+                    if (openGroupId != null) openGroupId = null else showMyGroups = false
+                }
                 showTakbeerSession -> showTakbeerSession = false
                 showTenDays -> showTenDays = false
                 showRamadanDiary -> showRamadanDiary = false
@@ -491,6 +499,18 @@ fun App(
             showAhlAlfadl -> AhlAlfadlScreen(
                 onBack = { showAhlAlfadl = false },
             )
+            showMyGroups && openGroupId != null -> GroupDetailScreen(
+                groupId = openGroupId!!,
+                onBack = { openGroupId = null },
+                onDeleted = {
+                    openGroupId = null
+                    showMyGroups = false
+                },
+            )
+            showMyGroups -> GroupsListScreen(
+                onBack = { showMyGroups = false },
+                onOpenGroup = { openGroupId = it },
+            )
             else -> SaloTabScaffold(
                 selectedTab = selectedTab,
                 onTabSelected = { selectedTab = it },
@@ -527,6 +547,7 @@ fun App(
                                 onOpenHawqalaChallenge = { showHawqalaChallenge = true },
                                 onOpenAhlAdhikr = { showAhlAdhikr = true },
                                 onOpenAhlAlfadl = { showAhlAlfadl = true },
+                                onOpenMyGroups = { showMyGroups = true },
                             )
                             SaloTab.Achievements -> AchievementsScreen(
                                 onBack = { selectedTab = SaloTab.MohamedLovers },
