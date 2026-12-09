@@ -35,7 +35,7 @@ class SettingsNavigationStateTest {
         val nav = SettingsNavigationState()
         assertFalse(nav.consumesSystemBack)
 
-        nav.subpage = SettingsSubpage.Account
+        nav.subpage = SettingsSubpage.MyAccount
         assertTrue(nav.consumesSystemBack)
 
         nav.featuredAppId = "x"

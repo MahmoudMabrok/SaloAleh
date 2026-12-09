@@ -55,7 +55,10 @@ internal class SettingsNavigationState(
             restore = { saved ->
                 val subpageName = saved[0] as String?
                 val subpage = subpageName?.let { name ->
-                    SettingsSubpage.entries.firstOrNull { it.name == name }
+                    when (name) {
+                        "Nickname", "Account", "Sync" -> SettingsSubpage.MyAccount
+                        else -> SettingsSubpage.entries.firstOrNull { it.name == name }
+                    }
                 }
                 SettingsNavigationState(
                     initialSubpage = subpage,

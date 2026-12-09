@@ -4,15 +4,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -37,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,9 +61,7 @@ internal enum class SettingsSubpage {
     Notifications,
     Content,
     Mushaf,
-    Nickname,
-    Account,
-    Sync,
+    MyAccount,
     Share,
     Support,
     About,
@@ -137,14 +139,77 @@ internal fun SettingsHubSectionTitle(title: String) {
 }
 
 @Composable
-internal fun SettingsHubEntryRow(
+internal fun SettingsHubSubsectionTitle(title: String) {
+    Text(
+        text = title,
+        color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.75f),
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp, bottom = 6.dp, start = 2.dp),
+    )
+}
+
+internal data class SettingsHubTileSpec(
+    val icon: ImageVector,
+    val title: String,
+    val onClick: () -> Unit,
+    val testTag: String? = null,
+    val highlighted: Boolean = false,
+)
+
+@Composable
+internal fun SettingsHubTileGrid(
+    tiles: List<SettingsHubTileSpec>,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        tiles.chunked(2).forEach { rowTiles ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (rowTiles.size == 1) {
+                    SettingsHubTile(
+                        icon = rowTiles[0].icon,
+                        title = rowTiles[0].title,
+                        onClick = rowTiles[0].onClick,
+                        highlighted = rowTiles[0].highlighted,
+                        testTag = rowTiles[0].testTag,
+                        modifier = Modifier.weight(0.5f),
+                    )
+                    Spacer(Modifier.weight(0.5f))
+                } else {
+                    rowTiles.forEach { spec ->
+                        SettingsHubTile(
+                            icon = spec.icon,
+                            title = spec.title,
+                            onClick = spec.onClick,
+                            highlighted = spec.highlighted,
+                            testTag = spec.testTag,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SettingsHubTile(
     icon: ImageVector,
     title: String,
-    subtitle: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     testTag: String? = null,
     highlighted: Boolean = false,
 ) {
+    val shape = RoundedCornerShape(16.dp)
     val bg = if (highlighted) {
         MohamedLoversPalette.GoldGlow.copy(alpha = 0.12f)
     } else {
@@ -155,44 +220,46 @@ internal fun SettingsHubEntryRow(
     } else {
         Color.White.copy(alpha = 0.08f)
     }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+    Box(
+        modifier = modifier
+            .height(80.dp)
+            .clip(shape)
             .background(bg)
-            .border(1.dp, borderColor, RoundedCornerShape(12.dp))
+            .border(1.dp, borderColor, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 14.dp)
-            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MohamedLoversPalette.GoldGlow,
-            modifier = Modifier.padding(2.dp),
-        )
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .background(MohamedLoversPalette.GoldGlow.copy(alpha = 0.14f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MohamedLoversPalette.GoldGlow,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = title,
                 color = Color.White,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp,
-            )
-            Text(
-                text = subtitle,
-                color = Color.White.copy(alpha = 0.5f),
                 fontSize = 12.sp,
-                lineHeight = 16.sp,
-                modifier = Modifier.padding(top = 2.dp),
+                lineHeight = 14.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            tint = Color.White.copy(alpha = 0.45f),
-        )
     }
 }
 

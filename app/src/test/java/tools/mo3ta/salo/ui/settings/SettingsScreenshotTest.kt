@@ -12,6 +12,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import java.io.File
@@ -53,8 +55,20 @@ class SettingsScreenshotTest {
         }
         waitForIdle()
         onNodeWithTag("settings_hub").assertExists()
-        onNodeWithText("تطبيقات ننصح بتجربتها").assertExists()
-        capture(activity, "main-hub")
+        onNodeWithTag("settings_hub_grid").assertExists()
+        onNodeWithText("تطبيقات مميزة").assertExists()
+        capture(activity, "settings-hub-grid")
+
+        onNodeWithTag("settings_hub_my_account").performClick()
+        waitForIdle()
+        onNodeWithTag("settings_category_my_account").assertExists()
+        capture(activity, "account-merged-top")
+        onNodeWithTag("settings_category_my_account").performTouchInput { repeat(3) { swipeUp() } }
+        waitForIdle()
+        capture(activity, "account-merged-bottom")
+
+        onNodeWithTag("settings_subpage_back").performClick()
+        waitForIdle()
 
         onNodeWithTag("settings_hub_mushaf").performClick()
         waitForIdle()

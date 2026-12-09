@@ -32,10 +32,12 @@ class SettingsBackNavigationTest {
   }
 
   @Test
-  fun hubShowsUpdatedFeaturedAppsSubtitle() = runAndroidComposeUiTest<ComponentActivity> {
+  fun hubShowsFeaturedAppsTitleOnly() = runAndroidComposeUiTest<ComponentActivity> {
     setContent { settingsRoot() }
     waitForIdle()
-    onNodeWithText("تطبيقات ننصح بتجربتها").assertExists()
+    onNodeWithTag("settings_hub_grid").assertExists()
+    onNodeWithText("تطبيقات مميزة").assertExists()
+    onNodeWithText("تطبيقات ننصح بتجربتها").assertDoesNotExist()
   }
 
   @Test
@@ -61,8 +63,7 @@ class SettingsBackNavigationTest {
   fun systemBackFromEachCategorySubpageReturnsToHub() = runAndroidComposeUiTest<ComponentActivity> {
     setContent { settingsRoot() }
     val rows = listOf(
-      "الحساب" to "settings_subpage_back",
-      "المزامنة" to "settings_subpage_back",
+      "حسابي" to "settings_subpage_back",
       "شارك الأجر" to "settings_subpage_back",
       "عن التطبيق" to "settings_subpage_back",
       "تطبيقات مميزة" to "featured_apps_back",
