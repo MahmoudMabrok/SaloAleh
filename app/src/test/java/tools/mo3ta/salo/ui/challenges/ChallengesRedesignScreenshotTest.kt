@@ -60,8 +60,8 @@ class ChallengesRedesignScreenshotTest {
         ChallengeType.GHARS to ChallengeDailySnapshot(
             todayCount = 100,
             dailyGoal = 100,
-            communityToday = 1_240_000,
-            lifetimeTotal = 89_000_000,
+            communityToday = 123_456_789,
+            lifetimeTotal = 987_654_321,
             streak = 35,
             communityTotalsKnown = true,
         ),
@@ -100,7 +100,7 @@ class ChallengesRedesignScreenshotTest {
         ChallengeType.DHIKR to ChallengeDailySnapshot(
             todayCount = 7,
             dailyGoal = 100,
-            communityToday = 1_500_000,
+            communityToday = 124_000_000,
             lifetimeTotal = 120_000_000,
             streak = 35,
             communityTotalsKnown = true,
@@ -227,7 +227,26 @@ class ChallengesRedesignScreenshotTest {
             HubSample(mode = ChallengesLayoutMode.GRID, showHint = false, albaqara = albaqara, scrollIndex = 0)
         }
         waitForIdle()
-        capture(activity, "grid-v3")
+        capture(activity, "grid-v4")
+    }
+
+    @Test
+    fun gridLayoutScreenshotLongTitlesBottom() = runAndroidComposeUiTest<ComponentActivity> {
+        val albaqara = ChallengeDailySnapshot(
+            todayCount = 0,
+            dailyGoal = 1,
+            communityToday = 320,
+            lifetimeTotal = 12_000,
+            streak = 0,
+            communityTotalsKnown = true,
+        )
+        setContent {
+            HubSample(mode = ChallengesLayoutMode.GRID, showHint = false, albaqara = albaqara, scrollIndex = 6)
+        }
+        waitForIdle()
+        onNodeWithTag("challenges_hub_list").performTouchInput { repeat(2) { swipeUp() } }
+        waitForIdle()
+        capture(activity, "grid-v4-bottom")
     }
 
     @Test
