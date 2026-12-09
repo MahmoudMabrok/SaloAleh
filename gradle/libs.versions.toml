@@ -28,6 +28,7 @@ billing = "9.1.0"
 installReferrer = "2.2"
 mushafText = "1.6.0"
 adhan2 = "0.0.5"
+reorderable = "2.4.2"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -70,6 +71,7 @@ billing = { group = "com.android.billingclient", name = "billing", version.ref =
 install-referrer = { group = "com.android.installreferrer", name = "installreferrer", version.ref = "installReferrer" }
 mushaf-text = { group = "com.github.MahmoudMabrok", name = "mushaf-text-customizable", version.ref = "mushafText" }
 adhan2 = { group = "com.batoulapps.adhan", name = "adhan2", version.ref = "adhan2" }
+reorderable = { group = "sh.calvin.reorderable", name = "reorderable", version.ref = "reorderable" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

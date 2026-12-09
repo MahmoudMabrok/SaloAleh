@@ -76,6 +76,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.data.engagement.ChallengesLayoutMode
 import tools.mo3ta.salo.domain.ChallengeType
+import tools.mo3ta.salo.domain.ChallengesHubOrderIds
 import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.challenge_albaqara_title
@@ -131,6 +132,7 @@ import tools.mo3ta.salo.generated.resources.achievements_challenge_streak_days
 import tools.mo3ta.salo.generated.resources.challenges_layout_hint_body
 import tools.mo3ta.salo.generated.resources.challenges_layout_hint_ok
 import tools.mo3ta.salo.generated.resources.challenges_layout_hint_title
+import tools.mo3ta.salo.generated.resources.challenges_reorder_button
 import tools.mo3ta.salo.generated.resources.challenges_quran_continue_reading
 import tools.mo3ta.salo.generated.resources.challenges_quran_continue_short
 import tools.mo3ta.salo.generated.resources.challenges_quran_hero_title
@@ -152,7 +154,7 @@ import tools.mo3ta.salo.ui.toArabicIndicDigits
 
 private val HubCardBg = Color(0xFF101C33)
 private val HubGlow = Color(0xFFFFF6D2)
-private val HubGold = Color(0xFFF5D97A)
+internal val HubGold = Color(0xFFF5D97A)
 private val GridDoneBorderOuter = Color(0xFFC6A35A)
 private val GridDoneBorderInner = Color(0xFFF5D97A)
 private val HubGoldTop = Color(0xFFF6DC8F)
@@ -162,7 +164,7 @@ private val HubGreenDeep = Color(0xFF0E3820)
 
 private val HubGoldButtonBrush = Brush.verticalGradient(listOf(HubGoldTop, HubGoldBot))
 private val HubStripBrush = Brush.linearGradient(listOf(Color(0xFF17254A), HubCardBg))
-private val HubScreenBrush = Brush.verticalGradient(
+internal val HubScreenBrush = Brush.verticalGradient(
     listOf(Color(0xFF0B0D28), Color(0xFF070A20), Color(0xFF0A0420)),
 )
 
@@ -187,7 +189,13 @@ data class ChallengeHubCard(
     val snapshot: ChallengeDailySnapshot,
     val onClick: () -> Unit,
     val onStreakClick: (() -> Unit)? = null,
-)
+) {
+    val hubId: String
+        get() = when (kind) {
+            ChallengeCardKind.ALBAQARA -> ChallengesHubOrderIds.ALBAQARA
+            else -> requireNotNull(type).id
+        }
+}
 
 internal enum class ChallengeListSection {
     QURAN,
@@ -216,9 +224,11 @@ fun ChallengesHubContent(
     tasbihCards: List<ChallengeHubCard>,
     tahleelCards: List<ChallengeHubCard>,
     gridTiles: List<ChallengeHubCard>,
+    hubOrder: List<String> = ChallengesHubOrderIds.defaultOrder,
     modifier: Modifier = Modifier,
 ) {
     val gridDhikr = tasbihCards + tahleelCards
+    val quranSectionOrder = hubOrder.filter { it in ChallengesHubOrderIds.quranSectionIds }
     LazyColumn(
         modifier = modifier
             .background(HubScreenBrush)
@@ -256,21 +266,25 @@ fun ChallengesHubContent(
                         first = true,
                     )
                 }
-                item {
-                    QuranHeroCard(
-                        hero = quranHero,
-                        quranStreak = quranStreak,
-                        onPrimaryAction = onQuranPrimaryAction,
-                        onEditAction = onQuranEditAction,
-                        modifier = Modifier.testTagChallenges("challenges_quran_hero"),
-                    )
-                }
-                item {
-                    ChallengeCompactCard(
-                        card = albaqaraCard,
-                        albaqaraMode = true,
-                        modifier = Modifier.testTagChallenges("challenge_card_albaqara"),
-                    )
+                quranSectionOrder.forEach { sectionId ->
+                    when (sectionId) {
+                        ChallengesHubOrderIds.QURAN -> item(key = "quran_hero") {
+                            QuranHeroCard(
+                                hero = quranHero,
+                                quranStreak = quranStreak,
+                                onPrimaryAction = onQuranPrimaryAction,
+                                onEditAction = onQuranEditAction,
+                                modifier = Modifier.testTagChallenges("challenges_quran_hero"),
+                            )
+                        }
+                        ChallengesHubOrderIds.ALBAQARA -> item(key = "quran_albaqara") {
+                            ChallengeCompactCard(
+                                card = albaqaraCard,
+                                albaqaraMode = true,
+                                modifier = Modifier.testTagChallenges("challenge_card_albaqara"),
+                            )
+                        }
+                    }
                 }
                 item {
                     ChallengesSectionHeader(
@@ -310,19 +324,23 @@ fun ChallengesHubContent(
                         subtitle = stringResource(Res.string.challenges_section_quran_pair),
                     )
                 }
-                item {
-                    QuranHeroGridCard(
-                        hero = quranHero,
-                        quranStreak = quranStreak,
-                        onPrimaryAction = onQuranPrimaryAction,
-                        modifier = Modifier.testTagChallenges("challenges_quran_hero"),
-                    )
-                }
-                item {
-                    AlbaqaraGridWideCard(
-                        card = albaqaraCard,
-                        modifier = Modifier.testTagChallenges("challenge_card_albaqara"),
-                    )
+                quranSectionOrder.forEach { sectionId ->
+                    when (sectionId) {
+                        ChallengesHubOrderIds.QURAN -> item(key = "quran_hero_grid") {
+                            QuranHeroGridCard(
+                                hero = quranHero,
+                                quranStreak = quranStreak,
+                                onPrimaryAction = onQuranPrimaryAction,
+                                modifier = Modifier.testTagChallenges("challenges_quran_hero"),
+                            )
+                        }
+                        ChallengesHubOrderIds.ALBAQARA -> item(key = "quran_albaqara_grid") {
+                            AlbaqaraGridWideCard(
+                                card = albaqaraCard,
+                                modifier = Modifier.testTagChallenges("challenge_card_albaqara"),
+                            )
+                        }
+                    }
                 }
                 val gridDone = gridDhikr.count { it.snapshot.isComplete }
                 item {
@@ -368,6 +386,7 @@ fun ChallengesHubHeaderRow(
     title: String,
     layoutMode: ChallengesLayoutMode,
     onLayoutModeChange: (ChallengesLayoutMode) -> Unit,
+    onOpenReorder: () -> Unit,
     countdownPill: @Composable () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -387,6 +406,21 @@ fun ChallengesHubHeaderRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Surface(
+                    onClick = onOpenReorder,
+                    shape = RoundedCornerShape(10.dp),
+                    color = Color.White.copy(alpha = 0.06f),
+                    border = BorderStroke(1.dp, HubGold.copy(alpha = 0.25f)),
+                    modifier = Modifier.testTagChallenges("challenges_reorder_open"),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.challenges_reorder_button),
+                        color = HubGold,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    )
+                }
                 ChallengesLayoutToggle(
                     selected = layoutMode,
                     onSelected = onLayoutModeChange,
@@ -1487,6 +1521,7 @@ fun rememberChallengeHubCards(
     snapshots: Map<ChallengeType, ChallengeDailySnapshot>,
     albaqara: ChallengeDailySnapshot,
     callbacks: ChallengeHubCallbacks,
+    hubOrder: List<String> = ChallengesHubOrderIds.defaultOrder,
 ): ChallengeHubCardLists {
     fun snap(type: ChallengeType) = snapshots[type] ?: ChallengeDailySnapshot()
 
@@ -1511,8 +1546,14 @@ fun rememberChallengeHubCards(
         hubCard(ChallengeCardKind.HAWQALA, ChallengeType.HAWQALA, Res.string.challenge_hawqala_title, Icons.Default.Diamond, Color(0xFFA78BFA), snap(ChallengeType.HAWQALA), callbacks),
         hubCard(ChallengeCardKind.ISTIGHFAR, ChallengeType.ISTIGHFAR, Res.string.challenge_istighfar_title, Icons.Default.AutoStories, Color(0xFFC08A3E), snap(ChallengeType.ISTIGHFAR), callbacks),
     )
-    val gridTiles = tasbih + tahleel
-    return ChallengeHubCardLists(albaqaraCard, tasbih, tahleel, gridTiles)
+    fun sortCards(cards: List<ChallengeHubCard>, sectionOrder: List<String>): List<ChallengeHubCard> {
+        val index = sectionOrder.withIndex().associate { (i, id) -> id to i }
+        return cards.sortedBy { index[it.hubId] ?: Int.MAX_VALUE }
+    }
+    val sortedTasbih = sortCards(tasbih, hubOrder.filter { it in ChallengesHubOrderIds.tasbihIds })
+    val sortedTahleel = sortCards(tahleel, hubOrder.filter { it in ChallengesHubOrderIds.tahleelIds })
+    val gridTiles = sortCards(tasbih + tahleel, hubOrder.filter { it in ChallengesHubOrderIds.dhikrGridIds })
+    return ChallengeHubCardLists(albaqaraCard, sortedTasbih, sortedTahleel, gridTiles)
 }
 
 data class ChallengeHubCardLists(

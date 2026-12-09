@@ -57,6 +57,7 @@ import tools.mo3ta.salo.ui.quran.KhatmaWirdEditSheet
 import tools.mo3ta.salo.ui.challenges.ChallengeHubCallbacks
 import tools.mo3ta.salo.ui.challenges.ChallengesHubContent
 import tools.mo3ta.salo.ui.challenges.ChallengesHubHeaderRow
+import tools.mo3ta.salo.ui.challenges.ChallengesReorderScreen
 import tools.mo3ta.salo.ui.challenges.rememberChallengeHubCards
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import tools.mo3ta.salo.ui.components.RoundStreakInfoDialog
@@ -123,6 +124,8 @@ fun ChallengesScreen(
     val weekly by viewModel.weekly.collectAsState()
     val layoutMode by viewModel.layoutMode.collectAsState()
     val showLayoutHint by viewModel.showLayoutHint.collectAsState()
+    val hubOrder by viewModel.hubOrder.collectAsState()
+    var showReorder by remember { mutableStateOf(false) }
     val daySummary by viewModel.daySummary.collectAsState()
     val quranHero by viewModel.quranHero.collectAsState()
     val snapshots by viewModel.challengeSnapshots.collectAsState()
@@ -192,7 +195,7 @@ fun ChallengesScreen(
             onStreakClick = { freezeChallenge = it },
         )
     }
-    val cardLists = rememberChallengeHubCards(snapshots, albaqaraSnapshot, hubCallbacks)
+    val cardLists = rememberChallengeHubCards(snapshots, albaqaraSnapshot, hubCallbacks, hubOrder)
 
     ChallengesHubContent(
         modifier = Modifier
@@ -206,6 +209,7 @@ fun ChallengesScreen(
         snapshots = snapshots,
         onLayoutModeChange = viewModel::setLayoutMode,
         onDismissLayoutHint = viewModel::dismissLayoutHint,
+        hubOrder = hubOrder,
         onQuranPrimaryAction = {
             analyticsManager.logAction(AppAnalytics.OPEN_QURAN_CHALLENGE, mapOf(AppAnalytics.PARAM_SOURCE to "challenges"))
             onOpenQuranChallenge()
@@ -223,6 +227,7 @@ fun ChallengesScreen(
                 title = stringResource(Res.string.challenges_title),
                 layoutMode = layoutMode,
                 onLayoutModeChange = viewModel::setLayoutMode,
+                onOpenReorder = { showReorder = true },
                 countdownPill = { ChallengesCountdownPill() },
             )
         },
@@ -288,6 +293,18 @@ fun ChallengesScreen(
             showKhatmaWirdEdit = false
         },
     )
+
+    if (showReorder) {
+        ChallengesReorderScreen(
+            initialOrder = hubOrder,
+            onDismiss = { showReorder = false },
+            onSave = { order ->
+                viewModel.saveHubOrder(order)
+                showReorder = false
+            },
+            onResetDefault = { viewModel.resetHubOrderToDefault() },
+        )
+    }
 
     if (showHeroesSheet) {
         HeroesSheet(

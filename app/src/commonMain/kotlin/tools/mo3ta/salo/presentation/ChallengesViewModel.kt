@@ -25,6 +25,8 @@ import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
 import tools.mo3ta.salo.data.engagement.ChallengesHubCommunityCache
 import tools.mo3ta.salo.data.engagement.ChallengesLayoutMode
 import tools.mo3ta.salo.data.engagement.ChallengesLayoutStore
+import tools.mo3ta.salo.data.engagement.ChallengesOrderStore
+import tools.mo3ta.salo.domain.ChallengesHubOrderIds
 import tools.mo3ta.salo.data.engagement.WeeklyGoalProgress
 import tools.mo3ta.salo.data.engagement.WeeklyGoalStore
 import tools.mo3ta.salo.data.ghars.GharsChallengeStore
@@ -84,6 +86,7 @@ class ChallengesViewModel(
     private val challengeBadgeStore: ChallengeBadgeStore,
     private val weeklyGoalStore: WeeklyGoalStore,
     private val layoutStore: ChallengesLayoutStore,
+    private val orderStore: ChallengesOrderStore,
     private val dhikrStore: DhikrChallengeStore,
     private val baqiyatStore: BaqiyatStore,
     private val istighfarStore: IstighfarChallengeStore,
@@ -139,6 +142,9 @@ class ChallengesViewModel(
     private val _showLayoutHint = MutableStateFlow(!layoutStore.layoutHintSeen)
     val showLayoutHint: StateFlow<Boolean> = _showLayoutHint.asStateFlow()
 
+    private val _hubOrder = MutableStateFlow(orderStore.loadMergedOrder())
+    val hubOrder: StateFlow<List<String>> = _hubOrder.asStateFlow()
+
     private val _challengeSnapshots = MutableStateFlow<Map<ChallengeType, ChallengeDailySnapshot>>(emptyMap())
     val challengeSnapshots: StateFlow<Map<ChallengeType, ChallengeDailySnapshot>> = _challengeSnapshots.asStateFlow()
 
@@ -161,6 +167,17 @@ class ChallengesViewModel(
     fun reloadLayoutPreference() {
         _layoutMode.value = layoutStore.layoutMode
         _showLayoutHint.value = !layoutStore.layoutHintSeen
+        _hubOrder.value = orderStore.loadMergedOrder()
+    }
+
+    fun saveHubOrder(order: List<String>) {
+        orderStore.saveOrder(order)
+        _hubOrder.value = orderStore.loadMergedOrder()
+    }
+
+    fun resetHubOrderToDefault() {
+        orderStore.clearOrder()
+        _hubOrder.value = ChallengesHubOrderIds.defaultOrder
     }
 
     fun dismissLayoutHint() {
