@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -28,7 +29,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
+import kotlinx.coroutines.delay
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,18 +48,34 @@ import tools.mo3ta.salo.generated.resources.league_detail_score_weekly
 import tools.mo3ta.salo.generated.resources.league_detail_subtitle
 import tools.mo3ta.salo.generated.resources.league_detail_title
 import tools.mo3ta.salo.generated.resources.league_detail_you
-import tools.mo3ta.salo.generated.resources.mohamed_lovers_rank_number
+import tools.mo3ta.salo.generated.resources.league_zone_safe
+import tools.mo3ta.salo.generated.resources.league_zone_relegation
+import tools.mo3ta.salo.generated.resources.league_detail_rank
 import tools.mo3ta.salo.ui.components.MohamedLoversFonts
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import tools.mo3ta.salo.ui.components.MohamedLoversSkyBackground
 import tools.mo3ta.salo.ui.formatLongArabicIndicGrouped
 import tools.mo3ta.salo.ui.toArabicIndicDigits
 
+/** For Robolectric only: scroll list to bottom after first layout. */
+enum class LeagueDetailInitialScroll {
+    Top,
+    Bottom,
+}
+
 @Composable
 fun LeagueDetailScreen(
     standing: LeagueStanding,
     onBack: () -> Unit,
+    initialScroll: LeagueDetailInitialScroll = LeagueDetailInitialScroll.Top,
 ) {
+    val scrollState = rememberScrollState()
+    LaunchedEffect(initialScroll, standing.members.size) {
+        if (initialScroll == LeagueDetailInitialScroll.Bottom) {
+            delay(350)
+            scrollState.scrollTo(scrollState.maxValue)
+        }
+    }
     Box(Modifier.fillMaxSize()) {
         MohamedLoversSkyBackground(Modifier.fillMaxSize())
         Column(
@@ -69,9 +88,10 @@ fun LeagueDetailScreen(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
+                    .testTag("league_detail_scroll")
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -93,6 +113,8 @@ fun LeagueDetailScreen(
                     LeagueTierChip(tier = standing.tier)
                 }
                 LeagueZoneLegend(standing = standing)
+                val promoteEnd = standing.promoteCount
+                val relegateStart = standing.groupSize - standing.relegateCount + 1
                 standing.members.forEachIndexed { index, member ->
                     val rank = index + 1
                     val zone = LeagueSeedRepository.zoneForRank(
@@ -101,6 +123,16 @@ fun LeagueDetailScreen(
                         promote = standing.promoteCount,
                         relegate = standing.relegateCount,
                     )
+                    if (rank == relegateStart) {
+                        LeagueZoneSeparator(
+                            label = stringResource(Res.string.league_zone_relegation),
+                        )
+                    }
+                    if (rank == promoteEnd + 1) {
+                        LeagueZoneSeparator(
+                            label = stringResource(Res.string.league_zone_safe),
+                        )
+                    }
                     LeagueMemberRow(rank = rank, member = member, zone = zone)
                 }
                 Spacer(Modifier.height(24.dp))
@@ -139,7 +171,7 @@ private fun LeagueZoneLegend(standing: LeagueStanding) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         LegendLine(
-            color = MohamedLoversPalette.ForestCore,
+            color = LeaguePromotionGreen,
             text = stringResource(
                 Res.string.league_detail_legend_promotion,
                 standing.promoteCount.toArabicIndicDigits(),
@@ -150,7 +182,7 @@ private fun LeagueZoneLegend(standing: LeagueStanding) {
             text = stringResource(Res.string.league_detail_legend_safe),
         )
         LegendLine(
-            color = androidx.compose.ui.graphics.Color(0xFF8B3A3A),
+            color = LeagueRelegationRed,
             text = stringResource(
                 Res.string.league_detail_legend_relegation,
                 standing.relegateCount.toArabicIndicDigits(),
@@ -177,28 +209,49 @@ private fun LegendLine(color: androidx.compose.ui.graphics.Color, text: String) 
 }
 
 @Composable
-private fun LeagueMemberRow(rank: Int, member: LeagueMember, zone: LeagueZone) {
-    val bg = when (zone) {
-        LeagueZone.Promotion -> MohamedLoversPalette.ForestCore.copy(alpha = if (member.isCurrentUser) 0.45f else 0.22f)
-        LeagueZone.Safe -> MohamedLoversPalette.GoldGlow.copy(alpha = if (member.isCurrentUser) 0.08f else 0.03f)
-        LeagueZone.Relegation -> androidx.compose.ui.graphics.Color(0xFF5C2A2A).copy(alpha = if (member.isCurrentUser) 0.5f else 0.25f)
+private fun LeagueZoneSeparator(label: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            Modifier
+                .weight(1f)
+                .height(1.dp)
+                .background(MohamedLoversPalette.GoldBase.copy(alpha = 0.35f)),
+        )
+        Text(
+            text = label,
+            style = TextStyle(fontFamily = MohamedLoversFonts.arabic, fontSize = 10.sp),
+            color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.55f),
+        )
+        Box(
+            Modifier
+                .weight(1f)
+                .height(1.dp)
+                .background(MohamedLoversPalette.GoldBase.copy(alpha = 0.35f)),
+        )
     }
-  Row(
-      modifier = Modifier
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(10.dp))
-          .background(bg)
-          .border(
-              width = if (member.isCurrentUser) 1.dp else 0.dp,
-              color = MohamedLoversPalette.GoldHighlight.copy(alpha = 0.7f),
-              shape = RoundedCornerShape(10.dp),
-          )
-          .padding(horizontal = 12.dp, vertical = 10.dp),
+}
+
+@Composable
+private fun LeagueMemberRow(rank: Int, member: LeagueMember, zone: LeagueZone) {
+    val chrome = leagueRowChrome(zone, member.isCurrentUser)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(chrome.background)
+            .border(chrome.borderWidth, chrome.borderColor, RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(10.dp),
   ) {
       Text(
-          text = stringResource(Res.string.mohamed_lovers_rank_number, rank.toArabicIndicDigits()),
+          text = stringResource(Res.string.league_detail_rank, rank.toArabicIndicDigits()),
           style = TextStyle(fontFamily = MohamedLoversFonts.display, fontSize = 14.sp, fontWeight = FontWeight.W600),
           color = MohamedLoversPalette.GoldHighlight,
           modifier = Modifier.padding(end = 4.dp),

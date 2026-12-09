@@ -61,6 +61,7 @@
     <string name="league_detail_legend_relegation">Bottom %1$s move to the previous tier</string>
     <string name="league_detail_score_weekly">%1$s weekly salawat</string>
     <string name="league_detail_you">You</string>
+    <string name="league_detail_rank">#%1$s</string>
     <string name="mohamed_lovers_leaderboard_title">Leaderboard</string>
     <string name="mohamed_lovers_leaderboard_refresh_note">Updated every 30 minutes</string>
     <string name="mohamed_lovers_leaderboard_weekly">Weekly</string>

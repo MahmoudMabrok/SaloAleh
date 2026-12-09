@@ -70,7 +70,34 @@ class LeaguesPrototypeScreenshotTest {
         waitForIdle()
         onNodeWithText("تفاصيل الدوري", substring = true).assertIsDisplayed()
         onNodeWithText("يصعدون", substring = true).assertIsDisplayed()
+        onNodeWithText("٤٬٨٢٠", substring = true).assertIsDisplayed()
         snapshotPng(activity!!, "leagues_detail_zones.png")
+    }
+
+    @Test
+    fun leagueDetail_bottomShowsRelegationZone() = runAndroidComposeUiTest<ComponentActivity> {
+        val standing = LeagueSeedRepository.sampleStanding()
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(MohamedLoversPalette.SkyTop),
+                ) {
+                    LeagueDetailScreen(
+                        standing = standing,
+                        onBack = {},
+                        initialScroll = LeagueDetailInitialScroll.Bottom,
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+        onNodeWithText("لاعب 30", substring = true).assertIsDisplayed()
+        onNodeWithText("٦٧٠", substring = true).assertIsDisplayed()
+        snapshotPng(activity!!, "leagues_detail_zones_bottom.png")
     }
 }
 

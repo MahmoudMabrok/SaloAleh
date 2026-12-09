@@ -178,9 +178,9 @@ internal fun tierName(tier: LeagueTier): String = when (tier) {
 @Composable
 private fun LeagueZonePill(zone: LeagueZone) {
     val (label, color) = when (zone) {
-        LeagueZone.Promotion -> stringResource(Res.string.league_zone_promotion) to MohamedLoversPalette.ForestCore
+        LeagueZone.Promotion -> stringResource(Res.string.league_zone_promotion) to LeaguePromotionGreen
         LeagueZone.Safe -> stringResource(Res.string.league_zone_safe) to MohamedLoversPalette.GoldBase
-        LeagueZone.Relegation -> stringResource(Res.string.league_zone_relegation) to androidx.compose.ui.graphics.Color(0xFF8B3A3A)
+        LeagueZone.Relegation -> stringResource(Res.string.league_zone_relegation) to LeagueRelegationRed
     }
     Text(
         text = label,
@@ -206,9 +206,9 @@ private fun LeagueMiniZoneBar(
             .height(8.dp)
             .clip(RoundedCornerShape(4.dp)),
     ) {
-        Box(Modifier.weight(promoteCount.toFloat()).fillMaxWidth().height(8.dp).background(MohamedLoversPalette.ForestCore.copy(alpha = 0.85f)))
+        Box(Modifier.weight(promoteCount.toFloat()).fillMaxWidth().height(8.dp).background(LeaguePromotionGreen.copy(alpha = 0.85f)))
         Box(Modifier.weight(safeCount.toFloat()).fillMaxWidth().height(8.dp).background(MohamedLoversPalette.GoldBase.copy(alpha = 0.2f)))
-        Box(Modifier.weight(relegateCount.toFloat()).fillMaxWidth().height(8.dp).background(androidx.compose.ui.graphics.Color(0xFF5C2A2A)))
+        Box(Modifier.weight(relegateCount.toFloat()).fillMaxWidth().height(8.dp).background(LeagueRelegationRed.copy(alpha = 0.85f)))
     }
     Spacer(Modifier.height(2.dp))
 }

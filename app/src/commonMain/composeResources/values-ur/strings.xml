@@ -61,6 +61,7 @@
     <string name="league_detail_legend_relegation">آخری %1$s پچھلے درجے میں جاتے ہیں</string>
     <string name="league_detail_score_weekly">%1$s ہفتہ وار درود</string>
     <string name="league_detail_you">آپ</string>
+    <string name="league_detail_rank">#%1$s</string>
     <string name="mohamed_lovers_leaderboard_title">صدر فہرست</string>
     <string name="mohamed_lovers_leaderboard_refresh_note">ہر 30 منٹ میں اپڈیٹ ہوتا ہے</string>
     <string name="mohamed_lovers_leaderboard_weekly">ہفتہ وار</string>

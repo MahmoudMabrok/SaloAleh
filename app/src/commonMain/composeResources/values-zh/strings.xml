@@ -61,6 +61,7 @@
     <string name="league_detail_legend_relegation">后 %1$s 名降至下一级</string>
     <string name="league_detail_score_weekly">周赞颂 %1$s</string>
     <string name="league_detail_you">你</string>
+    <string name="league_detail_rank">#%1$s</string>
     <string name="mohamed_lovers_leaderboard_title">排行榜</string>
     <string name="mohamed_lovers_leaderboard_refresh_note">每30分钟更新</string>
     <string name="mohamed_lovers_leaderboard_weekly">每周</string>
