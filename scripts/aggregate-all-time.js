@@ -13,6 +13,7 @@ const admin = require('firebase-admin');
 const { addDaysToDateKey, populateMohamedLoversRound } = require('./leaderboard-utils');
 const { MIRROR_ENABLED, mirrorAllTimeTotal, mirrorAchievements, mirrorUserAllTimeTotals } = require('./firestore-utils');
 const { buildRoundResults, extractRoundPlayers, writeRoundResults } = require('./round-results-utils');
+const { loadWeeklyHeroesContext } = require('./competition-heroes-load');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 const databaseURL = process.env.FIREBASE_DATABASE_URL;
@@ -93,6 +94,17 @@ async function main() {
       // rank always agrees with the final rank written to each player node.
       players.sort((a, b) => b.score - a.score || b.updatedAt - a.updatedAt);
 
+      let weeklyHeroesContext = { previousRoundScoresByUid: {}, priorAchievementRoundsByUid: {} };
+      try {
+        weeklyHeroesContext = await loadWeeklyHeroesContext(
+          db,
+          closedRound,
+          players.map((p) => p.uid),
+        );
+      } catch (err) {
+        console.warn('[competition-heroes] weekly context skipped:', err.message);
+      }
+
       const writes = {};
       // Podium medal increments, keyed by uid: gold (rank 1), silver (rank 2), bronze (rank 3).
       // Kept in a separate map from `writes` so the achievements Firestore mirror never
@@ -163,6 +175,8 @@ async function main() {
           players,
           roundTotal: finalRound?.roundTotal ?? roundTotal,
           playerCount: finalRound?.roundPlayerCount ?? players.length,
+          previousRoundScoresByUid: weeklyHeroesContext.previousRoundScoresByUid,
+          priorAchievementRoundsByUid: weeklyHeroesContext.priorAchievementRoundsByUid,
         });
         const written = writeRoundResults(results);
         console.log(`Round results written: ${written.join(', ')}`);

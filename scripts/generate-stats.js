@@ -15,6 +15,8 @@ const {
   mirrorQuranAggregateAndClean,
   mirrorHeroes,
 } = require('./firestore-utils');
+const { buildDailyCompetitionHeroes } = require('./competition-heroes-utils');
+const { fetchPreviousDayScores } = require('./competition-heroes-load');
 const {
   DHIKR_CHALLENGE_ROOT,
   BAQIYAT_CHALLENGE_ROOT,
@@ -117,6 +119,9 @@ async function main() {
           todayCount: typeof data?.todayCount === 'number' ? data.todayCount : null,
           yesterdayTotalScore: data?.yesterdayTotalScore || 0,
           countryCode: typeof data?.countryCode === 'string' ? data.countryCode : 'NA',
+          nickname: typeof data?.nickname === 'string' ? data.nickname : '',
+          scoreMasked: data?.scoreMasked === true,
+          updatedAt: data?.updatedAt || 0,
         });
         const streak = typeof data?.roundStreak === 'number' && data.roundStreak > 0 ? data.roundStreak : 0;
         if (streak > 0) {
@@ -149,6 +154,21 @@ async function main() {
     ...p,
   }));
 
+  const dailyLbVal = dailyLeaderboardSnap.exists() ? dailyLeaderboardSnap.val() : null;
+  let competitionHeroes = null;
+  try {
+    const uids = playerSnapshots.map((p) => p.uid).filter(Boolean);
+    const previousDayScoresByUid = await fetchPreviousDayScores(db, uids, yesterdayStr);
+    competitionHeroes = buildDailyCompetitionHeroes({
+      dateKey: dateStr,
+      dailyLeaderboard: dailyLbVal,
+      players: playerSnapshots,
+      previousDayScoresByUid,
+    });
+  } catch (err) {
+    console.warn('[competition-heroes] daily heroes skipped:', err.message);
+  }
+
   const stats = {
     allTimeSalawat,
     weekSalawat,
@@ -162,6 +182,7 @@ async function main() {
     topStreaks,
     updatedAt: new Date().toISOString(),
   };
+  if (competitionHeroes) stats.competitionHeroes = competitionHeroes;
 
   if (Object.keys(yesterdayTotalScoreUpdates).length > 0) {
     await db.ref('/').update(yesterdayTotalScoreUpdates);

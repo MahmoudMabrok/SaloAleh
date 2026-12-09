@@ -10,7 +10,6 @@
 // Pure helpers (no firebase-admin import) so they can be unit-tested with node:test.
 const fs = require('fs');
 const path = require('path');
-
 const ANONYMOUS_NAME = 'مجهول';
 const TOP_N = 10;
 const DEFAULT_RESULTS_DIR = path.join(__dirname, '..', 'round-results');
@@ -49,7 +48,16 @@ function cleanCountryCode(countryCode) {
 // fields (uid, winnerCode, …) are ignored and never copied into the output.
 // Ranking matches aggregate-all-time.js / populateMohamedLoversRound: score desc,
 // then the most recent updatedAt first.
-function buildRoundResults({ round, players, roundTotal, playerCount, closedAt, limit = TOP_N }) {
+function buildRoundResults({
+  round,
+  players,
+  roundTotal,
+  playerCount,
+  closedAt,
+  limit = TOP_N,
+  previousRoundScoresByUid = null,
+  priorAchievementRoundsByUid = null,
+}) {
   const ranked = (players || [])
     .filter(p => p && typeof p.score === 'number')
     .slice()
@@ -83,6 +91,18 @@ function buildRoundResults({ round, players, roundTotal, playerCount, closedAt, 
     top10,
   };
   if (maskedCount > 0) results.top10MaskedCount = maskedCount;
+
+  if (previousRoundScoresByUid != null || priorAchievementRoundsByUid != null) {
+    const { buildRoundCompetitionHeroes } = require('./competition-heroes-utils');
+    const competitionHeroes = buildRoundCompetitionHeroes({
+      round,
+      rankedPlayers: ranked,
+      previousRoundScoresByUid: previousRoundScoresByUid || {},
+      priorAchievementRoundsByUid: priorAchievementRoundsByUid || {},
+    });
+    if (competitionHeroes) results.competitionHeroes = competitionHeroes;
+  }
+
   return results;
 }
 
@@ -121,6 +141,8 @@ function escapeCell(value) {
 }
 
 function renderRoundResultsMarkdown(results) {
+  const { renderRoundCompetitionHeroesMarkdown } = require('./competition-heroes-utils');
+  const heroBlock = renderRoundCompetitionHeroesMarkdown(results.competitionHeroes);
   const lines = [
     `# نتائج جولة ${results.round}`,
     '',
@@ -129,9 +151,12 @@ function renderRoundResultsMarkdown(results) {
     `- عدد المشاركين: ${formatNumber(results.playerCount)}`,
     `- مجموع العشرة الأوائل: ${formatNumber(results.top10Sum)}${results.top10MaskedCount ? ` (بدون ${results.top10MaskedCount} مخفي)` : ''}`,
     '',
+  ];
+  if (heroBlock) lines.push(heroBlock);
+  lines.push(
     '| الترتيب | الاسم | الدولة | الإجمالي |',
     '|---|---|---|---|',
-  ];
+  );
   for (const e of results.top10) {
     const total = e.scoreMasked ? 'مخفي' : formatNumber(e.total);
     lines.push(`| ${e.rank} | ${escapeCell(e.name)} | ${e.countryCode || ''} | ${total} |`);
