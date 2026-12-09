@@ -142,6 +142,9 @@ import tools.mo3ta.salo.ui.AchievementCelebrationDialog
 import tools.mo3ta.salo.ui.components.RoundRecapSheet
 import tools.mo3ta.salo.ui.components.UserAchievementsSheet
 import tools.mo3ta.salo.ui.settings.PremiumPromoDialog
+import tools.mo3ta.salo.data.billing.FeatureFlags
+import tools.mo3ta.salo.data.league.LeagueSeedRepository
+import tools.mo3ta.salo.ui.league.LeagueDetailScreen
 
 @Composable
 fun MohamedLoversScreen(
@@ -267,6 +270,7 @@ fun MohamedLoversScreen(
     var selectedUserAchievements by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showOthersAchievementsPromo by remember { mutableStateOf(false) }
     var showHeartTooltip by remember { mutableStateOf(announcementsEnabled) }
+    var showLeagueDetail by remember { mutableStateOf(false) }
     var showHeartInfoDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(isLit) {
@@ -533,6 +537,10 @@ fun MohamedLoversScreen(
             onBadgeClick = { key -> badgeDialogKey = key },
             onStreakClick = { streak, isSelf -> streakDialogCount = streak to isSelf },
             onMedalClick = { showMedalInfo = true },
+            onOpenLeague = {
+                infoSheetOpen = false
+                showLeagueDetail = true
+            },
             onUserClick = { uid, tag ->
                 analyticsManager.logAction(AppAnalytics.LEADERBOARD_USER_CLICK)
                 val isSelf = uid.isNotBlank() && uid == currentUserEntry?.uid
@@ -587,6 +595,13 @@ fun MohamedLoversScreen(
                 },
                 onDismiss = { showOthersAchievementsPromo = false },
                 featureNote = stringResource(Res.string.premium_promo_others_achievements_note),
+            )
+        }
+        if (FeatureFlags.LEAGUES_ENABLED && showLeagueDetail) {
+            PlatformBackHandler(enabled = true) { showLeagueDetail = false }
+            LeagueDetailScreen(
+                standing = LeagueSeedRepository.sampleStanding(),
+                onBack = { showLeagueDetail = false },
             )
         }
         if (state.showRoundEndResults) {
