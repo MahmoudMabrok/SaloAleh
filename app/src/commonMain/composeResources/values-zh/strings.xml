@@ -1212,7 +1212,10 @@
     <string name="heroes_chip_content_description">昨日英雄</string>
 
     <string name="groups_chip_label">我的小组</string>
-    <string name="groups_title">我的小组</string>
+    <string name="groups_title">小组</string>
+    <string name="groups_filter_all">全部</string>
+    <string name="groups_filter_mine">我的小组</string>
+    <string name="groups_filter_mine_empty">你尚未加入小组。请创建或通过邀请码加入。</string>
     <string name="groups_subtitle">组建小团队，在赞圣中友好比拼——今日、本周与总计。</string>
     <string name="groups_create_button">创建小组</string>
     <string name="groups_join_button">输入邀请码加入</string>
@@ -1232,7 +1235,7 @@
     <string name="groups_period_week">本周</string>
     <string name="groups_period_alltime">总计</string>
     <string name="groups_total_label">小组合计</string>
-    <string name="groups_share_message">加入我在「صلوا عليه」的小组！邀请码：%1$s\n%2$s</string>
+    <string name="groups_share_message">加入我在「صلوا عليه」的小组！\n邀请码：%1$s\n%2$s\n%3$s</string>
     <string name="groups_rename_title">重命名</string>
     <string name="groups_leave_button">退出小组</string>
     <string name="groups_delete_button">删除小组</string>

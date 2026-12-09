@@ -26,6 +26,16 @@ internal fun formatLongArabicIndicGrouped(value: Long): String {
 internal fun formatScoreArabicIndic(score: Int): String =
     formatLongArabicIndicGrouped(score.coerceAtLeast(0).toLong())
 
+/** Western digits for display fonts (٠ is illegible at large sizes in the display face). */
+internal fun formatDisplayScoreGrouped(value: Long): String {
+    if (value < 1000L) return value.coerceAtLeast(0).toString()
+    return value.toString()
+        .reversed()
+        .chunked(3)
+        .joinToString(",")
+        .reversed()
+}
+
 private fun westernDigitToArabicIndic(ch: Char): Char =
     when (ch) {
         '0' -> '٠'

@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -28,6 +29,7 @@ import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
 import tools.mo3ta.salo.domain.GroupTotals
 import tools.mo3ta.salo.domain.GroupsLeaderboardEntry
 import tools.mo3ta.salo.presentation.GroupDetailUiState
+import tools.mo3ta.salo.presentation.GroupsHubFilter
 import tools.mo3ta.salo.presentation.GroupsListUiState
 import tools.mo3ta.salo.presentation.GroupsRankingUiState
 import tools.mo3ta.salo.domain.GroupsLeaderboardSnapshot
@@ -76,6 +78,46 @@ class GroupsScreenshotTest {
 
     private val sampleDetailAsMember = sampleDetail.copy(isOwner = false)
 
+    private val hubLeaderboard = GroupsLeaderboardSnapshot(
+        roundId = "2026-12-12",
+        updatedAtMillis = 1_732_000_000_000L,
+        rankedGroupCount = 4,
+        entries = listOf(
+            GroupsLeaderboardEntry("g1", "أهل الصلاة", 5, 12_400, 1),
+            GroupsLeaderboardEntry("g-mine", "مجموعة العائلة", 4, 9_800, 2),
+            GroupsLeaderboardEntry("g3", "أصدقاء الذكر", 6, 7_200, 3),
+            GroupsLeaderboardEntry("g4", "فريق الخير", 3, 4_100, 4),
+        ),
+    )
+
+    private val sampleChampion = GroupWeeklyChampion(
+        roundId = "2026-12-05",
+        winnerGroupId = "g1",
+        winnerName = "أهل الصلاة",
+        total = 15_600,
+        memberCount = 5,
+    )
+
+    @Composable
+    private fun hubScaffold(state: GroupsListUiState) {
+        Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+            GroupsListContent(
+                state = state,
+                onBack = {},
+                onOpenGroup = {},
+                onRefresh = {},
+                onCreate = {},
+                onJoin = {},
+                onDismissDialogs = {},
+                onDraftName = {},
+                onDraftCode = {},
+                onSubmitCreate = {},
+                onSubmitJoin = {},
+                onHubFilter = {},
+            )
+        }
+    }
+
     @Test
     fun challengesHubGroupsChipScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
@@ -104,20 +146,7 @@ class GroupsScreenshotTest {
     fun groupsListEmptyScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                GroupsListContent(
-                    state = GroupsListUiState(loading = false, groups = emptyList()),
-                    onBack = {},
-                    onOpenGroup = {},
-                    onRefresh = {},
-                    onCreate = {},
-                    onJoin = {},
-                    onDismissDialogs = {},
-                    onDraftName = {},
-                    onDraftCode = {},
-                    onSubmitCreate = {},
-                    onSubmitJoin = {},
-                    onOpenRanking = {},
-                )
+                hubScaffold(GroupsListUiState(loading = false))
             }
         }
         waitForIdle()
@@ -147,27 +176,89 @@ class GroupsScreenshotTest {
     }
 
     @Test
-    fun groupsListWithDataScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+    fun groupsHubAllScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                GroupsListContent(
-                    state = GroupsListUiState(loading = false, groups = listOf(sampleGroup)),
-                    onBack = {},
-                    onOpenGroup = {},
-                    onRefresh = {},
-                    onCreate = {},
-                    onJoin = {},
-                    onDismissDialogs = {},
-                    onDraftName = {},
-                    onDraftCode = {},
-                    onSubmitCreate = {},
-                    onSubmitJoin = {},
-                    onOpenRanking = {},
+                hubScaffold(
+                    GroupsListUiState(
+                        loading = false,
+                        hubFilter = GroupsHubFilter.ALL,
+                        myGroupIds = setOf("g-mine"),
+                        weeklyChampion = sampleChampion,
+                        leaderboard = hubLeaderboard,
+                    ),
                 )
             }
         }
         waitForIdle()
-        capture(this.activity, "groups_list")
+        capture(this.activity, "groups_hub_all")
+    }
+
+    @Test
+    fun groupsHubMineFilterScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                hubScaffold(
+                    GroupsListUiState(
+                        loading = false,
+                        hubFilter = GroupsHubFilter.MINE,
+                        myGroupIds = setOf("g-mine"),
+                        weeklyChampion = sampleChampion,
+                        leaderboard = hubLeaderboard,
+                    ),
+                )
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "groups_hub_mine_filter")
+    }
+
+    @Test
+    fun groupDetailZeroScoresScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val zeroDetail = sampleDetail.copy(
+            totals = GroupTotals(today = 0, week = 0, allTime = 0),
+            members = sampleDetail.members.map {
+                it.copy(todayCount = 0, weekCount = 0, allTimeCount = 0)
+            },
+        )
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = zeroDetail,
+                            period = GroupLeaderboardPeriod.TODAY,
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "group_detail_zero_scores")
+    }
+
+    @Test
+    fun groupDetailAfterInviteJoinScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val joined = sampleDetailAsMember.copy(
+            name = "مجموعة الأصدقاء",
+            totals = GroupTotals(today = 12, week = 12, allTime = 12),
+        )
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = joined,
+                            period = GroupLeaderboardPeriod.TODAY,
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "group_detail_after_invite_join")
     }
 
     @Test

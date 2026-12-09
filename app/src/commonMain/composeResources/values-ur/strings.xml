@@ -1212,7 +1212,10 @@
     <string name="heroes_chip_content_description">کل کا ہیرو</string>
 
     <string name="groups_chip_label">میرا گروپ</string>
-    <string name="groups_title">میرا گروپ</string>
+    <string name="groups_title">گروپس</string>
+    <string name="groups_filter_all">سب</string>
+    <string name="groups_filter_mine">میرا گروپ</string>
+    <string name="groups_filter_mine_empty">آپ ابھی کسی گروپ میں نہیں۔ بنائیں یا دعوتی کوڈ سے شامل ہوں۔</string>
     <string name="groups_subtitle">چھوٹی جماعت بنائیں اور درود میں مقابلہ کریں — آج، اس ہفتے اور کل。</string>
     <string name="groups_create_button">گروپ بنائیں</string>
     <string name="groups_join_button">کوڈ سے شامل ہوں</string>
@@ -1232,7 +1235,7 @@
     <string name="groups_period_week">اس ہفتے</string>
     <string name="groups_period_alltime">کل</string>
     <string name="groups_total_label">گروپ کا کل</string>
-    <string name="groups_share_message">صلوا عليه میں میرے گروپ میں شامل ہوں! کوڈ: %1$s\n%2$s</string>
+    <string name="groups_share_message">صلوا عليه میں میرے گروپ میں شامل ہوں!\nکوڈ: %1$s\n%2$s\n%3$s</string>
     <string name="groups_rename_title">نام تبدیل کریں</string>
     <string name="groups_leave_button">گروپ چھوڑیں</string>
     <string name="groups_delete_button">گروپ حذف کریں</string>

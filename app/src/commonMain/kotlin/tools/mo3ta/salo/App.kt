@@ -94,7 +94,6 @@ import tools.mo3ta.salo.ui.community.ExperiencesIntroDialog
 import tools.mo3ta.salo.ui.community.ExperiencesScreen
 import tools.mo3ta.salo.ui.groups.GroupDetailScreen
 import tools.mo3ta.salo.ui.groups.GroupsListScreen
-import tools.mo3ta.salo.ui.groups.GroupsRankingScreen
 import tools.mo3ta.salo.ui.settings.VoiceDhikrScreen
 import tools.mo3ta.salo.ui.settings.PremiumPromoDialog
 import tools.mo3ta.salo.ui.settings.PurchaseSuccessDialog
@@ -174,6 +173,9 @@ fun App(
     // challenge's screen (no dialog, no leaderboard). Cleared via [onOpenChallengeHandled].
     openChallenge: NotificationAction? = null,
     onOpenChallengeHandled: () -> Unit = {},
+    // Set when the user opens a friend-group invite link (deep link or Play Store `invite=`).
+    groupInviteCode: String? = null,
+    onGroupInviteHandled: () -> Unit = {},
     // Set when the auto-click guard blocks injected taps for the first time on this install.
     autoClickDetected: Boolean = false,
     onAutoClickWarningDismissed: () -> Unit = {},
@@ -229,7 +231,6 @@ fun App(
         var showAhlAdhikr by remember { mutableStateOf(false) }
         var showAhlAlfadl by remember { mutableStateOf(false) }
         var showMyGroups by remember { mutableStateOf(false) }
-        var showGroupsRanking by remember { mutableStateOf(false) }
         var openGroupId by remember { mutableStateOf<String?>(null) }
         // Set when a challenge push is tapped: the just-opened challenge screen auto-opens
         // its leaderboard sheet once, then clears the flag.
@@ -276,7 +277,6 @@ fun App(
                 showAhlAdhikr ||
                 showAhlAlfadl ||
                 showMyGroups ||
-                showGroupsRanking ||
                 showTakbeerSession ||
                 showTenDays ||
                 showRamadanDiary ||
@@ -305,13 +305,12 @@ fun App(
                 showAhlAdhikr -> showAhlAdhikr = false
                 showAhlAlfadl -> showAhlAlfadl = false
                 showMyGroups -> {
-                    when {
-                        openGroupId != null -> openGroupId = null
-                        showGroupsRanking -> showGroupsRanking = false
-                        else -> showMyGroups = false
+                    if (openGroupId != null) {
+                        openGroupId = null
+                    } else {
+                        showMyGroups = false
                     }
                 }
-                showGroupsRanking -> showGroupsRanking = false
                 showTakbeerSession -> showTakbeerSession = false
                 showTenDays -> showTenDays = false
                 showRamadanDiary -> showRamadanDiary = false
@@ -343,6 +342,12 @@ fun App(
                 else -> Unit
             }
             onOpenChallengeHandled()
+        }
+        LaunchedEffect(groupInviteCode) {
+            if (!groupInviteCode.isNullOrBlank()) {
+                showMyGroups = true
+                openGroupId = null
+            }
         }
         LaunchedEffect(referralCode) {
             val code = referralCode
@@ -516,13 +521,11 @@ fun App(
                     showMyGroups = false
                 },
             )
-            showMyGroups && showGroupsRanking -> GroupsRankingScreen(
-                onBack = { showGroupsRanking = false },
-            )
             showMyGroups -> GroupsListScreen(
                 onBack = { showMyGroups = false },
                 onOpenGroup = { openGroupId = it },
-                onOpenRanking = { showGroupsRanking = true },
+                pendingInviteCode = if (openGroupId == null) groupInviteCode else null,
+                onPendingInviteHandled = onGroupInviteHandled,
             )
             else -> SaloTabScaffold(
                 selectedTab = selectedTab,

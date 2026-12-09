@@ -32,6 +32,7 @@ import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.data.referral.InstallReferrerHelper
 import tools.mo3ta.salo.data.referral.ReferralStore
 import tools.mo3ta.salo.data.security.AutoClickGuardStore
+import tools.mo3ta.salo.domain.GroupInviteLink
 import tools.mo3ta.salo.domain.StreakMilestoneNotice
 import tools.mo3ta.salo.notification.NotificationLaunchIntent
 import tools.mo3ta.salo.input.isSyntheticTap
@@ -64,6 +65,7 @@ class MainActivity : ComponentActivity() {
     private val referralCodeState = mutableStateOf<String?>(null)
     // Challenge screen requested by dragging a challenge bubble onto "open app".
     private val openChallengeState = mutableStateOf<NotificationAction?>(null)
+    private val groupInviteCodeState = mutableStateOf<String?>(null)
     private val autoClickDetectedState = mutableStateOf(false)
 
     private val notifPermissionLauncher = registerForActivityResult(
@@ -117,6 +119,7 @@ class MainActivity : ComponentActivity() {
         applyNotificationIntent(intent)
         openChallengeState.value = extractOpenChallengeFromIntent(intent)
         handleReferralIntent(intent)
+        handleGroupInviteIntent(intent)
 
         setContent {
             App(
@@ -130,6 +133,8 @@ class MainActivity : ComponentActivity() {
                 referralCode = referralCodeState.value,
                 openChallenge = openChallengeState.value,
                 onOpenChallengeHandled = { openChallengeState.value = null },
+                groupInviteCode = groupInviteCodeState.value,
+                onGroupInviteHandled = { groupInviteCodeState.value = null },
                 autoClickDetected = autoClickDetectedState.value,
                 onAutoClickWarningDismissed = { autoClickDetectedState.value = false },
             )
@@ -143,6 +148,7 @@ class MainActivity : ComponentActivity() {
         applyNotificationIntent(intent)
         openChallengeState.value = extractOpenChallengeFromIntent(intent)
         handleReferralIntent(intent)
+        handleGroupInviteIntent(intent)
     }
 
     /**
@@ -264,6 +270,11 @@ class MainActivity : ComponentActivity() {
                 referralCodeState.value = code
             }
         }
+    }
+
+    private fun handleGroupInviteIntent(intent: Intent?) {
+        val code = GroupInviteLink.parseInviteCode(intent?.data?.toString()) ?: return
+        groupInviteCodeState.value = code
     }
 
     private fun syncNotificationSchedule() {
