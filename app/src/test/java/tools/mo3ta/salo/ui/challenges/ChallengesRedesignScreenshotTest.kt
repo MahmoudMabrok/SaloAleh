@@ -227,7 +227,7 @@ class ChallengesRedesignScreenshotTest {
             HubSample(mode = ChallengesLayoutMode.GRID, showHint = false, albaqara = albaqara, scrollIndex = 0)
         }
         waitForIdle()
-        capture(activity, "grid-v4")
+        capture(activity, "grid-v5")
     }
 
     @Test
@@ -246,7 +246,7 @@ class ChallengesRedesignScreenshotTest {
         waitForIdle()
         onNodeWithTag("challenges_hub_list").performTouchInput { repeat(2) { swipeUp() } }
         waitForIdle()
-        capture(activity, "grid-v4-bottom")
+        capture(activity, "grid-v5-bottom")
     }
 
     @Test
