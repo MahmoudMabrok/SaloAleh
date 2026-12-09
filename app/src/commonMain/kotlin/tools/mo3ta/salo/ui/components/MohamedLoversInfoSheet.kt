@@ -985,6 +985,9 @@ private fun LeaderboardRow(
                             modifier = Modifier.clickable { onBadgeClick(entry.dailyBadge) },
                         )
                     }
+                    if (entry.osmaBadgeEmoji != null) {
+                        Text(text = entry.osmaBadgeEmoji, fontSize = 14.sp)
+                    }
                 }
 
                 // Bottom line: round streak + hero (medal) badges

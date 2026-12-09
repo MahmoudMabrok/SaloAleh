@@ -73,6 +73,7 @@ class MohamedLoversViewModelManualCapTest {
             sessionStore = sessionStore,
             premiumStore = premiumStore,
             heartStore = HeartStore(MapSettings()),
+            osmaBadgeCoordinator = testOsmaBadgeCoordinator(),
             startTimers = false,
         )
     }
