@@ -5,7 +5,7 @@ import tools.mo3ta.salo.domain.ChallengeType
 data class ChallengeDailySnapshot(
     val todayCount: Int = 0,
     val dailyGoal: Int = 1,
-    val communityToday: Int = 0,
+    /** Local device lifetime total for this challenge (multiplatform-settings accumulators). */
     val lifetimeTotal: Int = 0,
     val streak: Int = 0,
 ) {

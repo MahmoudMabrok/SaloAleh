@@ -295,72 +295,61 @@ class ChallengesViewModel(
     }
 
     private fun refreshLocalSnapshots(today: kotlinx.datetime.LocalDate) {
-        val totals = _totals.value
-        val overall = _overallTotals.value
         val streakMap = _streaks.value
 
         _challengeSnapshots.value = mapOf(
             ChallengeType.DHIKR to snapshot(
                 dhikrStore.todayCount(today),
                 DHIKR_CHALLENGE_DAILY_GOAL,
-                totals.dhikr,
-                overall.dhikr,
+                dhikrStore.lifetimeCount(),
                 streakMap[ChallengeType.DHIKR] ?: 0,
             ),
             ChallengeType.BAQIYAT to snapshot(
                 baqiyatStore.todayCount(today),
                 BAQIYAT_CHALLENGE_DAILY_GOAL,
-                totals.baqiyat,
-                overall.baqiyat,
+                baqiyatStore.lifetimeCount(),
                 streakMap[ChallengeType.BAQIYAT] ?: 0,
             ),
             ChallengeType.ISTIGHFAR to snapshot(
                 istighfarStore.todayCount(today),
                 ISTIGHFAR_CHALLENGE_DAILY_GOAL,
-                totals.istighfar,
-                overall.istighfar,
+                istighfarStore.lifetimeCount(),
                 streakMap[ChallengeType.ISTIGHFAR] ?: 0,
             ),
             ChallengeType.ZABAD to snapshot(
                 zabadStore.todayCount(today),
                 ZABAD_CHALLENGE_DAILY_GOAL,
-                totals.zabad,
-                overall.zabad,
+                zabadStore.lifetimeCount(),
                 streakMap[ChallengeType.ZABAD] ?: 0,
             ),
             ChallengeType.GHARS to snapshot(
                 gharsStore.todayCount(today),
                 GHARS_CHALLENGE_DAILY_GOAL,
-                totals.ghars,
-                overall.ghars,
+                gharsStore.lifetimeCount(),
                 streakMap[ChallengeType.GHARS] ?: 0,
             ),
             ChallengeType.QURAN to snapshot(
                 quranStore.todayCount(today),
                 QURAN_CHALLENGE_DAILY_GOAL,
-                totals.quran,
-                overall.quran,
+                quranStore.lifetimeCount(),
                 streakMap[ChallengeType.QURAN] ?: 0,
             ),
             ChallengeType.ALF_HASANA to snapshot(
                 alfHasanaStore.todayCount(today),
                 ALF_HASANA_CHALLENGE_DAILY_GOAL,
-                totals.alfHasana,
-                overall.alfHasana,
+                alfHasanaStore.lifetimeCount(),
                 streakMap[ChallengeType.ALF_HASANA] ?: 0,
             ),
             ChallengeType.KALIMAT to snapshot(
                 kalimatStore.todayCount(today),
                 KALIMAT_CHALLENGE_DAILY_GOAL,
-                totals.kalimat,
-                overall.kalimat,
+                kalimatStore.lifetimeCount(),
                 streakMap[ChallengeType.KALIMAT] ?: 0,
             ),
             ChallengeType.HAWQALA to snapshot(
                 hawqalaStore.todayCount(today),
                 HAWQALA_CHALLENGE_DAILY_GOAL,
-                totals.hawqala,
-                overall.hawqala,
+                hawqalaStore.lifetimeCount(),
                 streakMap[ChallengeType.HAWQALA] ?: 0,
             ),
         )
@@ -368,8 +357,7 @@ class ChallengesViewModel(
         _albaqaraSnapshot.value = snapshot(
             alBaqaraStore.todayCount(today),
             ALBAQARA_CHALLENGE_DAILY_GOAL,
-            totals.albaqara,
-            overall.albaqara,
+            alBaqaraStore.lifetimeCount(),
             streak = 0,
         )
 
@@ -420,13 +408,11 @@ class ChallengesViewModel(
     private fun snapshot(
         todayCount: Int,
         dailyGoal: Int,
-        communityToday: Int,
         lifetimeTotal: Int,
         streak: Int,
     ) = ChallengeDailySnapshot(
         todayCount = todayCount,
         dailyGoal = dailyGoal,
-        communityToday = communityToday,
         lifetimeTotal = lifetimeTotal,
         streak = streak,
     )

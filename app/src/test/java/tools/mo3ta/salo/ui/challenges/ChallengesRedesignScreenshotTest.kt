@@ -57,15 +57,60 @@ import tools.mo3ta.salo.ui.settings.SettingsScreen
 class ChallengesRedesignScreenshotTest {
 
     private val sampleSnapshots = mapOf(
-        ChallengeType.GHARS to ChallengeDailySnapshot(100, 100, 12_400, 890_000, streak = 5),
-        ChallengeType.ZABAD to ChallengeDailySnapshot(60, 100, 8_200, 450_000, streak = 3),
-        ChallengeType.ALF_HASANA to ChallengeDailySnapshot(0, 100, 5_100, 210_000, streak = 0),
-        ChallengeType.KALIMAT to ChallengeDailySnapshot(3, 3, 1_200, 88_000, streak = 12),
-        ChallengeType.BAQIYAT to ChallengeDailySnapshot(4, 10, 900, 44_000, streak = 2),
-        ChallengeType.DHIKR to ChallengeDailySnapshot(25, 100, 15_000, 1_200_000, streak = 7),
-        ChallengeType.HAWQALA to ChallengeDailySnapshot(100, 100, 3_300, 120_000, streak = 4),
-        ChallengeType.ISTIGHFAR to ChallengeDailySnapshot(10, 70, 2_800, 95_000, streak = 1),
-        ChallengeType.QURAN to ChallengeDailySnapshot(1, 1, 500, 30_000, streak = 6),
+        ChallengeType.GHARS to ChallengeDailySnapshot(
+            todayCount = 100,
+            dailyGoal = 100,
+            lifetimeTotal = 12_450,
+            streak = 35,
+        ),
+        ChallengeType.ZABAD to ChallengeDailySnapshot(
+            todayCount = 60,
+            dailyGoal = 100,
+            lifetimeTotal = 8_920,
+            streak = 12,
+        ),
+        ChallengeType.ALF_HASANA to ChallengeDailySnapshot(
+            todayCount = 0,
+            dailyGoal = 100,
+            lifetimeTotal = 4_100,
+            streak = 0,
+        ),
+        ChallengeType.KALIMAT to ChallengeDailySnapshot(
+            todayCount = 3,
+            dailyGoal = 3,
+            lifetimeTotal = 1_248,
+            streak = 12,
+        ),
+        ChallengeType.BAQIYAT to ChallengeDailySnapshot(
+            todayCount = 7,
+            dailyGoal = 10,
+            lifetimeTotal = 3_870,
+            streak = 35,
+        ),
+        ChallengeType.DHIKR to ChallengeDailySnapshot(
+            todayCount = 7,
+            dailyGoal = 100,
+            lifetimeTotal = 48_200,
+            streak = 35,
+        ),
+        ChallengeType.HAWQALA to ChallengeDailySnapshot(
+            todayCount = 100,
+            dailyGoal = 100,
+            lifetimeTotal = 6_300,
+            streak = 4,
+        ),
+        ChallengeType.ISTIGHFAR to ChallengeDailySnapshot(
+            todayCount = 10,
+            dailyGoal = 70,
+            lifetimeTotal = 2_150,
+            streak = 1,
+        ),
+        ChallengeType.QURAN to ChallengeDailySnapshot(
+            todayCount = 1,
+            dailyGoal = 1,
+            lifetimeTotal = 890,
+            streak = 6,
+        ),
     )
 
     private val sampleHero = ChallengesQuranHeroState(
@@ -116,7 +161,7 @@ class ChallengesRedesignScreenshotTest {
 
     @Test
     fun listLayoutScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
-        val albaqara = ChallengeDailySnapshot(0, 1, 320, 12_000, streak = 0)
+        val albaqara = ChallengeDailySnapshot(todayCount = 0, dailyGoal = 1, lifetimeTotal = 42, streak = 0)
         setContent {
             HubSample(mode = ChallengesLayoutMode.LIST, showHint = false, albaqara = albaqara, scrollIndex = 0)
         }
@@ -126,7 +171,7 @@ class ChallengesRedesignScreenshotTest {
 
     @Test
     fun listScrolledScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
-        val albaqara = ChallengeDailySnapshot(0, 1, 320, 12_000, streak = 0)
+        val albaqara = ChallengeDailySnapshot(todayCount = 0, dailyGoal = 1, lifetimeTotal = 42, streak = 0)
         setContent {
             HubSample(mode = ChallengesLayoutMode.LIST, showHint = false, albaqara = albaqara, scrollIndex = 9)
         }
@@ -138,7 +183,7 @@ class ChallengesRedesignScreenshotTest {
 
     @Test
     fun gridLayoutScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
-        val albaqara = ChallengeDailySnapshot(0, 1, 320, 12_000, streak = 0)
+        val albaqara = ChallengeDailySnapshot(todayCount = 0, dailyGoal = 1, lifetimeTotal = 42, streak = 0)
         setContent {
             HubSample(mode = ChallengesLayoutMode.GRID, showHint = false, albaqara = albaqara, scrollIndex = 0)
         }
@@ -148,7 +193,7 @@ class ChallengesRedesignScreenshotTest {
 
     @Test
     fun layoutHintScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
-        val albaqara = ChallengeDailySnapshot(0, 1, 320, 12_000, streak = 0)
+        val albaqara = ChallengeDailySnapshot(todayCount = 0, dailyGoal = 1, lifetimeTotal = 42, streak = 0)
         setContent {
             HubSample(mode = ChallengesLayoutMode.LIST, showHint = true, albaqara = albaqara, scrollIndex = 0)
         }
