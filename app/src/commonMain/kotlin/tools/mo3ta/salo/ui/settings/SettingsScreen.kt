@@ -562,76 +562,105 @@ private fun SettingsHubScaffold(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SettingsHubSectionTitle(stringResource(Res.string.settings_hub_section_app))
-            SettingsHubEntryRow(
-                icon = Icons.Filled.Language,
-                title = stringResource(Res.string.settings_category_language_title),
-                onClick = { onOpenSubpage(SettingsSubpage.Language) },
+            SettingsHubTileGrid(
+                modifier = Modifier.testTag("settings_hub_grid"),
+                tiles = buildList {
+                    add(
+                        SettingsHubTileSpec(
+                            icon = Icons.Filled.Language,
+                            title = stringResource(Res.string.settings_category_language_title),
+                            onClick = { onOpenSubpage(SettingsSubpage.Language) },
+                        ),
+                    )
+                    add(
+                        SettingsHubTileSpec(
+                            icon = Icons.Filled.Notifications,
+                            title = stringResource(Res.string.settings_notifications_header),
+                            onClick = { onOpenSubpage(SettingsSubpage.Notifications) },
+                        ),
+                    )
+                    add(
+                        SettingsHubTileSpec(
+                            icon = Icons.Filled.Tune,
+                            title = stringResource(Res.string.settings_content_header),
+                            onClick = { onOpenSubpage(SettingsSubpage.Content) },
+                            testTag = "settings_hub_content",
+                        ),
+                    )
+                    if (showMushafEntry) {
+                        add(
+                            SettingsHubTileSpec(
+                                icon = Icons.Filled.MenuBook,
+                                title = stringResource(Res.string.settings_mushaf_header),
+                                onClick = { onOpenSubpage(SettingsSubpage.Mushaf) },
+                                testTag = "settings_hub_mushaf",
+                            ),
+                        )
+                    }
+                },
             )
-            SettingsHubEntryRow(
-                icon = Icons.Filled.Notifications,
-                title = stringResource(Res.string.settings_notifications_header),
-                onClick = { onOpenSubpage(SettingsSubpage.Notifications) },
-            )
-            SettingsHubEntryRow(
-                icon = Icons.Filled.Tune,
-                title = stringResource(Res.string.settings_content_header),
-                onClick = { onOpenSubpage(SettingsSubpage.Content) },
-                testTag = "settings_hub_content",
-            )
-            if (showMushafEntry) {
-                SettingsHubEntryRow(
-                    icon = Icons.Filled.MenuBook,
-                    title = stringResource(Res.string.settings_mushaf_header),
-                    onClick = { onOpenSubpage(SettingsSubpage.Mushaf) },
-                    testTag = "settings_hub_mushaf",
-                )
-            }
 
             SettingsHubSectionTitle(stringResource(Res.string.settings_hub_section_account))
-            SettingsHubEntryRow(
-                icon = Icons.Filled.Person,
-                title = stringResource(Res.string.settings_nickname_header),
-                onClick = { onOpenSubpage(SettingsSubpage.Nickname) },
-            )
-            SettingsHubEntryRow(
-                icon = Icons.Filled.Lock,
-                title = stringResource(Res.string.settings_account_header),
-                onClick = { onOpenSubpage(SettingsSubpage.Account) },
-            )
-            SettingsHubEntryRow(
-                icon = Icons.Filled.Sync,
-                title = stringResource(Res.string.settings_sync_header),
-                onClick = { onOpenSubpage(SettingsSubpage.Sync) },
+            SettingsHubTileGrid(
+                tiles = listOf(
+                    SettingsHubTileSpec(
+                        icon = Icons.Filled.Person,
+                        title = stringResource(Res.string.settings_nickname_header),
+                        onClick = { onOpenSubpage(SettingsSubpage.Nickname) },
+                    ),
+                    SettingsHubTileSpec(
+                        icon = Icons.Filled.Lock,
+                        title = stringResource(Res.string.settings_account_header),
+                        onClick = { onOpenSubpage(SettingsSubpage.Account) },
+                    ),
+                    SettingsHubTileSpec(
+                        icon = Icons.Filled.Sync,
+                        title = stringResource(Res.string.settings_sync_header),
+                        onClick = { onOpenSubpage(SettingsSubpage.Sync) },
+                    ),
+                ),
             )
 
             SettingsHubSectionTitle(stringResource(Res.string.settings_hub_section_more))
-            SettingsHubEntryRow(
-                icon = Icons.Filled.Share,
-                title = stringResource(Res.string.settings_referral_header),
-                onClick = { onOpenSubpage(SettingsSubpage.Share) },
-                testTag = "settings_hub_share",
-            )
-            if (showSupportEntry) {
-                SettingsHubEntryRow(
-                    icon = Icons.Filled.VolunteerActivism,
-                    title = stringResource(Res.string.settings_support_header),
-                    onClick = { onOpenSubpage(SettingsSubpage.Support) },
-                )
-            }
-            SettingsHubEntryRow(
-                icon = Icons.Filled.Apps,
-                title = stringResource(Res.string.settings_featured_apps_title),
-                onClick = { onOpenSubpage(SettingsSubpage.FeaturedApps) },
-                testTag = "settings_hub_featured_apps",
-                highlighted = true,
-            )
-            SettingsHubEntryRow(
-                icon = Icons.Filled.Info,
-                title = stringResource(Res.string.settings_about_header),
-                onClick = { onOpenSubpage(SettingsSubpage.About) },
+            SettingsHubTileGrid(
+                tiles = buildList {
+                    add(
+                        SettingsHubTileSpec(
+                            icon = Icons.Filled.Share,
+                            title = stringResource(Res.string.settings_referral_header),
+                            onClick = { onOpenSubpage(SettingsSubpage.Share) },
+                            testTag = "settings_hub_share",
+                        ),
+                    )
+                    if (showSupportEntry) {
+                        add(
+                            SettingsHubTileSpec(
+                                icon = Icons.Filled.VolunteerActivism,
+                                title = stringResource(Res.string.settings_support_header),
+                                onClick = { onOpenSubpage(SettingsSubpage.Support) },
+                            ),
+                        )
+                    }
+                    add(
+                        SettingsHubTileSpec(
+                            icon = Icons.Filled.Apps,
+                            title = stringResource(Res.string.settings_featured_apps_title),
+                            onClick = { onOpenSubpage(SettingsSubpage.FeaturedApps) },
+                            testTag = "settings_hub_featured_apps",
+                            highlighted = true,
+                        ),
+                    )
+                    add(
+                        SettingsHubTileSpec(
+                            icon = Icons.Filled.Info,
+                            title = stringResource(Res.string.settings_about_header),
+                            onClick = { onOpenSubpage(SettingsSubpage.About) },
+                        ),
+                    )
+                },
             )
         }
     }

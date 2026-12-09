@@ -35,6 +35,7 @@ class SettingsBackNavigationTest {
   fun hubShowsFeaturedAppsTitleOnly() = runAndroidComposeUiTest<ComponentActivity> {
     setContent { settingsRoot() }
     waitForIdle()
+    onNodeWithTag("settings_hub_grid").assertExists()
     onNodeWithText("تطبيقات مميزة").assertExists()
     onNodeWithText("تطبيقات ننصح بتجربتها").assertDoesNotExist()
   }

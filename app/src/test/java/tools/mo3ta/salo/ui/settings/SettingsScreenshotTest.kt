@@ -53,8 +53,9 @@ class SettingsScreenshotTest {
         }
         waitForIdle()
         onNodeWithTag("settings_hub").assertExists()
+        onNodeWithTag("settings_hub_grid").assertExists()
         onNodeWithText("تطبيقات مميزة").assertExists()
-        capture(activity, "settings-hub-no-subtitles")
+        capture(activity, "settings-hub-grid")
 
         onNodeWithTag("settings_hub_mushaf").performClick()
         waitForIdle()
