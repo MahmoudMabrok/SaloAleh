@@ -1,6 +1,7 @@
 package tools.mo3ta.salo.data.groups
 
 import dev.gitlive.firebase.Firebase
+import dev.gitlive.firebase.database.ServerValue
 import dev.gitlive.firebase.database.database
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.Clock
@@ -20,6 +21,7 @@ import tools.mo3ta.salo.domain.validateGroupNameInput
 private const val GROUPS_ROOT = "groups"
 private const val GROUP_CODES_ROOT = "groupCodes"
 private const val USER_GROUPS_ROOT = "userGroups"
+private const val USER_GROUP_COUNT_KEY = "groupCount"
 
 private const val PLAY_STORE_URL =
     "https://play.google.com/store/apps/details?id=tools.mo3ta.salo"
@@ -40,6 +42,7 @@ class FriendGroupsFirebaseClient(
         val summaries = mutableListOf<FriendGroupSummary>()
         indexSnap.children.forEach { child ->
             val groupId = child.key ?: return@forEach
+            if (groupId == USER_GROUP_COUNT_KEY) return@forEach
             if (child.value != true) return@forEach
             loadGroupSummary(groupId, viewer)?.let { summaries.add(it) }
         }
@@ -76,6 +79,7 @@ class FriendGroupsFirebaseClient(
                 "$GROUPS_ROOT/$groupId/members/$owner" to true,
                 "$GROUP_CODES_ROOT/$code" to groupId,
                 "$USER_GROUPS_ROOT/$owner/$groupId" to true,
+                "$USER_GROUPS_ROOT/$owner/$USER_GROUP_COUNT_KEY" to ServerValue.increment(1.0),
             )
             try {
                 root().updateChildren(updates)
@@ -115,6 +119,7 @@ class FriendGroupsFirebaseClient(
         val updates = mapOf(
             "$GROUPS_ROOT/$groupId/members/$member" to true,
             "$USER_GROUPS_ROOT/$member/$groupId" to true,
+            "$USER_GROUPS_ROOT/$member/$USER_GROUP_COUNT_KEY" to ServerValue.increment(1.0),
         )
         root().updateChildren(updates)
         return loadGroupSummary(groupId, member) ?: throw GroupsException(GroupsFailure.NotFound)
@@ -193,6 +198,7 @@ class FriendGroupsFirebaseClient(
         val updates = mapOf(
             "$GROUPS_ROOT/$groupId/members/$member" to null,
             "$USER_GROUPS_ROOT/$member/$groupId" to null,
+            "$USER_GROUPS_ROOT/$member/$USER_GROUP_COUNT_KEY" to ServerValue.increment(-1.0),
         )
         root().updateChildren(updates)
     }
@@ -207,6 +213,7 @@ class FriendGroupsFirebaseClient(
         val updates = mapOf(
             "$GROUPS_ROOT/$groupId/members/$targetUid" to null,
             "$USER_GROUPS_ROOT/$targetUid/$groupId" to null,
+            "$USER_GROUPS_ROOT/$targetUid/$USER_GROUP_COUNT_KEY" to ServerValue.increment(-1.0),
         )
         root().updateChildren(updates)
     }
@@ -225,6 +232,7 @@ class FriendGroupsFirebaseClient(
         if (!code.isNullOrBlank()) updates["$GROUP_CODES_ROOT/$code"] = null
         for (memberUid in members) {
             updates["$USER_GROUPS_ROOT/$memberUid/$groupId"] = null
+            updates["$USER_GROUPS_ROOT/$memberUid/$USER_GROUP_COUNT_KEY"] = ServerValue.increment(-1.0)
         }
         root().updateChildren(updates)
     }
@@ -250,7 +258,9 @@ class FriendGroupsFirebaseClient(
     private suspend fun countUserGroups(uid: String): Int {
         val snap = root().child(USER_GROUPS_ROOT).child(uid).valueEvents.first()
         if (!snap.exists) return 0
-        return snap.children.count { it.value == true }
+        val fromCounter = (snap.child(USER_GROUP_COUNT_KEY).value as? Number)?.toInt()
+        if (fromCounter != null) return fromCounter
+        return snap.children.count { it.key != USER_GROUP_COUNT_KEY && it.value == true }
     }
 
     private fun memberUids(groupSnap: dev.gitlive.firebase.database.DataSnapshot): List<String> {
