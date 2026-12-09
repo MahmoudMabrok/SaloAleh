@@ -23,19 +23,8 @@ internal fun formatLongArabicIndicGrouped(value: Long): String {
     }.joinToString("")
 }
 
-internal fun formatScoreArabicIndic(score: Int): String {
-    if (score < 1000) return score.toArabicIndicDigits()
-    val thousands = score / 1000
-    val remainder = score % 1000
-    val western = if (remainder > 0) {
-        "$thousands,${remainder.toString().padStart(3, '0')}"
-    } else {
-        "$thousands,000"
-    }
-    return western.map { ch ->
-        if (ch.isDigit()) westernDigitToArabicIndic(ch) else ch
-    }.joinToString("")
-}
+internal fun formatScoreArabicIndic(score: Int): String =
+    formatLongArabicIndicGrouped(score.coerceAtLeast(0).toLong())
 
 private fun westernDigitToArabicIndic(ch: Char): Char =
     when (ch) {

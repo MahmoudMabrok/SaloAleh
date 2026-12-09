@@ -30,6 +30,7 @@ import tools.mo3ta.salo.data.kalimat.KalimatChallengeStore
 import tools.mo3ta.salo.data.hawqala.HawqalaChallengeFirebaseClient
 import tools.mo3ta.salo.data.hawqala.HawqalaChallengeStore
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.ChallengesHubCommunityCache
 import tools.mo3ta.salo.data.engagement.ChallengesLayoutStore
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.engagement.EngagementStore
@@ -135,6 +136,7 @@ val appModule = module {
     single { RoundStreakStore(get()) }
     single { ChallengeBadgeStore(get()) }
     single { ChallengesLayoutStore(get()) }
+    single { ChallengesHubCommunityCache(get()) }
     single { WeeklyGoalStore(get()) }
     single { HeartStore(get()) }
     single { DhikrChallengeStore(get()) }
@@ -220,7 +222,7 @@ val appModule = module {
     viewModel { AccountBackupViewModel(get()) }
     viewModel {
         ChallengesViewModel(
-            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
         )
     }
     viewModel { HadithListViewModel(get()) }

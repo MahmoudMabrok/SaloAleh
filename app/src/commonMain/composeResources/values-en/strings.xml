@@ -110,6 +110,9 @@
     <string name="challenges_card_fraction">%1$s / %2$s</string>
     <string name="challenges_card_progress_em">%1$s of %2$s today</string>
     <string name="challenges_card_remaining_short">%1$s left</string>
+    <string name="challenges_grid_community_today_label">Community today</string>
+    <string name="challenges_grid_community_lifetime_label">All-time</string>
+    <string name="challenges_community_placeholder">—</string>
     <string name="challenges_albaqara_mushaf">Mushaf</string>
     <string name="challenges_section_grid_ahl">Adhkar</string>
     <string name="challenges_section_grid_completed">%1$s of %2$s done</string>
