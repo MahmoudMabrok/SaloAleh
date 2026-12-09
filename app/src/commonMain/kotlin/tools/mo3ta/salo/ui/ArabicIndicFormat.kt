@@ -7,6 +7,22 @@ internal fun Int.toArabicIndicDigits(): String =
 internal fun String.toArabicIndicDigits(): String =
     map { ch -> if (ch in '0'..'9') westernDigitToArabicIndic(ch) else ch }.joinToString("")
 
+internal fun formatLongArabicIndicGrouped(value: Long): String {
+    if (value < 1000L) return value.toString().toArabicIndicDigits()
+    val western = value.toString()
+        .reversed()
+        .chunked(3)
+        .joinToString(",")
+        .reversed()
+    return western.map { ch ->
+        when {
+            ch == ',' -> '٬'
+            ch.isDigit() -> westernDigitToArabicIndic(ch)
+            else -> ch
+        }
+    }.joinToString("")
+}
+
 internal fun formatScoreArabicIndic(score: Int): String {
     if (score < 1000) return score.toArabicIndicDigits()
     val thousands = score / 1000

@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -54,6 +55,7 @@ import tools.mo3ta.salo.data.quran.MushafTextSize
 import tools.mo3ta.salo.data.salawat.SalawatVariants
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.*
+import tools.mo3ta.salo.ui.formatLongArabicIndicGrouped
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 
 internal enum class SettingsSubpage {
@@ -260,6 +262,52 @@ internal fun SettingsHubTile(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+@Composable
+internal fun SettingsAppOpensStrip(
+    views: Long,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Color.White.copy(alpha = 0.04f))
+            .border(1.dp, MohamedLoversPalette.GoldBase.copy(alpha = 0.35f), shape)
+            .testTag("settings_app_opens_strip")
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .background(MohamedLoversPalette.GoldGlow.copy(alpha = 0.14f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Smartphone,
+                contentDescription = null,
+                tint = MohamedLoversPalette.GoldHighlight,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Text(
+            text = stringResource(Res.string.settings_app_opens_count),
+            color = Color.White.copy(alpha = 0.85f),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = formatLongArabicIndicGrouped(views),
+            color = MohamedLoversPalette.GoldHighlight,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 

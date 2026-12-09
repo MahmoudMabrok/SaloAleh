@@ -56,6 +56,10 @@ import tools.mo3ta.salo.data.ahlalfadl.AhlAlfadlStore
 import tools.mo3ta.salo.data.community.CommunityExperiences
 import tools.mo3ta.salo.data.community.ExperiencesIntroStore
 import tools.mo3ta.salo.data.onboarding.OnboardingStore
+import tools.mo3ta.salo.data.opens.OpensCounterRemote
+import tools.mo3ta.salo.data.opens.OpensCounterRemoteDataSource
+import tools.mo3ta.salo.data.opens.OpensCounterRepository
+import tools.mo3ta.salo.data.opens.OpensCounterStore
 import tools.mo3ta.salo.data.community.ExperiencesApiOrigin
 import tools.mo3ta.salo.data.community.ExperiencesRemote
 import tools.mo3ta.salo.data.community.ExperiencesRemoteDataSource
@@ -242,4 +246,7 @@ val appModule = module {
     single { FeaturedAppsRepository(get(), get()) }
     single { FeaturedAppsBundledLoader() }
     viewModel { FeaturedAppsViewModel(get(), get<FeaturedAppsBundledLoader>().apps) }
+    single { OpensCounterStore(get()) }
+    single<OpensCounterRemote> { OpensCounterRemoteDataSource(get()) }
+    single { OpensCounterRepository(get(), get()) }
 }

@@ -69,6 +69,7 @@ import tools.mo3ta.salo.data.engagement.ChallengesLayoutStore
 import tools.mo3ta.salo.data.hadith.DailyHadithStore
 import tools.mo3ta.salo.data.language.LanguageStore
 import tools.mo3ta.salo.data.notification.NotificationSettingsStore
+import tools.mo3ta.salo.data.opens.OpensCounterRepository
 import tools.mo3ta.salo.data.quran.MushafFrameSpacing
 import tools.mo3ta.salo.data.quran.MushafPageNumberSize
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
@@ -468,6 +469,8 @@ private fun SettingsHubScaffold(
     showSupportEntry: Boolean,
     onOpenSubpage: (SettingsSubpage) -> Unit,
 ) {
+    val opensCounterRepository = koinInject<OpensCounterRepository>()
+    val appOpensCount by opensCounterRepository.views.collectAsState()
     Scaffold(
         modifier = Modifier.testTag("settings_hub"),
         containerColor = Color(0xFF0f0f1a),
@@ -590,6 +593,11 @@ private fun SettingsHubScaffold(
                     )
                 },
             )
+
+            appOpensCount?.let { count ->
+                Spacer(Modifier.height(4.dp))
+                SettingsAppOpensStrip(views = count)
+            }
         }
     }
 }
