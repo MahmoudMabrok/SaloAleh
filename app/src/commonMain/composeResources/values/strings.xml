@@ -1175,6 +1175,8 @@
     <string name="groups_invite_code_label">رمز الدعوة</string>
     <string name="groups_owner_badge">المنشئ</string>
     <string name="groups_members_and_today">%1$s عضو · اليوم %2$s</string>
+    <string name="groups_member_count_subtitle">%1$s عضو</string>
+    <string name="groups_copy_invite_cd">نسخ رمز الدعوة</string>
     <string name="groups_leaderboard_title">ترتيب الأعضاء</string>
     <string name="groups_period_today">اليوم</string>
     <string name="groups_period_week">هذا الأسبوع</string>

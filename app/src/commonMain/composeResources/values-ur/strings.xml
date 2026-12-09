@@ -1129,6 +1129,8 @@
     <string name="groups_invite_code_label">دعوتی کوڈ</string>
     <string name="groups_owner_badge">مالک</string>
     <string name="groups_members_and_today">%1$s ارکان · آج %2$s</string>
+    <string name="groups_member_count_subtitle">%1$s ارکان</string>
+    <string name="groups_copy_invite_cd">دعوت کا کوڈ کاپی کریں</string>
     <string name="groups_leaderboard_title">ارکان کی ترتیب</string>
     <string name="groups_period_today">آج</string>
     <string name="groups_period_week">اس ہفتے</string>

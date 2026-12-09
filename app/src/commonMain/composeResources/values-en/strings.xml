@@ -1163,6 +1163,8 @@
     <string name="groups_invite_code_label">Invite code</string>
     <string name="groups_owner_badge">Owner</string>
     <string name="groups_members_and_today">%1$s members · today %2$s</string>
+    <string name="groups_member_count_subtitle">%1$s members</string>
+    <string name="groups_copy_invite_cd">Copy invite code</string>
     <string name="groups_leaderboard_title">Member ranks</string>
     <string name="groups_period_today">Today</string>
     <string name="groups_period_week">This week</string>

@@ -1,7 +1,9 @@
 package tools.mo3ta.salo.ui.groups
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,10 +17,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.PersonRemove
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -58,7 +66,11 @@ import tools.mo3ta.salo.generated.resources.*
 import tools.mo3ta.salo.presentation.GroupDetailUiState
 import tools.mo3ta.salo.presentation.GroupDetailViewModel
 import tools.mo3ta.salo.presentation.GroupsListViewModel
+import tools.mo3ta.salo.ui.components.MohamedLoversFonts
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
+import tools.mo3ta.salo.ui.components.SupporterRowSurface
+import tools.mo3ta.salo.ui.components.supporterRowHighlight
+import tools.mo3ta.salo.ui.copyToClipboard
 import tools.mo3ta.salo.ui.formatLongArabicIndicGrouped
 import tools.mo3ta.salo.ui.shareText
 
@@ -313,27 +325,7 @@ fun GroupDetailScreen(
     Scaffold(
         modifier = Modifier.testTag("group_detail_screen"),
         containerColor = GroupsNavy,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        detail?.name ?: stringResource(Res.string.groups_title),
-                        color = MohamedLoversPalette.GoldGlow,
-                        fontWeight = FontWeight.Bold,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(Res.string.mohamed_lovers_back_cd),
-                            tint = MohamedLoversPalette.GoldGlow,
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = GroupsNavy),
-            )
-        },
+        topBar = { GroupDetailTopBar(detail = detail, onBack = onBack) },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -373,19 +365,69 @@ fun GroupDetailScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun GroupDetailPreviewBody(state: GroupDetailUiState) {
     val detail = state.detail ?: return
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        GroupDetailBody(
-            state = state,
-            onPeriod = {},
-            onRemoveMember = {},
-            onRename = {},
-            onLeave = {},
-            onDelete = {},
-        )
+    Scaffold(
+        containerColor = GroupsNavy,
+        topBar = { GroupDetailTopBar(detail = detail, onBack = {}) },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 16.dp),
+        ) {
+            GroupDetailBody(
+                state = state,
+                onPeriod = {},
+                onRemoveMember = {},
+                onRename = {},
+                onLeave = {},
+                onDelete = {},
+            )
+        }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GroupDetailTopBar(
+    detail: tools.mo3ta.salo.domain.FriendGroupDetail?,
+    onBack: () -> Unit,
+) {
+    TopAppBar(
+        title = {
+            Column {
+                Text(
+                    detail?.name ?: stringResource(Res.string.groups_title),
+                    color = MohamedLoversPalette.GoldGlow,
+                    fontWeight = FontWeight.Bold,
+                )
+                detail?.let {
+                    Text(
+                        stringResource(
+                            Res.string.groups_member_count_subtitle,
+                            formatLongArabicIndicGrouped(it.memberCount.toLong()),
+                        ),
+                        color = GroupsMuted,
+                        fontSize = 12.sp,
+                    )
+                }
+            }
+        },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(Res.string.mohamed_lovers_back_cd),
+                    tint = MohamedLoversPalette.GoldGlow,
+                )
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = GroupsNavy),
+    )
 }
 
 @Composable
@@ -466,18 +508,24 @@ private fun GroupTotalsRow(
         GroupLeaderboardPeriod.WEEK -> detail.totals.week
         GroupLeaderboardPeriod.ALL_TIME -> detail.totals.allTime
     }
-    Surface(shape = RoundedCornerShape(12.dp), color = GroupsCard) {
-        Column(Modifier.padding(12.dp)) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = GroupsCard,
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Text(
                 stringResource(Res.string.groups_total_label),
                 color = GroupsMuted,
                 fontSize = 12.sp,
             )
+            Spacer(Modifier.height(4.dp))
             Text(
                 formatLongArabicIndicGrouped(total.toLong()),
-                color = GroupsGold,
-                fontSize = 22.sp,
+                color = MohamedLoversPalette.GoldHighlight,
+                fontSize = 36.sp,
                 fontWeight = FontWeight.Bold,
+                style = TextStyle(fontFamily = MohamedLoversFonts.display),
             )
         }
     }
@@ -486,17 +534,40 @@ private fun GroupTotalsRow(
 @Composable
 private fun InviteRow(code: String, inviteUrl: String) {
     val shareMessage = stringResource(Res.string.groups_share_message, code, inviteUrl)
-    Surface(shape = RoundedCornerShape(12.dp), color = GroupsCard) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = GroupsCard,
+    ) {
         Row(
-            Modifier.padding(12.dp),
+            Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.groups_invite_code_label), color = GroupsMuted, fontSize = 11.sp)
-                Text(code, color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(Res.string.groups_invite_code_label),
+                    color = GroupsMuted,
+                    fontSize = 11.sp,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = code,
+                    color = Color.White,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 20.sp,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 6.sp,
+                )
+            }
+            IconButton(onClick = { copyToClipboard(code) }) {
+                Icon(
+                    Icons.Default.ContentCopy,
+                    contentDescription = stringResource(Res.string.groups_copy_invite_cd),
+                    tint = GroupsGold,
+                )
             }
             IconButton(onClick = { shareText(shareMessage) }) {
-                Icon(Icons.Default.Share, null, tint = GroupsGold)
+                Icon(Icons.Default.Share, contentDescription = null, tint = GroupsGold)
             }
         }
     }
@@ -511,40 +582,79 @@ private fun MemberRow(
     onRemove: () -> Unit,
 ) {
     val score = member.score(period)
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = if (isViewer) GroupsGold.copy(alpha = 0.08f) else GroupsCard,
+    val rowShape = RoundedCornerShape(12.dp)
+    val rankColor = when (member.rank) {
+        1 -> MohamedLoversPalette.GoldHighlight
+        2 -> MohamedLoversPalette.RankSilver
+        3 -> MohamedLoversPalette.RankBronze
+        else -> MohamedLoversPalette.GoldGlow.copy(alpha = 0.45f)
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(rowShape)
+            .supporterRowHighlight(
+                shape = rowShape,
+                isSupporter = false,
+                isCurrentUser = isViewer,
+                currentUserFill = MohamedLoversPalette.GoldBase.copy(alpha = 0.1f),
+                currentUserBorder = MohamedLoversPalette.GoldHighlight.copy(alpha = 0.65f),
+                surface = SupporterRowSurface.Dark,
+                borderWidth = 1.5.dp,
+            )
+            .background(if (isViewer) Color.Transparent else GroupsCard)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                formatLongArabicIndicGrouped(member.rank.toLong()),
-                color = GroupsGold,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(end = 10.dp),
-            )
-            Column(Modifier.weight(1f)) {
-                Text(member.displayName, color = Color.White, fontWeight = FontWeight.Medium)
-                if (member.isOwner) {
-                    Text(
-                        stringResource(Res.string.groups_owner_badge),
-                        color = GroupsMuted,
-                        fontSize = 10.sp,
-                    )
-                }
+        GroupMemberRankSlot(rank = member.rank, rankColor = rankColor, isViewer = isViewer)
+        Column(Modifier.weight(1f)) {
+            Text(member.displayName, color = Color.White, fontWeight = FontWeight.Medium)
+            if (member.isOwner) {
+                Text(
+                    stringResource(Res.string.groups_owner_badge),
+                    color = GroupsMuted,
+                    fontSize = 10.sp,
+                )
             }
-            Text(
-                formatLongArabicIndicGrouped(score.toLong()),
-                color = GroupsGold,
-                fontWeight = FontWeight.SemiBold,
-            )
-            if (canRemove) {
-                IconButton(onClick = onRemove) {
-                    Icon(Icons.Default.PersonRemove, null, tint = Color(0xFFFF8A80))
-                }
+        }
+        Text(
+            formatLongArabicIndicGrouped(score.toLong()),
+            color = GroupsGold,
+            fontWeight = FontWeight.SemiBold,
+        )
+        if (canRemove) {
+            IconButton(onClick = onRemove) {
+                Icon(Icons.Default.PersonRemove, null, tint = Color(0xFFFF8A80))
             }
+        }
+    }
+}
+
+@Composable
+private fun GroupMemberRankSlot(rank: Int, rankColor: Color, isViewer: Boolean) {
+    val medal = when (rank) {
+        1 -> "🥇"
+        2 -> "🥈"
+        3 -> "🥉"
+        else -> null
+    }
+    Column(
+        modifier = Modifier.widthIn(min = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (medal != null) {
+            Text(text = medal, fontSize = 20.sp)
+        } else {
+            Text(
+                text = formatLongArabicIndicGrouped(rank.toLong()),
+                style = TextStyle(
+                    fontFamily = MohamedLoversFonts.display,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.W700,
+                ),
+                color = if (isViewer) MohamedLoversPalette.GoldHighlight else rankColor,
+            )
         }
     }
 }
@@ -613,6 +723,85 @@ private fun GroupNameDialog(
             }
         },
     )
+}
+
+/** Robolectric screenshots: same fields/actions as the create dialog, without [AlertDialog] idle issues. */
+@Composable
+internal fun GroupsCreateDialogPreview(
+    draftName: String = "أهل الصلاة",
+) {
+    GroupsDialogCardPreview(
+        title = stringResource(Res.string.groups_create_dialog_title),
+        confirmLabel = stringResource(Res.string.groups_action_save),
+    ) {
+        OutlinedTextField(
+            value = draftName,
+            onValueChange = {},
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(Res.string.groups_name_label)) },
+            colors = groupsFieldColors(),
+        )
+    }
+}
+
+/** Robolectric screenshots: join-by-code dialog body. */
+@Composable
+internal fun GroupsJoinDialogPreview(
+    draftCode: String = "ABCDEFGH",
+) {
+    GroupsDialogCardPreview(
+        title = stringResource(Res.string.groups_join_dialog_title),
+        confirmLabel = stringResource(Res.string.groups_join_confirm),
+    ) {
+        OutlinedTextField(
+            value = draftCode,
+            onValueChange = {},
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(Res.string.groups_invite_code_label)) },
+            colors = groupsFieldColors(),
+        )
+    }
+}
+
+@Composable
+private fun GroupsDialogCardPreview(
+    title: String,
+    confirmLabel: String,
+    fields: @Composable () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(GroupsNavy.copy(alpha = 0.92f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 28.dp),
+            shape = RoundedCornerShape(20.dp),
+            color = GroupsCard,
+        ) {
+            Column(Modifier.padding(20.dp)) {
+                Text(title, color = GroupsGold, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Spacer(Modifier.height(14.dp))
+                fields()
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = {}) {
+                        Text(stringResource(Res.string.weekly_goal_cancel), color = GroupsMuted)
+                    }
+                    TextButton(onClick = {}) {
+                        Text(confirmLabel, color = GroupsGold)
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable

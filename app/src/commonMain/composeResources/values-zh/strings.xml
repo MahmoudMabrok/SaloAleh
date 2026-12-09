@@ -1129,6 +1129,8 @@
     <string name="groups_invite_code_label">邀请码</string>
     <string name="groups_owner_badge">创建者</string>
     <string name="groups_members_and_today">%1$s 人 · 今日 %2$s</string>
+    <string name="groups_member_count_subtitle">%1$s 人</string>
+    <string name="groups_copy_invite_cd">复制邀请码</string>
     <string name="groups_leaderboard_title">成员排行</string>
     <string name="groups_period_today">今日</string>
     <string name="groups_period_week">本周</string>
