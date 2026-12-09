@@ -206,7 +206,7 @@ Members carry **uid** (needed for self lookup); display names match round-result
 | Every ~30m in-round | `populate-leaderboard.js` → `writeLiveStandings` | `leagues/` via `leaderboard-populate.yml` |
 | Friday close | `aggregate-all-time.js` → `processLeagueRoundClose` | `leagues/` + `round-results/` via `aggregate-all-time.yml` |
 
-Logic lives in `scripts/leagues-utils.js` (five tiers, divisions of 30, top **5** / bottom **5**, zero-score week drops one tier, mid-week joiners eligible for promotion). Unit tests: `node --test scripts/leagues.test.js`.
+Logic lives in `scripts/leagues-utils.js` (five tiers, divisions of 30, top **5** / bottom **5** at full size or ~⅙ when smaller, zero-score week drops one tier, mid-week joiners eligible for promotion). **First run only:** seed from the last closed round’s global ranks (30 per band: `fadaa`, `dhahab`, `fidda`, `nur`, then `baraka`; upper bands fill first when &lt;120 players). Unit tests: `node --test scripts/leagues.test.js`.
 
 Scores are read from Firebase player nodes in those same scripts — leagues never write to RTDB.
 
