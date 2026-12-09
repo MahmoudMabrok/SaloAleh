@@ -1160,7 +1160,7 @@
     <string name="heroes_chip_label">بطل الأمس</string>
     <string name="heroes_chip_content_description">بطل الأمس</string>
 
-    <!-- Friend groups (Deno community API) -->
+    <!-- Friend groups (RTDB) -->
     <string name="groups_chip_label">مجموعاتي</string>
     <string name="groups_title">مجموعاتي</string>
     <string name="groups_subtitle">كون فريقًا صغيرًا من الأحباب ونافسوا في الصلاة على النبي ﷺ — اليوم والأسبوع والمجموع.</string>
@@ -1192,7 +1192,8 @@
     <string name="groups_error_rejected">تحقق من الاسم أو الرمز وحاول مجددًا.</string>
     <string name="groups_error_not_found">لم يُعثر على المجموعة أو الرمز.</string>
     <string name="groups_error_forbidden">لا يمكنك تنفيذ هذا الإجراء.</string>
-    <string name="groups_error_group_limit">وصلت للحد الأقصى (٥ مجموعات).</string>
+    <string name="groups_stats_updated">آخر تحديث: %1$s</string>
+    <string name="groups_error_group_limit">وصلت للحد الأقصى (مجموعتان).</string>
     <string name="groups_error_member_limit">المجموعة ممتلئة.</string>
     <string name="groups_error_owner_leave">لا يمكن للمنشئ المغادرة — احذف المجموعة أو انقل الملكية لاحقًا.</string>
     <string name="groups_error_rate_limited">محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.</string>

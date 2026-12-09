@@ -88,7 +88,6 @@ class MohamedLoversViewModelRoundResultsTest {
             sessionStore = sessionStore,
             premiumStore = PremiumStore(MapSettings()),
             heartStore = HeartStore(MapSettings()),
-            friendGroups = tools.mo3ta.salo.data.groups.NoOpFriendGroups,
             startTimers = false,
         )
     }

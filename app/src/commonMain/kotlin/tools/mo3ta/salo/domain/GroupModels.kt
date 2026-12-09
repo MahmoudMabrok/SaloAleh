@@ -62,6 +62,7 @@ data class FriendGroupDetail(
     val viewerUid: String = "",
     val period: String = GroupLeaderboardPeriod.TODAY.wire,
     val inviteUrl: String = "",
+    val statsUpdatedAtMillis: Long? = null,
 )
 
 sealed class GroupsFailure {

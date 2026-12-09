@@ -143,30 +143,6 @@ curl -s -X POST https://your-project.deno.dev/ramadan/community/today \
 
 CORS allows `GET`, `POST`, and `OPTIONS` on these paths (same as `/experiences`).
 
-## Friend groups (teams leaderboard)
-
-Stored in **Deno KV** only (no Firebase). The app identifies members by the existing
-`sha256hex` uid from `MohamedLoversSessionStore`. Salawat totals are pushed from the
-client after each successful competition flush (`todayCount`, current-round `weekCount`,
-and closed-rounds + current round `allTimeCount`).
-
-| Method | Path | Notes |
-| --- | --- | --- |
-| `GET` | `/groups?uid=` | List groups for a user (max 5). |
-| `POST` | `/groups` | Body `{ uid, displayName, name }` — create; returns `inviteUrl`. |
-| `POST` | `/groups/join` | Body `{ uid, displayName, code }` — 8-char invite code. |
-| `GET` | `/groups/{id}?uid=&period=today\|week\|alltime` | Member leaderboard + group totals. |
-| `POST` | `/groups/{id}/leave` | Body `{ uid }` — owner must delete instead. |
-| `POST` | `/groups/{id}/rename` | Body `{ uid, name }` — owner only. |
-| `POST` | `/groups/{id}/remove-member` | Body `{ uid, targetUid }` — owner only. |
-| `DELETE` | `/groups/{id}?uid=` | Owner deletes group and membership indexes. |
-| `POST` | `/groups/stats` | Body `{ uid, displayName, todayCount, weekCount, allTimeCount, dayKey, roundKey }`. |
-| `GET` | `/groups/join?code=` | Lightweight share-link hint for browsers. |
-
-KV key families: `groups/meta/{id}`, `groups/code/{code}`, `groups/member/{id}/{uid}`,
-`groups/user/{uid}/{id}`, `groups/stats/{uid}`. Create/join are rate-limited per IP and
-per uid; invite codes are 8 characters from an unambiguous alphabet.
-
 ## 4. Point the app at the base URL
 
 The app reads the Deno origin from **Firebase Remote Config** on the existing project

@@ -65,8 +65,7 @@ import tools.mo3ta.salo.data.community.ExperiencesRemote
 import tools.mo3ta.salo.data.community.ExperiencesRemoteDataSource
 import tools.mo3ta.salo.data.community.ExperiencesRepository
 import tools.mo3ta.salo.data.groups.FriendGroups
-import tools.mo3ta.salo.data.groups.GroupsRemote
-import tools.mo3ta.salo.data.groups.GroupsRemoteDataSource
+import tools.mo3ta.salo.data.groups.FriendGroupsFirebaseClient
 import tools.mo3ta.salo.data.groups.GroupsRepository
 import tools.mo3ta.salo.data.community.FirebaseExperiencesApiOrigin
 import tools.mo3ta.salo.data.community.GitLiveExperiencesRemoteConfigReader
@@ -204,8 +203,8 @@ val appModule = module {
         )
     }
     single<CommunityExperiences> { ExperiencesRepository(get(), get()) }
-    single<GroupsRemote> { GroupsRemoteDataSource(get()) }
-    single<FriendGroups> { GroupsRepository(get(), get(), get()) }
+    single { FriendGroupsFirebaseClient(get()) }
+    single<FriendGroups> { GroupsRepository(get()) }
     single { HadithListRepository(get()) }
     single { AhlAdhikrStore(get()) }
     single<AhlAdhikrRemote> { AhlAdhikrRemoteDataSource(get()) }
@@ -213,7 +212,7 @@ val appModule = module {
     single { AhlAlfadlStore(get()) }
     single<AhlAlfadlRemote> { AhlAlfadlRemoteDataSource(get()) }
     single { AhlAlfadlRepository(get(), get()) }
-    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { GroupsListViewModel(get()) }
     viewModel { params -> GroupDetailViewModel(get(), params.get()) }
     viewModel { DhikrChallengeViewModel(get(), get(), get(), get(), get()) }

@@ -34,7 +34,6 @@ import tools.mo3ta.salo.data.heart.settleHeart
 import tools.mo3ta.salo.data.notification.NotificationSettingsStore
 import tools.mo3ta.salo.data.billing.PremiumFeature
 import tools.mo3ta.salo.data.billing.PremiumStore
-import tools.mo3ta.salo.data.groups.FriendGroups
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.DailyBadge
 import tools.mo3ta.salo.domain.DailyBadgeAdjustmentLog
@@ -67,7 +66,6 @@ class MohamedLoversViewModel(
     private val sessionStore: MohamedLoversSessionStore,
     private val premiumStore: PremiumStore,
     private val heartStore: HeartStore,
-    private val friendGroups: FriendGroups,
     private val startTimers: Boolean = true,
 ) : ViewModel() {
 
@@ -433,26 +431,9 @@ class MohamedLoversViewModel(
                 // the badge alone.
                 if (result.isSuccess) {
                     publishDailyBadgeIfChanged(roundKey)
-                    publishFriendGroupStats()
                 }
             }
         }
-    }
-
-    private fun publishFriendGroupStats() {
-        val snapshot = state.value
-        val roundKey = snapshot.roundKey ?: return
-        val today = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
-        val closed = snapshot.selfClosedRoundsTotal ?: 0L
-        val allTime = (closed + snapshot.roundCompetitionScore).toInt().coerceAtLeast(0)
-        friendGroups.queueStatsSync(
-            today = today,
-            todayCount = snapshot.todayCount.coerceAtLeast(0),
-            weekCount = snapshot.roundCompetitionScore.coerceAtLeast(0),
-            allTimeCount = allTime,
-            roundKey = roundKey,
-        )
-        viewModelScope.launch { friendGroups.flushStatsSync() }
     }
 
     /**

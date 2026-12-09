@@ -23,21 +23,6 @@ import {
   readCompetitionConfig,
   readLatestStats,
 } from "./competition.ts";
-import {
-  createGroup,
-  deleteGroup,
-  getGroupDetail,
-  inviteShareUrl,
-  joinGroup,
-  leaveGroup,
-  listGroupsForUser,
-  parseGroupPeriod,
-  removeMember,
-  renameGroup,
-  upsertMemberStats,
-} from "./groups.ts";
-import { parseUid } from "./groups_validate.ts";
-
 export interface CommunityDeps {
   github: GitHubContents;
   tokenPresent: boolean;
@@ -45,10 +30,6 @@ export interface CommunityDeps {
   newId?: () => string;
   /** Return false when this client must wait. Called only after the body is valid. */
   rateLimit?: (ip: string) => boolean;
-  /** Stricter limit for group create/join (per IP). */
-  groupMutateRateLimit?: (ip: string) => boolean;
-  /** Per-uid limit for group create/join. */
-  groupUidRateLimit?: (uid: string) => boolean;
   /** Opens Deno KV for the Ramadan community counter. Tests use `:memory:`. */
   openKv?: () => Promise<Deno.Kv>;
 }
@@ -86,31 +67,6 @@ export async function handleCommunityRequest(
     return getCompetitionStats(req, deps);
   }
   if (path.startsWith("/competition/")) return json(405, { error: "method_not_allowed" });
-  if (path === "/groups/stats" && req.method === "POST") {
-    return postGroupsStats(req, deps);
-  }
-  if (path === "/groups" && req.method === "GET") return getGroupsList(req, deps);
-  if (path === "/groups" && req.method === "POST") return postCreateGroup(req, deps);
-  if (path === "/groups/join" && req.method === "POST") return postJoinGroup(req, deps);
-  if (path.startsWith("/groups/join") && req.method === "GET") {
-    return getGroupsJoinInfo(req);
-  }
-  if (path.startsWith("/groups/") && req.method === "GET") {
-    return getGroupById(req, deps);
-  }
-  if (path.match(/^\/groups\/[^/]+\/leave$/) && req.method === "POST") {
-    return postLeaveGroup(req, deps);
-  }
-  if (path.match(/^\/groups\/[^/]+\/rename$/) && req.method === "POST") {
-    return postRenameGroup(req, deps);
-  }
-  if (path.match(/^\/groups\/[^/]+\/remove-member$/) && req.method === "POST") {
-    return postRemoveMember(req, deps);
-  }
-  if (path.startsWith("/groups/") && req.method === "DELETE") {
-    return deleteGroupById(req, deps);
-  }
-  if (path.startsWith("/groups/")) return json(405, { error: "method_not_allowed" });
   return json(404, { error: "not_found" });
 }
 
@@ -324,214 +280,9 @@ function errorName(error: unknown): string {
 function corsHeaders(): Record<string, string> {
   return {
     "access-control-allow-origin": "*",
-    "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+    "access-control-allow-methods": "GET, POST, OPTIONS",
     "access-control-allow-headers": "content-type",
   };
-}
-
-function groupsPathId(url: string, segmentIndex: number): string | null {
-  const parts = routePath(url).split("/").filter(Boolean);
-  if (parts[0] !== "groups") return null;
-  const id = parts[segmentIndex];
-  if (!id || id === "join" || id === "stats") return null;
-  if (!/^[a-z0-9]{4,32}$/.test(id)) return null;
-  return id;
-}
-
-async function readJsonBody(req: Request): Promise<unknown | null> {
-  const raw = await readLimited(req);
-  if (raw == null) return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
-}
-
-function groupRateOk(req: Request, deps: CommunityDeps, uid: string | null): boolean {
-  const ipAllow = deps.groupMutateRateLimit ?? deps.rateLimit ?? (() => true);
-  if (!ipAllow(clientIp(req))) return false;
-  if (uid && deps.groupUidRateLimit && !deps.groupUidRateLimit(uid)) return false;
-  return true;
-}
-
-async function getGroupsList(req: Request, deps: CommunityDeps): Promise<Response> {
-  const uid = parseUid(new URL(req.url).searchParams.get("uid"));
-  if (!uid) return json(400, { error: "invalid", reason: "bad_uid" });
-  try {
-    const kv = await openKv(deps);
-    const groups = await listGroupsForUser(kv, uid);
-    return json(200, { groups });
-  } catch (error) {
-    console.error(`groups list failed: ${errorName(error)}`);
-    return json(503, { error: "unavailable" });
-  }
-}
-
-async function postCreateGroup(req: Request, deps: CommunityDeps): Promise<Response> {
-  const parsed = await readJsonBody(req);
-  if (parsed == null) return json(400, { error: "invalid", reason: "bad_json" });
-  const uid = parseUid((parsed as { uid?: unknown }).uid);
-  if (!groupRateOk(req, deps, uid)) {
-    return json(429, { error: "rate_limited" }, { "retry-after": "3600" });
-  }
-  try {
-    const kv = await openKv(deps);
-    const now = (deps.now ?? (() => new Date()))().toISOString();
-    const result = await createGroup(kv, parsed, now);
-    if (!result.ok) return json(result.status, { error: result.error, reason: result.reason });
-    const origin = new URL(req.url).origin;
-    return json(200, {
-      group: result.group,
-      inviteUrl: inviteShareUrl(origin, result.group.inviteCode),
-    });
-  } catch (error) {
-    console.error(`group create failed: ${errorName(error)}`);
-    return json(503, { error: "unavailable" });
-  }
-}
-
-async function postJoinGroup(req: Request, deps: CommunityDeps): Promise<Response> {
-  const parsed = await readJsonBody(req);
-  if (parsed == null) return json(400, { error: "invalid", reason: "bad_json" });
-  const uid = parseUid((parsed as { uid?: unknown }).uid);
-  if (!groupRateOk(req, deps, uid)) {
-    return json(429, { error: "rate_limited" }, { "retry-after": "3600" });
-  }
-  try {
-    const kv = await openKv(deps);
-    const now = (deps.now ?? (() => new Date()))().toISOString();
-    const result = await joinGroup(kv, parsed, now);
-    if (!result.ok) return json(result.status, { error: result.error, reason: result.reason });
-    const origin = new URL(req.url).origin;
-    return json(200, {
-      group: result.group,
-      inviteUrl: inviteShareUrl(origin, result.group.inviteCode),
-    });
-  } catch (error) {
-    console.error(`group join failed: ${errorName(error)}`);
-    return json(503, { error: "unavailable" });
-  }
-}
-
-async function getGroupsJoinInfo(req: Request): Promise<Response> {
-  const code = new URL(req.url).searchParams.get("code");
-  if (!code) return json(400, { error: "invalid", reason: "bad_code" });
-  return json(200, {
-    ok: true,
-    message: "Use the SaloAleh app to join this group with the invite code.",
-    code: code.trim().toUpperCase(),
-  });
-}
-
-async function getGroupById(req: Request, deps: CommunityDeps): Promise<Response> {
-  const groupId = groupsPathId(req.url, 1);
-  const uid = parseUid(new URL(req.url).searchParams.get("uid"));
-  if (!groupId || !uid) return json(400, { error: "invalid" });
-  const period = parseGroupPeriod(new URL(req.url).searchParams.get("period"));
-  try {
-    const kv = await openKv(deps);
-    const result = await getGroupDetail(kv, groupId, uid, period);
-    if (!result.ok) return json(result.status, { error: result.error });
-    const origin = new URL(req.url).origin;
-    return json(200, {
-      ...result.detail,
-      inviteUrl: inviteShareUrl(origin, result.detail.inviteCode),
-    });
-  } catch (error) {
-    console.error(`group detail failed: ${errorName(error)}`);
-    return json(503, { error: "unavailable" });
-  }
-}
-
-async function postLeaveGroup(req: Request, deps: CommunityDeps): Promise<Response> {
-  const groupId = groupsPathId(req.url, 1);
-  const parsed = await readJsonBody(req);
-  if (!groupId || parsed == null) return json(400, { error: "invalid" });
-  const uid = parseUid((parsed as { uid?: unknown }).uid);
-  if (!uid) return json(400, { error: "invalid", reason: "bad_uid" });
-  try {
-    const kv = await openKv(deps);
-    const result = await leaveGroup(kv, groupId, uid);
-    if (!result.ok) return json(result.status, { error: result.error });
-    return json(200, { ok: true });
-  } catch (error) {
-    console.error(`group leave failed: ${errorName(error)}`);
-    return json(503, { error: "unavailable" });
-  }
-}
-
-async function postRenameGroup(req: Request, deps: CommunityDeps): Promise<Response> {
-  const groupId = groupsPathId(req.url, 1);
-  const parsed = await readJsonBody(req);
-  if (!groupId || parsed == null) return json(400, { error: "invalid" });
-  const uid = parseUid((parsed as { uid?: unknown }).uid);
-  if (!uid) return json(400, { error: "invalid", reason: "bad_uid" });
-  try {
-    const kv = await openKv(deps);
-    const result = await renameGroup(kv, groupId, uid, parsed);
-    if (!result.ok) return json(result.status, { error: result.error, reason: result.reason });
-    return json(200, { ok: true, name: result.name });
-  } catch (error) {
-    console.error(`group rename failed: ${errorName(error)}`);
-    return json(503, { error: "unavailable" });
-  }
-}
-
-async function postRemoveMember(req: Request, deps: CommunityDeps): Promise<Response> {
-  const groupId = groupsPathId(req.url, 1);
-  const parsed = await readJsonBody(req);
-  if (!groupId || parsed == null) return json(400, { error: "invalid" });
-  const uid = parseUid((parsed as { uid?: unknown }).uid);
-  const targetUid = parseUid((parsed as { targetUid?: unknown }).targetUid);
-  if (!uid || !targetUid) return json(400, { error: "invalid", reason: "bad_uid" });
-  try {
-    const kv = await openKv(deps);
-    const result = await removeMember(kv, groupId, uid, targetUid);
-    if (!result.ok) return json(result.status, { error: result.error });
-    return json(200, { ok: true });
-  } catch (error) {
-    console.error(`group remove member failed: ${errorName(error)}`);
-    return json(503, { error: "unavailable" });
-  }
-}
-
-async function deleteGroupById(req: Request, deps: CommunityDeps): Promise<Response> {
-  const groupId = groupsPathId(req.url, 1);
-  const uid = parseUid(new URL(req.url).searchParams.get("uid"));
-  if (!groupId || !uid) return json(400, { error: "invalid" });
-  try {
-    const kv = await openKv(deps);
-    const result = await deleteGroup(kv, groupId, uid);
-    if (!result.ok) return json(result.status, { error: result.error });
-    return json(200, { ok: true });
-  } catch (error) {
-    console.error(`group delete failed: ${errorName(error)}`);
-    return json(503, { error: "unavailable" });
-  }
-}
-
-async function postGroupsStats(req: Request, deps: CommunityDeps): Promise<Response> {
-  const parsed = await readJsonBody(req);
-  if (parsed == null) return json(400, { error: "invalid", reason: "bad_json" });
-  const uid = parseUid((parsed as { uid?: unknown }).uid);
-  const allow = deps.rateLimit ?? (() => true);
-  if (uid && deps.groupUidRateLimit && !deps.groupUidRateLimit(`stats:${uid}`)) {
-    return json(429, { error: "rate_limited" }, { "retry-after": "3600" });
-  }
-  if (!allow(clientIp(req))) {
-    return json(429, { error: "rate_limited" }, { "retry-after": "3600" });
-  }
-  try {
-    const kv = await openKv(deps);
-    const now = (deps.now ?? (() => new Date()))().toISOString();
-    const result = await upsertMemberStats(kv, parsed, now);
-    if (!result.ok) return json(result.status, { error: result.error, reason: result.reason });
-    return json(200, { ok: true });
-  } catch (error) {
-    console.error(`groups stats failed: ${errorName(error)}`);
-    return json(503, { error: "unavailable" });
-  }
 }
 
 function json(

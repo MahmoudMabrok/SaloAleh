@@ -65,7 +65,8 @@ class GroupsScreenshotTest {
         totals = GroupTotals(today = 830, week = 12_400, allTime = 245_000),
         viewerUid = "aa",
         period = GroupLeaderboardPeriod.TODAY.wire,
-        inviteUrl = "https://saloaleh.mahmoudmabrok.deno.net/groups/join?code=ABCDEFGH",
+        inviteUrl = "https://play.google.com/store/apps/details?id=tools.mo3ta.salo&invite=ABCDEFGH",
+        statsUpdatedAtMillis = 1_732_000_000_000L,
         members = listOf(
             FriendGroupMemberRow("1", "أحمد", isOwner = true, todayCount = 320, weekCount = 5_000, allTimeCount = 80_000, rank = 1),
             FriendGroupMemberRow("2", "فاطمة", todayCount = 210, weekCount = 3_200, allTimeCount = 55_000, rank = 2),

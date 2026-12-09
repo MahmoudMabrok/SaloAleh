@@ -12,14 +12,10 @@ export function liveDeps(): CommunityDeps {
   const branch = Deno.env.get("GITHUB_BRANCH") ?? "main";
   const perIp = createRateLimiter({ limit: 5, windowMs: HOUR_MS });
   const globalLimit = createRateLimiter({ limit: 60, windowMs: HOUR_MS });
-  const groupMutatePerIp = createRateLimiter({ limit: 20, windowMs: HOUR_MS });
-  const groupMutatePerUid = createRateLimiter({ limit: 30, windowMs: HOUR_MS });
   return {
     github: new GitHubContentsClient({ token, repo, branch }),
     tokenPresent: token.length > 0,
     rateLimit: (ip) => perIp(ip) && globalLimit("global"),
-    groupMutateRateLimit: (ip) => groupMutatePerIp(ip) && globalLimit("global-groups"),
-    groupUidRateLimit: (uid) => groupMutatePerUid(uid),
     openKv: async () => {
       if (!liveKv) liveKv = await Deno.openKv();
       return liveKv;

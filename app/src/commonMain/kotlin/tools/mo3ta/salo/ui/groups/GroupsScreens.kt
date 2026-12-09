@@ -48,6 +48,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -72,6 +76,7 @@ import tools.mo3ta.salo.ui.components.SupporterRowSurface
 import tools.mo3ta.salo.ui.components.supporterRowHighlight
 import tools.mo3ta.salo.ui.copyToClipboard
 import tools.mo3ta.salo.ui.formatLongArabicIndicGrouped
+import tools.mo3ta.salo.ui.toArabicIndicDigits
 import tools.mo3ta.salo.ui.shareText
 
 private val GroupsNavy = Color(0xFF09142B)
@@ -441,6 +446,7 @@ private fun GroupDetailBody(
 ) {
     val detail = state.detail ?: return
     PeriodChips(period = state.period, onSelect = onPeriod)
+    GroupStatsUpdatedLine(detail.statsUpdatedAtMillis)
     Spacer(Modifier.height(8.dp))
     GroupTotalsRow(detail = detail, period = state.period)
     Spacer(Modifier.height(8.dp))
@@ -470,6 +476,24 @@ private fun GroupDetailBody(
         onRename = onRename,
         onLeave = onLeave,
         onDelete = onDelete,
+    )
+}
+
+@Composable
+private fun GroupStatsUpdatedLine(updatedAtMillis: Long?) {
+    if (updatedAtMillis == null || updatedAtMillis <= 0L) return
+    val label = remember(updatedAtMillis) {
+        val local = Instant.fromEpochMilliseconds(updatedAtMillis)
+            .toLocalDateTime(TimeZone.of("Africa/Cairo"))
+        val hour = local.hour.toString().padStart(2, '0')
+        val minute = local.minute.toString().padStart(2, '0')
+        "${local.date} $hour:$minute".toArabicIndicDigits()
+    }
+    Text(
+        text = stringResource(Res.string.groups_stats_updated, label),
+        color = GroupsMuted,
+        fontSize = 11.sp,
+        modifier = Modifier.padding(top = 4.dp),
     )
 }
 

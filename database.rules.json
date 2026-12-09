@@ -3,6 +3,54 @@
     ".read": false,
     ".write": false,
 
+    "groups": {
+      "$groupId": {
+        ".read": true,
+        ".write": "!data.exists() || !newData.exists()",
+        "stats": {
+          ".read": true,
+          ".write": false
+        },
+        "name": {
+          ".write": "data.parent().exists()",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 32"
+        },
+        "ownerUid": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{64}$/)"
+        },
+        "inviteCode": {
+          ".validate": "newData.isString() && newData.val().length === 8"
+        },
+        "createdAt": {
+          ".validate": "newData.isString() && newData.val().length >= 10"
+        },
+        "members": {
+          "$memberUid": {
+            ".validate": "newData.val() === true",
+            ".write": "!data.exists() && newData.val() === true || !newData.exists()"
+          }
+        }
+      }
+    },
+
+    "groupCodes": {
+      "$code": {
+        ".read": true,
+        ".write": "!data.exists() && newData.isString() && newData.val().length > 0",
+        ".validate": "newData.isString()"
+      }
+    },
+
+    "userGroups": {
+      "$uid": {
+        ".read": true,
+        "$groupId": {
+          ".write": "!data.exists() && newData.val() === true && (!root.child('userGroups').child($uid).exists() || root.child('userGroups').child($uid).numChildren() < 2)",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+
     "baqiyat_saliha": {
       "totalBaqiyat": {
         ".read": true,

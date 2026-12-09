@@ -1180,7 +1180,8 @@
     <string name="groups_error_rejected">Check the name or code and try again.</string>
     <string name="groups_error_not_found">Group or code not found.</string>
     <string name="groups_error_forbidden">You can\'t do that.</string>
-    <string name="groups_error_group_limit">You can belong to at most 5 groups.</string>
+    <string name="groups_stats_updated">Last updated: %1$s</string>
+    <string name="groups_error_group_limit">You can belong to at most 2 groups.</string>
     <string name="groups_error_member_limit">This group is full.</string>
     <string name="groups_error_owner_leave">Owners can\'t leave — delete the group instead.</string>
     <string name="groups_error_rate_limited">Too many attempts. Wait a bit and try again.</string>
