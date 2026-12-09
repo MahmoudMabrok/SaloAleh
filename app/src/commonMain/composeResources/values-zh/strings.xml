@@ -108,9 +108,11 @@
     <string name="challenges_card_fraction">%1$s / %2$s</string>
     <string name="challenges_card_progress_em">今日 %1$s / %2$s</string>
     <string name="challenges_card_remaining_short">剩余 %1$s</string>
-    <string name="challenges_card_stat_today">今日</string>
-    <string name="challenges_card_stat_lifetime">累计</string>
-    <string name="challenges_card_progress_goal">%1$s / %2$s</string>
+    <string name="challenges_grid_community_today_label">今日社区</string>
+    <string name="challenges_grid_community_lifetime_label">累计</string>
+    <string name="challenges_grid_said_today">今日已念</string>
+    <string name="challenges_grid_not_said_yet">今日未念</string>
+    <string name="challenges_community_placeholder">—</string>
     <string name="challenges_albaqara_mushaf">مصحف</string>
     <string name="challenges_section_grid_ahl">记念</string>
     <string name="challenges_section_grid_completed">%1$s / %2$s 已完成</string>

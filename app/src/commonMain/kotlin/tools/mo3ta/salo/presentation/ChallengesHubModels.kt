@@ -5,9 +5,13 @@ import tools.mo3ta.salo.domain.ChallengeType
 data class ChallengeDailySnapshot(
     val todayCount: Int = 0,
     val dailyGoal: Int = 1,
-    /** Local device lifetime total for this challenge (multiplatform-settings accumulators). */
+    /** Community sum for today (RTDB day node), when [communityTotalsKnown]. */
+    val communityToday: Int = 0,
+    /** Community all-time sum (RTDB challenge root), when [communityTotalsKnown]. */
     val lifetimeTotal: Int = 0,
     val streak: Int = 0,
+    /** False until a successful RTDB read or a same-day cache hydrate (grid shows placeholder). */
+    val communityTotalsKnown: Boolean = false,
 ) {
     val isComplete: Boolean get() = todayCount >= dailyGoal && dailyGoal > 0
     val remaining: Int get() = (dailyGoal - todayCount).coerceAtLeast(0)
