@@ -389,10 +389,12 @@ jobs:
         with:
           node-version: '20'
 
-      # Changelog base is the previous GitHub Release by publish time (see
-      # scripts/release-notes.js). A re-run updates generated notes and leaves
-      # notes that were edited by hand unchanged. Re-running a version must
-      # not fail on "Release.tag_name already exists".
+      # Changelog base is the highest published semver release strictly below
+      # this version (production releases preferred on the production track).
+      # See scripts/release-notes.js. A re-run updates generated notes when the
+      # tag already points at this commit, and leaves hand-edited notes
+      # unchanged. If the tag already exists on a different commit, this step
+      # fails and does not move or delete the tag.
       - name: Create GitHub release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
