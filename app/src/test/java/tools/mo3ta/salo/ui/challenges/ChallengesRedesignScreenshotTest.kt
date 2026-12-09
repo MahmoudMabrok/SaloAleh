@@ -227,7 +227,7 @@ class ChallengesRedesignScreenshotTest {
             HubSample(mode = ChallengesLayoutMode.GRID, showHint = false, albaqara = albaqara, scrollIndex = 0)
         }
         waitForIdle()
-        capture(activity, "grid-v2")
+        capture(activity, "grid-v3")
     }
 
     @Test

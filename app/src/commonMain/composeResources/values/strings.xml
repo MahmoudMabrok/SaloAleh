@@ -112,8 +112,6 @@
     <string name="challenges_card_remaining_short">باقي %1$s</string>
     <string name="challenges_grid_community_today_label">المجتمع اليوم</string>
     <string name="challenges_grid_community_lifetime_label">الكلي</string>
-    <string name="challenges_grid_said_today">قلتها اليوم</string>
-    <string name="challenges_grid_not_said_yet">لم تقلها بعد</string>
     <string name="challenges_community_placeholder">—</string>
     <string name="challenges_albaqara_mushaf">المصحف</string>
     <string name="challenges_section_grid_ahl">الأذكار</string>

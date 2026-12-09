@@ -92,8 +92,6 @@ import tools.mo3ta.salo.generated.resources.challenges_card_done_status
 import tools.mo3ta.salo.generated.resources.challenges_community_placeholder
 import tools.mo3ta.salo.generated.resources.challenges_grid_community_today_label
 import tools.mo3ta.salo.generated.resources.challenges_grid_community_lifetime_label
-import tools.mo3ta.salo.generated.resources.challenges_grid_said_today
-import tools.mo3ta.salo.generated.resources.challenges_grid_not_said_yet
 import tools.mo3ta.salo.generated.resources.challenges_card_fraction
 import tools.mo3ta.salo.generated.resources.challenges_card_goal_target
 import tools.mo3ta.salo.generated.resources.challenges_card_goal_times
@@ -150,6 +148,8 @@ import tools.mo3ta.salo.ui.toArabicIndicDigits
 private val HubCardBg = Color(0xFF101C33)
 private val HubGlow = Color(0xFFFFF6D2)
 private val HubGold = Color(0xFFF5D97A)
+private val GridDoneBorderOuter = Color(0xFFC6A35A)
+private val GridDoneBorderInner = Color(0xFFF5D97A)
 private val HubGoldTop = Color(0xFFF6DC8F)
 private val HubGoldBot = Color(0xFFD6A93F)
 private val HubGreenMid = Color(0xFF1F7A5C)
@@ -1361,21 +1361,26 @@ private fun ChallengeGridTile(card: ChallengeHubCard, modifier: Modifier = Modif
     } else {
         stringResource(Res.string.challenges_community_placeholder)
     }
+    val cardBorder = if (done) {
+        BorderStroke(
+            width = 2.dp,
+            brush = Brush.linearGradient(listOf(GridDoneBorderInner, GridDoneBorderOuter)),
+        )
+    } else {
+        BorderStroke(1.dp, Color.White.copy(alpha = 0.07f))
+    }
     Surface(
         onClick = card.onClick,
-        modifier = modifier.defaultMinSize(minHeight = 162.dp),
+        modifier = modifier.defaultMinSize(minHeight = 148.dp),
         shape = RoundedCornerShape(20.dp),
         color = Color.Transparent,
-        border = BorderStroke(
-            1.dp,
-            if (done) HubGold.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.07f),
-        ),
+        border = cardBorder,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxHeight()
                 .background(bg)
-                .padding(horizontal = 10.dp, vertical = 12.dp),
+                .padding(horizontal = 10.dp, vertical = 13.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -1389,7 +1394,7 @@ private fun ChallengeGridTile(card: ChallengeHubCard, modifier: Modifier = Modif
                 lineHeight = 18.sp,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Text(
                 text = stringResource(Res.string.challenges_grid_community_today_label),
                 color = HubGlow.copy(alpha = 0.52f),
@@ -1400,15 +1405,15 @@ private fun ChallengeGridTile(card: ChallengeHubCard, modifier: Modifier = Modif
             Text(
                 text = communityHero,
                 color = HubGold,
-                fontSize = 26.sp,
+                fontSize = 27.sp,
                 fontWeight = FontWeight.Black,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(top = 3.dp),
             )
             Row(
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -1427,48 +1432,12 @@ private fun ChallengeGridTile(card: ChallengeHubCard, modifier: Modifier = Modif
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(Modifier.height(8.dp))
-            GridPersonalStatusChip(done = done)
             Spacer(Modifier.weight(1f))
             if (snap.streak > 0) {
                 HubSoftStreakPill(streak = snap.streak, onClick = card.onStreakClick)
             } else {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
             }
-        }
-    }
-}
-
-@Composable
-private fun GridPersonalStatusChip(done: Boolean) {
-    val bg = if (done) HubGold.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.07f)
-    val border = if (done) HubGold.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.12f)
-    val label = if (done) {
-        stringResource(Res.string.challenges_grid_said_today)
-    } else {
-        stringResource(Res.string.challenges_grid_not_said_yet)
-    }
-    val tint = if (done) HubGold else HubGlow.copy(alpha = 0.72f)
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = bg,
-        border = BorderStroke(1.dp, border),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            if (done) {
-                Icon(Icons.Default.Check, null, tint = tint, modifier = Modifier.size(15.dp))
-            }
-            Text(
-                text = label,
-                color = tint,
-                fontSize = 11.5.sp,
-                fontWeight = FontWeight.ExtraBold,
-                textAlign = TextAlign.Center,
-            )
         }
     }
 }
