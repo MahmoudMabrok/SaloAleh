@@ -49,7 +49,7 @@
     <string name="league_zone_promotion">ترقی کا علاقہ</string>
     <string name="league_zone_safe">محفوظ علاقہ</string>
     <string name="league_zone_relegation">تنزلی کا علاقہ</string>
-    <string name="league_section_count">(%s)</string>
+    <string name="league_section_count">(%1$s)</string>
     <string name="league_tier_baraka">برکت لیگ</string>
     <string name="league_tier_nur">نور لیگ</string>
     <string name="league_tier_fidda">چاندی لیگ</string>

@@ -49,7 +49,7 @@
     <string name="league_zone_promotion">Promotion zone</string>
     <string name="league_zone_safe">Safe zone</string>
     <string name="league_zone_relegation">Relegation zone</string>
-    <string name="league_section_count">(%s)</string>
+    <string name="league_section_count">(%1$s)</string>
     <string name="league_tier_baraka">Baraka league</string>
     <string name="league_tier_nur">Nur league</string>
     <string name="league_tier_fidda">Silver league</string>

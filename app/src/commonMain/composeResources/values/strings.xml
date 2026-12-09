@@ -49,7 +49,7 @@
     <string name="league_zone_promotion">منطقة الصعود</string>
     <string name="league_zone_safe">منطقة الأمان</string>
     <string name="league_zone_relegation">منطقة الهبوط</string>
-    <string name="league_section_count">(%s)</string>
+    <string name="league_section_count">(%1$s)</string>
     <string name="league_tier_baraka">دوري البركة</string>
     <string name="league_tier_nur">دوري النور</string>
     <string name="league_tier_fidda">دوري الفضة</string>
