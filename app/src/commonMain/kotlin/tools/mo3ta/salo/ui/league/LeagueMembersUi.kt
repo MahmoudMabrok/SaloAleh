@@ -44,15 +44,15 @@ import androidx.compose.foundation.layout.height
 internal fun LeagueMembersSection(
     standing: LeagueStanding,
     layout: LeagueMembersLayout,
-    highlightCoachZones: Boolean,
     highlightCoachYou: Boolean,
+    selfRowModifier: Modifier = Modifier,
     onMemberClick: (rank: Int, member: LeagueMember, zone: LeagueZone) -> Unit,
 ) {
     when (layout) {
         LeagueMembersLayout.LIST -> LeagueMembersList(
             standing = standing,
-            highlightCoachZones = highlightCoachZones,
             highlightCoachYou = highlightCoachYou,
+            selfRowModifier = selfRowModifier,
             onMemberClick = onMemberClick,
         )
         LeagueMembersLayout.GRID -> LeagueMembersGrid(
@@ -66,8 +66,8 @@ internal fun LeagueMembersSection(
 @Composable
 private fun LeagueMembersList(
     standing: LeagueStanding,
-    highlightCoachZones: Boolean,
     highlightCoachYou: Boolean,
+    selfRowModifier: Modifier,
     onMemberClick: (rank: Int, member: LeagueMember, zone: LeagueZone) -> Unit,
 ) {
     val promoteEnd = standing.promoteCount
@@ -85,10 +85,7 @@ private fun LeagueMembersList(
                 LeagueZoneSeparator(label = stringResource(Res.string.league_zone_relegation))
             }
             if (rank == promoteEnd + 1) {
-                LeagueZoneSeparator(
-                    label = stringResource(Res.string.league_zone_safe),
-                    highlight = highlightCoachZones,
-                )
+                LeagueZoneSeparator(label = stringResource(Res.string.league_zone_safe))
             }
             LeagueMemberListRow(
                 rank = rank,
@@ -96,6 +93,7 @@ private fun LeagueMembersList(
                 zone = zone,
                 highlight = (highlightCoachYou && member.isCurrentUser),
                 onClick = { onMemberClick(rank, member, zone) },
+                modifier = if (member.isCurrentUser) selfRowModifier else Modifier,
             )
         }
     }
@@ -248,20 +246,11 @@ private fun LeagueMemberGridCard(
 }
 
 @Composable
-internal fun LeagueZoneSeparator(label: String, highlight: Boolean = false) {
+internal fun LeagueZoneSeparator(label: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(
-                if (highlight) {
-                    Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .border(2.dp, MohamedLoversPalette.GoldHighlight, RoundedCornerShape(8.dp))
-                        .padding(4.dp)
-                } else {
-                    Modifier.padding(vertical = 4.dp)
-                },
-            ),
+            .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

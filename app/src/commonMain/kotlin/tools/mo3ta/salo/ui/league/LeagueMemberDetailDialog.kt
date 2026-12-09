@@ -58,37 +58,12 @@ fun LeagueMemberDetailDialog(
         shape = RoundedCornerShape(18.dp),
         title = null,
         text = {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                LeaderboardFlagAvatar(countryCode = member.countryCode, size = 48.dp)
-                Text(
-                    text = stringResource(Res.string.league_member_detail_title),
-                    style = TextStyle(
-                        fontFamily = MohamedLoversFonts.display,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    color = MohamedLoversPalette.GoldHighlight,
-                )
-                Text(
-                    text = name,
-                    style = TextStyle(fontFamily = MohamedLoversFonts.arabic, fontSize = 15.sp),
-                    color = MohamedLoversPalette.GoldGlow,
-                )
-                Spacer(Modifier.height(4.dp))
-                DetailRow(
-                    stringResource(Res.string.league_detail_rank, rank.toArabicIndicDigits()),
-                )
-                DetailRow(
-                    stringResource(
-                        Res.string.league_detail_score_weekly,
-                        formatLongArabicIndicGrouped(member.weeklyScore.toLong()),
-                    ),
-                )
-                DetailRow(zoneLabel)
-            }
+            LeagueMemberDetailBody(
+                rank = rank,
+                member = member,
+                zoneLabel = zoneLabel,
+                displayName = name,
+            )
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
@@ -99,6 +74,46 @@ fun LeagueMemberDetailDialog(
             }
         },
     )
+}
+
+@Composable
+internal fun LeagueMemberDetailBody(
+    rank: Int,
+    member: LeagueMember,
+    zoneLabel: String,
+    displayName: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        LeaderboardFlagAvatar(countryCode = member.countryCode, size = 48.dp)
+        Text(
+            text = stringResource(Res.string.league_member_detail_title),
+            style = TextStyle(
+                fontFamily = MohamedLoversFonts.display,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+            ),
+            color = MohamedLoversPalette.GoldHighlight,
+        )
+        Text(
+            text = displayName,
+            style = TextStyle(fontFamily = MohamedLoversFonts.arabic, fontSize = 15.sp),
+            color = MohamedLoversPalette.GoldGlow,
+        )
+        Spacer(Modifier.height(4.dp))
+        DetailRow(stringResource(Res.string.league_detail_rank, rank.toArabicIndicDigits()))
+        DetailRow(
+            stringResource(
+                Res.string.league_detail_score_weekly,
+                formatLongArabicIndicGrouped(member.weeklyScore.toLong()),
+            ),
+        )
+        DetailRow(zoneLabel)
+    }
 }
 
 @Composable

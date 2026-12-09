@@ -73,6 +73,7 @@
     <string name="league_info_close_time">يُحتسب الصعود والهبوط عند إغلاق الجولة يوم الجمعة الساعة ٥ مساءً بتوقيت القاهرة.</string>
     <string name="league_coach_next">التالي</string>
     <string name="league_coach_done">فهمت</string>
+    <string name="league_coach_skip">تخطي</string>
     <string name="league_coach_replay">إعادة جولة التعريف</string>
     <string name="league_coach_step_tier">هذا شارة مستواك الحالي — كلما صعدت، يصبح المنافس أقوى وأقرب لصدارة أقرانك.</string>
     <string name="league_coach_step_zones">الأخضر للصعود (أعلى ٥)، الأحمر للهبوط (آخر ٥)، والوسط للأمان.</string>

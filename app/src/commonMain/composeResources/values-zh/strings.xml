@@ -73,6 +73,7 @@
     <string name="league_info_close_time">升降级在开罗时间周五下午 5 点周赛结束时结算。</string>
     <string name="league_coach_next">下一步</string>
     <string name="league_coach_done">知道了</string>
+    <string name="league_coach_skip">跳过</string>
     <string name="league_coach_replay">重播引导</string>
     <string name="league_coach_step_tier">这是您当前等级徽章——等级越高，对手越强。</string>
     <string name="league_coach_step_zones">绿色为晋级（前 5），红色为降级（后 5），中间为安全。</string>

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
@@ -26,6 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.data.league.LeagueMembersLayout
 import tools.mo3ta.salo.data.league.LeagueSeedRepository
+import tools.mo3ta.salo.domain.league.LeagueZone
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 
 @RunWith(RobolectricTestRunner::class)
@@ -74,6 +76,27 @@ class LeaguesPrototypeScreenshotTest {
     }
 
     @Test
+    fun league_list_scrolledToRelegationZone() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(MohamedLoversPalette.SkyTop)) {
+                    LeagueDetailScreen(
+                        standing = standing,
+                        onBack = {},
+                        initialScroll = LeagueDetailInitialScroll.Bottom,
+                        screenshotOptions = LeagueDetailScreenshotOptions(layout = LeagueMembersLayout.LIST),
+                    )
+                }
+            }
+        }
+        mainClock.advanceTimeBy(900)
+        waitForIdle()
+        onNodeWithText("منطقة الهبوط", substring = true).assertIsDisplayed()
+        onNodeWithText("لاعب 30", substring = true).assertIsDisplayed()
+        snapshotPng(activity!!, "league_list_bottom.png")
+    }
+
+    @Test
     fun league_gridLayout() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -98,7 +121,11 @@ class LeaguesPrototypeScreenshotTest {
                     LeagueDetailScreen(
                         standing = standing,
                         onBack = {},
-                        screenshotOptions = LeagueDetailScreenshotOptions(showInfoDialog = true),
+                        screenshotOptions = LeagueDetailScreenshotOptions(layout = LeagueMembersLayout.LIST),
+                    )
+                    LeagueInfoDialogScreenshotFrame(
+                        promoteCount = standing.promoteCount,
+                        relegateCount = standing.relegateCount,
                     )
                 }
             }
@@ -106,6 +133,31 @@ class LeaguesPrototypeScreenshotTest {
         waitForIdle()
         onNodeWithText("كيف تعمل الدوريات", substring = true).assertIsDisplayed()
         snapshotPng(activity!!, "league_info.png")
+    }
+
+    @Test
+    fun league_memberDetailDialog() = runAndroidComposeUiTest<ComponentActivity> {
+        val rank = 3
+        val member = standing.members[rank - 1]
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(MohamedLoversPalette.SkyTop)) {
+                    LeagueDetailScreen(
+                        standing = standing,
+                        onBack = {},
+                        screenshotOptions = LeagueDetailScreenshotOptions(layout = LeagueMembersLayout.LIST),
+                    )
+                    LeagueMemberDetailScreenshotFrame(
+                        rank = rank,
+                        member = member,
+                        zone = LeagueZone.Promotion,
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("تفاصيل اللاعب", substring = true).assertIsDisplayed()
+        snapshotPng(activity!!, "league_member_dialog.png")
     }
 
     @Test
@@ -135,7 +187,15 @@ class LeaguesPrototypeScreenshotTest {
                 }
             }
         }
+        mainClock.advanceTimeBy(if (step >= 2) 900 else 600)
         waitForIdle()
+        onNodeWithTag("league_coach_overlay").assertIsDisplayed()
+        if (step == 0) {
+            onNodeWithText("دوري الفضة", substring = true).assertIsDisplayed()
+        }
+        if (step == 3) {
+            onNodeWithText("تخطي", substring = true).assertIsDisplayed()
+        }
         snapshotPng(activity!!, fileName)
     }
 }

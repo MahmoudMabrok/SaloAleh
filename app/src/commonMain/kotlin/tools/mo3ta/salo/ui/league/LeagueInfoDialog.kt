@@ -45,43 +45,10 @@ fun LeagueInfoDialog(
         shape = RoundedCornerShape(20.dp),
         title = null,
         text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(text = "🏆", fontSize = 36.sp)
-                Text(
-                    text = stringResource(Res.string.league_info_title),
-                    style = TextStyle(
-                        fontFamily = MohamedLoversFonts.display,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    color = MohamedLoversPalette.GoldHighlight,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = stringResource(Res.string.league_info_tiers_body),
-                    style = bodyStyle(),
-                    textAlign = TextAlign.Center,
-                )
-                InfoBullet(
-                    stringResource(
-                        Res.string.league_info_promotion,
-                        promoteCount.toArabicIndicDigits(),
-                    ),
-                )
-                InfoBullet(stringResource(Res.string.league_info_safe))
-                InfoBullet(
-                    stringResource(
-                        Res.string.league_info_relegation,
-                        relegateCount.toArabicIndicDigits(),
-                    ),
-                )
-                InfoBullet(stringResource(Res.string.league_info_inactive))
-                InfoBullet(stringResource(Res.string.league_info_close_time))
-            }
+            LeagueInfoDialogBody(
+                promoteCount = promoteCount,
+                relegateCount = relegateCount,
+            )
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
@@ -107,6 +74,51 @@ fun LeagueInfoDialog(
             null
         },
     )
+}
+
+@Composable
+internal fun LeagueInfoDialogBody(
+    promoteCount: Int,
+    relegateCount: Int,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(text = "🏆", fontSize = 36.sp)
+        Text(
+            text = stringResource(Res.string.league_info_title),
+            style = TextStyle(
+                fontFamily = MohamedLoversFonts.display,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+            ),
+            color = MohamedLoversPalette.GoldHighlight,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(Res.string.league_info_tiers_body),
+            style = bodyStyle(),
+            textAlign = TextAlign.Center,
+        )
+        InfoBullet(
+            stringResource(
+                Res.string.league_info_promotion,
+                promoteCount.toArabicIndicDigits(),
+            ),
+        )
+        InfoBullet(stringResource(Res.string.league_info_safe))
+        InfoBullet(
+            stringResource(
+                Res.string.league_info_relegation,
+                relegateCount.toArabicIndicDigits(),
+            ),
+        )
+        InfoBullet(stringResource(Res.string.league_info_inactive))
+        InfoBullet(stringResource(Res.string.league_info_close_time))
+    }
 }
 
 @Composable

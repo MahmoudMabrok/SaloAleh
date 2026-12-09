@@ -36,6 +36,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -93,6 +96,10 @@ fun LeagueDetailScreen(
     var coachStep by remember { mutableIntStateOf(-1) }
     var showCoach by remember { mutableStateOf(false) }
     var selectedMember by remember { mutableStateOf<Triple<Int, LeagueMember, LeagueZone>?>(null) }
+    var tierBounds by remember { mutableStateOf<Rect?>(null) }
+    var zonesBounds by remember { mutableStateOf<Rect?>(null) }
+    var selfRowBounds by remember { mutableStateOf<Rect?>(null) }
+    var infoBounds by remember { mutableStateOf<Rect?>(null) }
 
     LaunchedEffect(introStore, forceCoachMarkReplay, screenshotOptions?.coachMarkStep) {
         when {
@@ -143,6 +150,7 @@ fun LeagueDetailScreen(
             LeagueDetailTopBar(
                 onBack = onBack,
                 layout = layout,
+                infoModifier = Modifier.onGloballyPositioned { infoBounds = it.boundsInRoot() },
                 onToggleLayout = {
                     layout = if (layout == LeagueMembersLayout.LIST) {
                         LeagueMembersLayout.GRID
@@ -152,7 +160,6 @@ fun LeagueDetailScreen(
                     layoutStore?.layout = layout
                 },
                 onInfo = { showInfo = true },
-                highlightInfo = showCoach && coachStep == 3,
             )
             Column(
                 modifier = Modifier
@@ -181,26 +188,18 @@ fun LeagueDetailScreen(
                     }
                     LeagueTierChip(
                         tier = standing.tier,
-                        modifier = Modifier.then(
-                            if (showCoach && coachStep == 0) {
-                                Modifier
-                                    .border(2.dp, MohamedLoversPalette.GoldHighlight, RoundedCornerShape(50))
-                                    .padding(2.dp)
-                            } else {
-                                Modifier
-                            },
-                        ),
+                        modifier = Modifier.onGloballyPositioned { tierBounds = it.boundsInRoot() },
                     )
                 }
                 LeagueZoneLegend(
                     standing = standing,
-                    highlight = showCoach && coachStep == 1,
+                    modifier = Modifier.onGloballyPositioned { zonesBounds = it.boundsInRoot() },
                 )
                 LeagueMembersSection(
                     standing = standing,
                     layout = layout,
-                    highlightCoachZones = showCoach && coachStep == 1,
                     highlightCoachYou = showCoach && coachStep == 2,
+                    selfRowModifier = Modifier.onGloballyPositioned { selfRowBounds = it.boundsInRoot() },
                     onMemberClick = { rank, member, zone ->
                         if (!showCoach) selectedMember = Triple(rank, member, zone)
                     },
@@ -210,10 +209,22 @@ fun LeagueDetailScreen(
         }
 
         if (showCoach && coachStep in 0..3) {
+            val target = when (coachStep) {
+                0 -> tierBounds
+                1 -> zonesBounds
+                2 -> selfRowBounds
+                else -> infoBounds
+            }
             LeagueCoachMarkOverlay(
                 step = coachStep,
+                targetBounds = target,
                 onNext = { coachStep += 1 },
                 onDone = {
+                    showCoach = false
+                    coachStep = -1
+                    introStore?.coachMarkSeen = true
+                },
+                onSkip = {
                     showCoach = false
                     coachStep = -1
                     introStore?.coachMarkSeen = true
@@ -254,9 +265,9 @@ fun LeagueDetailScreen(
 private fun LeagueDetailTopBar(
     onBack: () -> Unit,
     layout: LeagueMembersLayout,
+    infoModifier: Modifier = Modifier,
     onToggleLayout: () -> Unit,
     onInfo: () -> Unit,
-    highlightInfo: Boolean,
 ) {
     Row(
         modifier = Modifier
@@ -285,13 +296,7 @@ private fun LeagueDetailTopBar(
         }
         IconButton(
             onClick = onInfo,
-            modifier = Modifier.then(
-                if (highlightInfo) {
-                    Modifier.border(2.dp, MohamedLoversPalette.GoldHighlight, RoundedCornerShape(50))
-                } else {
-                    Modifier
-                },
-            ),
+            modifier = infoModifier,
         ) {
             Text(
                 text = "ⓘ",
@@ -303,17 +308,13 @@ private fun LeagueDetailTopBar(
 }
 
 @Composable
-private fun LeagueZoneLegend(standing: LeagueStanding, highlight: Boolean) {
+private fun LeagueZoneLegend(standing: LeagueStanding, modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(MohamedLoversPalette.GoldGlow.copy(alpha = 0.04f))
-            .border(
-                width = if (highlight) 2.dp else 1.dp,
-                color = if (highlight) MohamedLoversPalette.GoldHighlight else MohamedLoversPalette.GoldBase.copy(alpha = 0.2f),
-                shape = RoundedCornerShape(12.dp),
-            )
+            .border(1.dp, MohamedLoversPalette.GoldBase.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

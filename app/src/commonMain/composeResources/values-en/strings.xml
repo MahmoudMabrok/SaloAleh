@@ -73,6 +73,7 @@
     <string name="league_info_close_time">Promotion and relegation are decided at round close: Friday 5:00 PM Cairo time.</string>
     <string name="league_coach_next">Next</string>
     <string name="league_coach_done">Got it</string>
+    <string name="league_coach_skip">Skip</string>
     <string name="league_coach_replay">Replay intro tour</string>
     <string name="league_coach_step_tier">This badge is your current tier — higher tiers mean stronger peers.</string>
     <string name="league_coach_step_zones">Green is promotion (top 5), red is relegation (bottom 5), and the middle is safe.</string>

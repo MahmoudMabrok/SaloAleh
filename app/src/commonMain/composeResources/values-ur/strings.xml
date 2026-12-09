@@ -73,6 +73,7 @@
     <string name="league_info_close_time">ترقی اور تنزلی جمعہ شام ٥ بجے قاہرہ وقت پر بند ہونے والے ہفتے پر طے ہوتی ہے۔</string>
     <string name="league_coach_next">اگلا</string>
     <string name="league_coach_done">سمجھ گیا</string>
+    <string name="league_coach_skip">چھوڑیں</string>
     <string name="league_coach_replay">تعارفی دور دوبارہ</string>
     <string name="league_coach_step_tier">یہ بیج آپ کی موجودہ سطح ہے — جتنا اوپر، مقابل اتنا سخت۔</string>
     <string name="league_coach_step_zones">سبز ترقی (اوپر ٥)، سرخ تنزلی (آخر ٥)، درمیان محفوظ۔</string>
