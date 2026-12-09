@@ -9,10 +9,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
@@ -63,6 +67,20 @@ import tools.mo3ta.salo.data.quran.MushafTextSize
 import tools.mo3ta.salo.data.quran.PageDwellCounter
 
 actual val mushafReaderAvailable: Boolean = true
+
+/** Minimum touch target for the pinned reader settings control. */
+internal val MUSHAF_READER_SETTINGS_TOUCH_SIZE = 48.dp
+
+/** Gap between the bottom of the settings button and the page frame. */
+private val MUSHAF_READER_SETTINGS_BELOW_BUTTON_GAP = 8.dp
+
+/** Space reserved above page content so pinned settings never sit over mushaf text. */
+@Composable
+internal fun mushafReaderSettingsReservedTopPadding(showSettingsChrome: Boolean): androidx.compose.ui.unit.Dp {
+    if (!showSettingsChrome) return 0.dp
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    return statusTop + MUSHAF_READER_SETTINGS_TOUCH_SIZE + MUSHAF_READER_SETTINGS_BELOW_BUTTON_GAP
+}
 
 /** The Mushaf is drawn from text inside the app, so it is always ready: nothing to download. */
 @Composable
@@ -168,6 +186,7 @@ internal fun MushafReaderBody(
     lineSpacing: MushafLineSpacing? = null,
     frameOwnsChrome: Boolean? = null,
     showSettingsChrome: Boolean = false,
+    pagerBeyondViewport: Int = 1,
 ) {
     val prefsRevision by prefs.revisionFlow.collectAsState()
     val pageCurl by prefs.pageCurlFlow.collectAsState()
@@ -195,13 +214,18 @@ internal fun MushafReaderBody(
     val resolvedMaxFontSize = maxFontSize ?: mushafMaxFontSize(resolvedTextSize)
     val ownsChrome = frameOwnsChrome ?: (resolvedDecoration.pageFrame && resolvedDecoration.divisionMarks)
     var showSettingsSheet by remember { mutableStateOf(false) }
+    val settingsReservedTop = mushafReaderSettingsReservedTopPadding(showSettingsChrome)
 
     Box(
         modifier
             .fillMaxSize()
             .background(resolvedColors.paper),
     ) {
-        Column(Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(top = settingsReservedTop),
+        ) {
             if (!ownsChrome) {
                 ReaderRunningHeader(page = state.currentPage + 1, colors = resolvedColors)
             }
@@ -217,38 +241,55 @@ internal fun MushafReaderBody(
                 textSize = resolvedTextSize,
                 lineSpacing = resolvedLineSpacing,
                 pagePadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+                pagerBeyondViewport = pagerBeyondViewport,
             )
         }
         if (showSettingsChrome) {
-            IconButton(
+            MushafReaderSettingsButton(
+                darkPaper = darkPaper,
+                colors = resolvedColors,
                 onClick = { showSettingsSheet = true },
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 10.dp, bottom = 10.dp)
-                    .testTag("mushaf_reader_settings"),
-            ) {
-                Surface(
-                    shape = CircleShape,
-                    color = resolvedColors.paper.copy(alpha = 0.88f),
-                    shadowElevation = 2.dp,
-                    border = BorderStroke(
-                        1.dp,
-                        Color.Black.copy(alpha = if (darkPaper) 0.35f else 0.12f),
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Settings,
-                        contentDescription = stringResource(Res.string.mushaf_reader_settings_cd),
-                        tint = if (darkPaper) Color(0xFFD4C4A8) else Color(0xFF3D5A45),
-                        modifier = Modifier.padding(8.dp).size(22.dp),
-                    )
-                }
-            }
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding(),
+            )
         }
         if (showSettingsSheet) {
             MushafReaderSettingsSheet(
                 onDismiss = { showSettingsSheet = false },
                 paperIsDark = darkPaper,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun MushafReaderSettingsButton(
+    darkPaper: Boolean,
+    colors: MushafColors,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+            .size(MUSHAF_READER_SETTINGS_TOUCH_SIZE)
+            .testTag("mushaf_reader_settings"),
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = colors.paper.copy(alpha = 0.92f),
+            shadowElevation = 2.dp,
+            border = BorderStroke(
+                1.dp,
+                Color.Black.copy(alpha = if (darkPaper) 0.35f else 0.12f),
+            ),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Settings,
+                contentDescription = stringResource(Res.string.mushaf_reader_settings_cd),
+                tint = if (darkPaper) Color(0xFFD4C4A8) else Color(0xFF6B5A3E),
+                modifier = Modifier.padding(12.dp).size(24.dp),
             )
         }
     }

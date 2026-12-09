@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -17,7 +19,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +48,21 @@ private val SPREAD_MIN_WIDTH = 600.dp
 /** Tag on the laid-out page canvas for Robolectric captures (full height). */
 internal const val MUSHAF_PAGE_CAPTURE_TAG = "mushaf_page_capture"
 
+/** Tag on the vertical scroll host when the fitted page is taller than the viewport. */
+internal const val MUSHAF_PAGE_SCROLL_TAG = "mushaf_page_scroll"
+
+/** Scroll targets inside a fitted page canvas (Robolectric scroll captures). */
+internal const val MUSHAF_PAGE_SCROLL_MID_TAG = "mushaf_page_scroll_mid"
+internal const val MUSHAF_PAGE_SCROLL_BOTTOM_TAG = "mushaf_page_scroll_bottom"
+
+/**
+ * Robolectric hook: fitted-page snapshots set a fraction, then [FittedPageSlot] scrolls on the
+ * main thread and clears it.
+ */
+internal object MushafReaderScrollRequest {
+    val pendingFraction = mutableStateOf<Float?>(null)
+}
+
 /**
  * Pager for the in-app reader. When [mushafUsesFittedPageHeight] is false the library
  * [MushafPager] fills the viewport (looser vertical pitch). Otherwise each page uses a
@@ -62,6 +81,7 @@ internal fun MushafReaderPager(
     lineSpacing: MushafLineSpacing,
     pagePadding: PaddingValues,
     showHeaders: Boolean,
+    pagerBeyondViewport: Int = 1,
 ) {
     if (mushafUsesFittedPageHeight(lineSpacing, textSize)) {
         MushafReaderFittedPager(
@@ -74,6 +94,7 @@ internal fun MushafReaderPager(
             textSize = textSize,
             lineSpacing = lineSpacing,
             pagePadding = pagePadding,
+            beyondViewportPageCount = pagerBeyondViewport,
         )
     } else {
         MushafPager(
@@ -101,6 +122,7 @@ private fun MushafReaderFittedPager(
     textSize: MushafTextSize,
     lineSpacing: MushafLineSpacing,
     pagePadding: PaddingValues,
+    beyondViewportPageCount: Int,
 ) {
     val outerDirection = LocalLayoutDirection.current
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -109,6 +131,7 @@ private fun MushafReaderFittedPager(
             val pageSlot: @Composable (Int) -> Unit = { index ->
                 FittedPageSlot(
                     pageIndex = index,
+                    isCurrentPage = index == state.currentPage,
                     outerDirection = outerDirection,
                     colors = colors,
                     decoration = decoration,
@@ -122,7 +145,7 @@ private fun MushafReaderFittedPager(
             HorizontalPager(
                 state = state,
                 modifier = Modifier.fillMaxSize(),
-                beyondViewportPageCount = 1,
+                beyondViewportPageCount = beyondViewportPageCount,
                 key = { it },
             ) { index ->
                 if (!spreadActive) {
@@ -153,6 +176,7 @@ private fun spreadPair(page: Int): Pair<Int, Int?> {
 @Composable
 private fun FittedPageSlot(
     pageIndex: Int,
+    isCurrentPage: Boolean,
     outerDirection: LayoutDirection,
     colors: MushafColors,
     decoration: MushafDecoration,
@@ -177,14 +201,25 @@ private fun FittedPageSlot(
             ) {
                 val pageHeight = mushafPageCanvasHeight(maxWidth, textSize, lineSpacing)
                 val scrollable = pageHeight > maxHeight
+                val requestedFraction = MushafReaderScrollRequest.pendingFraction.value
+                LaunchedEffect(requestedFraction, scrollable, scroll.maxValue, isCurrentPage) {
+                    val fraction = requestedFraction ?: return@LaunchedEffect
+                    if (!scrollable || !isCurrentPage) return@LaunchedEffect
+                    if (scroll.maxValue <= 0) return@LaunchedEffect
+                    scroll.scrollTo((scroll.maxValue * fraction.coerceIn(0f, 1f)).toInt())
+                    MushafReaderScrollRequest.pendingFraction.value = null
+                }
                 val hostModifier = if (scrollable) {
-                    Modifier.fillMaxSize().verticalScroll(scroll)
+                    Modifier
+                        .fillMaxSize()
+                        .testTag(MUSHAF_PAGE_SCROLL_TAG)
+                        .verticalScroll(scroll)
                 } else {
                     Modifier.fillMaxSize()
                 }
-                Box(
-                    hostModifier,
-                    contentAlignment = if (scrollable) Alignment.TopCenter else Alignment.Center,
+                Column(
+                    hostModifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     MushafReaderPageCanvas(
                         ayahs = ayahs ?: emptyList(),
@@ -193,6 +228,7 @@ private fun FittedPageSlot(
                         maxFontSize = maxFontSize,
                         pageHeight = pageHeight,
                         captureTag = if (scrollable) null else MUSHAF_PAGE_CAPTURE_TAG,
+                        scrollMarkers = scrollable,
                     )
                 }
             }
@@ -212,20 +248,39 @@ internal fun MushafReaderPageCanvas(
     maxFontSize: Float,
     pageHeight: androidx.compose.ui.unit.Dp,
     captureTag: String? = null,
+    scrollMarkers: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val pageModifier = Modifier
-            .fillMaxWidth()
-            .height(pageHeight)
-            .then(if (captureTag != null) Modifier.testTag(captureTag) else Modifier)
-        MushafPage(
-            ayahs = ayahs,
-            modifier = pageModifier,
-            colors = colors,
-            decoration = decoration,
-            maxFontSize = maxFontSize,
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
-        )
+        val pageModifier = Modifier.fillMaxWidth().height(pageHeight)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(pageHeight)
+                .then(if (captureTag != null) Modifier.testTag(captureTag) else Modifier),
+        ) {
+            MushafPage(
+                ayahs = ayahs,
+                modifier = pageModifier,
+                colors = colors,
+                decoration = decoration,
+                maxFontSize = maxFontSize,
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+            )
+            if (scrollMarkers) {
+                Box(
+                    Modifier
+                        .align(Alignment.Center)
+                        .size(1.dp)
+                        .testTag(MUSHAF_PAGE_SCROLL_MID_TAG),
+                )
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .size(1.dp)
+                        .testTag(MUSHAF_PAGE_SCROLL_BOTTOM_TAG),
+                )
+            }
+        }
     }
 }
