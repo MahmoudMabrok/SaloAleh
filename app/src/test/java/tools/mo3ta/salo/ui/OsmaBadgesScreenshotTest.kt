@@ -5,14 +5,16 @@ import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -25,9 +27,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.domain.OSMA_BADGE_CATALOG
-import tools.mo3ta.salo.domain.OsmaBadgeEvaluator
 import tools.mo3ta.salo.domain.OsmaBadgeId
-import tools.mo3ta.salo.domain.OsmaBadgeSignals
 import tools.mo3ta.salo.presentation.MohamedLoversLeaderboardEntry
 import tools.mo3ta.salo.ui.components.LeaderboardCard
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
@@ -38,40 +38,48 @@ import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 @OptIn(ExperimentalTestApi::class)
 class OsmaBadgesScreenshotTest {
 
-  @Test
-  fun osma_grid_shows_locked_and_unlocked() = runAndroidComposeUiTest<ComponentActivity> {
-        val signals = OsmaBadgeSignals(
-            bestSalawatStreak = 12,
-            lifetimeSalawat = 5_500,
-            bestFridaySalawat = 400,
-            completedKhatmas = 1,
-            albaqaraLifetimePages = 60,
-            podiumTop3Finishes = 0,
-            challengeWinDays = mapOf(
-                tools.mo3ta.salo.domain.ChallengeType.DHIKR to 8,
-            ),
-        )
-        val unlocked = mapOf(
-            OsmaBadgeId.STREAK_SALAWAT_7 to LocalDate(2026, 1, 7),
-            OsmaBadgeId.LIFETIME_SALAWAT_1K to LocalDate(2026, 2, 1),
-            OsmaBadgeId.KHATMA_FIRST to LocalDate(2026, 3, 15),
-        )
-        val badges = OsmaBadgeEvaluator.evaluateAll(signals, unlocked)
-
+    @Test
+    fun achievements_tab_osma_section_top() = runAndroidComposeUiTest<ComponentActivity> {
+        val viewModel = AchievementsOsmaScreenshotSeeds.viewModel()
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Box(
                     Modifier
                         .width(411.dp)
-                        .background(MohamedLoversPalette.DeepBlue)
-                        .padding(12.dp),
+                        .fillMaxSize()
+                        .background(MohamedLoversPalette.DeepBlue),
                 ) {
-                    OsmaBadgesGrid(badges = badges, onBadgeClick = {})
+                    AchievementsScreen(onBack = {}, showBackButton = false, viewModel = viewModel)
                 }
             }
         }
         waitForIdle()
-        saveShot("osma_badges_grid")
+        onNodeWithText("أوسمة التشجيع", substring = true).assertIsDisplayed()
+        saveShot(activity!!, "achievements_osma_top")
+    }
+
+    @Test
+    fun achievements_tab_scrolled_sections() = runAndroidComposeUiTest<ComponentActivity> {
+        val viewModel = AchievementsOsmaScreenshotSeeds.viewModel()
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .fillMaxSize()
+                        .background(MohamedLoversPalette.DeepBlue),
+                ) {
+                    AchievementsScreen(onBack = {}, showBackButton = false, viewModel = viewModel)
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("شارات التحديات", substring = true).performScrollTo()
+        waitForIdle()
+        saveShot(activity!!, "achievements_osma_challenges")
+        onNodeWithText("شارات المراكز", substring = true).performScrollTo()
+        waitForIdle()
+        saveShot(activity!!, "achievements_osma_ranks")
     }
 
     @Test
@@ -83,7 +91,7 @@ class OsmaBadgesScreenshotTest {
             }
         }
         waitForIdle()
-        saveShot("osma_unlock_dialog")
+        saveShot(activity!!, "osma_unlock_dialog")
     }
 
     @Test
@@ -117,12 +125,12 @@ class OsmaBadgesScreenshotTest {
             }
         }
         waitForIdle()
-        saveShot("osma_leaderboard_self_badge")
+        saveShot(activity!!, "osma_leaderboard_self_badge")
     }
 
-    private fun saveShot(name: String) {
+    private fun saveShot(activity: ComponentActivity, name: String) {
         runCatching {
-            val view = activity!!.window.decorView
+            val view = activity.window.decorView
             val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
             view.draw(Canvas(bitmap))
             File("build/screenshots/$name.png")
