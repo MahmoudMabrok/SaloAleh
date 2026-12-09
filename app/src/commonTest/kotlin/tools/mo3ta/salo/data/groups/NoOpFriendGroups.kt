@@ -3,6 +3,8 @@ package tools.mo3ta.salo.data.groups
 import tools.mo3ta.salo.domain.FriendGroupDetail
 import tools.mo3ta.salo.domain.FriendGroupSummary
 import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
+import tools.mo3ta.salo.domain.GroupWeeklyChampion
+import tools.mo3ta.salo.domain.GroupsLeaderboardSnapshot
 
 /** Unused in Mohamed Lovers VM tests after groups decoupled from salawat flush. */
 internal object NoOpFriendGroups : FriendGroups {
@@ -29,4 +31,10 @@ internal object NoOpFriendGroups : FriendGroups {
 
     override suspend fun deleteGroup(groupId: String): Result<Unit> =
         Result.failure(IllegalStateException("unused"))
+
+    override suspend fun loadGroupsLeaderboard(): Result<GroupsLeaderboardSnapshot> =
+        Result.success(GroupsLeaderboardSnapshot())
+
+    override suspend fun loadWeeklyGroupChampion(): Result<GroupWeeklyChampion?> =
+        Result.success(null)
 }

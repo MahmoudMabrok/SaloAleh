@@ -93,6 +93,7 @@ import tools.mo3ta.salo.ui.community.ExperiencesIntroDialog
 import tools.mo3ta.salo.ui.community.ExperiencesScreen
 import tools.mo3ta.salo.ui.groups.GroupDetailScreen
 import tools.mo3ta.salo.ui.groups.GroupsListScreen
+import tools.mo3ta.salo.ui.groups.GroupsRankingScreen
 import tools.mo3ta.salo.ui.settings.VoiceDhikrScreen
 import tools.mo3ta.salo.ui.settings.PremiumPromoDialog
 import tools.mo3ta.salo.ui.settings.PurchaseSuccessDialog
@@ -227,6 +228,7 @@ fun App(
         var showAhlAdhikr by remember { mutableStateOf(false) }
         var showAhlAlfadl by remember { mutableStateOf(false) }
         var showMyGroups by remember { mutableStateOf(false) }
+        var showGroupsRanking by remember { mutableStateOf(false) }
         var openGroupId by remember { mutableStateOf<String?>(null) }
         // Set when a challenge push is tapped: the just-opened challenge screen auto-opens
         // its leaderboard sheet once, then clears the flag.
@@ -273,6 +275,7 @@ fun App(
                 showAhlAdhikr ||
                 showAhlAlfadl ||
                 showMyGroups ||
+                showGroupsRanking ||
                 showTakbeerSession ||
                 showTenDays ||
                 showRamadanDiary ||
@@ -301,8 +304,13 @@ fun App(
                 showAhlAdhikr -> showAhlAdhikr = false
                 showAhlAlfadl -> showAhlAlfadl = false
                 showMyGroups -> {
-                    if (openGroupId != null) openGroupId = null else showMyGroups = false
+                    when {
+                        openGroupId != null -> openGroupId = null
+                        showGroupsRanking -> showGroupsRanking = false
+                        else -> showMyGroups = false
+                    }
                 }
+                showGroupsRanking -> showGroupsRanking = false
                 showTakbeerSession -> showTakbeerSession = false
                 showTenDays -> showTenDays = false
                 showRamadanDiary -> showRamadanDiary = false
@@ -507,9 +515,13 @@ fun App(
                     showMyGroups = false
                 },
             )
+            showMyGroups && showGroupsRanking -> GroupsRankingScreen(
+                onBack = { showGroupsRanking = false },
+            )
             showMyGroups -> GroupsListScreen(
                 onBack = { showMyGroups = false },
                 onOpenGroup = { openGroupId = it },
+                onOpenRanking = { showGroupsRanking = true },
             )
             else -> SaloTabScaffold(
                 selectedTab = selectedTab,

@@ -12,12 +12,15 @@ import tools.mo3ta.salo.domain.FriendGroupDetail
 import tools.mo3ta.salo.domain.FriendGroupSummary
 import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
 import tools.mo3ta.salo.domain.GroupsException
+import tools.mo3ta.salo.domain.GroupWeeklyChampion
 import tools.mo3ta.salo.domain.GroupsFailure
+import tools.mo3ta.salo.domain.GroupsLeaderboardSnapshot
 import tools.mo3ta.salo.domain.validateGroupNameInput
 
 data class GroupsListUiState(
     val loading: Boolean = true,
     val groups: List<FriendGroupSummary> = emptyList(),
+    val weeklyChampion: GroupWeeklyChampion? = null,
     val error: GroupsFailure? = null,
     val showCreateDialog: Boolean = false,
     val showJoinDialog: Boolean = false,
@@ -53,13 +56,26 @@ class GroupsListViewModel(
     fun refresh() {
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
-            groups.loadMyGroups()
+            val listResult = groups.loadMyGroups()
+            val championResult = groups.loadWeeklyGroupChampion()
+            listResult
                 .onSuccess { list ->
-                    _state.update { it.copy(loading = false, groups = list, error = null) }
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            groups = list,
+                            weeklyChampion = championResult.getOrNull(),
+                            error = null,
+                        )
+                    }
                 }
                 .onFailure { err ->
                     _state.update {
-                        it.copy(loading = false, error = err.toFailure())
+                        it.copy(
+                            loading = false,
+                            weeklyChampion = championResult.getOrNull(),
+                            error = err.toFailure(),
+                        )
                     }
                 }
         }
@@ -247,4 +263,45 @@ class GroupDetailViewModel(
 
     private fun Throwable.toFailure(): GroupsFailure =
         (this as? GroupsException)?.failure ?: GroupsFailure.Unavailable
+}
+
+data class GroupsRankingUiState(
+    val loading: Boolean = true,
+    val snapshot: GroupsLeaderboardSnapshot = GroupsLeaderboardSnapshot(),
+    val myGroupIds: Set<String> = emptySet(),
+    val error: GroupsFailure? = null,
+)
+
+class GroupsRankingViewModel(
+    private val groups: FriendGroups,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(GroupsRankingUiState())
+    val state: StateFlow<GroupsRankingUiState> = _state.asStateFlow()
+
+    init {
+        refresh()
+    }
+
+    fun refresh() {
+        _state.update { it.copy(loading = true, error = null) }
+        viewModelScope.launch {
+            val mine = groups.loadMyGroups().getOrElse { emptyList() }.map { it.id }.toSet()
+            groups.loadGroupsLeaderboard()
+                .onSuccess { snapshot ->
+                    _state.update {
+                        it.copy(loading = false, snapshot = snapshot, myGroupIds = mine, error = null)
+                    }
+                }
+                .onFailure { err ->
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            myGroupIds = mine,
+                            error = (err as? GroupsException)?.failure ?: GroupsFailure.Unavailable,
+                        )
+                    }
+                }
+        }
+    }
 }

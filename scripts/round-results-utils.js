@@ -49,7 +49,9 @@ function cleanCountryCode(countryCode) {
 // fields (uid, winnerCode, …) are ignored and never copied into the output.
 // Ranking matches aggregate-all-time.js / populateMohamedLoversRound: score desc,
 // then the most recent updatedAt first.
-function buildRoundResults({ round, players, roundTotal, playerCount, closedAt, limit = TOP_N }) {
+function buildRoundResults({
+  round, players, roundTotal, playerCount, closedAt, limit = TOP_N, groupChampion,
+}) {
   const ranked = (players || [])
     .filter(p => p && typeof p.score === 'number')
     .slice()
@@ -83,6 +85,13 @@ function buildRoundResults({ round, players, roundTotal, playerCount, closedAt, 
     top10,
   };
   if (maskedCount > 0) results.top10MaskedCount = maskedCount;
+  if (groupChampion && typeof groupChampion.winnerName === 'string' && groupChampion.total > 0) {
+    results.groupChampion = {
+      name: cleanName(groupChampion.winnerName),
+      total: groupChampion.total,
+      memberCount: typeof groupChampion.memberCount === 'number' ? groupChampion.memberCount : 0,
+    };
+  }
   return results;
 }
 

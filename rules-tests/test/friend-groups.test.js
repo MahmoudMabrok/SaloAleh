@@ -87,4 +87,17 @@ describe('friend groups RTDB rules', () => {
       db().ref(`groups/${GROUP_ID}/members/${UID_B}`).set(true),
     );
   });
+
+  it('allows reading groupsLeaderboard/current', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.database().ref('groupsLeaderboard/current/roundId').set('2026-12-12');
+    });
+    await assertSucceeds(db().ref('groupsLeaderboard/current').get());
+  });
+
+  it('rejects client writes to groupsLeaderboard', async () => {
+    await assertFails(
+      db().ref('groupsLeaderboard/current').set({ roundId: 'x', entries: [] }),
+    );
+  });
 });

@@ -1151,6 +1151,14 @@
     <string name="groups_error_member_limit">گروپ بھرا ہوا ہے۔</string>
     <string name="groups_error_owner_leave">مالک نہیں چھوڑ سکتا — گروپ حذف کریں۔</string>
     <string name="groups_error_rate_limited">بہت زیادہ کوششیں۔ تھوڑا انتظار کریں۔</string>
+    <string name="groups_ranking_title">گروپوں کی ترتیب</string>
+    <string name="groups_ranking_open">گروپوں کی ترتیب</string>
+    <string name="groups_week_champion_title">ہفتے کا چیمپیئن</string>
+    <string name="groups_week_champion_body">%1$s · %2$s صلوات · %3$s اراکین</string>
+    <string name="groups_global_rank_subtitle">گروپوں میں %1$s درجہ</string>
+    <string name="groups_champion_mark">🏆</string>
+    <string name="groups_champion_wins">چیمپیئن %1$s بار</string>
+    <string name="groups_ranking_members">%1$s اراکین</string>
     <string name="heroes_sheet_title">کل کا ہیرو 🌟</string>
     <string name="heroes_sheet_subtitle">کل ہمارے چیلنجز میں سرفہرست</string>
     <string name="heroes_challenge_salawat">نبی ﷺ پر درود</string>

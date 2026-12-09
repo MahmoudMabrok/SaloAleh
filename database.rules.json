@@ -41,6 +41,24 @@
       }
     },
 
+    "groupsLeaderboard": {
+      "current": {
+        ".read": true,
+        ".write": false
+      }
+    },
+
+    "groupRounds": {
+      "$roundId": {
+        ".read": true,
+        ".write": false
+      },
+      "latest": {
+        ".read": true,
+        ".write": false
+      }
+    },
+
     "userGroups": {
       "$uid": {
         ".read": true,

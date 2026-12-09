@@ -4,6 +4,8 @@ import kotlinx.coroutines.CancellationException
 import tools.mo3ta.salo.domain.FriendGroupDetail
 import tools.mo3ta.salo.domain.FriendGroupSummary
 import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
+import tools.mo3ta.salo.domain.GroupWeeklyChampion
+import tools.mo3ta.salo.domain.GroupsLeaderboardSnapshot
 import tools.mo3ta.salo.domain.GroupsException
 import tools.mo3ta.salo.domain.GroupsFailure
 import tools.mo3ta.salo.domain.validateGroupNameInput
@@ -17,6 +19,8 @@ interface FriendGroups {
     suspend fun leave(groupId: String): Result<Unit>
     suspend fun removeMember(groupId: String, targetUid: String): Result<Unit>
     suspend fun deleteGroup(groupId: String): Result<Unit>
+    suspend fun loadGroupsLeaderboard(): Result<GroupsLeaderboardSnapshot>
+    suspend fun loadWeeklyGroupChampion(): Result<GroupWeeklyChampion?>
 }
 
 class GroupsRepository(
@@ -62,6 +66,14 @@ class GroupsRepository(
 
     override suspend fun deleteGroup(groupId: String): Result<Unit> = guard {
         firebase.deleteGroup(groupId)
+    }
+
+    override suspend fun loadGroupsLeaderboard(): Result<GroupsLeaderboardSnapshot> = guard {
+        firebase.loadGroupsLeaderboard()
+    }
+
+    override suspend fun loadWeeklyGroupChampion(): Result<GroupWeeklyChampion?> = guard {
+        firebase.loadWeeklyGroupChampion()
     }
 
     private suspend fun <T> guard(block: suspend () -> T): Result<T> = try {

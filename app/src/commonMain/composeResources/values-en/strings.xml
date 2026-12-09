@@ -1185,6 +1185,14 @@
     <string name="groups_error_member_limit">This group is full.</string>
     <string name="groups_error_owner_leave">Owners can\'t leave — delete the group instead.</string>
     <string name="groups_error_rate_limited">Too many attempts. Wait a bit and try again.</string>
+    <string name="groups_ranking_title">Groups ranking</string>
+    <string name="groups_ranking_open">Groups ranking</string>
+    <string name="groups_week_champion_title">Weekly champion</string>
+    <string name="groups_week_champion_body">%1$s · %2$s salawat · %3$s members</string>
+    <string name="groups_global_rank_subtitle">Rank %1$s among groups</string>
+    <string name="groups_champion_mark">🏆</string>
+    <string name="groups_champion_wins">Champion %1$s×</string>
+    <string name="groups_ranking_members">%1$s members</string>
     <string name="heroes_sheet_title">Hero of yesterday 🌟</string>
     <string name="heroes_sheet_subtitle">The champions of our challenges yesterday</string>
     <string name="heroes_challenge_salawat">Salawat upon the Prophet ﷺ</string>

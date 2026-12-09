@@ -12,6 +12,9 @@ import tools.mo3ta.salo.domain.FriendGroupDetail
 import tools.mo3ta.salo.domain.FriendGroupMemberRow
 import tools.mo3ta.salo.domain.FriendGroupSummary
 import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
+import tools.mo3ta.salo.domain.GroupWeeklyChampion
+import tools.mo3ta.salo.domain.GroupsLeaderboardEntry
+import tools.mo3ta.salo.domain.GroupsLeaderboardSnapshot
 import tools.mo3ta.salo.domain.GroupLimits
 import tools.mo3ta.salo.domain.GroupTotals
 import tools.mo3ta.salo.domain.GroupsException
@@ -22,6 +25,8 @@ private const val GROUPS_ROOT = "groups"
 private const val GROUP_CODES_ROOT = "groupCodes"
 private const val USER_GROUPS_ROOT = "userGroups"
 private const val USER_GROUP_COUNT_KEY = "groupCount"
+private const val GROUPS_LEADERBOARD_CURRENT = "groupsLeaderboard/current"
+private const val GROUP_ROUNDS_LATEST = "groupRounds/latest"
 
 private const val PLAY_STORE_URL =
     "https://play.google.com/store/apps/details?id=tools.mo3ta.salo"
@@ -174,6 +179,48 @@ class FriendGroupsFirebaseClient(
             period = period.wire,
             inviteUrl = inviteShareUrl(inviteCode),
             statsUpdatedAtMillis = statsUpdatedAt,
+            weekRank = parseWeekRank(statsMap),
+            championWins = parseChampionWins(statsMap),
+        )
+    }
+
+    suspend fun loadGroupsLeaderboard(): GroupsLeaderboardSnapshot {
+        val snap = root().child(GROUPS_LEADERBOARD_CURRENT).valueEvents.first()
+        if (!snap.exists) return GroupsLeaderboardSnapshot()
+        val map = snap.value as? Map<*, *> ?: return GroupsLeaderboardSnapshot()
+        val roundId = map["roundId"] as? String ?: ""
+        val updatedAt = (map["updatedAt"] as? Number)?.toLong()
+        val entriesNode = map["entries"]
+        val entriesRaw = when (entriesNode) {
+            is List<*> -> entriesNode
+            is Map<*, *> -> entriesNode.values.toList()
+            else -> emptyList<Any>()
+        }
+        val entries = entriesRaw.mapNotNull { item ->
+            val row = item as? Map<*, *> ?: return@mapNotNull null
+            val groupId = row["groupId"] as? String ?: return@mapNotNull null
+            GroupsLeaderboardEntry(
+                groupId = groupId,
+                name = row["name"] as? String ?: "",
+                memberCount = (row["memberCount"] as? Number)?.toInt() ?: 0,
+                total = (row["total"] as? Number)?.toInt() ?: 0,
+                rank = (row["rank"] as? Number)?.toInt() ?: 0,
+            )
+        }
+        return GroupsLeaderboardSnapshot(roundId = roundId, updatedAtMillis = updatedAt, entries = entries)
+    }
+
+    suspend fun loadWeeklyGroupChampion(): GroupWeeklyChampion? {
+        val snap = root().child(GROUP_ROUNDS_LATEST).valueEvents.first()
+        if (!snap.exists) return null
+        val map = snap.value as? Map<*, *> ?: return null
+        val winnerGroupId = map["winnerGroupId"] as? String ?: return null
+        return GroupWeeklyChampion(
+            roundId = map["roundId"] as? String ?: "",
+            winnerGroupId = winnerGroupId,
+            winnerName = map["winnerName"] as? String ?: "",
+            total = (map["total"] as? Number)?.toInt() ?: 0,
+            memberCount = (map["memberCount"] as? Number)?.toInt() ?: 0,
         )
     }
 
@@ -252,6 +299,8 @@ class FriendGroupsFirebaseClient(
             isOwner = map["ownerUid"] == viewer,
             totals = totals,
             inviteUrl = inviteShareUrl(map["inviteCode"] as? String ?: ""),
+            weekRank = parseWeekRank(statsMap),
+            championWins = parseChampionWins(statsMap),
         )
     }
 
@@ -274,6 +323,12 @@ class FriendGroupsFirebaseClient(
         val members = (groupSnap.value as? Map<*, *>)?.get("members") as? Map<*, *> ?: return false
         return members[uid] == true
     }
+
+    private fun parseWeekRank(statsMap: Map<*, *>?): Int? =
+        (statsMap?.get("rank") as? Number)?.toInt()?.takeIf { it > 0 }
+
+    private fun parseChampionWins(statsMap: Map<*, *>?): Int =
+        (statsMap?.get("championWins") as? Number)?.toInt()?.coerceAtLeast(0) ?: 0
 
     private fun parseTotals(statsMap: Map<*, *>?): GroupTotals {
         val totals = statsMap?.get("totals") as? Map<*, *>

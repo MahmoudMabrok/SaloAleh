@@ -26,8 +26,11 @@ import tools.mo3ta.salo.domain.FriendGroupMemberRow
 import tools.mo3ta.salo.domain.FriendGroupSummary
 import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
 import tools.mo3ta.salo.domain.GroupTotals
+import tools.mo3ta.salo.domain.GroupsLeaderboardEntry
 import tools.mo3ta.salo.presentation.GroupDetailUiState
 import tools.mo3ta.salo.presentation.GroupsListUiState
+import tools.mo3ta.salo.presentation.GroupsRankingUiState
+import tools.mo3ta.salo.domain.GroupsLeaderboardSnapshot
 import tools.mo3ta.salo.ui.ChallengesHubShortcutChips
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 
@@ -67,6 +70,8 @@ class GroupsScreenshotTest {
         period = GroupLeaderboardPeriod.TODAY.wire,
         inviteUrl = "https://play.google.com/store/apps/details?id=tools.mo3ta.salo&invite=ABCDEFGH",
         statsUpdatedAtMillis = 1_732_000_000_000L,
+        weekRank = 2,
+        championWins = 1,
         members = listOf(
             FriendGroupMemberRow("1", "أحمد", isOwner = true, todayCount = 320, weekCount = 5_000, allTimeCount = 80_000, rank = 1),
             FriendGroupMemberRow("2", "فاطمة", todayCount = 210, weekCount = 3_200, allTimeCount = 55_000, rank = 2),
@@ -117,6 +122,7 @@ class GroupsScreenshotTest {
                     onDraftCode = {},
                     onSubmitCreate = {},
                     onSubmitJoin = {},
+                    onOpenRanking = {},
                 )
             }
         }
@@ -162,6 +168,7 @@ class GroupsScreenshotTest {
                     onDraftCode = {},
                     onSubmitCreate = {},
                     onSubmitJoin = {},
+                    onOpenRanking = {},
                 )
             }
         }
@@ -205,6 +212,53 @@ class GroupsScreenshotTest {
         }
         waitForIdle()
         capture(this.activity, "group_detail_member")
+    }
+
+    @Test
+    fun groupsRankingScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+                    GroupsRankingPreviewBody(
+                        state = GroupsRankingUiState(
+                            loading = false,
+                            myGroupIds = setOf("g-mine"),
+                            snapshot = GroupsLeaderboardSnapshot(
+                                roundId = "2026-12-12",
+                                updatedAtMillis = 1_732_000_000_000L,
+                                entries = listOf(
+                                    GroupsLeaderboardEntry("g1", "أهل الصلاة", 5, 12_400, 1),
+                                    GroupsLeaderboardEntry("g-mine", "مجموعة العائلة", 4, 9_800, 2),
+                                    GroupsLeaderboardEntry("g3", "أصدقاء الذكر", 6, 7_200, 3),
+                                    GroupsLeaderboardEntry("g4", "فريق الخير", 3, 4_100, 4),
+                                ),
+                            ),
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "groups_ranking")
+    }
+
+    @Test
+    fun groupDetailRankScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = sampleDetail,
+                            period = GroupLeaderboardPeriod.WEEK,
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "group_detail_rank")
     }
 
     private val GroupsNavyForTest = androidx.compose.ui.graphics.Color(0xFF09142B)

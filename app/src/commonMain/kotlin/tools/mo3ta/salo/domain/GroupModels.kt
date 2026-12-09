@@ -31,6 +31,8 @@ data class FriendGroupSummary(
     val isOwner: Boolean = false,
     val totals: GroupTotals = GroupTotals(),
     val inviteUrl: String = "",
+    val weekRank: Int? = null,
+    val championWins: Int = 0,
 )
 
 @Serializable
@@ -63,6 +65,33 @@ data class FriendGroupDetail(
     val period: String = GroupLeaderboardPeriod.TODAY.wire,
     val inviteUrl: String = "",
     val statsUpdatedAtMillis: Long? = null,
+    val weekRank: Int? = null,
+    val championWins: Int = 0,
+)
+
+@Serializable
+data class GroupsLeaderboardEntry(
+    val groupId: String = "",
+    val name: String = "",
+    val memberCount: Int = 0,
+    val total: Int = 0,
+    val rank: Int = 0,
+)
+
+@Serializable
+data class GroupsLeaderboardSnapshot(
+    val roundId: String = "",
+    val updatedAtMillis: Long? = null,
+    val entries: List<GroupsLeaderboardEntry> = emptyList(),
+)
+
+@Serializable
+data class GroupWeeklyChampion(
+    val roundId: String = "",
+    val winnerGroupId: String = "",
+    val winnerName: String = "",
+    val total: Int = 0,
+    val memberCount: Int = 0,
 )
 
 sealed class GroupsFailure {

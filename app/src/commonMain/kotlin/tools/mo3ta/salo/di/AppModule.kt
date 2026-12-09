@@ -103,6 +103,7 @@ import tools.mo3ta.salo.presentation.HawqalaChallengeViewModel
 import tools.mo3ta.salo.presentation.ExperiencesViewModel
 import tools.mo3ta.salo.presentation.GroupDetailViewModel
 import tools.mo3ta.salo.presentation.GroupsListViewModel
+import tools.mo3ta.salo.presentation.GroupsRankingViewModel
 import tools.mo3ta.salo.presentation.AhlAdhikrViewModel
 import tools.mo3ta.salo.presentation.AhlAlfadlViewModel
 import tools.mo3ta.salo.presentation.HadithListViewModel
@@ -214,6 +215,7 @@ val appModule = module {
     single { AhlAlfadlRepository(get(), get()) }
     viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { GroupsListViewModel(get()) }
+    viewModel { GroupsRankingViewModel(get()) }
     viewModel { params -> GroupDetailViewModel(get(), params.get()) }
     viewModel { DhikrChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { IstighfarChallengeViewModel(get(), get(), get(), get(), get()) }

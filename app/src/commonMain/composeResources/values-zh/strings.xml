@@ -1151,6 +1151,14 @@
     <string name="groups_error_member_limit">小组已满。</string>
     <string name="groups_error_owner_leave">创建者不能退出，请删除小组。</string>
     <string name="groups_error_rate_limited">尝试次数过多，请稍后再试。</string>
+    <string name="groups_ranking_title">小组排行</string>
+    <string name="groups_ranking_open">小组排行</string>
+    <string name="groups_week_champion_title">本周冠军小组</string>
+    <string name="groups_week_champion_body">%1$s · %2$s 次赞颂 · %3$s 名成员</string>
+    <string name="groups_global_rank_subtitle">小组排名第 %1$s</string>
+    <string name="groups_champion_mark">🏆</string>
+    <string name="groups_champion_wins">冠军 %1$s 次</string>
+    <string name="groups_ranking_members">%1$s 名成员</string>
     <string name="heroes_sheet_title">昨日英雄 🌟</string>
     <string name="heroes_sheet_subtitle">昨日各项挑战的领先者</string>
     <string name="heroes_challenge_salawat">为先知 ﷺ 祝祷</string>
