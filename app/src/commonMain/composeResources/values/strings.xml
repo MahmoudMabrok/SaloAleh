@@ -49,6 +49,7 @@
     <string name="league_zone_promotion">منطقة الصعود</string>
     <string name="league_zone_safe">منطقة الأمان</string>
     <string name="league_zone_relegation">منطقة الهبوط</string>
+    <string name="league_section_count">(%s)</string>
     <string name="league_tier_baraka">دوري البركة</string>
     <string name="league_tier_nur">دوري النور</string>
     <string name="league_tier_fidda">دوري الفضة</string>
@@ -76,9 +77,9 @@
     <string name="league_coach_skip">تخطي</string>
     <string name="league_coach_replay">إعادة جولة التعريف</string>
     <string name="league_coach_step_tier">هذا شارة مستواك الحالي — كلما صعدت، يصبح المنافس أقوى وأقرب لصدارة أقرانك.</string>
-    <string name="league_coach_step_zones">الأخضر للصعود (أعلى ٥)، الأحمر للهبوط (آخر ٥)، والوسط للأمان.</string>
+    <string name="league_coach_step_zones">عناوين المناطق الثلاث — اضغط على أي منها لفتح أو إغلاق قائمة اللاعبين. اللون يوضح الصعود والأمان والهبوط.</string>
     <string name="league_coach_step_you">صفك المميّز هو موقعك بين أقرانك — اضغط على أي لاعب لمزيد من التفاصيل.</string>
-    <string name="league_coach_step_info">زر المعلومات ⓘ يشرح القواعد كاملة ويمكنك إعادة التعريف منه.</string>
+    <string name="league_coach_step_info">زر ⓘ يجمع الشروح والألوان وقواعد الدوري — ومنه يمكنك إعادة جولة التعريف.</string>
     <string name="league_member_detail_title">تفاصيل اللاعب</string>
     <string name="mohamed_lovers_leaderboard_title">المتصدرون</string>
     <string name="mohamed_lovers_leaderboard_refresh_note">يُحدَّث كل 30 دقائق</string>

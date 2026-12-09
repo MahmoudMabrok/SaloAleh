@@ -27,28 +27,28 @@ import tools.mo3ta.salo.generated.resources.league_info_relegation
 import tools.mo3ta.salo.generated.resources.league_info_safe
 import tools.mo3ta.salo.generated.resources.league_info_tiers_body
 import tools.mo3ta.salo.generated.resources.league_coach_replay
+import tools.mo3ta.salo.generated.resources.league_detail_subtitle
 import tools.mo3ta.salo.generated.resources.league_info_title
+import tools.mo3ta.salo.domain.league.LeagueStanding
 import tools.mo3ta.salo.ui.components.MohamedLoversFonts
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import tools.mo3ta.salo.ui.toArabicIndicDigits
 
 @Composable
 fun LeagueInfoDialog(
-    promoteCount: Int,
-    relegateCount: Int,
+    standing: LeagueStanding,
     onDismiss: () -> Unit,
     onReplayCoachMark: (() -> Unit)? = null,
 ) {
+    val promoteCount = standing.promoteCount
+    val relegateCount = standing.relegateCount
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MohamedLoversPalette.SkyTop,
         shape = RoundedCornerShape(20.dp),
         title = null,
         text = {
-            LeagueInfoDialogBody(
-                promoteCount = promoteCount,
-                relegateCount = relegateCount,
-            )
+            LeagueInfoDialogBody(standing = standing)
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
@@ -78,10 +78,11 @@ fun LeagueInfoDialog(
 
 @Composable
 internal fun LeagueInfoDialogBody(
-    promoteCount: Int,
-    relegateCount: Int,
+    standing: LeagueStanding,
     modifier: Modifier = Modifier,
 ) {
+    val promoteCount = standing.promoteCount
+    val relegateCount = standing.relegateCount
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -103,6 +104,12 @@ internal fun LeagueInfoDialogBody(
             style = bodyStyle(),
             textAlign = TextAlign.Center,
         )
+        Text(
+            text = stringResource(Res.string.league_detail_subtitle),
+            style = bodyStyle(),
+            textAlign = TextAlign.Center,
+        )
+        LeagueZoneColorLegend(standing = standing)
         InfoBullet(
             stringResource(
                 Res.string.league_info_promotion,

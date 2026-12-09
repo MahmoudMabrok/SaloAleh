@@ -59,7 +59,7 @@ class LeaguesPrototypeScreenshotTest {
     }
 
     @Test
-    fun league_list_defaultLayout() = runAndroidComposeUiTest<ComponentActivity> {
+    fun league_sections_list() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Box(Modifier.fillMaxSize().background(MohamedLoversPalette.SkyTop)) {
@@ -71,8 +71,29 @@ class LeaguesPrototypeScreenshotTest {
                 }
             }
         }
+        mainClock.advanceTimeBy(700)
         waitForIdle()
-        snapshotPng(activity!!, "league_list.png")
+        onNodeWithText("منطقة الأمان", substring = true).assertIsDisplayed()
+        onNodeWithText("أنت", substring = true).assertIsDisplayed()
+        snapshotPng(activity!!, "league_sections.png")
+    }
+
+    @Test
+    fun league_sections_grid() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(MohamedLoversPalette.SkyTop)) {
+                    LeagueDetailScreen(
+                        standing = standing,
+                        onBack = {},
+                        screenshotOptions = LeagueDetailScreenshotOptions(layout = LeagueMembersLayout.GRID),
+                    )
+                }
+            }
+        }
+        mainClock.advanceTimeBy(700)
+        waitForIdle()
+        snapshotPng(activity!!, "league_sections_grid.png")
     }
 
     @Test
@@ -84,7 +105,10 @@ class LeaguesPrototypeScreenshotTest {
                         standing = standing,
                         onBack = {},
                         initialScroll = LeagueDetailInitialScroll.Bottom,
-                        screenshotOptions = LeagueDetailScreenshotOptions(layout = LeagueMembersLayout.LIST),
+                        screenshotOptions = LeagueDetailScreenshotOptions(
+                            layout = LeagueMembersLayout.LIST,
+                            pinnedExpandedZones = setOf(LeagueZone.Relegation),
+                        ),
                     )
                 }
             }
@@ -97,23 +121,6 @@ class LeaguesPrototypeScreenshotTest {
     }
 
     @Test
-    fun league_gridLayout() = runAndroidComposeUiTest<ComponentActivity> {
-        setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Box(Modifier.fillMaxSize().background(MohamedLoversPalette.SkyTop)) {
-                    LeagueDetailScreen(
-                        standing = standing,
-                        onBack = {},
-                        screenshotOptions = LeagueDetailScreenshotOptions(layout = LeagueMembersLayout.GRID),
-                    )
-                }
-            }
-        }
-        waitForIdle()
-        snapshotPng(activity!!, "league_grid.png")
-    }
-
-    @Test
     fun league_infoDialog() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -123,15 +130,13 @@ class LeaguesPrototypeScreenshotTest {
                         onBack = {},
                         screenshotOptions = LeagueDetailScreenshotOptions(layout = LeagueMembersLayout.LIST),
                     )
-                    LeagueInfoDialogScreenshotFrame(
-                        promoteCount = standing.promoteCount,
-                        relegateCount = standing.relegateCount,
-                    )
+                    LeagueInfoDialogScreenshotFrame(standing = standing)
                 }
             }
         }
         waitForIdle()
         onNodeWithText("كيف تعمل الدوريات", substring = true).assertIsDisplayed()
+        onNodeWithText("نفس نقاط الأسبوع", substring = true).assertIsDisplayed()
         snapshotPng(activity!!, "league_info.png")
     }
 
@@ -187,11 +192,14 @@ class LeaguesPrototypeScreenshotTest {
                 }
             }
         }
-        mainClock.advanceTimeBy(if (step >= 2) 900 else 600)
+        mainClock.advanceTimeBy(if (step >= 2) 900 else 700)
         waitForIdle()
         onNodeWithTag("league_coach_overlay").assertIsDisplayed()
         if (step == 0) {
             onNodeWithText("دوري الفضة", substring = true).assertIsDisplayed()
+        }
+        if (step == 1) {
+            onNodeWithText("منطقة الصعود", substring = true).assertIsDisplayed()
         }
         if (step == 3) {
             onNodeWithText("تخطي", substring = true).assertIsDisplayed()

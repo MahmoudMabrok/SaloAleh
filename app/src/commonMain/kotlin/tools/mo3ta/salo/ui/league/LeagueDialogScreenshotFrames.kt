@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.league.LeagueMember
+import tools.mo3ta.salo.domain.league.LeagueStanding
 import tools.mo3ta.salo.domain.league.LeagueZone
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.achievements_dialog_ok
@@ -32,8 +33,7 @@ import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 /** Robolectric-only: [AlertDialog] is not drawn into decorView snapshots. */
 @Composable
 internal fun LeagueInfoDialogScreenshotFrame(
-    promoteCount: Int,
-    relegateCount: Int,
+    standing: LeagueStanding,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier.fillMaxSize()) {
@@ -47,7 +47,7 @@ internal fun LeagueInfoDialogScreenshotFrame(
                 .padding(horizontal = 20.dp, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            LeagueInfoDialogBody(promoteCount = promoteCount, relegateCount = relegateCount)
+            LeagueInfoDialogBody(standing = standing)
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = {}, modifier = Modifier.fillMaxWidth()) {
                 Text(

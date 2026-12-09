@@ -1,7 +1,5 @@
 package tools.mo3ta.salo.ui.league
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,11 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -28,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -35,13 +32,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -53,17 +50,12 @@ import tools.mo3ta.salo.domain.league.LeagueMember
 import tools.mo3ta.salo.domain.league.LeagueStanding
 import tools.mo3ta.salo.domain.league.LeagueZone
 import tools.mo3ta.salo.generated.resources.Res
-import tools.mo3ta.salo.generated.resources.league_detail_legend_promotion
-import tools.mo3ta.salo.generated.resources.league_detail_legend_relegation
-import tools.mo3ta.salo.generated.resources.league_detail_legend_safe
-import tools.mo3ta.salo.generated.resources.league_detail_subtitle
 import tools.mo3ta.salo.generated.resources.league_detail_title
 import tools.mo3ta.salo.generated.resources.league_layout_grid
 import tools.mo3ta.salo.generated.resources.league_layout_list
 import tools.mo3ta.salo.ui.components.MohamedLoversFonts
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import tools.mo3ta.salo.ui.components.MohamedLoversSkyBackground
-import tools.mo3ta.salo.ui.toArabicIndicDigits
 
 /** For Robolectric only: scroll list to bottom after first layout. */
 enum class LeagueDetailInitialScroll {
@@ -76,6 +68,8 @@ data class LeagueDetailScreenshotOptions(
     val layout: LeagueMembersLayout? = null,
     val coachMarkStep: Int? = null,
     val showInfoDialog: Boolean = false,
+    /** When set, overrides default auto-expand of the user's zone only. */
+    val pinnedExpandedZones: Set<LeagueZone>? = null,
 )
 
 @Composable
@@ -97,9 +91,23 @@ fun LeagueDetailScreen(
     var showCoach by remember { mutableStateOf(false) }
     var selectedMember by remember { mutableStateOf<Triple<Int, LeagueMember, LeagueZone>?>(null) }
     var tierBounds by remember { mutableStateOf<Rect?>(null) }
-    var zonesBounds by remember { mutableStateOf<Rect?>(null) }
+    var promoHeaderBounds by remember { mutableStateOf<Rect?>(null) }
+    var safeHeaderBounds by remember { mutableStateOf<Rect?>(null) }
+    var relegateHeaderBounds by remember { mutableStateOf<Rect?>(null) }
     var selfRowBounds by remember { mutableStateOf<Rect?>(null) }
     var infoBounds by remember { mutableStateOf<Rect?>(null) }
+
+    val sectionHeadersBounds by remember {
+        derivedStateOf {
+            sectionHeaderUnion(promoHeaderBounds, safeHeaderBounds, relegateHeaderBounds)
+        }
+    }
+
+    val userZone = standing.zone
+    var expandedZones by remember(standing, screenshotOptions?.pinnedExpandedZones) {
+        val initial = screenshotOptions?.pinnedExpandedZones ?: setOf(userZone)
+        mutableStateOf(initial)
+    }
 
     LaunchedEffect(introStore, forceCoachMarkReplay, screenshotOptions?.coachMarkStep) {
         when {
@@ -121,20 +129,25 @@ fun LeagueDetailScreen(
     }
 
     val scrollState = rememberScrollState()
-    LaunchedEffect(initialScroll, standing.members.size) {
-        if (initialScroll == LeagueDetailInitialScroll.Bottom) {
-            delay(350)
-            scrollState.scrollTo(scrollState.maxValue)
-        }
-    }
-
-    LaunchedEffect(showCoach, coachStep) {
-        if (showCoach && coachStep == 2) {
-            val meIndex = standing.members.indexOfFirst { it.isCurrentUser }
-            if (meIndex >= 0 && layout == LeagueMembersLayout.LIST) {
-                delay(200)
-                val approximate = (meIndex * 56).coerceAtMost(scrollState.maxValue)
-                scrollState.scrollTo(approximate)
+    LaunchedEffect(initialScroll, standing.members.size, expandedZones) {
+        delay(450)
+        when (initialScroll) {
+            LeagueDetailInitialScroll.Bottom -> scrollState.scrollTo(scrollState.maxValue)
+            LeagueDetailInitialScroll.Top -> {
+                val meIndex = standing.members.indexOfFirst { it.isCurrentUser }
+                if (meIndex < 0 || !expandedZones.contains(userZone)) return@LaunchedEffect
+                val sectionHeaderPx = 40
+                val rowPx = 46
+                val promoHeader = sectionHeaderPx
+                val promoBody = if (expandedZones.contains(LeagueZone.Promotion)) {
+                    standing.promoteCount * rowPx
+                } else {
+                    0
+                }
+                val safeHeader = sectionHeaderPx
+                val rankInSafe = (standing.myRank - standing.promoteCount).coerceAtLeast(0)
+                val safeOffset = promoHeader + promoBody + safeHeader + rankInSafe * rowPx - rowPx * 2
+                scrollState.scrollTo(safeOffset.coerceIn(0, scrollState.maxValue))
             }
         }
     }
@@ -147,71 +160,106 @@ fun LeagueDetailScreen(
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .windowInsetsPadding(WindowInsets.navigationBars),
         ) {
-            LeagueDetailTopBar(
-                onBack = onBack,
-                layout = layout,
-                infoModifier = Modifier.onGloballyPositioned { infoBounds = it.boundsInRoot() },
-                onToggleLayout = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 2.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = null,
+                        tint = MohamedLoversPalette.GoldGlow,
+                    )
+                }
+                Text(
+                    text = stringResource(Res.string.league_detail_title),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 4.dp),
+                    style = TextStyle(
+                        fontFamily = MohamedLoversFonts.display,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    color = MohamedLoversPalette.GoldHighlight,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                LeagueTierChip(
+                    tier = standing.tier,
+                    modifier = Modifier.onGloballyPositioned { tierBounds = it.boundsInRoot() },
+                )
+                IconButton(onClick = {
                     layout = if (layout == LeagueMembersLayout.LIST) {
                         LeagueMembersLayout.GRID
                     } else {
                         LeagueMembersLayout.LIST
                     }
                     layoutStore?.layout = layout
-                },
-                onInfo = { showInfo = true },
-            )
+                }) {
+                    Icon(
+                        imageVector = if (layout == LeagueMembersLayout.LIST) {
+                            Icons.Default.GridView
+                        } else {
+                            Icons.Default.ViewList
+                        },
+                        contentDescription = if (layout == LeagueMembersLayout.LIST) {
+                            stringResource(Res.string.league_layout_grid)
+                        } else {
+                            stringResource(Res.string.league_layout_list)
+                        },
+                        tint = MohamedLoversPalette.GoldBase,
+                    )
+                }
+                IconButton(
+                    onClick = { showInfo = true },
+                    modifier = Modifier.onGloballyPositioned { infoBounds = it.boundsInRoot() },
+                ) {
+                    Text(
+                        text = "ⓘ",
+                        style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold),
+                        color = MohamedLoversPalette.GoldHighlight,
+                    )
+                }
+            }
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(scrollState)
                     .testTag("league_detail_scroll")
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(Res.string.league_detail_title),
-                            style = TextStyle(fontFamily = MohamedLoversFonts.display, fontSize = 20.sp),
-                            color = MohamedLoversPalette.GoldHighlight,
-                        )
-                        Text(
-                            text = stringResource(Res.string.league_detail_subtitle),
-                            style = TextStyle(fontFamily = MohamedLoversFonts.arabic, fontSize = 12.sp),
-                            color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.6f),
-                        )
-                    }
-                    LeagueTierChip(
-                        tier = standing.tier,
-                        modifier = Modifier.onGloballyPositioned { tierBounds = it.boundsInRoot() },
-                    )
-                }
-                LeagueZoneLegend(
-                    standing = standing,
-                    modifier = Modifier.onGloballyPositioned { zonesBounds = it.boundsInRoot() },
-                )
                 LeagueMembersSection(
                     standing = standing,
                     layout = layout,
+                    expandedZones = expandedZones,
+                    onToggleZone = { zone ->
+                        expandedZones = if (expandedZones.contains(zone)) {
+                            expandedZones - zone
+                        } else {
+                            expandedZones + zone
+                        }
+                    },
                     highlightCoachYou = showCoach && coachStep == 2,
                     selfRowModifier = Modifier.onGloballyPositioned { selfRowBounds = it.boundsInRoot() },
+                    onPromotionHeaderPositioned = { promoHeaderBounds = it },
+                    onSafeHeaderPositioned = { safeHeaderBounds = it },
+                    onRelegationHeaderPositioned = { relegateHeaderBounds = it },
                     onMemberClick = { rank, member, zone ->
                         if (!showCoach) selectedMember = Triple(rank, member, zone)
                     },
                 )
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(12.dp))
             }
         }
 
         if (showCoach && coachStep in 0..3) {
             val target = when (coachStep) {
                 0 -> tierBounds
-                1 -> zonesBounds
+                1 -> sectionHeadersBounds
                 2 -> selfRowBounds
                 else -> infoBounds
             }
@@ -236,8 +284,7 @@ fun LeagueDetailScreen(
 
     if (showInfo) {
         LeagueInfoDialog(
-            promoteCount = standing.promoteCount,
-            relegateCount = standing.relegateCount,
+            standing = standing,
             onDismiss = { showInfo = false },
             onReplayCoachMark = if (introStore != null) {
                 {
@@ -257,101 +304,6 @@ fun LeagueDetailScreen(
             member = member,
             zone = zone,
             onDismiss = { selectedMember = null },
-        )
-    }
-}
-
-@Composable
-private fun LeagueDetailTopBar(
-    onBack: () -> Unit,
-    layout: LeagueMembersLayout,
-    infoModifier: Modifier = Modifier,
-    onToggleLayout: () -> Unit,
-    onInfo: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = null,
-                tint = MohamedLoversPalette.GoldGlow,
-            )
-        }
-        Spacer(Modifier.weight(1f))
-        IconButton(onClick = onToggleLayout) {
-            Icon(
-                imageVector = if (layout == LeagueMembersLayout.LIST) Icons.Default.GridView else Icons.Default.ViewList,
-                contentDescription = if (layout == LeagueMembersLayout.LIST) {
-                    stringResource(Res.string.league_layout_grid)
-                } else {
-                    stringResource(Res.string.league_layout_list)
-                },
-                tint = MohamedLoversPalette.GoldBase,
-            )
-        }
-        IconButton(
-            onClick = onInfo,
-            modifier = infoModifier,
-        ) {
-            Text(
-                text = "ⓘ",
-                style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold),
-                color = MohamedLoversPalette.GoldHighlight,
-            )
-        }
-    }
-}
-
-@Composable
-private fun LeagueZoneLegend(standing: LeagueStanding, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MohamedLoversPalette.GoldGlow.copy(alpha = 0.04f))
-            .border(1.dp, MohamedLoversPalette.GoldBase.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        LegendLine(
-            color = LeaguePromotionGreen,
-            text = stringResource(
-                Res.string.league_detail_legend_promotion,
-                standing.promoteCount.toArabicIndicDigits(),
-            ),
-        )
-        LegendLine(
-            color = MohamedLoversPalette.GoldBase.copy(alpha = 0.5f),
-            text = stringResource(Res.string.league_detail_legend_safe),
-        )
-        LegendLine(
-            color = LeagueRelegationRed,
-            text = stringResource(
-                Res.string.league_detail_legend_relegation,
-                standing.relegateCount.toArabicIndicDigits(),
-            ),
-        )
-    }
-}
-
-@Composable
-private fun LegendLine(color: androidx.compose.ui.graphics.Color, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(
-            Modifier
-                .size(width = 24.dp, height = 8.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(color.copy(alpha = 0.85f)),
-        )
-        Text(
-            text = text,
-            style = TextStyle(fontFamily = MohamedLoversFonts.arabic, fontSize = 11.sp),
-            color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.85f),
         )
     }
 }

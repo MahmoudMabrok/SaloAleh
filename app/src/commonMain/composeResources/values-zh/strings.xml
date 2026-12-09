@@ -49,6 +49,7 @@
     <string name="league_zone_promotion">晋级区</string>
     <string name="league_zone_safe">安全区</string>
     <string name="league_zone_relegation">降级区</string>
+    <string name="league_section_count">(%s)</string>
     <string name="league_tier_baraka">Baraka 联赛</string>
     <string name="league_tier_nur">Nur 联赛</string>
     <string name="league_tier_fidda">白银联赛</string>
@@ -76,9 +77,9 @@
     <string name="league_coach_skip">跳过</string>
     <string name="league_coach_replay">重播引导</string>
     <string name="league_coach_step_tier">这是您当前等级徽章——等级越高，对手越强。</string>
-    <string name="league_coach_step_zones">绿色为晋级（前 5），红色为降级（后 5），中间为安全。</string>
+    <string name="league_coach_step_zones">三个分区标题 — 点按可展开或收起该分区玩家；颜色表示晋级、安全或降级。</string>
     <string name="league_coach_step_you">高亮行是您的位置——点按玩家查看详情。</string>
-    <string name="league_coach_step_info">ⓘ 按钮说明全部规则，并可重播引导。</string>
+    <string name="league_coach_step_info">ⓘ 汇集说明、颜色图例与全部规则，并可重播引导。</string>
     <string name="league_member_detail_title">玩家详情</string>
     <string name="mohamed_lovers_leaderboard_title">排行榜</string>
     <string name="mohamed_lovers_leaderboard_refresh_note">每30分钟更新</string>

@@ -49,6 +49,7 @@
     <string name="league_zone_promotion">Promotion zone</string>
     <string name="league_zone_safe">Safe zone</string>
     <string name="league_zone_relegation">Relegation zone</string>
+    <string name="league_section_count">(%s)</string>
     <string name="league_tier_baraka">Baraka league</string>
     <string name="league_tier_nur">Nur league</string>
     <string name="league_tier_fidda">Silver league</string>
@@ -76,9 +77,9 @@
     <string name="league_coach_skip">Skip</string>
     <string name="league_coach_replay">Replay intro tour</string>
     <string name="league_coach_step_tier">This badge is your current tier — higher tiers mean stronger peers.</string>
-    <string name="league_coach_step_zones">Green is promotion (top 5), red is relegation (bottom 5), and the middle is safe.</string>
+    <string name="league_coach_step_zones">These three zone headers — tap one to expand or collapse its players. The color shows promotion, safe, or relegation.</string>
     <string name="league_coach_step_you">Your highlighted row is where you stand — tap any player for details.</string>
-    <string name="league_coach_step_info">The ⓘ button explains the full rules and lets you replay this tour.</string>
+    <string name="league_coach_step_info">ⓘ holds the explanations, color legend, and full rules — and lets you replay this tour.</string>
     <string name="league_member_detail_title">Player details</string>
     <string name="mohamed_lovers_leaderboard_title">Leaderboard</string>
     <string name="mohamed_lovers_leaderboard_refresh_note">Updated every 30 minutes</string>

@@ -49,6 +49,7 @@
     <string name="league_zone_promotion">ترقی کا علاقہ</string>
     <string name="league_zone_safe">محفوظ علاقہ</string>
     <string name="league_zone_relegation">تنزلی کا علاقہ</string>
+    <string name="league_section_count">(%s)</string>
     <string name="league_tier_baraka">برکت لیگ</string>
     <string name="league_tier_nur">نور لیگ</string>
     <string name="league_tier_fidda">چاندی لیگ</string>
@@ -76,9 +77,9 @@
     <string name="league_coach_skip">چھوڑیں</string>
     <string name="league_coach_replay">تعارفی دور دوبارہ</string>
     <string name="league_coach_step_tier">یہ بیج آپ کی موجودہ سطح ہے — جتنا اوپر، مقابل اتنا سخت۔</string>
-    <string name="league_coach_step_zones">سبز ترقی (اوپر ٥)، سرخ تنزلی (آخر ٥)، درمیان محفوظ۔</string>
+    <string name="league_coach_step_zones">یہ تین علاقے کے سرخی — کسی پر ٹیپ کریں کھولنے یا بند کرنے کے لیے۔ رنگ ترقی، محفوظ یا تنزلی بتاتا ہے۔</string>
     <string name="league_coach_step_you">آپ کی ہائی لائٹ قطار آپ کی پوزیشن ہے — تفصیل کے لیے کسی پر ٹیپ کریں۔</string>
-    <string name="league_coach_step_info">ⓘ بٹن مکمل قواعد بتاتا ہے اور تعارف دوبارہ چلا سکتے ہیں۔</string>
+    <string name="league_coach_step_info">ⓘ میں شروحات، رنگوں کی وضاحت اور قواعد — اور یہاں سے تعارف دوبارہ۔</string>
     <string name="league_member_detail_title">کھلاڑی کی تفصیل</string>
     <string name="mohamed_lovers_leaderboard_title">صدر فہرست</string>
     <string name="mohamed_lovers_leaderboard_refresh_note">ہر 30 منٹ میں اپڈیٹ ہوتا ہے</string>
