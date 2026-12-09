@@ -35,59 +35,61 @@ fun OsmaBadgeUnlockDialog(
     onDismiss: () -> Unit,
 ) {
     val def = OSMA_BADGE_CATALOG.first { it.id == badgeId }
-    OsmaBadgeUnlockDialogContent(def, onDismiss)
+    Dialog(onDismissRequest = onDismiss) {
+        OsmaBadgeUnlockPanel(definition = def, onDismiss = onDismiss)
+    }
 }
 
+/** Unlock UI without a [Dialog] wrapper — used in screenshots and inside [OsmaBadgeUnlockDialog]. */
 @Composable
-internal fun OsmaBadgeUnlockDialogContent(
+fun OsmaBadgeUnlockPanel(
     definition: OsmaBadgeDefinition,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val title = osmaBadgeTitle(definition)
     val description = osmaBadgeDescription(definition)
 
-    Dialog(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MohamedLoversPalette.DeepBlue, RoundedCornerShape(20.dp))
-                .padding(28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MohamedLoversPalette.DeepBlue, RoundedCornerShape(20.dp))
+            .padding(28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(text = definition.emoji, fontSize = 56.sp)
+        Text(
+            text = stringResource(Res.string.osma_unlock_congrats),
+            color = Color.White.copy(alpha = 0.7f),
+            fontSize = 13.sp,
+        )
+        Text(
+            text = title,
+            color = MohamedLoversPalette.Gold,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = description,
+            color = Color.White.copy(alpha = 0.88f),
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center,
+            lineHeight = 22.sp,
+        )
+        Spacer(Modifier.height(8.dp))
+        Button(
+            onClick = onDismiss,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = MohamedLoversPalette.Gold),
+            shape = RoundedCornerShape(12.dp),
         ) {
-            Text(text = definition.emoji, fontSize = 56.sp)
             Text(
-                text = stringResource(Res.string.osma_unlock_congrats),
-                color = Color.White.copy(alpha = 0.7f),
-                fontSize = 13.sp,
-            )
-            Text(
-                text = title,
-                color = MohamedLoversPalette.Gold,
-                fontSize = 22.sp,
+                stringResource(Res.string.osma_unlock_dismiss),
+                color = Color.Black,
                 fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
             )
-            Text(
-                text = description,
-                color = Color.White.copy(alpha = 0.88f),
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center,
-                lineHeight = 22.sp,
-            )
-            Spacer(Modifier.height(8.dp))
-            Button(
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = MohamedLoversPalette.Gold),
-                shape = RoundedCornerShape(12.dp),
-            ) {
-                Text(
-                    stringResource(Res.string.osma_unlock_dismiss),
-                    color = Color.Black,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
         }
     }
 }

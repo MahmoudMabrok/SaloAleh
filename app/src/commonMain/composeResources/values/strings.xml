@@ -669,6 +669,11 @@
     <string name="osma_section_lifetime">مجموع الصلاة</string>
     <string name="osma_section_special">أوسمة مميزة</string>
     <string name="osma_section_challenges">أيام التحديات</string>
+    <string name="osma_series_streak_title">سلسلة الصلاة على النبي ﷺ</string>
+    <string name="osma_series_lifetime_title">مجموع الصلاة على النبي ﷺ</string>
+    <string name="osma_series_khatma_title">ختمة القرآن</string>
+    <string name="osma_series_albaqara_title">سورة البقرة</string>
+    <string name="osma_series_tier_complete">اكتملت كل المراحل</string>
     <string name="osma_progress_label">%1$s / %2$s</string>
     <string name="osma_unlock_congrats">فُتح وسام جديد — بإذن الله</string>
     <string name="osma_unlock_dismiss">الحمد لله</string>

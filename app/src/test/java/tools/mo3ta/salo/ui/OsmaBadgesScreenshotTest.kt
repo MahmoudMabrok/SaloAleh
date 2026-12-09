@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -19,7 +20,6 @@ import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.io.File
-import kotlinx.datetime.LocalDate
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -74,7 +74,7 @@ class OsmaBadgesScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithText("شارات التحديات", substring = true).performScrollTo()
+        onNodeWithText("أيام التحديات", substring = true).performScrollTo()
         waitForIdle()
         saveShot(activity!!, "achievements_osma_challenges")
         onNodeWithText("شارات المراكز", substring = true).performScrollTo()
@@ -87,22 +87,42 @@ class OsmaBadgesScreenshotTest {
         val def = OSMA_BADGE_CATALOG.first { it.id == OsmaBadgeId.STREAK_SALAWAT_7 }
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                OsmaBadgeUnlockDialogContent(definition = def, onDismiss = {})
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .fillMaxSize()
+                        .background(Color(0xFF0A1628)),
+                ) {
+                    OsmaBadgeUnlockPanel(
+                        definition = def,
+                        onDismiss = {},
+                        modifier = Modifier.padding(24.dp),
+                    )
+                }
             }
         }
         waitForIdle()
+        onNodeWithText("البداية الطيبة", substring = true).assertIsDisplayed()
         saveShot(activity!!, "osma_unlock_dialog")
     }
 
     @Test
     fun leaderboard_self_row_shows_osma_emoji() = runAndroidComposeUiTest<ComponentActivity> {
-        val self = MohamedLoversLeaderboardEntry(
-            rank = 5,
-            displayTag = "EG • أنا",
-            totalCount = 12_000,
-            isCurrentUser = true,
-            uid = "me",
-            osmaBadgeEmoji = "🌿",
+        fun entry(rank: Int, name: String, score: Int, isMe: Boolean, emoji: String? = null) =
+            MohamedLoversLeaderboardEntry(
+                rank = rank,
+                displayTag = name,
+                totalCount = score,
+                isCurrentUser = isMe,
+                uid = if (isMe) "me" else "u$rank",
+                osmaBadgeEmoji = emoji,
+            )
+        val topPlayers = listOf(
+            entry(1, "EG • أول", 24_500, false),
+            entry(2, "SA • ثانٍ", 18_200, false),
+            entry(3, "EG • ثالث", 15_800, false),
+            entry(4, "JO • رابع", 13_100, false),
+            entry(5, "EG • أنا", 12_000, true, "🌿"),
         )
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -113,7 +133,7 @@ class OsmaBadgesScreenshotTest {
                         .padding(12.dp),
                 ) {
                     LeaderboardCard(
-                        topPlayers = listOf(self),
+                        topPlayers = topPlayers,
                         selfEntry = null,
                         selfInTop = true,
                         isDaily = false,

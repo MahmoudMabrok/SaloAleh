@@ -5,6 +5,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.ChallengeType
 import tools.mo3ta.salo.domain.OsmaBadgeDefinition
+import tools.mo3ta.salo.domain.OsmaBadgeSeriesState
 import tools.mo3ta.salo.domain.challengeTypeFromOsmaProgress
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.challenge_baqiyat_title
@@ -16,6 +17,12 @@ import tools.mo3ta.salo.generated.resources.challenge_kalimat_title
 import tools.mo3ta.salo.generated.resources.challenge_quran_title
 import tools.mo3ta.salo.generated.resources.challenge_zabad_title
 import tools.mo3ta.salo.generated.resources.challenge_alf_hasana_title
+
+@Composable
+internal fun osmaSeriesTitle(state: OsmaBadgeSeriesState): String {
+    state.challenge?.let { return stringResource(challengeTitleRes(it)) }
+    return stringResource(state.titleRes, *state.titleArgs.toTypedArray())
+}
 
 @Composable
 internal fun osmaBadgeTitle(def: OsmaBadgeDefinition): String {

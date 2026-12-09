@@ -664,6 +664,11 @@
     <string name="osma_section_lifetime">Lifetime salawat</string>
     <string name="osma_section_special">Special badges</string>
     <string name="osma_section_challenges">Challenge days</string>
+    <string name="osma_series_streak_title">Salawat streak</string>
+    <string name="osma_series_lifetime_title">Lifetime salawat</string>
+    <string name="osma_series_khatma_title">Quran khatma</string>
+    <string name="osma_series_albaqara_title">Surah Al-Baqarah</string>
+    <string name="osma_series_tier_complete">All tiers complete</string>
     <string name="osma_progress_label">%1$s / %2$s</string>
     <string name="osma_unlock_congrats">New badge unlocked</string>
     <string name="osma_unlock_dismiss">Alhamdulillah</string>

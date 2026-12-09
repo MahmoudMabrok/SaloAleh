@@ -296,15 +296,38 @@ fun AchievementsScreen(
                 .padding(bottom = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            StatCard("🏅", earnedBadgesCount.toString(), stringResource(Res.string.achievements_stat_badges), Modifier.weight(1f))
-            StatCard("🗓️", roundHistory.size.toString(), stringResource(Res.string.achievements_stat_rounds), Modifier.weight(1f))
-            StatCard("🥇", if (bestRank != null) "#$bestRank" else "—", stringResource(Res.string.achievements_stat_best_rank), Modifier.weight(1f))
+            StatCard(
+                "🏅",
+                earnedBadgesCount.toArabicIndicDigits(),
+                stringResource(Res.string.achievements_stat_badges),
+                Modifier.weight(1f),
+            )
+            StatCard(
+                "🗓️",
+                roundHistory.size.toArabicIndicDigits(),
+                stringResource(Res.string.achievements_stat_rounds),
+                Modifier.weight(1f),
+            )
+            StatCard(
+                "🥇",
+                if (bestRank != null) "#${bestRank.toArabicIndicDigits()}" else "—",
+                stringResource(Res.string.achievements_stat_best_rank),
+                Modifier.weight(1f),
+            )
         }
 
         // ── Osma encouragement badges ──
         SectionLabel(stringResource(Res.string.achievements_section_osma))
         Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-            OsmaBadgesGrid(badges = osmaBadges, onBadgeClick = { selectedOsmaBadge = it })
+            OsmaBadgesGrid(
+                badges = osmaBadges,
+                onBadgeClick = { selectedOsmaBadge = it },
+                onSeriesClick = { series ->
+                    selectedOsmaBadge = series.memberStates.lastOrNull { it.unlocked }
+                        ?: series.memberStates.firstOrNull { !it.unlocked }
+                        ?: series.memberStates.firstOrNull()
+                },
+            )
         }
 
         Spacer(Modifier.height(16.dp))

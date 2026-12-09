@@ -83,7 +83,9 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.coroutines.delay
 import tools.mo3ta.salo.data.billing.FeatureFlags
+import tools.mo3ta.salo.ui.formatScoreArabicIndic
 import tools.mo3ta.salo.ui.shareBitmap
+import tools.mo3ta.salo.ui.toArabicIndicDigits
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_competition_title
@@ -918,7 +920,7 @@ private fun LeaderboardRow(
         ) {
             if (entry.rank > 0) {
                 Text(
-                    text = entry.rank.toString(),
+                    text = entry.rank.toArabicIndicDigits(),
                     style = TextStyle(
                         fontFamily = MohamedLoversFonts.display,
                         fontSize = if (entry.rank <= 3) 18.sp else 16.sp,
@@ -1033,7 +1035,7 @@ private fun LeaderboardRow(
                 }
                 isMe || !FeatureFlags.SCORE_MASKING_ENABLED || !isFriday || isPremium -> {
                     Text(
-                        text = entry.totalCount.toString(),
+                        text = formatScoreArabicIndic(entry.totalCount),
                         style = TextStyle(
                             fontFamily = MohamedLoversFonts.display,
                             fontSize = 15.sp,

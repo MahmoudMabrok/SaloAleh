@@ -635,6 +635,11 @@
     <string name="osma_section_lifetime">کل درود</string>
     <string name="osma_section_special">خصوصی بیجز</string>
     <string name="osma_section_challenges">چیلنج کے دن</string>
+    <string name="osma_series_streak_title">درود کی سلسلہ</string>
+    <string name="osma_series_lifetime_title">کل درود</string>
+    <string name="osma_series_khatma_title">قرآن کی ختمہ</string>
+    <string name="osma_series_albaqara_title">سورۃ البقرہ</string>
+    <string name="osma_series_tier_complete">تمام مراحل مکمل</string>
     <string name="osma_progress_label">%1$s / %2$s</string>
     <string name="osma_unlock_congrats">نیا بیج کھل گیا</string>
     <string name="osma_unlock_dismiss">الحمد للہ</string>

@@ -635,6 +635,11 @@
     <string name="osma_section_lifetime">累计赞主</string>
     <string name="osma_section_special">特别徽章</string>
     <string name="osma_section_challenges">挑战天数</string>
+    <string name="osma_series_streak_title">赞主连续天数</string>
+    <string name="osma_series_lifetime_title">累计赞主</string>
+    <string name="osma_series_khatma_title">古兰经完读</string>
+    <string name="osma_series_albaqara_title">黄牛章</string>
+    <string name="osma_series_tier_complete">全部阶段已完成</string>
     <string name="osma_progress_label">%1$s / %2$s</string>
     <string name="osma_unlock_congrats">解锁新徽章</string>
     <string name="osma_unlock_dismiss">一切赞颂归于真主</string>

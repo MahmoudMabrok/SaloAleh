@@ -344,17 +344,5 @@ fun challengeOsmaBadgeId(challenge: ChallengeType, winDays: Int): OsmaBadgeId? =
 fun topUnlockedOsmaBadge(states: List<OsmaBadgeState>): OsmaBadgeState? =
     states.filter { it.unlocked }.maxByOrNull { it.definition.prestige }
 
-private fun challengeEmoji(challenge: ChallengeType): String = when (challenge) {
-    ChallengeType.DHIKR -> "📿"
-    ChallengeType.BAQIYAT -> "✨"
-    ChallengeType.ISTIGHFAR -> "🤲"
-    ChallengeType.ZABAD -> "🌊"
-    ChallengeType.QURAN -> "📖"
-    ChallengeType.GHARS -> "🌴"
-    ChallengeType.ALF_HASANA -> "💎"
-    ChallengeType.KALIMAT -> "⚖️"
-    ChallengeType.HAWQALA -> "🛡️"
-}
-
 fun challengeTypeFromOsmaProgress(kind: OsmaBadgeProgressKind): ChallengeType? =
     (kind as? OsmaBadgeProgressKind.ChallengeWinDays)?.challenge
