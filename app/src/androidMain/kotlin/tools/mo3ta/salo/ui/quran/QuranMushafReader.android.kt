@@ -71,15 +71,15 @@ actual val mushafReaderAvailable: Boolean = true
 /** Minimum touch target for the pinned reader settings control. */
 internal val MUSHAF_READER_SETTINGS_TOUCH_SIZE = 48.dp
 
-/** Gap between the status bar (or screen top) and the settings button. */
-private val MUSHAF_READER_SETTINGS_TOP_GAP = 4.dp
+/** Gap between the bottom of the settings button and the page frame. */
+private val MUSHAF_READER_SETTINGS_BELOW_BUTTON_GAP = 8.dp
 
 /** Space reserved above page content so pinned settings never sit over mushaf text. */
 @Composable
 internal fun mushafReaderSettingsReservedTopPadding(showSettingsChrome: Boolean): androidx.compose.ui.unit.Dp {
     if (!showSettingsChrome) return 0.dp
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    return statusTop + MUSHAF_READER_SETTINGS_TOP_GAP + MUSHAF_READER_SETTINGS_TOUCH_SIZE
+    return statusTop + MUSHAF_READER_SETTINGS_TOUCH_SIZE + MUSHAF_READER_SETTINGS_BELOW_BUTTON_GAP
 }
 
 /** The Mushaf is drawn from text inside the app, so it is always ready: nothing to download. */
@@ -186,6 +186,7 @@ internal fun MushafReaderBody(
     lineSpacing: MushafLineSpacing? = null,
     frameOwnsChrome: Boolean? = null,
     showSettingsChrome: Boolean = false,
+    pagerBeyondViewport: Int = 1,
 ) {
     val prefsRevision by prefs.revisionFlow.collectAsState()
     val pageCurl by prefs.pageCurlFlow.collectAsState()
@@ -240,6 +241,7 @@ internal fun MushafReaderBody(
                 textSize = resolvedTextSize,
                 lineSpacing = resolvedLineSpacing,
                 pagePadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+                pagerBeyondViewport = pagerBeyondViewport,
             )
         }
         if (showSettingsChrome) {
@@ -249,8 +251,7 @@ internal fun MushafReaderBody(
                 onClick = { showSettingsSheet = true },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .statusBarsPadding()
-                    .padding(top = MUSHAF_READER_SETTINGS_TOP_GAP),
+                    .statusBarsPadding(),
             )
         }
         if (showSettingsSheet) {

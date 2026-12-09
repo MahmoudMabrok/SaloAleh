@@ -18,9 +18,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.runAndroidComposeUiTest
-import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.io.File
@@ -38,6 +37,7 @@ import tools.mo3ta.salo.data.quran.MushafReaderPreferences
 import tools.mo3ta.salo.data.quran.MushafTextSize
 import tools.mo3ta.salo.ui.quran.MUSHAF_PAGE_SCROLL_TAG
 import tools.mo3ta.salo.ui.quran.MushafReaderBody
+import tools.mo3ta.salo.ui.quran.MushafReaderScrollRequest
 
 /**
  * Captures the pinned top-center settings control at default and large font sizes.
@@ -96,6 +96,7 @@ class MushafReaderSettingsPlacementScreenshotTest {
         lineSpacing: MushafLineSpacing,
     ) {
         val prefs = GlobalContext.get().get<MushafReaderPreferences>()
+        MushafReaderScrollRequest.pendingFraction.value = null
         runBlocking(Dispatchers.Default) {
             prefs.pageCurl = false
             prefs.divisionMarks = true
@@ -113,6 +114,7 @@ class MushafReaderSettingsPlacementScreenshotTest {
                         showSettingsChrome = true,
                         textSize = textSize,
                         lineSpacing = lineSpacing,
+                        pagerBeyondViewport = 0,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -122,31 +124,35 @@ class MushafReaderSettingsPlacementScreenshotTest {
         onNodeWithContentDescription("إعدادات المصحف").assertIsDisplayed()
     }
 
-    private fun AndroidComposeUiTest<ComponentActivity>.scrollPageHost(swipes: Int) {
-        val host = onAllNodesWithTag(MUSHAF_PAGE_SCROLL_TAG).onFirst()
-        repeat(swipes) {
-            host.performTouchInput { swipeUp() }
+    private fun AndroidComposeUiTest<ComponentActivity>.scrollPageToFraction(fraction: Float) {
+        MushafReaderScrollRequest.pendingFraction.value = fraction.coerceIn(0f, 1f)
+        for (attempt in 0 until 40) {
+            mainClock.advanceTimeBy(100)
             waitForIdle()
+            if (MushafReaderScrollRequest.pendingFraction.value == null) return
         }
+        error("fitted page did not scroll to fraction $fraction")
     }
 
     @Test
     fun reader_settingsPinned_defaultFontSize() = runAndroidComposeUiTest<ComponentActivity> {
         mountReader(MushafTextSize.Default, MushafLineSpacing.Compact)
+        onNodeWithTag(MUSHAF_PAGE_SCROLL_TAG).assertDoesNotExist()
         captureDecor("reader-settings-default")
     }
 
     @Test
     fun reader_settingsPinned_largeFont_scrolledMiddle() = runAndroidComposeUiTest<ComponentActivity> {
         mountReader(MushafTextSize.Large, MushafLineSpacing.Normal)
-        scrollPageHost(swipes = 10)
+        onNodeWithTag(MUSHAF_PAGE_SCROLL_TAG).assertExists()
+        scrollPageToFraction(0.5f)
         captureDecor("reader-settings-large-scroll-middle")
     }
 
     @Test
     fun reader_settingsPinned_largeFont_scrolledBottom() = runAndroidComposeUiTest<ComponentActivity> {
         mountReader(MushafTextSize.Large, MushafLineSpacing.Normal)
-        scrollPageHost(swipes = 30)
+        scrollPageToFraction(1f)
         captureDecor("reader-settings-large-scroll-bottom")
     }
 }
