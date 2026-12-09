@@ -93,13 +93,15 @@ Evaluated **once** per round at close, **before** next round’s first assignmen
 
 | Zone | Rows (of 30) | Outcome |
 | --- | --- | --- |
-| Promotion | Ranks **1–3** | `tierNext = tier + 1` (cap at `fadaa`) |
-| Safe | **4–27** | `tierNext = tier` |
-| Relegation | **28–30** | `tierNext = tier - 1` (floor at `baraka`) |
+| Promotion | Ranks **1–5** | `tierNext = tier + 1` (cap at `fadaa`) |
+| Safe | **6–25** | `tierNext = tier` |
+| Relegation | **26–30** | `tierNext = tier - 1` (floor at `baraka`) |
 
 **Ties at zone boundary:** all tied uids share the **same** outcome (all promote or all relegate). If tie spans promotion and safe, **benefit of doubt → promote**. If tie spans safe and relegation, **relegate none of the tied set** (expand safe zone downward). Documented in API for audit.
 
-**Inactive in group:** rank by score at close; if `totalCount == 0` for the whole round, treat as **inactive** (§7) — no promotion, possible demotion after repeated inactivity.
+**Inactive in group:** rank by score at close; if `totalCount == 0` for the whole round, apply §7 (one-tier drop, no promotion).
+
+**Mid-week join:** no minimum activity; if the user finishes in ranks 1–5 at close, they **promote like everyone else** (locked §14).
 
 ---
 
@@ -112,7 +114,7 @@ Evaluated **once** per round at close, **before** next round’s first assignmen
 | **League detail** | Full list (~30), promotion/relegation shading, your row pinned, countdown to round end (reuse Cairo window). |
 | **Round end / recap** | v1: one line in recap — «ارتقيت إلى دوري الفضة» / «ستبقى في دوريك». No separate league results site (keeps round-results.md simple). |
 | **أهل الذكر / الفضل / Heroes** | No league pills; cross-link only in help text if needed. |
-| **Notifications** | v2; see §9. |
+| **Notifications** | Not in v1; see §15 (future work). |
 
 Single entry point: **only** the league card on the competition sheet (no second nav tab).
 
@@ -122,7 +124,7 @@ Single entry point: **only** the league card on the competition sheet (no second
 
 | Situation | Behaviour |
 | --- | --- |
-| 0 salawat for the round | Stay in tier for **one** round; second consecutive zero → drop one tier (floor `baraka`). |
+| 0 salawat for the round | Drop **one tier** at close (floor `baraka`); no promotion that week. |
 | Account pruned by `delete-inactive-users.js` | League row disappears at next job; reassignment N/A. |
 | Mid-round return | Same group; score catches up on existing `totalCount`. |
 
@@ -135,7 +137,7 @@ League job reads the same activity signal as round-results (player `totalCount` 
 | Case | Mitigation |
 | --- | --- |
 | **Time zone** | All boundaries: `Africa/Cairo` only; countdown uses same `roundEndsAt` as competition API. |
-| **Mid-week join** | Placed immediately; can still climb group; promotion judged at close on full-week score (fairness trade-off — disclosed in copy). |
+| **Mid-week join** | Placed immediately; promotion/relegation at close uses the same ranks 1–5 / 26–30 rules with **no** minimum activity. |
 | **Small tier population** | If tier has &lt;12 active players, merge into one group; disable relegation **to** a deserted tier. |
 | **Score mask (Friday last 12h)** | League detail shows **own** score always; others follow same mask rules as weekly leaderboard (premium / self). |
 | **Daily vs weekly toggle** | League card always **weekly** `totalCount`; daily toggle affects global board only — subtitle on league card states that. |
@@ -144,15 +146,9 @@ League job reads the same activity signal as round-results (player `totalCount` 
 
 ---
 
-## 9. Notifications (planned, not in prototype)
+## 9. Notifications
 
-| Event | Suggested copy | Channel |
-| --- | --- | --- |
-| Promoted | «بارك الله فيك — صعدت إلى {tier}» | FCM opt-in (leaderboard prefs) |
-| Relegated (gentle) | «دوريك القادم: {tier} — فرصة للعودة بقوة» | Same |
-| Zone warning (48h before close) | «أنت قريب من منطقة الصعود / الهبوط» | Optional, once per round |
-
-No notification on global top-10 changes duplicated for league.
+**Out of v1** (locked §14). See §15 for the backlog.
 
 ---
 
@@ -161,9 +157,9 @@ No notification on global top-10 changes duplicated for league.
 | Risk | Mitigation |
 | --- | --- |
 | Two leaderboards confuse (“which rank matters?”) | Global stays titled **«لوحة المتصدرين»**; league **«دوريك»**; fixed order; explicit subtitle that global rank is unchanged. |
-| Beginners feel punished by relegation | Copy frames tiers as **مستويات** not failure; `baraka` named warmly; relegation after 0 activity only after 2 rounds. |
+| Beginners feel punished by relegation | Copy frames tiers as **مستويات** not failure; `baraka` named warmly; one zero week drops one tier (§7), not instant expulsion from leagues. |
 | Demotivation in low tier | Show **distance to promotion** (places + points), not only rank. |
-| Mid-week join unfairness | Short tooltip: «انضممت متأخراً — الصعود من الأسبوع القادم». |
+| Mid-week join perceived unfairness | Detail copy states promotion at close applies to mid-week joiners with no minimum score (§14). |
 | Sheet scroll fatigue | League card is compact; detail is separate screen. |
 | Clash with score masking | Reuse masking helper from `competition.ts` for league endpoints. |
 | Medals vs league | Medals stay on global board only; league row has no medal pills in v1. |
@@ -221,7 +217,7 @@ Optional public artifact: `community/leagues/{roundKey}/summary.json` for debugg
 
 ### Weekly job
 
-**Trigger:** chained after `aggregate-all-time.yml` / round close (Friday ~19:10 Cairo deno-scheduler) or a new workflow `league-rollover.yml`.
+**Trigger:** chained after `aggregate-all-time.yml` / round close (user-visible close **Friday 17:00 Cairo**; admin jobs may run slightly later) or a new workflow `league-rollover.yml`.
 
 **Steps:**
 
@@ -244,17 +240,33 @@ Optional public artifact: `community/leagues/{roundKey}/summary.json` for debugg
 ## 13. Prototype scope (this PR)
 
 - `FeatureFlags.LEAGUES_ENABLED = false`
-- Seeded `LeagueSeedRepository` + UI: `LeagueSummaryCard`, `LeagueDetailScreen`
+- Seeded `LeagueSeedRepository` + UI: `LeagueSummaryCard`, `LeagueDetailScreen` (`LeagueRules`: 5↑ / 5↓)
 - Robolectric screenshots on `screenshots` branch
 - No Deno endpoints or jobs implemented yet (specified above)
 
 ---
 
-## 14. Decisions for Mahmoud
+## 14. Product decisions (locked)
 
-1. **Tier count and names** — five tiers above OK, or prefer four / different Arabic?
-2. **Promotion zone size** — 3 up / 3 down vs 5 up / 5 down for motivation?
-3. **Mid-week join** — promote on first partial week if top 3, or require min activity (e.g. 100 salawat)?
-4. **Relegation on one zero round** — immediate drop one tier vs two-strike rule in §7?
-5. **Notifications** — ship with backend v1 or wait?
-6. **Round close time in user-facing copy** — unify messaging on **17:00 Cairo** (code) vs any legacy **19:00** strings elsewhere?
+| # | Topic | Decision |
+| --- | --- | --- |
+| 1 | Tiers | **Five** tiers with the Arabic names in §3 (`baraka` … `fadaa`). |
+| 2 | Zones | **Top 5** promote, **bottom 5** relegate; safe zone is ranks 6–25 in a group of 30. |
+| 3 | Mid-week join | Eligible for promotion with **no** minimum activity if rank 1–5 at close. |
+| 4 | Inactivity | **One** zero-score round → drop one tier (floor `baraka`); no promotion that week. |
+| 5 | Notifications | **Later** — not in v1 (§15). |
+| 6 | Round close copy | User-facing: **Friday 17:00 Cairo (٥ العصر)**; aligned with `ROUND_BOUNDARY_HOUR = 17` / `competition_window_shared.ts`. |
+
+---
+
+## 15. Future work
+
+### League notifications (post-v1)
+
+| Event | Suggested copy | Channel |
+| --- | --- | --- |
+| Promoted | «بارك الله فيك — صعدت إلى {tier}» | FCM opt-in (leaderboard prefs) |
+| Relegated (gentle) | «دوريك القادم: {tier} — فرصة للعودة بقوة» | Same |
+| Zone warning (48h before close) | «أنت قريب من منطقة الصعود / الهبوط» | Optional, once per round |
+
+Do not duplicate global top-10 notification logic for leagues.

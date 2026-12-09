@@ -259,7 +259,8 @@ Peer leagues (دوريات) will **not** use Firebase. They reuse the same weekl
 | GET | `/competition/league/group?uid=` | Full group list (score masking aligned with `/competition/leaderboard`) |
 
 Scores during the week come from `stats/latest.json`; promotion/relegation at
-round close uses `round-results/{roundKey}.json`. Weekly rollover job: assign
+round close (**Friday 17:00 Cairo**, top/bottom **5** per group of ~30) uses
+`round-results/{roundKey}.json`. Weekly rollover job: assign
 groups, write KV snapshots — specified in the design doc. **Not implemented in
 this repository state**; the app prototype uses `FeatureFlags.LEAGUES_ENABLED =
 false` and seeded UI data only.

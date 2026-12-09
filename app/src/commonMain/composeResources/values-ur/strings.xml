@@ -55,7 +55,7 @@
     <string name="league_tier_dhahab">سونے کی لیگ</string>
     <string name="league_tier_fadaa">فضا لیگ</string>
     <string name="league_detail_title">لیگ کی تفصیل</string>
-    <string name="league_detail_subtitle">ہفتہ وار مقابلے کے وہی پوائنٹس — صرف آپ کے گروپ میں درجہ</string>
+    <string name="league_detail_subtitle">ہفتہ وار مقابلے کے وہی پوائنٹس — ہفتے کے درمیان شامل ہو کر اوپر کے پانچ میں آنے پر ترقی عام شرکاء کی طرح</string>
     <string name="league_detail_legend_promotion">اوپر کے %1$s اگلے درجے پر جاتے ہیں</string>
     <string name="league_detail_legend_safe">درمیان اسی درجے میں رہتے ہیں</string>
     <string name="league_detail_legend_relegation">آخری %1$s پچھلے درجے میں جاتے ہیں</string>
@@ -941,7 +941,7 @@
     <string name="onboarding_challenges_subtitle">روزانہ اذکار، ختمہ، اہل الذکر</string>
     <string name="onboarding_challenges_body">چیلنجز ٹیب سے روزانہ اذکار، قرآن ختمہ، اہل الذکر و اہل الفضل، اور عشر و تکبیر جیسے مواقع۔</string>
     <string name="onboarding_rounds_title">راؤنڈ اور کمیونٹی</string>
-    <string name="onboarding_rounds_subtitle">جمعہ شام ٧ بجے قاہرہ کے وقت ری سیٹ</string>
+    <string name="onboarding_rounds_subtitle">ہر جمعہ عصر ٥ بجے قاہرہ کے وقت جولہ ختم</string>
     <string name="onboarding_rounds_body">ہفتہ وار مقابلہ، روزانہ و ہفتہ وار لیڈربورڈ، اور محبین کا کل شمار۔\n\nجمعہ کو گنتی × ٢ — موقع مت چھوڑیں!</string>
     <string name="onboarding_ramadan_title">رمضان ڈائری</string>
     <string name="onboarding_ramadan_subtitle">تیاری، پھر روز بہ روز رمضان</string>

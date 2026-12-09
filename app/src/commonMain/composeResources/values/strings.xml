@@ -55,7 +55,7 @@
     <string name="league_tier_dhahab">دوري الذهب</string>
     <string name="league_tier_fadaa">دوري الفضاء</string>
     <string name="league_detail_title">تفاصيل الدوري</string>
-    <string name="league_detail_subtitle">نفس نقاط الأسبوع في المسابقة — ترتيب داخل مجموعتك فقط</string>
+    <string name="league_detail_subtitle">نفس نقاط الأسبوع في المسابقة — من انضممت خلال الأسبوع وتصدّرت المراكز الخمسة الأولى يُحسب صعودك كالمعتاد</string>
     <string name="league_detail_legend_promotion">أعلى %1$s يصعدون للمستوى التالي</string>
     <string name="league_detail_legend_safe">الوسط يبقى في المستوى</string>
     <string name="league_detail_legend_relegation">آخر %1$s يعودون للمستوى السابق</string>
@@ -977,7 +977,7 @@
     <string name="onboarding_challenges_subtitle">أذكار يومية، ختمة، وأهل الذكر</string>
     <string name="onboarding_challenges_body">من تبويب التحديات تصل إلى أذكار اليوم، ختمة القرآن، أهل الذكر وأهل الفضل، ومواسم مثل العشر وأهل التكبير.</string>
     <string name="onboarding_rounds_title">الجولة والمجتمع</string>
-    <string name="onboarding_rounds_subtitle">تبدأ الجمعة الساعة ٧ مساءً بتوقيت القاهرة</string>
+    <string name="onboarding_rounds_subtitle">تنتهي الجولة كل جمعة الساعة ٥ العصر بتوقيت القاهرة</string>
     <string name="onboarding_rounds_body">تسابق أسبوعي عالمي مع لوحة متصدرين يومية وأسبوعية، وعداد يجمع صلوات المحبّين.\n\nيوم الجمعة يُضاعَف عدّك × ٢ — لا تفوّت الفرصة!</string>
     <string name="onboarding_ramadan_title">يوميات رمضان</string>
     <string name="onboarding_ramadan_subtitle">استعد ثم عِش رمضان يومًا بيوم</string>

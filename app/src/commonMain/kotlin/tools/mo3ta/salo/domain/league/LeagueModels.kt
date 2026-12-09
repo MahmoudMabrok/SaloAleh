@@ -37,7 +37,7 @@ data class LeagueStanding(
     val myWeeklyScore: Int,
     val zone: LeagueZone,
     val members: List<LeagueMember>,
-    val promoteCount: Int = 3,
-    val relegateCount: Int = 3,
+    val promoteCount: Int = LeagueRules.PROMOTE_COUNT,
+    val relegateCount: Int = LeagueRules.RELEGATE_COUNT,
     val roundEndsAtEpochSeconds: Long,
 )

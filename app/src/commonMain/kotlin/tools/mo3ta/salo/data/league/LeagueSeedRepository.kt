@@ -3,6 +3,7 @@ package tools.mo3ta.salo.data.league
 import kotlinx.datetime.Clock
 import tools.mo3ta.salo.domain.league.LeagueMember
 import tools.mo3ta.salo.domain.league.LeagueStanding
+import tools.mo3ta.salo.domain.league.LeagueRules
 import tools.mo3ta.salo.domain.league.LeagueTier
 import tools.mo3ta.salo.domain.league.LeagueZone
 
@@ -26,12 +27,18 @@ object LeagueSeedRepository {
             )
         }
         val myRank = 11
+        val zone = zoneForRank(
+            rank = myRank,
+            groupSize = members.size,
+            promote = LeagueRules.PROMOTE_COUNT,
+            relegate = LeagueRules.RELEGATE_COUNT,
+        )
         return LeagueStanding(
             tier = LeagueTier.Fidda,
             groupSize = members.size,
             myRank = myRank,
             myWeeklyScore = members[myRank - 1].weeklyScore,
-            zone = LeagueZone.Safe,
+            zone = zone,
             members = members,
             roundEndsAtEpochSeconds = Clock.System.now().epochSeconds + 3 * 24 * 3600 + 5 * 3600,
         )

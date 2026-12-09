@@ -55,7 +55,7 @@
     <string name="league_tier_dhahab">黄金联赛</string>
     <string name="league_tier_fadaa">Fadaa 联赛</string>
     <string name="league_detail_title">联赛详情</string>
-    <string name="league_detail_subtitle">与周赛相同积分——仅在组内排名</string>
+    <string name="league_detail_subtitle">与周赛相同积分——周中加入并进入前五名可正常晋级</string>
     <string name="league_detail_legend_promotion">前 %1$s 名升入上一级</string>
     <string name="league_detail_legend_safe">中间保持本级</string>
     <string name="league_detail_legend_relegation">后 %1$s 名降至下一级</string>
@@ -941,7 +941,7 @@
     <string name="onboarding_challenges_subtitle">每日记念、古兰经完成情况与社区</string>
     <string name="onboarding_challenges_body">在「挑战」标签打开每日记念目标、古兰经完成情况、Ahl Adhikr 与 Ahl Alfadl，以及朝觐十日等季节活动。</string>
     <string name="onboarding_rounds_title">轮次与社区</string>
-    <string name="onboarding_rounds_subtitle">每周五开罗时间晚7点重置</string>
+    <string name="onboarding_rounds_subtitle">每周五开罗时间下午5点（Asr）结束</string>
     <string name="onboarding_rounds_body">全球每周竞赛，含日榜与周榜，以及爱者赞颂总和。\n\n周五计数 ×2，别错过！</string>
     <string name="onboarding_ramadan_title">斋月日记</string>
     <string name="onboarding_ramadan_subtitle">先准备，再逐日记录斋月</string>
