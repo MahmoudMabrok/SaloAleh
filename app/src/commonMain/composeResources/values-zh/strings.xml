@@ -975,7 +975,7 @@
     <string name="guide_content_experiences_body">设置 → 分享与社区：用户自愿分享的故事。</string>
     <string name="guide_section_settings">设置</string>
     <string name="guide_settings_hub_title">设置中心</string>
-    <string name="guide_settings_hub_body">应用（语言、通知、内容、穆沙夫）、我的账户（昵称、备份、同步）、更多（分享、支持、精选应用、关于）。</string>
+    <string name="guide_settings_hub_body">应用（语言、通知、内容、穆沙夫）与更多（我的账户、关于、精选应用）。</string>
     <string name="guide_settings_account_title">账户备份</string>
     <string name="guide_settings_account_body">复制备份码可在另一设备恢复身份，服务器名次与奖牌仍在。</string>
     <string name="guide_settings_mushaf_title">穆沙夫阅读器</string>

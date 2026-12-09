@@ -1004,7 +1004,7 @@
     <string name="guide_content_experiences_body">Settings → Share &amp; community: stories users choose to publish.</string>
     <string name="guide_section_settings">Settings</string>
     <string name="guide_settings_hub_title">Settings hub</string>
-    <string name="guide_settings_hub_body">App (language, notifications, content, Mushaf), My account (nickname, backup, sync), and More (share, support, featured apps, about).</string>
+    <string name="guide_settings_hub_body">App (language, notifications, content, Mushaf) and More (my account, about, featured apps).</string>
     <string name="guide_settings_account_title">Account backup</string>
     <string name="guide_settings_account_body">Copy your backup code to move identity to another device without losing server ranks and medals.</string>
     <string name="guide_settings_mushaf_title">Mushaf reader</string>
