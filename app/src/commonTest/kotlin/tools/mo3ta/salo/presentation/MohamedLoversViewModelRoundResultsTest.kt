@@ -89,6 +89,7 @@ class MohamedLoversViewModelRoundResultsTest {
             premiumStore = PremiumStore(MapSettings()),
             heartStore = HeartStore(MapSettings()),
             osmaBadgeCoordinator = testOsmaBadgeCoordinator(),
+            leaguesFeatureGate = testLeaguesFeatureGate(),
             startTimers = false,
         )
     }

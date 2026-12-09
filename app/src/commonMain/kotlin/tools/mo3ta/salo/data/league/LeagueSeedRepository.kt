@@ -21,8 +21,9 @@ object LeagueSeedRepository {
             val isMe = rank == 11
             LeagueMember(
                 uid = if (isMe) meUid else "uid-$rank",
-                displayTag = if (isMe) "EG • أنا" else "EG • لاعب $rank",
-                weeklyScore = if (isMe) score else score,
+                displayName = if (isMe) "أنا" else "لاعب $rank",
+                countryCode = if (rank % 5 == 0) "SA" else "EG",
+                weeklyScore = score,
                 isCurrentUser = isMe,
             )
         }

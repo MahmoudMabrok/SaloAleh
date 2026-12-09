@@ -47,6 +47,8 @@ data class MohamedLoversUiState(
     /** Last 12h before round close: other players' weekly/daily counts are hidden in the UI. */
     val roundScoreMaskActive: Boolean = false,
     val roundScoreMaskEnabled: Boolean = true,
+    /** Peer leagues UI — from Firebase Remote Config `leagues_enabled` (default false). */
+    val leaguesEnabled: Boolean = false,
     val networkTimeLabel: String = "",
     val canCount: Boolean = false,
     val syncedTotal: Int = 0,

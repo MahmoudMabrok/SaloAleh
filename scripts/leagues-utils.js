@@ -285,6 +285,25 @@ function writeLiveStandings({ roundKey, players, dir = DEFAULT_LEAGUES_DIR }) {
  * Idempotent round close: ranks divisions, applies tier changes, opens the next round layout.
  * `players` = full list for the closed round (with uid + score).
  */
+function buildPublicLeagueMovements(promotions, demotions, players) {
+  const byUid = new Map((players || []).map(p => [p.uid, p]));
+  const toPublic = row => {
+    const p = byUid.get(row.uid) || {};
+    const flag = cleanCountryCode(p.countryCode);
+    const entry = {
+      name: cleanName(p.nickname || p.name || ''),
+      fromTier: row.fromTier,
+      toTier: row.toTier,
+    };
+    if (flag) entry.flag = flag;
+    return entry;
+  };
+  return {
+    promoted: (promotions || []).map(toPublic),
+    demoted: (demotions || []).map(toPublic),
+  };
+}
+
 function processLeagueRoundClose({
   closedRound,
   newRoundKey,
@@ -334,6 +353,7 @@ function processLeagueRoundClose({
   rebuildStateTiers(state, tierNextByUid, newRoundKey);
   saveState(state, dir);
 
+  const movements = buildPublicLeagueMovements(promotions, demotions, players);
   const closedPayload = {
     schemaVersion: SCHEMA_VERSION,
     roundId: closedRound,
@@ -343,6 +363,7 @@ function processLeagueRoundClose({
     relegateCount: RELEGATE_COUNT,
     promotions,
     demotions,
+    movements,
   };
   fs.mkdirSync(dir, { recursive: true });
   const closedFile = path.join(dir, `${closedRound}.json`);
@@ -376,5 +397,6 @@ module.exports = {
   ensurePlayersInState,
   pickDivisionForNewUser,
   writeLiveStandings,
+  buildPublicLeagueMovements,
   processLeagueRoundClose,
 };

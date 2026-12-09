@@ -72,10 +72,15 @@ import tools.mo3ta.salo.data.community.GitLiveExperiencesRemoteConfigReader
 import tools.mo3ta.salo.data.community.experiencesApiLocalConfig
 import tools.mo3ta.salo.data.remote.HadithRemoteDataSource
 import tools.mo3ta.salo.data.remote.createHttpClient
+import tools.mo3ta.salo.data.league.GitLiveLeaguesRemoteConfigReader
 import tools.mo3ta.salo.data.league.LeagueCache
+import tools.mo3ta.salo.data.league.LeagueIntroStore
+import tools.mo3ta.salo.data.league.LeagueLayoutStore
 import tools.mo3ta.salo.data.league.LeagueRemote
 import tools.mo3ta.salo.data.league.LeagueRemoteDataSource
 import tools.mo3ta.salo.data.league.LeagueRepository
+import tools.mo3ta.salo.data.league.LeaguesFeatureGate
+import tools.mo3ta.salo.data.league.LeaguesRemoteConfigReader
 import tools.mo3ta.salo.data.roundresults.RoundResultsRemote
 import tools.mo3ta.salo.data.roundresults.RoundResultsRemoteDataSource
 import tools.mo3ta.salo.data.reminder.AlKahfReminderStore
@@ -180,8 +185,12 @@ val appModule = module {
     single { DailyHadithStore(get()) }
     single<RoundResultsRemote> { RoundResultsRemoteDataSource(get()) }
     single { LeagueCache(get()) }
+    single { LeagueIntroStore(get()) }
+    single { LeagueLayoutStore(get()) }
     single<LeagueRemote> { LeagueRemoteDataSource(get()) }
     single { LeagueRepository(get(), get()) }
+    single<LeaguesRemoteConfigReader> { GitLiveLeaguesRemoteConfigReader() }
+    single { LeaguesFeatureGate(get()) }
     single { MohamedLoversRepository(get(), get(), get(), get(), get(), get()) }
     single { LocalAccountReset(get()) }
     // One link per challenge that keeps a lifetime "total over time" counter, so restoring an
@@ -218,7 +227,7 @@ val appModule = module {
     single { AhlAlfadlStore(get()) }
     single<AhlAlfadlRemote> { AhlAlfadlRemoteDataSource(get()) }
     single { AhlAlfadlRepository(get(), get()) }
-    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { DhikrChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { IstighfarChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { AlBaqaraChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }

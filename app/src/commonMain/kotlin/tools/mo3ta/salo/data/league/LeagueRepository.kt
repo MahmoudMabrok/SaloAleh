@@ -10,7 +10,7 @@ import tools.mo3ta.salo.data.time.buildCompetitionWindow
 
 /**
  * Fetches published league standings from `leagues/` on GitHub Pages.
- * Used when [tools.mo3ta.salo.data.billing.FeatureFlags.LEAGUES_ENABLED] is on.
+ * Used when Firebase Remote Config `leagues_enabled` is true.
  */
 class LeagueRepository(
     private val remote: LeagueRemote,
@@ -36,7 +36,8 @@ private fun LeagueDivisionSnapshot.toStanding(viewerUid: String, tier: LeagueTie
     val domainMembers = members.map { dto ->
         LeagueMember(
             uid = dto.uid,
-            displayTag = formatDisplayTag(dto.flag, dto.name, dto.uid == viewerUid),
+            displayName = dto.name,
+            countryCode = dto.flag.orEmpty(),
             weeklyScore = dto.score,
             isCurrentUser = dto.uid == viewerUid,
         )
@@ -56,11 +57,6 @@ private fun LeagueDivisionSnapshot.toStanding(viewerUid: String, tier: LeagueTie
         roundEndsAtEpochSeconds = buildCompetitionWindow(Clock.System.now()).roundEnd?.epochSeconds
             ?: Clock.System.now().epochSeconds,
     )
-}
-
-private fun formatDisplayTag(flag: String?, name: String, isMe: Boolean): String {
-    val prefix = flag?.takeIf { it.isNotBlank() }?.let { "$it • " }.orEmpty()
-    return prefix + name
 }
 
 private fun zoneFromDto(

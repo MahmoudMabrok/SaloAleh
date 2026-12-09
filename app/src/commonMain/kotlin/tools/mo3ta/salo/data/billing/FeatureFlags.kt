@@ -7,6 +7,4 @@ object FeatureFlags {
      *  entries always render the real score. */
     const val SCORE_MASKING_ENABLED = false
 
-    /** Peer league UI (دوريات). Off by default until Deno backend ships. */
-    const val LEAGUES_ENABLED = false
 }

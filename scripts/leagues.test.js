@@ -9,6 +9,7 @@ const {
   rankDivisionMembers,
   pickDivisionForNewUser,
   writeLiveStandings,
+  buildPublicLeagueMovements,
   processLeagueRoundClose,
   loadState,
 } = require('./leagues-utils');
@@ -69,6 +70,24 @@ describe('pickDivisionForNewUser', () => {
       },
     };
     assert.equal(pickDivisionForNewUser(state, 'baraka'), 'baraka-1');
+  });
+});
+
+describe('buildPublicLeagueMovements', () => {
+  it('strips uids and keeps name flag tiers', () => {
+    const players = [
+      { uid: 'a', nickname: 'Ali', countryCode: 'EG', score: 10 },
+    ];
+    const m = buildPublicLeagueMovements(
+      [{ uid: 'a', fromTier: 'baraka', toTier: 'nur', rank: 1, divisionId: 'baraka-0' }],
+      [],
+      players,
+    );
+    assert.equal(m.promoted.length, 1);
+    assert.equal(m.promoted[0].name, 'Ali');
+    assert.equal(m.promoted[0].flag, 'EG');
+    assert.equal(m.promoted[0].fromTier, 'baraka');
+    assert.deepEqual(m.demoted, []);
   });
 });
 

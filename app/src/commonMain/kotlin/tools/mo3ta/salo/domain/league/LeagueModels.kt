@@ -25,7 +25,8 @@ enum class LeagueZone {
 
 data class LeagueMember(
     val uid: String,
-    val displayTag: String,
+    val displayName: String,
+    val countryCode: String,
     val weeklyScore: Int,
     val isCurrentUser: Boolean,
 )

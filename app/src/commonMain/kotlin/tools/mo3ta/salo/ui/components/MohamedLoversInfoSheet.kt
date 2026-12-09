@@ -148,6 +148,7 @@ internal fun MohamedLoversInfoSheet(
     onStreakClick: (Int, Boolean) -> Unit = { _, _ -> },
     onMedalClick: () -> Unit = {},
     onOpenLeague: () -> Unit = {},
+    leaguesEnabled: Boolean = false,
 ) {
     if (!isOpen) return
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
@@ -199,7 +200,7 @@ internal fun MohamedLoversInfoSheet(
                 roundPlayerCount = state.roundPlayerCount,
                 roundEndInstant = state.roundEndInstant,
             )
-            if (FeatureFlags.LEAGUES_ENABLED) {
+            if (leaguesEnabled) {
                 LeagueSummaryCard(
                     standing = LeagueSeedRepository.sampleStanding(),
                     onOpenDetail = onOpenLeague,

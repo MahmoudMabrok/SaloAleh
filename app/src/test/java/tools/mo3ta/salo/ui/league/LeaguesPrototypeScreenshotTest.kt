@@ -24,6 +24,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
+import tools.mo3ta.salo.data.league.LeagueMembersLayout
 import tools.mo3ta.salo.data.league.LeagueSeedRepository
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 
@@ -32,6 +33,8 @@ import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @OptIn(ExperimentalTestApi::class)
 class LeaguesPrototypeScreenshotTest {
+
+    private val standing = LeagueSeedRepository.sampleStanding()
 
     @Test
     fun leagueCard_coexistsWithGlobalLeaderboard() = runAndroidComposeUiTest<ComponentActivity> {
@@ -54,50 +57,86 @@ class LeaguesPrototypeScreenshotTest {
     }
 
     @Test
-    fun leagueDetail_showsPromotionAndRelegationZones() = runAndroidComposeUiTest<ComponentActivity> {
-        val standing = LeagueSeedRepository.sampleStanding()
+    fun league_list_defaultLayout() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(MohamedLoversPalette.SkyTop),
-                ) {
-                    LeagueDetailScreen(standing = standing, onBack = {})
-                }
-            }
-        }
-        waitForIdle()
-        onNodeWithText("تفاصيل الدوري", substring = true).assertIsDisplayed()
-        onNodeWithText("يصعدون", substring = true).assertIsDisplayed()
-        onNodeWithText("٤٬٨٢٠", substring = true).assertIsDisplayed()
-        snapshotPng(activity!!, "leagues_detail_zones.png")
-    }
-
-    @Test
-    fun leagueDetail_bottomShowsRelegationZone() = runAndroidComposeUiTest<ComponentActivity> {
-        val standing = LeagueSeedRepository.sampleStanding()
-        setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(MohamedLoversPalette.SkyTop),
-                ) {
+                Box(Modifier.fillMaxSize().background(MohamedLoversPalette.SkyTop)) {
                     LeagueDetailScreen(
                         standing = standing,
                         onBack = {},
-                        initialScroll = LeagueDetailInitialScroll.Bottom,
+                        screenshotOptions = LeagueDetailScreenshotOptions(layout = LeagueMembersLayout.LIST),
                     )
                 }
             }
         }
         waitForIdle()
-        mainClock.advanceTimeBy(500)
+        snapshotPng(activity!!, "league_list.png")
+    }
+
+    @Test
+    fun league_gridLayout() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(MohamedLoversPalette.SkyTop)) {
+                    LeagueDetailScreen(
+                        standing = standing,
+                        onBack = {},
+                        screenshotOptions = LeagueDetailScreenshotOptions(layout = LeagueMembersLayout.GRID),
+                    )
+                }
+            }
+        }
         waitForIdle()
-        onNodeWithText("لاعب 30", substring = true).assertIsDisplayed()
-        onNodeWithText("٦٧٠", substring = true).assertIsDisplayed()
-        snapshotPng(activity!!, "leagues_detail_zones_bottom.png")
+        snapshotPng(activity!!, "league_grid.png")
+    }
+
+    @Test
+    fun league_infoDialog() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(MohamedLoversPalette.SkyTop)) {
+                    LeagueDetailScreen(
+                        standing = standing,
+                        onBack = {},
+                        screenshotOptions = LeagueDetailScreenshotOptions(showInfoDialog = true),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("كيف تعمل الدوريات", substring = true).assertIsDisplayed()
+        snapshotPng(activity!!, "league_info.png")
+    }
+
+    @Test
+    fun league_coachMark_step1() = coachMarkShot(0, "league_tooltip_1.png")
+
+    @Test
+    fun league_coachMark_step2() = coachMarkShot(1, "league_tooltip_2.png")
+
+    @Test
+    fun league_coachMark_step3() = coachMarkShot(2, "league_tooltip_3.png")
+
+    @Test
+    fun league_coachMark_step4() = coachMarkShot(3, "league_tooltip_4.png")
+
+    private fun coachMarkShot(step: Int, fileName: String) = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(MohamedLoversPalette.SkyTop)) {
+                    LeagueDetailScreen(
+                        standing = standing,
+                        onBack = {},
+                        screenshotOptions = LeagueDetailScreenshotOptions(
+                            layout = LeagueMembersLayout.LIST,
+                            coachMarkStep = step,
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        snapshotPng(activity!!, fileName)
     }
 }
 

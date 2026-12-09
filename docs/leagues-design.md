@@ -214,13 +214,13 @@ Scores are read from Firebase player nodes in those same scripts — leagues nev
 
 - `LeagueRemoteDataSource` fetches `https://mahmoudmabrok.github.io/SaloAleh/leagues/latest.json`, then the viewer’s `leagues/divisions/<roundId>/<divisionId>.json` (same hosting pattern as `round-results/`).
 - `LeagueCache` (settings) stores the last good division snapshot offline.
-- `FeatureFlags.LEAGUES_ENABLED` stays **`false`** until product turns the UI on; prototype UI still uses `LeagueSeedRepository` when the flag is off.
+- App + CI scripts share Firebase Remote Config **`leagues_enabled`** (boolean, default **false**). Offline or missing ⇒ leagues off.
 
 ---
 
 ## 13. Prototype scope (this PR)
 
-- `FeatureFlags.LEAGUES_ENABLED = false`
+- Remote Config `leagues_enabled` default false
 - Seeded `LeagueSeedRepository` + UI: `LeagueSummaryCard`, `LeagueDetailScreen` (`LeagueRules`: 5↑ / 5↓)
 - Robolectric screenshots on `screenshots` branch
 - JSON generation in `scripts/leagues-utils.js` + app remote reader (`LeagueRepository`); flag still off

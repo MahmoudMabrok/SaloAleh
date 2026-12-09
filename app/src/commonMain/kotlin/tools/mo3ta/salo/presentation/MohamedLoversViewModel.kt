@@ -32,6 +32,7 @@ import tools.mo3ta.salo.data.heart.HEART_TAP_BONUS
 import tools.mo3ta.salo.data.heart.HeartStore
 import tools.mo3ta.salo.data.heart.lastHeartResetBoundary
 import tools.mo3ta.salo.data.heart.settleHeart
+import tools.mo3ta.salo.data.league.LeaguesFeatureGate
 import tools.mo3ta.salo.data.notification.NotificationSettingsStore
 import tools.mo3ta.salo.data.billing.PremiumFeature
 import tools.mo3ta.salo.data.billing.PremiumStore
@@ -69,6 +70,7 @@ class MohamedLoversViewModel(
     private val premiumStore: PremiumStore,
     private val heartStore: HeartStore,
     private val osmaBadgeCoordinator: OsmaBadgeCoordinator,
+    private val leaguesFeatureGate: LeaguesFeatureGate,
     private val startTimers: Boolean = true,
 ) : ViewModel() {
 
@@ -109,6 +111,10 @@ class MohamedLoversViewModel(
             )
         }
         refresh()
+        viewModelScope.launch {
+            val leaguesOn = leaguesFeatureGate.isEnabled()
+            _state.update { it.copy(leaguesEnabled = leaguesOn) }
+        }
         val today = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
         if (engagementStore.shouldShowGraceWarning(today)) {
             _state.update { it.copy(showGraceWarning = true) }
