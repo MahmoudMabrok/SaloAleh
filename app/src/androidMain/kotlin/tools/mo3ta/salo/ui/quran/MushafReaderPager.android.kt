@@ -44,6 +44,9 @@ private val SPREAD_MIN_WIDTH = 600.dp
 /** Tag on the laid-out page canvas for Robolectric captures (full height). */
 internal const val MUSHAF_PAGE_CAPTURE_TAG = "mushaf_page_capture"
 
+/** Tag on the vertical scroll host when the fitted page is taller than the viewport. */
+internal const val MUSHAF_PAGE_SCROLL_TAG = "mushaf_page_scroll"
+
 /**
  * Pager for the in-app reader. When [mushafUsesFittedPageHeight] is false the library
  * [MushafPager] fills the viewport (looser vertical pitch). Otherwise each page uses a
@@ -178,7 +181,10 @@ private fun FittedPageSlot(
                 val pageHeight = mushafPageCanvasHeight(maxWidth, textSize, lineSpacing)
                 val scrollable = pageHeight > maxHeight
                 val hostModifier = if (scrollable) {
-                    Modifier.fillMaxSize().verticalScroll(scroll)
+                    Modifier
+                        .fillMaxSize()
+                        .testTag(MUSHAF_PAGE_SCROLL_TAG)
+                        .verticalScroll(scroll)
                 } else {
                     Modifier.fillMaxSize()
                 }
