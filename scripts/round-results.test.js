@@ -107,6 +107,23 @@ describe('buildRoundResults', () => {
     assert.equal(r.top10MaskedCount, 1);
   });
 
+  it('includes optional groupChampion without ids', () => {
+    const r = buildRoundResults({
+      round: 'r',
+      players,
+      closedAt: 'x',
+      groupChampion: {
+        winnerGroupId: 'secret-group',
+        winnerName: 'فريق الصلاة',
+        total: 9000,
+        memberCount: 5,
+      },
+    });
+    assert.equal(r.groupChampion.name, 'فريق الصلاة');
+    assert.equal(r.groupChampion.total, 9000);
+    assert.equal(JSON.stringify(r).includes('secret-group'), false);
+  });
+
   it('never leaks uid or winner codes', () => {
     const r = buildRoundResults({ round: 'r', players, closedAt: 'x' });
     const json = JSON.stringify(r);

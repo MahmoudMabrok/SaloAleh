@@ -447,7 +447,9 @@ class MohamedLoversViewModel(
                 // Reconcile the server daily badge only after the score reached the server, so the
                 // badge never leads the score. On a failed flush the score didn't move, so leave
                 // the badge alone.
-                if (result.isSuccess) publishDailyBadgeIfChanged(roundKey)
+                if (result.isSuccess) {
+                    publishDailyBadgeIfChanged(roundKey)
+                }
             }
         }
     }

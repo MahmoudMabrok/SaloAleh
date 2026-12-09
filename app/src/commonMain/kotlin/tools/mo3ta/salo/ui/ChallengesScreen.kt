@@ -45,6 +45,7 @@ import tools.mo3ta.salo.generated.resources.challenges_cairo_time_note
 import tools.mo3ta.salo.generated.resources.challenges_day_countdown_label
 import tools.mo3ta.salo.generated.resources.challenges_header_joiner
 import tools.mo3ta.salo.generated.resources.challenges_title
+import tools.mo3ta.salo.generated.resources.groups_chip_label
 import tools.mo3ta.salo.generated.resources.heroes_chip_label
 import tools.mo3ta.salo.generated.resources.ahl_adhikr_title
 import tools.mo3ta.salo.generated.resources.ahl_alfadl_title
@@ -80,6 +81,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -111,6 +113,7 @@ fun ChallengesScreen(
     onOpenHawqalaChallenge: () -> Unit,
     onOpenAhlAdhikr: () -> Unit,
     onOpenAhlAlfadl: () -> Unit,
+    onOpenMyGroups: () -> Unit = {},
 ) {
     val analyticsManager: AnalyticsManager = koinInject()
     val viewModel: ChallengesViewModel = koinViewModel()
@@ -234,6 +237,7 @@ fun ChallengesScreen(
                 ChallengesHubShortcutChips(
                     showHeroesChip = heroesBoard != null,
                     onHeroesClick = { viewModel.openHeroesSheet() },
+                    onMyGroups = onOpenMyGroups,
                     onAhlAdhikr = onOpenAhlAdhikr,
                     onAhlAlfadl = onOpenAhlAlfadl,
                 )
@@ -350,6 +354,7 @@ fun ChallengesScreen(
 internal fun ChallengesHubShortcutChips(
     showHeroesChip: Boolean,
     onHeroesClick: () -> Unit,
+    onMyGroups: () -> Unit,
     onAhlAdhikr: () -> Unit,
     onAhlAlfadl: () -> Unit,
 ) {
@@ -361,6 +366,7 @@ internal fun ChallengesHubShortcutChips(
         if (showHeroesChip) {
             HeroOfYesterdayChip(onClick = onHeroesClick)
         }
+        MyGroupsChip(onClick = onMyGroups)
         AhlAdhikrChip(onClick = onAhlAdhikr)
         AhlAlfadlChip(onClick = onAhlAlfadl)
     }
@@ -428,6 +434,33 @@ internal fun ChallengesCountdownLine(fixedRemainingSeconds: Long? = null) {
             timeText = formatDayCountdown(remainingSeconds).toArabicIndicDigits(),
             color = color,
         )
+    }
+}
+
+@Composable
+private fun MyGroupsChip(onClick: () -> Unit) {
+    val accent = Color(0xFF6EE7B7)
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(999.dp),
+        color = accent.copy(alpha = 0.12f),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.3f)),
+        tonalElevation = 0.dp,
+        modifier = Modifier.testTag("groups_hub_chip"),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Icon(Icons.Default.Groups, null, tint = accent, modifier = Modifier.size(14.dp))
+            Text(
+                stringResource(Res.string.groups_chip_label),
+                color = accent,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
     }
 }
 

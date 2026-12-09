@@ -339,6 +339,7 @@ class ChallengesRedesignScreenshotTest {
                             ChallengesHubShortcutChips(
                                 showHeroesChip = true,
                                 onHeroesClick = {},
+                                onMyGroups = {},
                                 onAhlAdhikr = {},
                                 onAhlAlfadl = {},
                             )

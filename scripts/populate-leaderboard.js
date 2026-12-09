@@ -33,6 +33,7 @@ const {
   cairoToday,
   populateMohamedLoversRound,
 } = require('./leaderboard-utils');
+const { populateFriendGroupStats } = require('./group-stats-utils');
 const {
   mirrorDhikrChallenge,
   mirrorBaqiyatChallenge,
@@ -839,6 +840,7 @@ async function main() {
   await populateHawqalaChallengeToday(db, LEADERBOARD_LIMIT);
 
   await populateMohamedLoversRound(db, admin, roundKey, isFinal, LEADERBOARD_LIMIT);
+  await populateFriendGroupStats(db, roundKey);
 
   if (!isFinal) {
     try {
