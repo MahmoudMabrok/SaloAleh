@@ -75,6 +75,8 @@ class GroupsScreenshotTest {
         ),
     )
 
+    private val sampleDetailAsMember = sampleDetail.copy(isOwner = false)
+
     @Test
     fun challengesHubGroupsChipScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
@@ -184,6 +186,25 @@ class GroupsScreenshotTest {
         }
         waitForIdle()
         capture(this.activity, "group_detail_leaderboard")
+    }
+
+    @Test
+    fun groupDetailMemberScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = sampleDetailAsMember,
+                            period = GroupLeaderboardPeriod.TODAY,
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "group_detail_member")
     }
 
     private val GroupsNavyForTest = androidx.compose.ui.graphics.Color(0xFF09142B)
