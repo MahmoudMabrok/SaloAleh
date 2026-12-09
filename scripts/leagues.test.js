@@ -5,6 +5,7 @@ const os = require('os');
 const path = require('path');
 const {
   zoneForRank,
+  movementCountsForDivisionSize,
   computeTierNext,
   rankDivisionMembers,
   pickDivisionForNewUser,
@@ -12,6 +13,14 @@ const {
   buildPublicLeagueMovements,
   processLeagueRoundClose,
   loadState,
+  tierForInitialSeedRank,
+  buildInitialSeedTierByUid,
+  applyInitialSeedIfNeeded,
+  isLeagueStateUnseeded,
+  saveState,
+  INITIAL_SEED_TOP_TIER,
+  INITIAL_SEED_MID_TIER,
+  INITIAL_SEED_REST_TIER,
 } = require('./leagues-utils');
 
 function player(uid, score, updatedAt = 0) {
@@ -26,6 +35,66 @@ describe('zoneForRank', () => {
     assert.equal(zoneForRank(25, 30), 'safe');
     assert.equal(zoneForRank(26, 30), 'relegation');
     assert.equal(zoneForRank(30, 30), 'relegation');
+  });
+
+  it('scales promotion and relegation for small divisions (~1/6, min 1, max 5)', () => {
+    assert.deepEqual(movementCountsForDivisionSize(30), { promote: 5, relegate: 5 });
+    assert.deepEqual(movementCountsForDivisionSize(12), { promote: 2, relegate: 2 });
+    assert.deepEqual(movementCountsForDivisionSize(5), { promote: 1, relegate: 1 });
+    assert.equal(zoneForRank(3, 12), 'safe');
+    assert.equal(zoneForRank(11, 12), 'relegation');
+  });
+});
+
+describe('initial league seeding', () => {
+  it('maps global ranks 1–30 / 31–60 / rest to فضة / نور / بركة', () => {
+    assert.equal(tierForInitialSeedRank(1), INITIAL_SEED_TOP_TIER);
+    assert.equal(tierForInitialSeedRank(30), INITIAL_SEED_TOP_TIER);
+    assert.equal(tierForInitialSeedRank(31), INITIAL_SEED_MID_TIER);
+    assert.equal(tierForInitialSeedRank(60), INITIAL_SEED_MID_TIER);
+    assert.equal(tierForInitialSeedRank(61), INITIAL_SEED_REST_TIER);
+  });
+
+  it('places 65 players at tier boundaries', () => {
+    const players = Array.from({ length: 65 }, (_, i) => player(`u${String(i).padStart(2, '0')}`, 1000 - i, i));
+    const tierByUid = buildInitialSeedTierByUid(players);
+    assert.equal(Object.values(tierByUid).filter(t => t === INITIAL_SEED_TOP_TIER).length, 30);
+    assert.equal(Object.values(tierByUid).filter(t => t === INITIAL_SEED_MID_TIER).length, 30);
+    assert.equal(Object.values(tierByUid).filter(t => t === INITIAL_SEED_REST_TIER).length, 5);
+  });
+
+  it('breaks score ties by earlier updatedAt then uid', () => {
+    const base = Array.from({ length: 29 }, (_, i) => player(`x${i}`, 100, 0));
+    const tierByUid = buildInitialSeedTierByUid([
+      ...base,
+      player('late', 10, 5),
+      player('early', 10, 1),
+    ]);
+    assert.equal(tierByUid.early, INITIAL_SEED_TOP_TIER);
+    assert.equal(tierByUid.late, INITIAL_SEED_MID_TIER);
+  });
+
+  it('does not seed on an empty closed round', () => {
+    const state = { schemaVersion: 1, users: {} };
+    const result = applyInitialSeedIfNeeded(state, [], '2026-12-04');
+    assert.equal(result.seeded, false);
+    assert.equal(isLeagueStateUnseeded(state), true);
+  });
+
+  it('seeds once and splits divisions of up to 30', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'leagues-seed-'));
+    const state = { schemaVersion: 1, users: {} };
+    const players = Array.from({ length: 35 }, (_, i) => player(`u${i}`, 100 - i, 0));
+    const first = applyInitialSeedIfNeeded(state, players, '2026-12-04');
+    assert.equal(first.seeded, true);
+    saveState(state, dir);
+    const again = applyInitialSeedIfNeeded(state, players, '2026-12-04');
+    assert.equal(again.seeded, false);
+    const reloaded = loadState(dir);
+    assert.equal(reloaded.initialSeedRound, '2026-12-04');
+    assert.equal(reloaded.users.u0.tier, INITIAL_SEED_TOP_TIER);
+    const fiddaCount = Object.values(reloaded.users).filter(r => r.tier === INITIAL_SEED_TOP_TIER).length;
+    assert.equal(fiddaCount, 30);
   });
 });
 

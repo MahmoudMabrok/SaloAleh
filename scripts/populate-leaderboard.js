@@ -45,7 +45,13 @@ const {
 } = require('./firestore-utils');
 const { publishLatestVersion } = require('./app-config-utils');
 const { extractRoundPlayers } = require('./round-results-utils');
-const { writeLiveStandings } = require('./leagues-utils');
+const {
+  writeLiveStandings,
+  isLeagueStateUnseeded,
+  loadState,
+  readLatestClosedRoundKey,
+  DEFAULT_LEAGUES_DIR,
+} = require('./leagues-utils');
 const { fetchLeaguesEnabled } = require('./leagues-remote-config');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -850,7 +856,21 @@ async function main() {
       } else {
         const playersSnap = await db.ref(`mohamed_lovers/${roundKey}/players`).get();
         const { players } = extractRoundPlayers(playersSnap.exists() ? playersSnap.val() : null);
-        const leaguePaths = writeLiveStandings({ roundKey, players });
+        let seedPlayers = null;
+        let seedRoundKey = null;
+        if (isLeagueStateUnseeded(loadState(DEFAULT_LEAGUES_DIR))) {
+          seedRoundKey = readLatestClosedRoundKey();
+          if (seedRoundKey) {
+            const seedSnap = await db.ref(`mohamed_lovers/${seedRoundKey}/players`).get();
+            ({ players: seedPlayers } = extractRoundPlayers(seedSnap.exists() ? seedSnap.val() : null));
+          }
+        }
+        const leaguePaths = writeLiveStandings({
+          roundKey,
+          players,
+          seedPlayers,
+          seedRoundKey,
+        });
         console.log(`League live standings: ${leaguePaths.length} file(s) updated.`);
       }
     } catch (err) {

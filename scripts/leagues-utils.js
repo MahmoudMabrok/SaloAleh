@@ -1,7 +1,12 @@
 // Competition leagues: JSON artifacts under leagues/ (no Firebase). Pure helpers for node:test.
 const fs = require('fs');
 const path = require('path');
-const { cairoIsoTimestamp, cleanName, cleanCountryCode } = require('./round-results-utils');
+const {
+  cairoIsoTimestamp,
+  cleanName,
+  cleanCountryCode,
+  DEFAULT_RESULTS_DIR,
+} = require('./round-results-utils');
 
 const TIERS = ['baraka', 'nur', 'fidda', 'dhahab', 'fadaa'];
 const GROUP_SIZE = 30;
@@ -10,6 +15,11 @@ const RELEGATE_COUNT = 5;
 const SCHEMA_VERSION = 1;
 const DEFAULT_LEAGUES_DIR = path.join(__dirname, '..', 'leagues');
 const DIVISIONS_SUBDIR = 'divisions';
+const INITIAL_SEED_TOP_TIER = 'fidda';
+const INITIAL_SEED_MID_TIER = 'nur';
+const INITIAL_SEED_REST_TIER = 'baraka';
+const INITIAL_SEED_TOP_SIZE = 30;
+const INITIAL_SEED_MID_SIZE = 30;
 
 function tierIndex(tierId) {
   const i = TIERS.indexOf(tierId);
@@ -24,9 +34,25 @@ function tierRelegated(tierId) {
   return TIERS[Math.max(tierIndex(tierId) - 1, 0)];
 }
 
-function zoneForRank(rank, groupSize, promote = PROMOTE_COUNT, relegate = RELEGATE_COUNT) {
-  if (rank <= promote) return 'promotion';
-  if (rank > groupSize - relegate) return 'relegation';
+/** ~1/6 of division size for small groups; full groups keep 5/5. */
+function movementCountsForDivisionSize(groupSize) {
+  if (groupSize >= GROUP_SIZE) {
+    return { promote: PROMOTE_COUNT, relegate: RELEGATE_COUNT };
+  }
+  const movement = Math.max(1, Math.min(5, Math.round(groupSize / 6)));
+  return { promote: movement, relegate: movement };
+}
+
+function zoneForRank(rank, groupSize, promote, relegate) {
+  let p = promote;
+  let r = relegate;
+  if (p == null || r == null) {
+    const counts = movementCountsForDivisionSize(groupSize);
+    p = counts.promote;
+    r = counts.relegate;
+  }
+  if (rank <= p) return 'promotion';
+  if (rank > groupSize - r) return 'relegation';
   return 'safe';
 }
 
@@ -40,7 +66,10 @@ function compareLeaguePlayers(a, b) {
   return String(a.uid).localeCompare(String(b.uid));
 }
 
-function playerToMember(player, rank, groupSize) {
+function playerToMember(player, rank, groupSize, promote, relegate) {
+  const counts = promote != null && relegate != null
+    ? { promote, relegate }
+    : movementCountsForDivisionSize(groupSize);
   const flag = cleanCountryCode(player.countryCode);
   return {
     uid: player.uid,
@@ -48,31 +77,92 @@ function playerToMember(player, rank, groupSize) {
     ...(flag ? { flag } : {}),
     score: typeof player.score === 'number' ? player.score : 0,
     rank,
-    zone: zoneForRank(rank, groupSize),
+    zone: zoneForRank(rank, groupSize, counts.promote, counts.relegate),
   };
 }
 
 function rankDivisionMembers(memberPlayers) {
   const sorted = memberPlayers.slice().sort(compareLeaguePlayers);
   const groupSize = sorted.length;
-  return sorted.map((p, i) => playerToMember(p, i + 1, groupSize));
+  const { promote, relegate } = movementCountsForDivisionSize(groupSize);
+  return sorted.map((p, i) => playerToMember(p, i + 1, groupSize, promote, relegate));
 }
 
 function computeTierNext({ tier, rank, score, groupSize = GROUP_SIZE }) {
   const safeTier = TIERS.includes(tier) ? tier : 'baraka';
+  const { promote, relegate } = movementCountsForDivisionSize(groupSize);
   if (typeof score !== 'number' || score <= 0) {
     return tierRelegated(safeTier);
   }
-  if (rank <= PROMOTE_COUNT) return tierPromoted(safeTier);
-  if (rank > groupSize - RELEGATE_COUNT) return tierRelegated(safeTier);
+  if (rank <= promote) return tierPromoted(safeTier);
+  if (rank > groupSize - relegate) return tierRelegated(safeTier);
   return safeTier;
+}
+
+function tierForInitialSeedRank(rank) {
+  if (rank <= INITIAL_SEED_TOP_SIZE) return INITIAL_SEED_TOP_TIER;
+  if (rank <= INITIAL_SEED_TOP_SIZE + INITIAL_SEED_MID_SIZE) return INITIAL_SEED_MID_TIER;
+  return INITIAL_SEED_REST_TIER;
+}
+
+function buildInitialSeedTierByUid(players) {
+  const sorted = (players || []).slice().sort(compareLeaguePlayers);
+  const tierByUid = {};
+  for (let i = 0; i < sorted.length; i++) {
+    const uid = sorted[i]?.uid;
+    if (!uid) continue;
+    tierByUid[uid] = tierForInitialSeedRank(i + 1);
+  }
+  return tierByUid;
+}
+
+function isLeagueStateUnseeded(state) {
+  if (!state) return true;
+  if (state.initialSeedRound) return false;
+  const users = state.users;
+  return !users || Object.keys(users).length === 0;
+}
+
+function readLatestClosedRoundKey(resultsDir = DEFAULT_RESULTS_DIR) {
+  try {
+    const latest = JSON.parse(
+      fs.readFileSync(path.join(resultsDir, 'latest.json'), 'utf8'),
+    );
+    return typeof latest?.round === 'string' && latest.round.length > 0 ? latest.round : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+/**
+ * One-time tier placement from global scores in the last closed round (ranks 1–30 → فضة, 31–60 → نور, else بركة).
+ * Idempotent: no-op when state already has assignments or initialSeedRound is set.
+ */
+function applyInitialSeedIfNeeded(state, players, seedRoundKey) {
+  if (!isLeagueStateUnseeded(state)) {
+    return { seeded: false, tierByUid: {} };
+  }
+  const tierByUid = buildInitialSeedTierByUid(players);
+  if (Object.keys(tierByUid).length === 0) {
+    return { seeded: false, tierByUid: {} };
+  }
+  rebuildStateTiers(state, tierByUid, seedRoundKey);
+  state.initialSeedRound = seedRoundKey;
+  return { seeded: true, tierByUid };
 }
 
 function loadState(dir = DEFAULT_LEAGUES_DIR) {
   const file = path.join(dir, 'state.json');
   try {
     const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-    if (parsed && parsed.users && typeof parsed.users === 'object') return parsed;
+    if (parsed && parsed.users && typeof parsed.users === 'object') {
+      return {
+        schemaVersion: parsed.schemaVersion ?? SCHEMA_VERSION,
+        users: parsed.users,
+        ...(parsed.initialSeedRound ? { initialSeedRound: parsed.initialSeedRound } : {}),
+        ...(parsed.lastRoundKey ? { lastRoundKey: parsed.lastRoundKey } : {}),
+      };
+    }
   } catch (_) {
     // missing state — start fresh
   }
@@ -83,6 +173,8 @@ function saveState(state, dir = DEFAULT_LEAGUES_DIR) {
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, 'state.json');
   const next = { schemaVersion: SCHEMA_VERSION, users: state.users || {} };
+  if (state.initialSeedRound) next.initialSeedRound = state.initialSeedRound;
+  if (state.lastRoundKey) next.lastRoundKey = state.lastRoundKey;
   fs.writeFileSync(file, JSON.stringify(next, null, 2) + '\n');
   return file;
 }
@@ -208,13 +300,15 @@ function readClosedRoundFile(closedRound, dir = DEFAULT_LEAGUES_DIR) {
 function writeDivisionFile({ roundId, tier, divisionId, members, dir = DEFAULT_LEAGUES_DIR }) {
   const folder = path.join(dir, DIVISIONS_SUBDIR, roundId);
   fs.mkdirSync(folder, { recursive: true });
+  const divisionSize = members.length;
+  const { promote, relegate } = movementCountsForDivisionSize(divisionSize);
   const payload = {
     roundId,
     tier,
     divisionId,
     groupSize: GROUP_SIZE,
-    promoteCount: PROMOTE_COUNT,
-    relegateCount: RELEGATE_COUNT,
+    promoteCount: promote,
+    relegateCount: relegate,
     members,
   };
   const file = path.join(folder, `${divisionId}.json`);
@@ -255,8 +349,17 @@ function writeLatestIndex({
   return latestFile;
 }
 
-function writeLiveStandings({ roundKey, players, dir = DEFAULT_LEAGUES_DIR }) {
+function writeLiveStandings({
+  roundKey,
+  players,
+  seedPlayers,
+  seedRoundKey,
+  dir = DEFAULT_LEAGUES_DIR,
+}) {
   const state = loadState(dir);
+  if (Array.isArray(seedPlayers) && seedPlayers.length > 0) {
+    applyInitialSeedIfNeeded(state, seedPlayers, seedRoundKey ?? roundKey);
+  }
   ensurePlayersInState(state, players);
   const buckets = groupPlayersByDivision(state, players);
   const written = [];
@@ -317,6 +420,7 @@ function processLeagueRoundClose({
   }
 
   const state = loadState(dir);
+  applyInitialSeedIfNeeded(state, players, closedRound);
   ensurePlayersInState(state, players);
   const buckets = groupPlayersByDivision(state, players);
 
@@ -384,13 +488,22 @@ module.exports = {
   GROUP_SIZE,
   PROMOTE_COUNT,
   RELEGATE_COUNT,
+  INITIAL_SEED_TOP_TIER,
+  INITIAL_SEED_MID_TIER,
+  INITIAL_SEED_REST_TIER,
   DEFAULT_LEAGUES_DIR,
   tierIndex,
   tierPromoted,
   tierRelegated,
+  movementCountsForDivisionSize,
   zoneForRank,
   compareLeaguePlayers,
   computeTierNext,
+  tierForInitialSeedRank,
+  buildInitialSeedTierByUid,
+  isLeagueStateUnseeded,
+  readLatestClosedRoundKey,
+  applyInitialSeedIfNeeded,
   rankDivisionMembers,
   loadState,
   saveState,
