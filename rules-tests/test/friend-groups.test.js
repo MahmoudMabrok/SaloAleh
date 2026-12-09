@@ -62,18 +62,32 @@ describe('friend groups RTDB rules', () => {
     await assertSucceeds(db().ref(`groups/${GROUP_ID}/stats/updatedAt`).get());
   });
 
-  it('rejects a third userGroups index when groupCount is 2', async () => {
+  it('rejects a second userGroups index when groupCount is 1', async () => {
     const g1 = 'group-one-xx';
     const g2 = 'group-two-xx';
-    const g3 = 'group-three-x';
     await env.withSecurityRulesDisabled(async (ctx) => {
       await ctx.database().ref(`userGroups/${UID_B}`).set({
         [g1]: true,
-        [g2]: true,
-        groupCount: 2,
+        groupCount: 1,
       });
     });
-    await assertFails(db().ref(`userGroups/${UID_B}/${g3}`).set(true));
+    await assertFails(db().ref(`userGroups/${UID_B}/${g2}`).set(true));
+  });
+
+  it('rejects joining a second group members node when already in another group', async () => {
+    const otherGroup = 'grp-other-02';
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.database().ref(`groups/${otherGroup}/members/${UID_B}`).set(true);
+      await ctx.database().ref(`userGroups/${UID_B}/${otherGroup}`).set(true);
+      await ctx.database().ref(`userGroups/${UID_B}/groupCount`).set(1);
+      await ctx.database().ref(`groups/${GROUP_ID}`).set({
+        name: 'فريق',
+        ownerUid: UID_A,
+        inviteCode: CODE,
+        members: { [UID_A]: true },
+      });
+    });
+    await assertFails(db().ref(`groups/${GROUP_ID}/members/${UID_B}`).set(true));
   });
 
   it('allows create-once groupCodes mapping', async () => {

@@ -58,9 +58,7 @@ class FriendGroupsFirebaseClient(
         val trimmed = name.trim()
         if (!validateGroupNameInput(trimmed)) throw GroupsException(GroupsFailure.Rejected)
         val owner = uid()
-        if (countUserGroups(owner) >= GroupLimits.MAX_GROUPS_PER_USER) {
-            throw GroupsException(GroupsFailure.GroupLimit)
-        }
+        ensureSingleGroupSlot(owner)
 
         repeat(8) {
             val groupId = GroupInviteCodes.newGroupId()
@@ -112,9 +110,7 @@ class FriendGroupsFirebaseClient(
             return loadGroupSummary(groupId, member) ?: throw GroupsException(GroupsFailure.NotFound)
         }
 
-        if (countUserGroups(member) >= GroupLimits.MAX_GROUPS_PER_USER) {
-            throw GroupsException(GroupsFailure.GroupLimit)
-        }
+        ensureSingleGroupSlot(member)
 
         val memberCount = memberUids(groupSnap).size
         if (memberCount >= GroupLimits.MAX_MEMBERS_PER_GROUP) {
@@ -302,6 +298,12 @@ class FriendGroupsFirebaseClient(
             weekRank = parseWeekRank(statsMap),
             championWins = parseChampionWins(statsMap),
         )
+    }
+
+    private suspend fun ensureSingleGroupSlot(uid: String) {
+        if (countUserGroups(uid) >= GroupLimits.MAX_GROUPS_PER_USER) {
+            throw GroupsException(GroupsFailure.GroupLimit)
+        }
     }
 
     private suspend fun countUserGroups(uid: String): Int {

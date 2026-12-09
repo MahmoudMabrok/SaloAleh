@@ -27,7 +27,7 @@
         "members": {
           "$memberUid": {
             ".validate": "newData.val() === true",
-            ".write": "!data.exists() && newData.val() === true || !newData.exists()"
+            ".write": "(!data.exists() && newData.val() === true && (!root.child('userGroups').child($memberUid).exists() || root.child('userGroups').child($memberUid).child($groupId).val() === true)) || !newData.exists()"
           }
         }
       }
@@ -63,11 +63,11 @@
       "$uid": {
         ".read": true,
         "groupCount": {
-          ".write": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2",
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+          ".write": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
         },
         "$groupId": {
-          ".write": "$groupId !== 'groupCount' && ((!data.exists() && newData.val() === true && (!root.child('userGroups').child($uid).child('groupCount').exists() || root.child('userGroups').child($uid).child('groupCount').val() < 2)) || !newData.exists())",
+          ".write": "$groupId !== 'groupCount' && ((!data.exists() && newData.val() === true && (!root.child('userGroups').child($uid).child('groupCount').exists() || root.child('userGroups').child($uid).child('groupCount').val() < 1)) || !newData.exists())",
           ".validate": "newData.val() === true"
         }
       }

@@ -22,7 +22,7 @@ class GroupsRepositoryTest {
 
     @Test
     fun groupLimit_is_two() {
-        assertEquals(2, GroupLimits.MAX_GROUPS_PER_USER)
+        assertEquals(1, GroupLimits.MAX_GROUPS_PER_USER)
     }
 
     @Test

@@ -100,6 +100,12 @@ fun GroupsListScreen(
 
     LaunchedEffect(Unit) { viewModel.refresh() }
 
+    LaunchedEffect(state.loading, state.groups) {
+        if (!state.loading && state.groups.size == 1) {
+            onOpenGroup(state.groups.single().id)
+        }
+    }
+
   GroupsListContent(
         state = state,
         onBack = onBack,
@@ -170,22 +176,24 @@ internal fun GroupsListContent(
                 lineHeight = 18.sp,
             )
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = onCreate,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MohamedLoversPalette.GoldHighlight.copy(alpha = 0.9f),
-                        contentColor = GroupsNavy,
-                    ),
-                ) {
-                    Icon(Icons.Default.GroupAdd, null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(Res.string.groups_create_button))
+            if (state.groups.isEmpty() && !state.loading) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = onCreate,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MohamedLoversPalette.GoldHighlight.copy(alpha = 0.9f),
+                            contentColor = GroupsNavy,
+                        ),
+                    ) {
+                        Icon(Icons.Default.GroupAdd, null, modifier = Modifier.size(18.dp))
+                        Text(stringResource(Res.string.groups_create_button))
+                    }
+                    OutlinedButton(onClick = onJoin) {
+                        Text(stringResource(Res.string.groups_join_button), color = GroupsGold)
+                    }
                 }
-                OutlinedButton(onClick = onJoin) {
-                    Text(stringResource(Res.string.groups_join_button), color = GroupsGold)
-                }
+                Spacer(Modifier.height(10.dp))
             }
-            Spacer(Modifier.height(10.dp))
             OutlinedButton(onClick = onOpenRanking, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.groups_ranking_open), color = GroupsGold)
             }
@@ -205,11 +213,11 @@ internal fun GroupsListContent(
                     GroupsEmptyState(modifier = Modifier.testTag("groups_empty_state"))
                 }
                 else -> {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(state.groups, key = { it.id }) { group ->
-                            GroupSummaryCard(group = group, onClick = { onOpenGroup(group.id) })
-                        }
-                    }
+                    val group = state.groups.first()
+                    GroupSummaryCard(
+                        group = group,
+                        onClick = { onOpenGroup(group.id) },
+                    )
                 }
             }
             state.error?.let { failure ->

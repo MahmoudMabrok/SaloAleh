@@ -40,23 +40,15 @@ import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 @OptIn(ExperimentalTestApi::class)
 class GroupsScreenshotTest {
 
-    private val sampleGroups = listOf(
-        FriendGroupSummary(
-            id = "g1",
-            name = "أهل الصلاة",
-            inviteCode = "ABCDEFGH",
-            memberCount = 4,
-            isOwner = true,
-            totals = GroupTotals(today = 320, week = 4_200, allTime = 98_000),
-        ),
-        FriendGroupSummary(
-            id = "g2",
-            name = "مجموعة العائلة",
-            inviteCode = "WXYZ2345",
-            memberCount = 6,
-            isOwner = false,
-            totals = GroupTotals(today = 510, week = 6_100, allTime = 120_000),
-        ),
+    private val sampleGroup = FriendGroupSummary(
+        id = "g1",
+        name = "أهل الصلاة",
+        inviteCode = "ABCDEFGH",
+        memberCount = 4,
+        isOwner = true,
+        totals = GroupTotals(today = 320, week = 4_200, allTime = 98_000),
+        weekRank = 2,
+        championWins = 1,
     )
 
     private val sampleDetail = FriendGroupDetail(
@@ -157,7 +149,7 @@ class GroupsScreenshotTest {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 GroupsListContent(
-                    state = GroupsListUiState(loading = false, groups = sampleGroups),
+                    state = GroupsListUiState(loading = false, groups = listOf(sampleGroup)),
                     onBack = {},
                     onOpenGroup = {},
                     onRefresh = {},

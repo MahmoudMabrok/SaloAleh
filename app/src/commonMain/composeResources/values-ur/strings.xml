@@ -1147,7 +1147,7 @@
     <string name="groups_error_not_found">گروپ یا کوڈ نہیں ملا۔</string>
     <string name="groups_error_forbidden">یہ عمل نہیں ہو سکتا۔</string>
     <string name="groups_stats_updated">آخری اپڈیٹ: %1$s</string>
-    <string name="groups_error_group_limit">زیادہ سے زیادہ ۲ گروپ۔</string>
+    <string name="groups_error_group_limit">آپ پہلے سے ایک گروپ میں ہیں۔ نیا گروپ بنانے یا شامل ہونے سے پہلے موجودہ گروپ چھوڑیں۔</string>
     <string name="groups_error_member_limit">گروپ بھرا ہوا ہے۔</string>
     <string name="groups_error_owner_leave">مالک نہیں چھوڑ سکتا — گروپ حذف کریں۔</string>
     <string name="groups_error_rate_limited">بہت زیادہ کوششیں۔ تھوڑا انتظار کریں۔</string>
