@@ -55,6 +55,7 @@ function buildRoundResults({
   playerCount,
   closedAt,
   limit = TOP_N,
+  groupChampion = null,
   previousRoundScoresByUid = null,
   priorAchievementRoundsByUid = null,
 }) {
@@ -91,6 +92,13 @@ function buildRoundResults({
     top10,
   };
   if (maskedCount > 0) results.top10MaskedCount = maskedCount;
+  if (groupChampion && typeof groupChampion.winnerName === 'string' && groupChampion.total > 0) {
+    results.groupChampion = {
+      name: cleanName(groupChampion.winnerName),
+      total: groupChampion.total,
+      memberCount: typeof groupChampion.memberCount === 'number' ? groupChampion.memberCount : 0,
+    };
+  }
 
   if (previousRoundScoresByUid != null || priorAchievementRoundsByUid != null) {
     const { buildRoundCompetitionHeroes } = require('./competition-heroes-utils');
@@ -102,7 +110,6 @@ function buildRoundResults({
     });
     if (competitionHeroes) results.competitionHeroes = competitionHeroes;
   }
-
   return results;
 }
 

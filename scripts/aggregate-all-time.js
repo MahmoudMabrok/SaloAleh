@@ -11,6 +11,7 @@
 // (see scripts/round-results-utils.js); the workflow commits that folder back to main.
 const admin = require('firebase-admin');
 const { addDaysToDateKey, populateMohamedLoversRound } = require('./leaderboard-utils');
+const { awardWeeklyGroupChampion } = require('./group-stats-utils');
 const { MIRROR_ENABLED, mirrorAllTimeTotal, mirrorAchievements, mirrorUserAllTimeTotals } = require('./firestore-utils');
 const { buildRoundResults, extractRoundPlayers, writeRoundResults } = require('./round-results-utils');
 const { loadWeeklyHeroesContext } = require('./competition-heroes-load');
@@ -168,6 +169,14 @@ async function main() {
       const finalRound = await populateMohamedLoversRound(db, admin, closedRound, true);
       console.log(`Round ${closedRound} closed.`);
 
+      // Weekly friend-group champion (idempotent). Non-blocking.
+      let groupChampion = null;
+      try {
+        groupChampion = await awardWeeklyGroupChampion(db, admin, closedRound);
+      } catch (err) {
+        console.warn('Group weekly champion failed (non-blocking):', err.message);
+      }
+
       // Public top-10 summary for the poster. Never blocks the round close.
       try {
         const results = buildRoundResults({
@@ -175,6 +184,7 @@ async function main() {
           players,
           roundTotal: finalRound?.roundTotal ?? roundTotal,
           playerCount: finalRound?.roundPlayerCount ?? players.length,
+          groupChampion,
           previousRoundScoresByUid: weeklyHeroesContext.previousRoundScoresByUid,
           priorAchievementRoundsByUid: weeklyHeroesContext.priorAchievementRoundsByUid,
         });

@@ -23,7 +23,6 @@ import {
   readCompetitionConfig,
   readLatestStats,
 } from "./competition.ts";
-
 export interface CommunityDeps {
   github: GitHubContents;
   tokenPresent: boolean;

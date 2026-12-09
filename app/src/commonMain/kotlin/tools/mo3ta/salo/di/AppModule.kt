@@ -67,6 +67,9 @@ import tools.mo3ta.salo.data.community.ExperiencesApiOrigin
 import tools.mo3ta.salo.data.community.ExperiencesRemote
 import tools.mo3ta.salo.data.community.ExperiencesRemoteDataSource
 import tools.mo3ta.salo.data.community.ExperiencesRepository
+import tools.mo3ta.salo.data.groups.FriendGroups
+import tools.mo3ta.salo.data.groups.FriendGroupsFirebaseClient
+import tools.mo3ta.salo.data.groups.GroupsRepository
 import tools.mo3ta.salo.data.community.FirebaseExperiencesApiOrigin
 import tools.mo3ta.salo.data.community.GitLiveExperiencesRemoteConfigReader
 import tools.mo3ta.salo.data.community.experiencesApiLocalConfig
@@ -101,6 +104,9 @@ import tools.mo3ta.salo.presentation.AlfHasanaChallengeViewModel
 import tools.mo3ta.salo.presentation.KalimatChallengeViewModel
 import tools.mo3ta.salo.presentation.HawqalaChallengeViewModel
 import tools.mo3ta.salo.presentation.ExperiencesViewModel
+import tools.mo3ta.salo.presentation.GroupDetailViewModel
+import tools.mo3ta.salo.presentation.GroupsListViewModel
+import tools.mo3ta.salo.presentation.GroupsRankingViewModel
 import tools.mo3ta.salo.presentation.AhlAdhikrViewModel
 import tools.mo3ta.salo.presentation.AhlAlfadlViewModel
 import tools.mo3ta.salo.presentation.HadithListViewModel
@@ -204,6 +210,8 @@ val appModule = module {
         )
     }
     single<CommunityExperiences> { ExperiencesRepository(get(), get()) }
+    single { FriendGroupsFirebaseClient(get()) }
+    single<FriendGroups> { GroupsRepository(get()) }
     single { HadithListRepository(get()) }
     single { AhlAdhikrStore(get()) }
     single<AhlAdhikrRemote> { AhlAdhikrRemoteDataSource(get()) }
@@ -212,6 +220,9 @@ val appModule = module {
     single<AhlAlfadlRemote> { AhlAlfadlRemoteDataSource(get()) }
     single { AhlAlfadlRepository(get(), get()) }
     viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { GroupsListViewModel(get()) }
+    viewModel { GroupsRankingViewModel(get()) }
+    viewModel { params -> GroupDetailViewModel(get(), params.get()) }
     viewModel { DhikrChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { IstighfarChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { AlBaqaraChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
