@@ -46,6 +46,8 @@ class RoundStreakStore(private val settings: Settings) {
 
         settings.putString(KEY_LAST_ACTIVE, today.toString())
         settings.putInt(KEY_COUNT, newStreak)
+        val best = settings.getInt(KEY_BEST, 0)
+        if (newStreak > best) settings.putInt(KEY_BEST, newStreak)
         settings.remove(KEY_FREEZE_UNTIL)
         settings.remove(KEY_RESET_SHOWN)
 
@@ -140,9 +142,14 @@ class RoundStreakStore(private val settings: Settings) {
      *
      * Earned badges are not restored — they are local-only history that the server never held.
      */
+    /** Longest consecutive salawat-day streak ever reached on this device. */
+    fun getBestStreak(): Int = maxOf(settings.getInt(KEY_COUNT, 0), settings.getInt(KEY_BEST, 0))
+
     fun restoreStreak(streak: Int, lastActive: LocalDate) {
         if (streak <= 0) return
         settings.putInt(KEY_COUNT, streak)
+        val best = settings.getInt(KEY_BEST, 0)
+        if (streak > best) settings.putInt(KEY_BEST, streak)
         settings.putString(KEY_LAST_ACTIVE, lastActive.toString())
         settings.remove(KEY_FREEZE_UNTIL)
         settings.remove(KEY_RESET_SHOWN)
@@ -187,6 +194,7 @@ class RoundStreakStore(private val settings: Settings) {
     private companion object {
         const val KEY_LAST_ACTIVE = "round_streak_last_active"
         const val KEY_COUNT = "round_streak_count"
+        const val KEY_BEST = "round_streak_best"
         const val KEY_BADGES = "round_streak_badges"
         const val KEY_FREEZE_UNTIL = "round_streak_freeze_until"
         const val KEY_RESET_SHOWN = "round_streak_reset_shown"

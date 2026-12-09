@@ -74,6 +74,23 @@ describe('buildRoundResults', () => {
     assert.deepEqual(r.top10.map(e => e.name), ['newer', 'older']);
   });
 
+  it('attaches competitionHeroes when weekly context is provided', () => {
+    const players = [
+      player({ uid: 'w', nickname: 'winner', score: 1000, updatedAt: 2 }),
+      player({ uid: 'v', nickname: 'veteran', score: 500, updatedAt: 1 }),
+    ];
+    const r = buildRoundResults({
+      round: '2026-12-04',
+      players,
+      closedAt: 'x',
+      previousRoundScoresByUid: { v: 100 },
+      priorAchievementRoundsByUid: { v: ['2026-11-27'], w: [] },
+    });
+    assert.equal(r.competitionHeroes.roundChampion.name, 'winner');
+    assert.equal(r.competitionHeroes.newcomerHighlight.name, 'winner');
+    assert.equal(r.competitionHeroes.biggestRoundProgress.progress, 400);
+  });
+
   it('hides masked scores and keeps them out of top10Sum', () => {
     const r = buildRoundResults({
       round: 'r',

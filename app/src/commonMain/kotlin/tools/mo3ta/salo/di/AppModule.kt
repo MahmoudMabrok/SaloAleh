@@ -30,9 +30,12 @@ import tools.mo3ta.salo.data.kalimat.KalimatChallengeStore
 import tools.mo3ta.salo.data.hawqala.HawqalaChallengeFirebaseClient
 import tools.mo3ta.salo.data.hawqala.HawqalaChallengeStore
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.ChallengesHubCommunityCache
 import tools.mo3ta.salo.data.engagement.ChallengesLayoutStore
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.engagement.EngagementStore
+import tools.mo3ta.salo.data.engagement.OsmaBadgeCoordinator
+import tools.mo3ta.salo.data.engagement.OsmaBadgeStore
 import tools.mo3ta.salo.data.engagement.RoundStreakStore
 import tools.mo3ta.salo.data.engagement.WeeklyGoalStore
 import tools.mo3ta.salo.data.firebase.FirestoreMirror
@@ -139,8 +142,11 @@ val appModule = module {
     single { EngagementStore(get()) }
     single { DailyGoalStore(get()) }
     single { RoundStreakStore(get()) }
+    single { OsmaBadgeStore(get()) }
+    single { OsmaBadgeCoordinator(get(), get(), get(), get(), get(), get()) }
     single { ChallengeBadgeStore(get()) }
     single { ChallengesLayoutStore(get()) }
+    single { ChallengesHubCommunityCache(get()) }
     single { WeeklyGoalStore(get()) }
     single { HeartStore(get()) }
     single { DhikrChallengeStore(get()) }
@@ -213,7 +219,7 @@ val appModule = module {
     single { AhlAlfadlStore(get()) }
     single<AhlAlfadlRemote> { AhlAlfadlRemoteDataSource(get()) }
     single { AhlAlfadlRepository(get(), get()) }
-    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { GroupsListViewModel(get()) }
     viewModel { GroupsRankingViewModel(get()) }
     viewModel { params -> GroupDetailViewModel(get(), params.get()) }
@@ -227,11 +233,11 @@ val appModule = module {
     viewModel { KalimatChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { HawqalaChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { BaqiyatViewModel(get(), get(), get(), get(), get()) }
-    viewModel { AchievementsViewModel(get(), get(), get()) }
+    viewModel { AchievementsViewModel(get(), get(), get(), get(), get()) }
     viewModel { AccountBackupViewModel(get()) }
     viewModel {
         ChallengesViewModel(
-            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
         )
     }
     viewModel { HadithListViewModel(get()) }

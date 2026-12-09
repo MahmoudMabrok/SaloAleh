@@ -23,6 +23,7 @@ import tools.mo3ta.salo.data.time.computeFinalMinutesTick
 import tools.mo3ta.salo.data.time.isRoundScoreMaskActive
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.engagement.EngagementStore
+import tools.mo3ta.salo.data.engagement.OsmaBadgeCoordinator
 import tools.mo3ta.salo.data.engagement.RoundStreakStore
 import tools.mo3ta.salo.data.hadith.DailyHadithStore
 import tools.mo3ta.salo.data.heart.HEART_DECAY_INTERVAL_MS
@@ -43,6 +44,7 @@ import tools.mo3ta.salo.domain.MohamedLoversMedals
 import tools.mo3ta.salo.domain.RankMovement
 import tools.mo3ta.salo.domain.MohamedLoversPlayer
 import tools.mo3ta.salo.domain.Achievement
+import tools.mo3ta.salo.domain.topUnlockedOsmaBadge
 import tools.mo3ta.salo.domain.RoundResultsOverlayLogic
 import tools.mo3ta.salo.domain.RoundResultsSnapshot
 import tools.mo3ta.salo.domain.MohamedLoversRepository
@@ -66,6 +68,7 @@ class MohamedLoversViewModel(
     private val sessionStore: MohamedLoversSessionStore,
     private val premiumStore: PremiumStore,
     private val heartStore: HeartStore,
+    private val osmaBadgeCoordinator: OsmaBadgeCoordinator,
     private val startTimers: Boolean = true,
 ) : ViewModel() {
 
@@ -322,12 +325,21 @@ class MohamedLoversViewModel(
                 showStreakResetWarning = false,
             )
         }
+        refreshOsmaBadges(today, rawTaps, salawatDelta = 1)
         publishRoundStreak(roundKey, streakResult.currentStreak, current.roundStreak)
         applyLeaderboard()
     }
 
     fun dismissRoundStreakCelebration() {
         _state.update { it.copy(roundStreakCelebration = null) }
+    }
+
+    fun dismissOsmaBadgeUnlock() {
+        val id = state.value.pendingOsmaBadgeUnlock ?: return
+        osmaBadgeCoordinator.dismissCelebration(id)
+        _state.update {
+            it.copy(pendingOsmaBadgeUnlock = osmaBadgeCoordinator.peekCelebration())
+        }
     }
 
     fun freezeStreak(days: Int) {
@@ -545,6 +557,7 @@ class MohamedLoversViewModel(
                 showStreakResetWarning = false,
             )
         }
+        refreshOsmaBadges(today, todayTotal, salawatDelta = count)
         publishRoundStreak(round, streakResult.currentStreak, prevStreak)
         applyLeaderboard()
         flushPendingSession()
@@ -663,6 +676,7 @@ class MohamedLoversViewModel(
                 manualRemaining = manualRemainingNow(today),
             )
         }
+        refreshOsmaBadges(today, todayTotal, salawatDelta = applied)
         publishRoundStreak(roundKey, streakResult.currentStreak, prevStreak)
         applyLeaderboard()
         flushPendingSession()
@@ -1167,6 +1181,13 @@ class MohamedLoversViewModel(
             launch {
                 repository.fetchUserAllTimeTotal(uid).onSuccess { total ->
                     _state.update { it.copy(selfClosedRoundsTotal = total) }
+                    val cairoToday = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
+                    refreshOsmaBadges(
+                        cairoToday,
+                        dailyGoalStore.todayProgress(cairoToday),
+                        salawatDelta = 0,
+                        lifetimeHint = _state.value.selfAllTimeTotal,
+                    )
                 }
             }
 
@@ -1441,6 +1462,7 @@ class MohamedLoversViewModel(
                 goldMedals = if (isCurrentUser && fetchedMedals != null) fetchedMedals.gold.takeIf { it > 0 } else entry.goldMedals,
                 silverMedals = if (isCurrentUser && fetchedMedals != null) fetchedMedals.silver.takeIf { it > 0 } else entry.silverMedals,
                 bronzeMedals = if (isCurrentUser && fetchedMedals != null) fetchedMedals.bronze.takeIf { it > 0 } else entry.bronzeMedals,
+                osmaBadgeEmoji = if (isCurrentUser) state.value.selfTopOsmaBadgeEmoji else null,
             )
         }.sortedByDescending { it.totalCount }
             .mapIndexed { index, entry -> entry.copy(rank = index + 1) }
@@ -1466,6 +1488,7 @@ class MohamedLoversViewModel(
                 silverMedals = fetchedMedals?.silver?.takeIf { it > 0 },
                 bronzeMedals = fetchedMedals?.bronze?.takeIf { it > 0 },
                 uid = uid,
+                osmaBadgeEmoji = state.value.selfTopOsmaBadgeEmoji,
             )
         }
 
@@ -1517,6 +1540,30 @@ class MohamedLoversViewModel(
                 rankMovementDelta = rankDelta ?: it.rankMovementDelta,
                 rankMovementOldRank = if (rankDelta != null) oldRank else it.rankMovementOldRank,
                 rankMovementNewRank = if (rankDelta != null) newRank else it.rankMovementNewRank,
+            )
+        }
+    }
+
+    private fun refreshOsmaBadges(
+        today: LocalDate,
+        cairoDailyProgress: Int,
+        salawatDelta: Int,
+        lifetimeHint: Long? = state.value.selfAllTimeTotal,
+    ) {
+        if (salawatDelta > 0) {
+            osmaBadgeCoordinator.onSalawatCounted(today, salawatDelta, cairoDailyProgress, lifetimeHint)
+        }
+        val fresh = osmaBadgeCoordinator.sync(today, cairoDailyProgress, lifetimeHint)
+        val topEmoji = topUnlockedOsmaBadge(osmaBadgeCoordinator.currentStates())?.definition?.emoji
+        _state.update { current ->
+            val nextPending = when {
+                current.pendingOsmaBadgeUnlock != null -> current.pendingOsmaBadgeUnlock
+                fresh.isNotEmpty() -> fresh.first().id
+                else -> osmaBadgeCoordinator.peekCelebration()
+            }
+            current.copy(
+                pendingOsmaBadgeUnlock = nextPending,
+                selfTopOsmaBadgeEmoji = topEmoji,
             )
         }
     }
