@@ -19,9 +19,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,6 +62,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import tools.mo3ta.salo.analytics.AnalyticsManager
 import tools.mo3ta.salo.analytics.AppAnalytics
 import tools.mo3ta.salo.data.billing.BillingManager
+import tools.mo3ta.salo.data.billing.SupportTier
 import tools.mo3ta.salo.data.engagement.ChallengesLayoutMode
 import tools.mo3ta.salo.data.engagement.ChallengesLayoutStore
 import tools.mo3ta.salo.data.hadith.DailyHadithStore
@@ -333,110 +332,32 @@ fun SettingsScreen(
             )
             SettingsMyAccountSyncSection()
         }
-        SettingsSubpage.Share -> SettingsCategoryScaffold(
-            title = stringResource(Res.string.settings_referral_header),
-            onBack = { navigation.popOneLevel() },
-        ) {
-            val uriHandler = LocalUriHandler.current
-            SettingLinkRow(
-                label = stringResource(Res.string.settings_invite_friends),
-                labelColor = MohamedLoversPalette.GoldGlow,
-                onClick = onOpenReferral,
-            )
-            SettingLinkRow(
-                label = stringResource(Res.string.settings_contact_us),
-                onClick = { uriHandler.openUri("mailto:mahmoudmabrok3579@gmail.com") },
-            )
-            SettingLinkRow(
-                label = stringResource(Res.string.settings_facebook_page),
-                subtitle = stringResource(Res.string.settings_facebook_page_subtitle),
-                onClick = {
-                    analyticsManager.logAction(AppAnalytics.OPEN_FACEBOOK_PAGE)
-                    uriHandler.openUri(SALO_FACEBOOK_PAGE_URL)
-                },
-                testTag = "settings_facebook_link",
-                leadingIcon = {
-                    Image(
-                        painter = painterResource(Res.drawable.ic_facebook),
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp),
-                        contentScale = ContentScale.Fit,
-                    )
-                },
-            )
-            SettingLinkRow(
-                label = stringResource(Res.string.settings_experiences),
-                labelColor = MohamedLoversPalette.GoldGlow,
-                onClick = {
-                    analyticsManager.logAction(AppAnalytics.OPEN_EXPERIENCES)
-                    onOpenExperiences()
-                },
-            )
-            SettingLinkRow(
-                label = stringResource(Res.string.settings_open_store_page),
-                onClick = { openStorePage() },
-            )
-        }
-        SettingsSubpage.Support -> SettingsCategoryScaffold(
-            title = stringResource(Res.string.settings_support_header),
-            onBack = { navigation.popOneLevel() },
-        ) {
-            if (supporterTier != null) {
-                SupporterStatusCard(tier = supporterTier, onClick = onOpenPaywall)
-            } else {
-                SettingLinkRow(
-                    label = stringResource(Res.string.settings_support_app),
-                    labelColor = MohamedLoversPalette.GoldGlow,
-                    onClick = onOpenPaywall,
-                )
-            }
-        }
         SettingsSubpage.About -> SettingsCategoryScaffold(
             title = stringResource(Res.string.settings_about_header),
             onBack = { navigation.popOneLevel() },
+            testTag = "settings_category_about",
         ) {
-            val uriHandler = LocalUriHandler.current
-            SettingLinkRow(
-                label = stringResource(Res.string.settings_app_guide),
-                onClick = onOpenAppGuide,
+            SettingsAboutInfoSection(
+                onOpenAppGuide = onOpenAppGuide,
+                selectedSalawatVariant = selectedSalawatVariant,
+                onOpenSalawatVariantPicker = { navigation.salawatVariantSheetOpen = true },
             )
-            SettingLinkRow(
-                label = stringResource(Res.string.settings_privacy_policy),
-                onClick = { uriHandler.openUri("https://mahmoudmabrok.github.io/MyDataCenter/policy/salo.html") },
-            )
-            SettingLinkRow(
-                label = stringResource(Res.string.settings_share_app),
-                onClick = { shareText(getStoreUrl()) },
-            )
-            SalawatVariantButton(
-                selectedIndex = selectedSalawatVariant,
-                onClick = { navigation.salawatVariantSheetOpen = true },
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(Res.string.settings_app_version),
-                    color = Color.White,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = remember { getAppVersion() },
-                    color = Color.White.copy(alpha = 0.5f),
-                    fontSize = 14.sp,
+            if (billingManager.isEnabled) {
+                SettingsAboutSupportSection(
+                    supporterTier = supporterTier,
+                    onOpenPaywall = onOpenPaywall,
                 )
             }
+            SettingsAboutShareRewardSection(
+                analyticsManager = analyticsManager,
+                onOpenReferral = onOpenReferral,
+                onOpenExperiences = onOpenExperiences,
+            )
         }
         null -> SettingsHubScaffold(
             showBackButton = showBackButton,
             onBack = onBack,
             showMushafEntry = showMushafSettings,
-            showSupportEntry = billingManager.isEnabled,
             onOpenSubpage = setSubpage,
         )
     }
@@ -466,7 +387,6 @@ private fun SettingsHubScaffold(
     showBackButton: Boolean,
     onBack: () -> Unit,
     showMushafEntry: Boolean,
-    showSupportEntry: Boolean,
     onOpenSubpage: (SettingsSubpage) -> Unit,
 ) {
     val opensCounterRepository = koinInject<OpensCounterRepository>()
@@ -560,21 +480,12 @@ private fun SettingsHubScaffold(
                     )
                     add(
                         SettingsHubTileSpec(
-                            icon = Icons.Filled.Share,
-                            title = stringResource(Res.string.settings_referral_header),
-                            onClick = { onOpenSubpage(SettingsSubpage.Share) },
-                            testTag = "settings_hub_share",
+                            icon = Icons.Filled.Info,
+                            title = stringResource(Res.string.settings_about_header),
+                            onClick = { onOpenSubpage(SettingsSubpage.About) },
+                            testTag = "settings_hub_about",
                         ),
                     )
-                    if (showSupportEntry) {
-                        add(
-                            SettingsHubTileSpec(
-                                icon = Icons.Filled.VolunteerActivism,
-                                title = stringResource(Res.string.settings_support_header),
-                                onClick = { onOpenSubpage(SettingsSubpage.Support) },
-                            ),
-                        )
-                    }
                     add(
                         SettingsHubTileSpec(
                             icon = Icons.Filled.Apps,
@@ -582,13 +493,6 @@ private fun SettingsHubScaffold(
                             onClick = { onOpenSubpage(SettingsSubpage.FeaturedApps) },
                             testTag = "settings_hub_featured_apps",
                             highlighted = true,
-                        ),
-                    )
-                    add(
-                        SettingsHubTileSpec(
-                            icon = Icons.Filled.Info,
-                            title = stringResource(Res.string.settings_about_header),
-                            onClick = { onOpenSubpage(SettingsSubpage.About) },
                         ),
                     )
                 },
@@ -658,6 +562,116 @@ internal fun SettingsMyAccountSyncSection() {
     SettingLinkRow(
         label = stringResource(Res.string.settings_download_chrome_extension),
         onClick = { uriHandler.openUri("https://mahmoudmabrok.github.io/SaloAleh/landing.html#extension") },
+    )
+}
+
+@Composable
+internal fun SettingsAboutInfoSection(
+    onOpenAppGuide: () -> Unit,
+    selectedSalawatVariant: Int,
+    onOpenSalawatVariantPicker: () -> Unit,
+) {
+    SettingsHubSubsectionTitle(stringResource(Res.string.settings_about_header))
+    val uriHandler = LocalUriHandler.current
+    SettingLinkRow(
+        label = stringResource(Res.string.settings_app_guide),
+        onClick = onOpenAppGuide,
+    )
+    SettingLinkRow(
+        label = stringResource(Res.string.settings_privacy_policy),
+        onClick = { uriHandler.openUri("https://mahmoudmabrok.github.io/MyDataCenter/policy/salo.html") },
+    )
+    SettingLinkRow(
+        label = stringResource(Res.string.settings_share_app),
+        onClick = { shareText(getStoreUrl()) },
+    )
+    SalawatVariantButton(
+        selectedIndex = selectedSalawatVariant,
+        onClick = onOpenSalawatVariantPicker,
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(Res.string.settings_app_version),
+            color = Color.White,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = remember { getAppVersion() },
+            color = Color.White.copy(alpha = 0.5f),
+            fontSize = 14.sp,
+        )
+    }
+}
+
+@Composable
+internal fun SettingsAboutSupportSection(
+    supporterTier: SupportTier?,
+    onOpenPaywall: () -> Unit,
+) {
+    SettingsHubSubsectionTitle(stringResource(Res.string.settings_support_header))
+    if (supporterTier != null) {
+        SupporterStatusCard(tier = supporterTier, onClick = onOpenPaywall)
+    } else {
+        SettingLinkRow(
+            label = stringResource(Res.string.settings_support_app),
+            labelColor = MohamedLoversPalette.GoldGlow,
+            onClick = onOpenPaywall,
+        )
+    }
+}
+
+@Composable
+internal fun SettingsAboutShareRewardSection(
+    analyticsManager: AnalyticsManager,
+    onOpenReferral: () -> Unit,
+    onOpenExperiences: () -> Unit,
+) {
+    SettingsHubSubsectionTitle(stringResource(Res.string.settings_referral_header))
+    val uriHandler = LocalUriHandler.current
+    SettingLinkRow(
+        label = stringResource(Res.string.settings_invite_friends),
+        labelColor = MohamedLoversPalette.GoldGlow,
+        onClick = onOpenReferral,
+    )
+    SettingLinkRow(
+        label = stringResource(Res.string.settings_contact_us),
+        onClick = { uriHandler.openUri("mailto:mahmoudmabrok3579@gmail.com") },
+    )
+    SettingLinkRow(
+        label = stringResource(Res.string.settings_facebook_page),
+        subtitle = stringResource(Res.string.settings_facebook_page_subtitle),
+        onClick = {
+            analyticsManager.logAction(AppAnalytics.OPEN_FACEBOOK_PAGE)
+            uriHandler.openUri(SALO_FACEBOOK_PAGE_URL)
+        },
+        testTag = "settings_facebook_link",
+        leadingIcon = {
+            Image(
+                painter = painterResource(Res.drawable.ic_facebook),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                contentScale = ContentScale.Fit,
+            )
+        },
+    )
+    SettingLinkRow(
+        label = stringResource(Res.string.settings_experiences),
+        labelColor = MohamedLoversPalette.GoldGlow,
+        onClick = {
+            analyticsManager.logAction(AppAnalytics.OPEN_EXPERIENCES)
+            onOpenExperiences()
+        },
+    )
+    SettingLinkRow(
+        label = stringResource(Res.string.settings_open_store_page),
+        onClick = { openStorePage() },
     )
 }
 

@@ -1062,7 +1062,7 @@
     <string name="guide_content_experiences_body">من الإعدادات → المشاركة والمجتمع: قصص وتجارب يشاركها المستخدمون (يُعرض بإذنهم).</string>
     <string name="guide_section_settings">الإعدادات</string>
     <string name="guide_settings_hub_title">مركز الإعدادات</string>
-    <string name="guide_settings_hub_body">ثلاثة أقسام: التطبيق (لغة، إشعارات، محتوى، مصحف)، حسابي (لقب، نسخ احتياطي، مزامنة)، والمزيد (مشاركة، دعم، تطبيقات مميزة، حول).</string>
+    <string name="guide_settings_hub_body">ثلاثة أقسام: التطبيق (لغة، إشعارات، محتوى، مصحف)، والمزيد (حسابي، عن التطبيق، تطبيقات مميزة).</string>
     <string name="guide_settings_account_title">الحساب والنسخ الاحتياطي</string>
     <string name="guide_settings_account_body">انسخ رمز النسخ الاحتياطي لحفظ هويتك واستعدها على جهاز آخر دون فقدان الرتب والميداليات على الخادم.</string>
     <string name="guide_settings_mushaf_title">المصحف</string>

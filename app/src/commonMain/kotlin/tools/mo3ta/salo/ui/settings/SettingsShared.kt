@@ -64,8 +64,6 @@ internal enum class SettingsSubpage {
     Content,
     Mushaf,
     MyAccount,
-    Share,
-    Support,
     About,
     FeaturedApps,
 }
