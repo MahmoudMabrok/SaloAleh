@@ -15,11 +15,10 @@ const RELEGATE_COUNT = 5;
 const SCHEMA_VERSION = 1;
 const DEFAULT_LEAGUES_DIR = path.join(__dirname, '..', 'leagues');
 const DIVISIONS_SUBDIR = 'divisions';
-const INITIAL_SEED_TOP_TIER = 'fidda';
-const INITIAL_SEED_MID_TIER = 'nur';
+const INITIAL_SEED_BAND_SIZE = 30;
+/** Highest tier first: ranks 1–30 فضاء … 91–120 نور; rank 121+ → بركة. */
+const INITIAL_SEED_TIERS_BY_BAND = ['fadaa', 'dhahab', 'fidda', 'nur'];
 const INITIAL_SEED_REST_TIER = 'baraka';
-const INITIAL_SEED_TOP_SIZE = 30;
-const INITIAL_SEED_MID_SIZE = 30;
 
 function tierIndex(tierId) {
   const i = TIERS.indexOf(tierId);
@@ -100,8 +99,11 @@ function computeTierNext({ tier, rank, score, groupSize = GROUP_SIZE }) {
 }
 
 function tierForInitialSeedRank(rank) {
-  if (rank <= INITIAL_SEED_TOP_SIZE) return INITIAL_SEED_TOP_TIER;
-  if (rank <= INITIAL_SEED_TOP_SIZE + INITIAL_SEED_MID_SIZE) return INITIAL_SEED_MID_TIER;
+  if (rank < 1) return INITIAL_SEED_REST_TIER;
+  const band = Math.ceil(rank / INITIAL_SEED_BAND_SIZE);
+  if (band <= INITIAL_SEED_TIERS_BY_BAND.length) {
+    return INITIAL_SEED_TIERS_BY_BAND[band - 1];
+  }
   return INITIAL_SEED_REST_TIER;
 }
 
@@ -135,7 +137,8 @@ function readLatestClosedRoundKey(resultsDir = DEFAULT_RESULTS_DIR) {
 }
 
 /**
- * One-time tier placement from global scores in the last closed round (ranks 1–30 → فضة, 31–60 → نور, else بركة).
+ * One-time tier placement from global scores in the last closed round (30 per band:
+ * 1–30 فضاء, 31–60 ذهب, 61–90 فضة, 91–120 نور, else بركة; upper bands fill first when <120 players).
  * Idempotent: no-op when state already has assignments or initialSeedRound is set.
  */
 function applyInitialSeedIfNeeded(state, players, seedRoundKey) {
@@ -488,8 +491,8 @@ module.exports = {
   GROUP_SIZE,
   PROMOTE_COUNT,
   RELEGATE_COUNT,
-  INITIAL_SEED_TOP_TIER,
-  INITIAL_SEED_MID_TIER,
+  INITIAL_SEED_BAND_SIZE,
+  INITIAL_SEED_TIERS_BY_BAND,
   INITIAL_SEED_REST_TIER,
   DEFAULT_LEAGUES_DIR,
   tierIndex,
