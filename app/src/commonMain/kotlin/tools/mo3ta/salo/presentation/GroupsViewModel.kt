@@ -268,6 +268,7 @@ class GroupDetailViewModel(
 data class GroupsRankingUiState(
     val loading: Boolean = true,
     val snapshot: GroupsLeaderboardSnapshot = GroupsLeaderboardSnapshot(),
+    val weeklyChampion: GroupWeeklyChampion? = null,
     val myGroupIds: Set<String> = emptySet(),
     val error: GroupsFailure? = null,
 )
@@ -287,16 +288,24 @@ class GroupsRankingViewModel(
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             val mine = groups.loadMyGroups().getOrElse { emptyList() }.map { it.id }.toSet()
+            val championResult = groups.loadWeeklyGroupChampion()
             groups.loadGroupsLeaderboard()
                 .onSuccess { snapshot ->
                     _state.update {
-                        it.copy(loading = false, snapshot = snapshot, myGroupIds = mine, error = null)
+                        it.copy(
+                            loading = false,
+                            snapshot = snapshot,
+                            weeklyChampion = championResult.getOrNull(),
+                            myGroupIds = mine,
+                            error = null,
+                        )
                     }
                 }
                 .onFailure { err ->
                     _state.update {
                         it.copy(
                             loading = false,
+                            weeklyChampion = championResult.getOrNull(),
                             myGroupIds = mine,
                             error = (err as? GroupsException)?.failure ?: GroupsFailure.Unavailable,
                         )

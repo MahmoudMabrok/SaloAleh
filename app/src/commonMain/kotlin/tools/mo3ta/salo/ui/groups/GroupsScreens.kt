@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.PersonRemove
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.draw.clip
@@ -324,11 +325,22 @@ private fun GroupSummaryCard(
                     )
                 }
                 if (group.isOwner) {
-                    Text(
-                        stringResource(Res.string.groups_owner_badge),
-                        color = GroupsGold,
-                        fontSize = 11.sp,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Icon(
+                            Icons.Filled.WorkspacePremium,
+                            contentDescription = null,
+                            tint = GroupsGold,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            stringResource(Res.string.groups_owner_badge),
+                            color = GroupsGold,
+                            fontSize = 11.sp,
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -448,26 +460,6 @@ private fun GroupDetailTopBar(
                         color = GroupsMuted,
                         fontSize = 12.sp,
                     )
-                    it.weekRank?.let { rank ->
-                        Text(
-                            stringResource(
-                                Res.string.groups_global_rank_subtitle,
-                                formatLongArabicIndicGrouped(rank.toLong()),
-                            ),
-                            color = MohamedLoversPalette.GoldHighlight,
-                            fontSize = 12.sp,
-                        )
-                    }
-                    if (it.championWins > 0) {
-                        Text(
-                            stringResource(
-                                Res.string.groups_champion_wins,
-                                formatLongArabicIndicGrouped(it.championWins.toLong()),
-                            ),
-                            color = GroupsGold,
-                            fontSize = 11.sp,
-                        )
-                    }
                 }
             }
         },
@@ -600,6 +592,40 @@ private fun GroupTotalsRow(
                 fontWeight = FontWeight.Bold,
                 style = TextStyle(fontFamily = MohamedLoversFonts.display),
             )
+            if (period == GroupLeaderboardPeriod.WEEK) {
+                val rank = detail.weekRank
+                val among = detail.weekRankAmong
+                if (rank != null && among != null && among > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(
+                            Res.string.groups_total_rank_line,
+                            formatLongArabicIndicGrouped(rank.toLong()),
+                            formatLongArabicIndicGrouped(among.toLong()),
+                        ),
+                        color = MohamedLoversPalette.GoldHighlight,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                if (detail.championWins > 0) {
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(stringResource(Res.string.groups_champion_mark), fontSize = 16.sp)
+                        Text(
+                            stringResource(
+                                Res.string.groups_champion_wins,
+                                formatLongArabicIndicGrouped(detail.championWins.toLong()),
+                            ),
+                            color = GroupsGold,
+                            fontSize = 12.sp,
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -899,11 +925,18 @@ internal fun GroupsRankingContent(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        stringResource(Res.string.groups_ranking_title),
-                        color = MohamedLoversPalette.GoldGlow,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    Column {
+                        Text(
+                            stringResource(Res.string.groups_ranking_title),
+                            color = MohamedLoversPalette.GoldGlow,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            stringResource(Res.string.groups_ranking_round_subtitle),
+                            color = GroupsMuted,
+                            fontSize = 12.sp,
+                        )
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -924,6 +957,10 @@ internal fun GroupsRankingContent(
                 .padding(padding)
                 .padding(horizontal = 16.dp),
         ) {
+            state.weeklyChampion?.let { champion ->
+                GroupsWeeklyChampionCard(champion = champion)
+                Spacer(Modifier.height(10.dp))
+            }
             state.snapshot.updatedAtMillis?.let { GroupStatsUpdatedLine(it) }
             Spacer(Modifier.height(8.dp))
             when {

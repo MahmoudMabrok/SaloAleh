@@ -31,6 +31,7 @@ import tools.mo3ta.salo.presentation.GroupDetailUiState
 import tools.mo3ta.salo.presentation.GroupsListUiState
 import tools.mo3ta.salo.presentation.GroupsRankingUiState
 import tools.mo3ta.salo.domain.GroupsLeaderboardSnapshot
+import tools.mo3ta.salo.domain.GroupWeeklyChampion
 import tools.mo3ta.salo.ui.ChallengesHubShortcutChips
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 
@@ -63,6 +64,7 @@ class GroupsScreenshotTest {
         inviteUrl = "https://play.google.com/store/apps/details?id=tools.mo3ta.salo&invite=ABCDEFGH",
         statsUpdatedAtMillis = 1_732_000_000_000L,
         weekRank = 2,
+        weekRankAmong = 4,
         championWins = 1,
         members = listOf(
             FriendGroupMemberRow("1", "أحمد", isOwner = true, todayCount = 320, weekCount = 5_000, allTimeCount = 80_000, rank = 1),
@@ -215,9 +217,17 @@ class GroupsScreenshotTest {
                         state = GroupsRankingUiState(
                             loading = false,
                             myGroupIds = setOf("g-mine"),
+                            weeklyChampion = GroupWeeklyChampion(
+                                roundId = "2026-12-05",
+                                winnerGroupId = "g1",
+                                winnerName = "أهل الصلاة",
+                                total = 15_600,
+                                memberCount = 5,
+                            ),
                             snapshot = GroupsLeaderboardSnapshot(
                                 roundId = "2026-12-12",
                                 updatedAtMillis = 1_732_000_000_000L,
+                                rankedGroupCount = 4,
                                 entries = listOf(
                                     GroupsLeaderboardEntry("g1", "أهل الصلاة", 5, 12_400, 1),
                                     GroupsLeaderboardEntry("g-mine", "مجموعة العائلة", 4, 9_800, 2),

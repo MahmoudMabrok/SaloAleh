@@ -195,6 +195,7 @@ async function populateFriendGroupStats(db, roundKey) {
   updates[GROUPS_LEADERBOARD_CURRENT] = {
     roundId: roundKey,
     updatedAt: Date.now(),
+    groupCount: groups.length,
     entries,
   };
 

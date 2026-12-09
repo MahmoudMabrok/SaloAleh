@@ -1203,6 +1203,8 @@
     <string name="groups_error_owner_leave">创建者不能退出，请删除小组。</string>
     <string name="groups_error_rate_limited">尝试次数过多，请稍后再试。</string>
     <string name="groups_ranking_title">小组排行</string>
+    <string name="groups_ranking_round_subtitle">本周轮次 — 周五下午 5 点（开罗）截止</string>
+    <string name="groups_total_rank_line">小组排名：第 %1$s / %2$s</string>
     <string name="groups_ranking_open">小组排行</string>
     <string name="groups_week_champion_title">本周冠军小组</string>
     <string name="groups_week_champion_body">%1$s · %2$s 次赞颂 · %3$s 名成员</string>

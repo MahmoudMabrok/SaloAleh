@@ -46,7 +46,9 @@ class GroupsRepository(
         groupId: String,
         period: GroupLeaderboardPeriod,
     ): Result<FriendGroupDetail> = guard {
-        firebase.loadGroup(groupId, period)
+        val detail = firebase.loadGroup(groupId, period)
+        val among = runCatching { firebase.loadGroupsLeaderboard().rankedGroupCount }.getOrDefault(0)
+        detail.copy(weekRankAmong = among.takeIf { it > 0 })
     }
 
     override suspend fun rename(groupId: String, name: String): Result<Unit> {

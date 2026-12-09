@@ -186,6 +186,7 @@ class FriendGroupsFirebaseClient(
         val map = snap.value as? Map<*, *> ?: return GroupsLeaderboardSnapshot()
         val roundId = map["roundId"] as? String ?: ""
         val updatedAt = (map["updatedAt"] as? Number)?.toLong()
+        val rankedGroupCount = (map["groupCount"] as? Number)?.toInt() ?: 0
         val entriesNode = map["entries"]
         val entriesRaw = when (entriesNode) {
             is List<*> -> entriesNode
@@ -203,7 +204,12 @@ class FriendGroupsFirebaseClient(
                 rank = (row["rank"] as? Number)?.toInt() ?: 0,
             )
         }
-        return GroupsLeaderboardSnapshot(roundId = roundId, updatedAtMillis = updatedAt, entries = entries)
+        return GroupsLeaderboardSnapshot(
+            roundId = roundId,
+            updatedAtMillis = updatedAt,
+            rankedGroupCount = rankedGroupCount,
+            entries = entries,
+        )
     }
 
     suspend fun loadWeeklyGroupChampion(): GroupWeeklyChampion? {

@@ -66,6 +66,7 @@ data class FriendGroupDetail(
     val inviteUrl: String = "",
     val statsUpdatedAtMillis: Long? = null,
     val weekRank: Int? = null,
+    val weekRankAmong: Int? = null,
     val championWins: Int = 0,
 )
 
@@ -82,6 +83,7 @@ data class GroupsLeaderboardEntry(
 data class GroupsLeaderboardSnapshot(
     val roundId: String = "",
     val updatedAtMillis: Long? = null,
+    val rankedGroupCount: Int = 0,
     val entries: List<GroupsLeaderboardEntry> = emptyList(),
 )
 

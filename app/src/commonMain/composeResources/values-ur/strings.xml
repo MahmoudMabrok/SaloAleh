@@ -1166,8 +1166,8 @@
     <string name="heroes_chip_label">کل کا ہیرو</string>
     <string name="heroes_chip_content_description">کل کا ہیرو</string>
 
-    <string name="groups_chip_label">میرے گروپ</string>
-    <string name="groups_title">میرے گروپ</string>
+    <string name="groups_chip_label">میرا گروپ</string>
+    <string name="groups_title">میرا گروپ</string>
     <string name="groups_subtitle">چھوٹی جماعت بنائیں اور درود میں مقابلہ کریں — آج، اس ہفتے اور کل。</string>
     <string name="groups_create_button">گروپ بنائیں</string>
     <string name="groups_join_button">کوڈ سے شامل ہوں</string>
@@ -1203,6 +1203,8 @@
     <string name="groups_error_owner_leave">مالک نہیں چھوڑ سکتا — گروپ حذف کریں۔</string>
     <string name="groups_error_rate_limited">بہت زیادہ کوششیں۔ تھوڑا انتظار کریں۔</string>
     <string name="groups_ranking_title">گروپوں کی ترتیب</string>
+    <string name="groups_ranking_round_subtitle">اس ہفتے کا راؤنڈ — جمعہ ۵ بجے شام بند</string>
+    <string name="groups_total_rank_line">گروپ کی درجہ: %1$s میں سے %2$s</string>
     <string name="groups_ranking_open">گروپوں کی ترتیب</string>
     <string name="groups_week_champion_title">ہفتے کا چیمپیئن</string>
     <string name="groups_week_champion_body">%1$s · %2$s صلوات · %3$s اراکین</string>

@@ -1212,8 +1212,8 @@
     <string name="heroes_chip_content_description">بطل الأمس</string>
 
     <!-- Friend groups (RTDB) -->
-    <string name="groups_chip_label">مجموعاتي</string>
-    <string name="groups_title">مجموعاتي</string>
+    <string name="groups_chip_label">مجموعتي</string>
+    <string name="groups_title">مجموعتي</string>
     <string name="groups_subtitle">كون فريقًا صغيرًا من الأحباب ونافسوا في الصلاة على النبي ﷺ — اليوم والأسبوع والمجموع.</string>
     <string name="groups_create_button">إنشاء مجموعة</string>
     <string name="groups_join_button">انضم بالرمز</string>
@@ -1249,6 +1249,8 @@
     <string name="groups_error_owner_leave">لا يمكن للمنشئ المغادرة — احذف المجموعة أو انقل الملكية لاحقًا.</string>
     <string name="groups_error_rate_limited">محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.</string>
     <string name="groups_ranking_title">ترتيب المجموعات</string>
+    <string name="groups_ranking_round_subtitle">جولة الأسبوع — تقفل الجمعة ٥ العصر</string>
+    <string name="groups_total_rank_line">ترتيب المجموعة: %1$s من %2$s</string>
     <string name="groups_ranking_open">ترتيب المجموعات</string>
     <string name="groups_week_champion_title">بطل الأسبوع</string>
     <string name="groups_week_champion_body">%1$s · %2$s صلاة · %3$s عضو</string>

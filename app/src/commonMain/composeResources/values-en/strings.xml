@@ -1200,8 +1200,8 @@
     <string name="heroes_chip_content_description">Hero of yesterday</string>
 
     <!-- Friend groups -->
-    <string name="groups_chip_label">My groups</string>
-    <string name="groups_title">My groups</string>
+    <string name="groups_chip_label">My group</string>
+    <string name="groups_title">My group</string>
     <string name="groups_subtitle">Form a small team and compete in salawat — today, this week, and all-time.</string>
     <string name="groups_create_button">Create group</string>
     <string name="groups_join_button">Join with code</string>
@@ -1237,6 +1237,8 @@
     <string name="groups_error_owner_leave">Owners can\'t leave — delete the group instead.</string>
     <string name="groups_error_rate_limited">Too many attempts. Wait a bit and try again.</string>
     <string name="groups_ranking_title">Groups ranking</string>
+    <string name="groups_ranking_round_subtitle">This week’s round — closes Friday 5:00 PM (Cairo)</string>
+    <string name="groups_total_rank_line">Group rank: %1$s of %2$s</string>
     <string name="groups_ranking_open">Groups ranking</string>
     <string name="groups_week_champion_title">Weekly champion</string>
     <string name="groups_week_champion_body">%1$s · %2$s salawat · %3$s members</string>
