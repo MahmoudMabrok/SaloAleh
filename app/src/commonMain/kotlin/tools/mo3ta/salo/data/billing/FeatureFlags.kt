@@ -6,4 +6,5 @@ object FeatureFlags {
      *  regardless of purchase state: the Settings toggle is hidden and masked leaderboard
      *  entries always render the real score. */
     const val SCORE_MASKING_ENABLED = false
+
 }

@@ -13,7 +13,14 @@ const admin = require('firebase-admin');
 const { addDaysToDateKey, populateMohamedLoversRound } = require('./leaderboard-utils');
 const { awardWeeklyGroupChampion } = require('./group-stats-utils');
 const { MIRROR_ENABLED, mirrorAllTimeTotal, mirrorAchievements, mirrorUserAllTimeTotals } = require('./firestore-utils');
-const { buildRoundResults, extractRoundPlayers, writeRoundResults } = require('./round-results-utils');
+const {
+  buildRoundResults,
+  extractRoundPlayers,
+  writeRoundResults,
+  cairoIsoTimestamp,
+} = require('./round-results-utils');
+const { processLeagueRoundClose, buildPublicLeagueMovements } = require('./leagues-utils');
+const { fetchLeaguesEnabled } = require('./leagues-remote-config');
 const { loadWeeklyHeroesContext } = require('./competition-heroes-load');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -179,19 +186,48 @@ async function main() {
 
       // Public top-10 summary for the poster. Never blocks the round close.
       try {
-        const results = buildRoundResults({
+        const closedAt = cairoIsoTimestamp();
+        let results = buildRoundResults({
           round: closedRound,
           players,
           roundTotal: finalRound?.roundTotal ?? roundTotal,
           playerCount: finalRound?.roundPlayerCount ?? players.length,
+          closedAt,
           groupChampion,
           previousRoundScoresByUid: weeklyHeroesContext.previousRoundScoresByUid,
           priorAchievementRoundsByUid: weeklyHeroesContext.priorAchievementRoundsByUid,
         });
+        const leaguesEnabled = await fetchLeaguesEnabled(admin);
+        if (!leaguesEnabled) {
+          console.log('leagues_enabled is off in Remote Config — skipping league JSON and round-results leagues block.');
+        } else {
+          const newRoundKey = addDaysToDateKey(closedRound, 7);
+          const leagueResult = processLeagueRoundClose({
+            closedRound,
+            newRoundKey,
+            players,
+            closedAt,
+          });
+          if (leagueResult.skipped) {
+            console.log(`League close skipped (already processed for ${closedRound}).`);
+          } else {
+            console.log(
+              `League close written: promotions=${leagueResult.promotions.length} demotions=${leagueResult.demotions.length}`,
+            );
+            results = {
+              ...results,
+              leagues: buildPublicLeagueMovements(
+                leagueResult.promotions,
+                leagueResult.demotions,
+                players,
+              ),
+            };
+          }
+        }
         const written = writeRoundResults(results);
         console.log(`Round results written: ${written.join(', ')}`);
       } catch (err) {
-        console.warn('Writing round-results failed (non-blocking):', err.message);
+        console.warn('Writing round-results/leagues failed (non-blocking):', err.message);
       }
     }
   }

@@ -37,19 +37,19 @@ jobs:
           FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
           CLOSED_ROUND: ${{ inputs.closed_round }}
 
-      # Publishes the closed round's public top-10 summary (round-results/*.json, latest.md).
+      # Publishes round-results/ and leagues/ snapshots for the closed round + new week.
       # [skip ci] keeps push-triggered workflows (e.g. Pages) from firing on this bot commit.
-      - name: Commit round results
+      - name: Commit round results and leagues
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add round-results/
+          git add round-results/ leagues/
           if git diff --staged --quiet; then
-            echo "No round-results changes to commit."
+            echo "No round-results or leagues changes to commit."
             exit 0
           fi
           ROUND=$(node -e "console.log(require('./round-results/latest.json').round)" 2>/dev/null || echo "${CLOSED_ROUND:-unknown}")
-          git commit -m "chore: round results ${ROUND} [skip ci]"
+          git commit -m "chore: round results and leagues ${ROUND} [skip ci]"
           for attempt in 1 2 3; do
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               exit 0

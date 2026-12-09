@@ -142,6 +142,10 @@ import tools.mo3ta.salo.ui.AchievementCelebrationDialog
 import tools.mo3ta.salo.ui.components.RoundRecapSheet
 import tools.mo3ta.salo.ui.components.UserAchievementsSheet
 import tools.mo3ta.salo.ui.settings.PremiumPromoDialog
+import tools.mo3ta.salo.data.league.LeagueIntroStore
+import tools.mo3ta.salo.data.league.LeagueLayoutStore
+import tools.mo3ta.salo.data.league.LeagueSeedRepository
+import tools.mo3ta.salo.ui.league.LeagueDetailScreen
 
 @Composable
 fun MohamedLoversScreen(
@@ -154,6 +158,8 @@ fun MohamedLoversScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
     val analyticsManager: AnalyticsManager = koinInject()
+    val leagueIntroStore: LeagueIntroStore = koinInject()
+    val leagueLayoutStore: LeagueLayoutStore = koinInject()
     val settingsStore: NotificationSettingsStore = koinInject()
     val rankStripPulseStore: RankStripPulseStore = koinInject()
     val salawatVariantStore: SalawatVariantStore = koinInject()
@@ -267,6 +273,8 @@ fun MohamedLoversScreen(
     var selectedUserAchievements by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showOthersAchievementsPromo by remember { mutableStateOf(false) }
     var showHeartTooltip by remember { mutableStateOf(announcementsEnabled) }
+    var showLeagueDetail by remember { mutableStateOf(false) }
+    var replayLeagueCoachMark by remember { mutableStateOf(false) }
     var showHeartInfoDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(isLit) {
@@ -533,6 +541,11 @@ fun MohamedLoversScreen(
             onBadgeClick = { key -> badgeDialogKey = key },
             onStreakClick = { streak, isSelf -> streakDialogCount = streak to isSelf },
             onMedalClick = { showMedalInfo = true },
+            onOpenLeague = {
+                infoSheetOpen = false
+                showLeagueDetail = true
+            },
+            leaguesEnabled = state.leaguesEnabled,
             onUserClick = { uid, tag ->
                 analyticsManager.logAction(AppAnalytics.LEADERBOARD_USER_CLICK)
                 val isSelf = uid.isNotBlank() && uid == currentUserEntry?.uid
@@ -587,6 +600,17 @@ fun MohamedLoversScreen(
                 },
                 onDismiss = { showOthersAchievementsPromo = false },
                 featureNote = stringResource(Res.string.premium_promo_others_achievements_note),
+            )
+        }
+        if (state.leaguesEnabled && showLeagueDetail) {
+            PlatformBackHandler(enabled = true) { showLeagueDetail = false }
+            LeagueDetailScreen(
+                standing = LeagueSeedRepository.sampleStanding(),
+                onBack = { showLeagueDetail = false },
+                introStore = leagueIntroStore,
+                layoutStore = leagueLayoutStore,
+                forceCoachMarkReplay = replayLeagueCoachMark,
+                onCoachMarkReplayConsumed = { replayLeagueCoachMark = false },
             )
         }
         if (state.showRoundEndResults) {

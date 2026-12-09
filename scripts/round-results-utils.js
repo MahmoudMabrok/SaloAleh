@@ -205,6 +205,8 @@ module.exports = {
   TOP_N,
   DEFAULT_RESULTS_DIR,
   cairoIsoTimestamp,
+  cleanName,
+  cleanCountryCode,
   buildRoundResults,
   extractRoundPlayers,
   renderRoundResultsMarkdown,

@@ -83,6 +83,8 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.coroutines.delay
 import tools.mo3ta.salo.data.billing.FeatureFlags
+import tools.mo3ta.salo.data.league.LeagueSeedRepository
+import tools.mo3ta.salo.ui.league.LeagueSummaryCard
 import tools.mo3ta.salo.ui.formatScoreArabicIndic
 import tools.mo3ta.salo.ui.shareBitmap
 import tools.mo3ta.salo.ui.toArabicIndicDigits
@@ -145,6 +147,8 @@ internal fun MohamedLoversInfoSheet(
     onBadgeClick: (String) -> Unit = {},
     onStreakClick: (Int, Boolean) -> Unit = { _, _ -> },
     onMedalClick: () -> Unit = {},
+    onOpenLeague: () -> Unit = {},
+    leaguesEnabled: Boolean = false,
 ) {
     if (!isOpen) return
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
@@ -196,6 +200,12 @@ internal fun MohamedLoversInfoSheet(
                 roundPlayerCount = state.roundPlayerCount,
                 roundEndInstant = state.roundEndInstant,
             )
+            if (leaguesEnabled) {
+                LeagueSummaryCard(
+                    standing = LeagueSeedRepository.sampleStanding(),
+                    onOpenDetail = onOpenLeague,
+                )
+            }
             TotalsCard(
                 roundTotal = state.roundTotal,
                 allTimeTotal = state.allTimeTotal,
