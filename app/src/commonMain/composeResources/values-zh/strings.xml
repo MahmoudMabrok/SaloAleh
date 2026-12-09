@@ -632,6 +632,54 @@
     <string name="achievement_celebration_round_streak_subtitle">您在整个轮次中每天都为先知ﷺ祈福，从未间断。您解锁了「完美一周」徽章。请继续保持。</string>
     <string name="achievement_celebration_dismiss">太好了！谢谢</string>
 
+    <!-- Osma encouragement badges -->
+    <string name="achievements_section_osma">鼓励徽章</string>
+    <string name="osma_section_streak">赞主 streak</string>
+    <string name="osma_section_lifetime">累计赞主</string>
+    <string name="osma_section_special">特别徽章</string>
+    <string name="osma_section_challenges">挑战天数</string>
+    <string name="osma_series_streak_title">赞主连续天数</string>
+    <string name="osma_series_lifetime_title">累计赞主</string>
+    <string name="osma_series_khatma_title">古兰经完读</string>
+    <string name="osma_series_albaqara_title">黄牛章</string>
+    <string name="osma_series_tier_complete">全部阶段已完成</string>
+    <string name="osma_progress_label">%1$s / %2$s</string>
+    <string name="osma_unlock_congrats">解锁新徽章</string>
+    <string name="osma_unlock_dismiss">一切赞颂归于真主</string>
+    <string name="osma_unlocked_on">解锁日期：%1$s</string>
+    <string name="osma_badge_streak_7_title">良好开端</string>
+    <string name="osma_badge_streak_7_desc">连续七天赞主</string>
+    <string name="osma_badge_streak_30_title">坚持</string>
+    <string name="osma_badge_streak_30_desc">连续三十天赞主</string>
+    <string name="osma_badge_streak_100_title">恒心</string>
+    <string name="osma_badge_streak_100_desc">连续一百天赞主</string>
+    <string name="osma_badge_streak_365_title">整整一年</string>
+    <string name="osma_badge_streak_365_desc">连续三百六十五天赞主</string>
+    <string name="osma_badge_lifetime_1k_title">一千</string>
+    <string name="osma_badge_lifetime_1k_desc">本机累计一千次赞主</string>
+    <string name="osma_badge_lifetime_10k_title">一万</string>
+    <string name="osma_badge_lifetime_10k_desc">本机累计一万次赞主</string>
+    <string name="osma_badge_lifetime_100k_title">十万</string>
+    <string name="osma_badge_lifetime_100k_desc">本机累计十万次赞主</string>
+    <string name="osma_badge_lifetime_1m_title">一百万</string>
+    <string name="osma_badge_lifetime_1m_desc">本机累计一百万次赞主</string>
+    <string name="osma_badge_friday_1000_title">吉庆周五</string>
+    <string name="osma_badge_friday_1000_desc">开罗时间一个周五赞主一千次</string>
+    <string name="osma_badge_khatma_1_title">第一次完读</string>
+    <string name="osma_badge_khatma_1_desc">在应用内完成一次古兰经完读</string>
+    <string name="osma_badge_khatma_5_title">五次完读</string>
+    <string name="osma_badge_khatma_5_desc">在应用内完成五次古兰经完读</string>
+    <string name="osma_badge_albaqara_48_title">黄牛章</string>
+    <string name="osma_badge_albaqara_48_desc">通过挑战阅读黄牛章四十八页</string>
+    <string name="osma_badge_albaqara_200_title">黄牛章习惯</string>
+    <string name="osma_badge_albaqara_200_desc">黄牛章挑战累计二百页</string>
+    <string name="osma_badge_albaqara_500_title">黄牛章伴侣</string>
+    <string name="osma_badge_albaqara_500_desc">黄牛章挑战累计五百页</string>
+    <string name="osma_badge_podium_top3_title">前三名</string>
+    <string name="osma_badge_podium_top3_desc">在周赛中进入前三名</string>
+    <string name="osma_badge_challenge_days_title">%1$s 天 — %2$s</string>
+    <string name="osma_badge_challenge_days_desc">在 %2$s 中 %1$s 天达成每日目标</string>
+
     <!-- Takbeer Session Screen -->
     <string name="takbeer_back_cd">返回</string>
     <string name="takbeer_session_title">集体念大赞词</string>

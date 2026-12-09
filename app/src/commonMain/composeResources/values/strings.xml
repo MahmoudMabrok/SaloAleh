@@ -666,6 +666,54 @@
     <string name="achievement_celebration_round_streak_subtitle">صلّيت على النبي ﷺ كل يوم طوال الجولة دون انقطاع. فتحت شارة «الأسبوع المكتمل». دُم على هذا الخير.</string>
     <string name="achievement_celebration_dismiss">رائع! شكراً</string>
 
+    <!-- Osma encouragement badges (أوسمة) -->
+    <string name="achievements_section_osma">أوسمة التشجيع</string>
+    <string name="osma_section_streak">سلسلة الصلاة على النبي ﷺ</string>
+    <string name="osma_section_lifetime">مجموع الصلاة</string>
+    <string name="osma_section_special">أوسمة مميزة</string>
+    <string name="osma_section_challenges">أيام التحديات</string>
+    <string name="osma_series_streak_title">سلسلة الصلاة على النبي ﷺ</string>
+    <string name="osma_series_lifetime_title">مجموع الصلاة على النبي ﷺ</string>
+    <string name="osma_series_khatma_title">ختمة القرآن</string>
+    <string name="osma_series_albaqara_title">سورة البقرة</string>
+    <string name="osma_series_tier_complete">اكتملت كل المراحل</string>
+    <string name="osma_progress_label">%1$s / %2$s</string>
+    <string name="osma_unlock_congrats">فُتح وسام جديد — بإذن الله</string>
+    <string name="osma_unlock_dismiss">الحمد لله</string>
+    <string name="osma_unlocked_on">تاريخ الفتح: %1$s</string>
+    <string name="osma_badge_streak_7_title">البداية الطيبة</string>
+    <string name="osma_badge_streak_7_desc">سبعة أيام متتالية تصلّي فيها على النبي ﷺ</string>
+    <string name="osma_badge_streak_30_title">المواصلة</string>
+    <string name="osma_badge_streak_30_desc">ثلاثون يومًا متتالية من الصلاة على النبي ﷺ</string>
+    <string name="osma_badge_streak_100_title">الثبات</string>
+    <string name="osma_badge_streak_100_desc">مئة يوم متتالية من الصلاة على النبي ﷺ</string>
+    <string name="osma_badge_streak_365_title">العام الصالح</string>
+    <string name="osma_badge_streak_365_desc">سنة كاملة لا تنقطع فيها الصلاة على النبي ﷺ</string>
+    <string name="osma_badge_lifetime_1k_title">ألف تهنئة</string>
+    <string name="osma_badge_lifetime_1k_desc">بلغ مجموع صلاتك على النبي ﷺ ألفًا</string>
+    <string name="osma_badge_lifetime_10k_title">عشرة آلاف</string>
+    <string name="osma_badge_lifetime_10k_desc">بلغ مجموع صلاتك على النبي ﷺ عشرة آلاف</string>
+    <string name="osma_badge_lifetime_100k_title">مئة ألف</string>
+    <string name="osma_badge_lifetime_100k_desc">بلغ مجموع صلاتك على النبي ﷺ مئة ألف — نسأل الله القبول</string>
+    <string name="osma_badge_lifetime_1m_title">مليون صلاة</string>
+    <string name="osma_badge_lifetime_1m_desc">بلغ مجموع صلاتك على النبي ﷺ مليونًا — اللهم تقبل</string>
+    <string name="osma_badge_friday_1000_title">جمعة مباركة</string>
+    <string name="osma_badge_friday_1000_desc">ألف صلاة على النبي ﷺ في يوم جمعة واحد (توقيت القاهرة)</string>
+    <string name="osma_badge_khatma_1_title">ختمة كاملة</string>
+    <string name="osma_badge_khatma_1_desc">أتممت ختمة للقرآن الكريم في التطبيق</string>
+    <string name="osma_badge_khatma_5_title">ختمات متعددة</string>
+    <string name="osma_badge_khatma_5_desc">أتممت خمس ختمات للقرآن الكريم</string>
+    <string name="osma_badge_albaqara_48_title">سورة البقرة</string>
+    <string name="osma_badge_albaqara_48_desc">قرأت ثماني وأربعين صفحة من سورة البقرة عبر التحدي</string>
+    <string name="osma_badge_albaqara_200_title">مداومة البقرة</string>
+    <string name="osma_badge_albaqara_200_desc">مئتا صفحة مقروءة من سورة البقرة عبر التحدي</string>
+    <string name="osma_badge_albaqara_500_title">رفيق البقرة</string>
+    <string name="osma_badge_albaqara_500_desc">خمسمئة صفحة مقروءة من سورة البقرة عبر التحدي</string>
+    <string name="osma_badge_podium_top3_title">من المتقدمين</string>
+    <string name="osma_badge_podium_top3_desc">بلغت أحد المراكز الثلاثة الأولى في جولة أسبوعية</string>
+    <string name="osma_badge_challenge_days_title">%1$s يوم — %2$s</string>
+    <string name="osma_badge_challenge_days_desc">حققت هدف اليوم في تحدي %2$s في %1$s يومًا (يوم فوز لكل هدف)</string>
+
     <!-- Takbeer Session Screen -->
     <string name="takbeer_back_cd">رجوع</string>
     <string name="takbeer_session_title">جلسة التكبير الجماعي</string>
