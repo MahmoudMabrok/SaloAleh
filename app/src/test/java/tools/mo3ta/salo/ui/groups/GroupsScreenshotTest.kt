@@ -215,11 +215,16 @@ class GroupsScreenshotTest {
 
     @Test
     fun groupDetailZeroScoresScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val zeroMembers = listOf(
+            FriendGroupMemberRow("aa", "أنت", isOwner = true, todayCount = 0, weekCount = 0, allTimeCount = 0, rank = 1),
+            FriendGroupMemberRow("2", "فاطمة", todayCount = 0, weekCount = 0, allTimeCount = 0, rank = 2),
+            FriendGroupMemberRow("4", "يوسف", todayCount = 0, weekCount = 0, allTimeCount = 0, rank = 3),
+        )
         val zeroDetail = sampleDetail.copy(
+            viewerUid = "aa",
+            isOwner = true,
             totals = GroupTotals(today = 0, week = 0, allTime = 0),
-            members = sampleDetail.members.map {
-                it.copy(todayCount = 0, weekCount = 0, allTimeCount = 0)
-            },
+            members = zeroMembers,
         )
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -240,9 +245,22 @@ class GroupsScreenshotTest {
 
     @Test
     fun groupDetailAfterInviteJoinScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val joinedMembers = listOf(
+            FriendGroupMemberRow("1", "أحمد", isOwner = true, todayCount = 4, weekCount = 4, allTimeCount = 4, rank = 1),
+            FriendGroupMemberRow("aa", "أنت", todayCount = 4, weekCount = 4, allTimeCount = 4, rank = 2),
+            FriendGroupMemberRow("4", "يوسف", todayCount = 4, weekCount = 4, allTimeCount = 4, rank = 3),
+        )
+        val joinedTodayTotal = joinedMembers.sumOf { it.todayCount }
         val joined = sampleDetailAsMember.copy(
             name = "مجموعة الأصدقاء",
-            totals = GroupTotals(today = 12, week = 12, allTime = 12),
+            viewerUid = "aa",
+            memberCount = joinedMembers.size,
+            totals = GroupTotals(
+                today = joinedTodayTotal,
+                week = joinedTodayTotal,
+                allTime = joinedTodayTotal,
+            ),
+            members = joinedMembers,
         )
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {

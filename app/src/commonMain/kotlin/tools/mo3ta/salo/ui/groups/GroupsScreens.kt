@@ -83,8 +83,6 @@ import tools.mo3ta.salo.ui.components.SupporterRowSurface
 import tools.mo3ta.salo.ui.components.supporterRowHighlight
 import tools.mo3ta.salo.ui.copyToClipboard
 import tools.mo3ta.salo.ui.formatDisplayScoreGrouped
-import tools.mo3ta.salo.ui.formatLongArabicIndicGrouped
-import tools.mo3ta.salo.ui.toArabicIndicDigits
 import tools.mo3ta.salo.ui.shareText
 
 private val GroupsNavy = Color(0xFF09142B)
@@ -414,8 +412,8 @@ private fun GroupSummaryCard(
             Text(
                 stringResource(
                     Res.string.groups_members_and_today,
-                    formatLongArabicIndicGrouped(group.memberCount.toLong()),
-                    formatLongArabicIndicGrouped(group.totals.today.toLong()),
+                    formatDisplayScoreGrouped(group.memberCount.toLong()),
+                    formatDisplayScoreGrouped(group.totals.today.toLong()),
                 ),
                 color = GroupsMuted,
                 fontSize = 12.sp,
@@ -522,7 +520,7 @@ private fun GroupDetailTopBar(
                     Text(
                         stringResource(
                             Res.string.groups_member_count_subtitle,
-                            formatLongArabicIndicGrouped(it.memberCount.toLong()),
+                            formatDisplayScoreGrouped(it.memberCount.toLong()),
                         ),
                         color = GroupsMuted,
                         fontSize = 12.sp,
@@ -568,11 +566,12 @@ private fun GroupDetailBody(
     Spacer(Modifier.height(8.dp))
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items(detail.members, key = { it.uid }) { member ->
+            val isViewer = member.uid == detail.viewerUid
             MemberRow(
                 member = member,
                 period = state.period,
-                isViewer = member.uid == detail.viewerUid,
-                canRemove = detail.isOwner && !member.isOwner,
+                isViewer = isViewer,
+                canRemove = detail.isOwner && !member.isOwner && !isViewer,
                 onRemove = { onRemoveMember(member.uid) },
             )
         }
@@ -595,7 +594,7 @@ private fun GroupStatsUpdatedLine(updatedAtMillis: Long?) {
             .toLocalDateTime(TimeZone.of("Africa/Cairo"))
         val hour = local.hour.toString().padStart(2, '0')
         val minute = local.minute.toString().padStart(2, '0')
-        "${local.date} $hour:$minute".toArabicIndicDigits()
+        "${local.date} $hour:$minute"
     }
     Text(
         text = stringResource(Res.string.groups_stats_updated, label),
@@ -667,8 +666,8 @@ private fun GroupTotalsRow(
                     Text(
                         stringResource(
                             Res.string.groups_total_rank_line,
-                            formatLongArabicIndicGrouped(rank.toLong()),
-                            formatLongArabicIndicGrouped(among.toLong()),
+                            formatDisplayScoreGrouped(rank.toLong()),
+                            formatDisplayScoreGrouped(among.toLong()),
                         ),
                         color = MohamedLoversPalette.GoldHighlight,
                         fontSize = 14.sp,
@@ -685,7 +684,7 @@ private fun GroupTotalsRow(
                         Text(
                             stringResource(
                                 Res.string.groups_champion_wins,
-                                formatLongArabicIndicGrouped(detail.championWins.toLong()),
+                                formatDisplayScoreGrouped(detail.championWins.toLong()),
                             ),
                             color = GroupsGold,
                             fontSize = 12.sp,
@@ -815,7 +814,7 @@ private fun GroupMemberRankSlot(rank: Int, rankColor: Color, isViewer: Boolean) 
             Text(text = medal, fontSize = 20.sp)
         } else {
             Text(
-                text = formatLongArabicIndicGrouped(rank.toLong()),
+                text = formatDisplayScoreGrouped(rank.toLong()),
                 style = TextStyle(
                     fontFamily = MohamedLoversFonts.display,
                     fontSize = 16.sp,
@@ -1091,8 +1090,8 @@ private fun GroupsWeeklyChampionCard(champion: GroupWeeklyChampion) {
                     stringResource(
                         Res.string.groups_week_champion_body,
                         champion.winnerName,
-                        formatLongArabicIndicGrouped(champion.total.toLong()),
-                        formatLongArabicIndicGrouped(champion.memberCount.toLong()),
+                        formatDisplayScoreGrouped(champion.total.toLong()),
+                        formatDisplayScoreGrouped(champion.memberCount.toLong()),
                     ),
                     color = Color.White,
                     fontSize = 13.sp,
@@ -1143,7 +1142,7 @@ private fun GroupGlobalRankingRow(
             Text(
                 stringResource(
                     Res.string.groups_ranking_members,
-                    formatLongArabicIndicGrouped(entry.memberCount.toLong()),
+                    formatDisplayScoreGrouped(entry.memberCount.toLong()),
                 ),
                 color = GroupsMuted,
                 fontSize = 11.sp,
