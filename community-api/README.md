@@ -248,19 +248,3 @@ must stay private.
 deno test community-api
 ```
 
-## Competition leagues (planned — see `docs/leagues-design.md`)
-
-Peer leagues (دوريات) will **not** use Firebase. They reuse the same weekly
-`totalCount` as the main round and will be served from this API plus Deno KV.
-
-| Method | Path | Notes |
-| --- | --- | --- |
-| GET | `/competition/league?uid=` | Viewer summary: tier, group rank, zone, round window |
-| GET | `/competition/league/group?uid=` | Full group list (score masking aligned with `/competition/leaderboard`) |
-
-Scores during the week come from `stats/latest.json`; promotion/relegation at
-round close (**Friday 17:00 Cairo**, top/bottom **5** per group of ~30) uses
-`round-results/{roundKey}.json`. Weekly rollover job: assign
-groups, write KV snapshots — specified in the design doc. **Not implemented in
-this repository state**; the app prototype uses `FeatureFlags.LEAGUES_ENABLED =
-false` and seeded UI data only.

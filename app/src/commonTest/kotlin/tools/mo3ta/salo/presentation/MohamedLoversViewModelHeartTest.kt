@@ -84,6 +84,7 @@ class MohamedLoversViewModelHeartTest {
             sessionStore = sessionStore,
             premiumStore = premiumStore,
             heartStore = heartStore,
+            osmaBadgeCoordinator = testOsmaBadgeCoordinator(),
             startTimers = false,
         )
     }

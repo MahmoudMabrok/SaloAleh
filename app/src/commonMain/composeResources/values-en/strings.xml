@@ -132,6 +132,9 @@
     <string name="challenges_card_fraction">%1$s / %2$s</string>
     <string name="challenges_card_progress_em">%1$s of %2$s today</string>
     <string name="challenges_card_remaining_short">%1$s left</string>
+    <string name="challenges_grid_community_today_label">Community today</string>
+    <string name="challenges_grid_community_lifetime_label">All-time</string>
+    <string name="challenges_community_placeholder">—</string>
     <string name="challenges_albaqara_mushaf">Mushaf</string>
     <string name="challenges_section_grid_ahl">Adhkar</string>
     <string name="challenges_section_grid_completed">%1$s of %2$s done</string>
@@ -680,6 +683,54 @@
     <string name="achievement_celebration_round_streak_subtitle">You sent salawat every day of the round without a break. You unlocked the \"Perfect Week\" badge. Keep it up.</string>
     <string name="achievement_celebration_dismiss">Great! Thanks</string>
 
+    <!-- Osma encouragement badges -->
+    <string name="achievements_section_osma">Encouragement badges</string>
+    <string name="osma_section_streak">Salawat streak</string>
+    <string name="osma_section_lifetime">Lifetime salawat</string>
+    <string name="osma_section_special">Special badges</string>
+    <string name="osma_section_challenges">Challenge days</string>
+    <string name="osma_series_streak_title">Salawat streak</string>
+    <string name="osma_series_lifetime_title">Lifetime salawat</string>
+    <string name="osma_series_khatma_title">Quran khatma</string>
+    <string name="osma_series_albaqara_title">Surah Al-Baqarah</string>
+    <string name="osma_series_tier_complete">All tiers complete</string>
+    <string name="osma_progress_label">%1$s / %2$s</string>
+    <string name="osma_unlock_congrats">New badge unlocked</string>
+    <string name="osma_unlock_dismiss">Alhamdulillah</string>
+    <string name="osma_unlocked_on">Unlocked: %1$s</string>
+    <string name="osma_badge_streak_7_title">A good start</string>
+    <string name="osma_badge_streak_7_desc">Seven consecutive Cairo days with salawat</string>
+    <string name="osma_badge_streak_30_title">Steadfast</string>
+    <string name="osma_badge_streak_30_desc">Thirty consecutive Cairo days with salawat</string>
+    <string name="osma_badge_streak_100_title">Perseverance</string>
+    <string name="osma_badge_streak_100_desc">One hundred consecutive Cairo days with salawat</string>
+    <string name="osma_badge_streak_365_title">A full year</string>
+    <string name="osma_badge_streak_365_desc">Three hundred sixty-five consecutive Cairo days with salawat</string>
+    <string name="osma_badge_lifetime_1k_title">One thousand</string>
+    <string name="osma_badge_lifetime_1k_desc">One thousand salawat on this device</string>
+    <string name="osma_badge_lifetime_10k_title">Ten thousand</string>
+    <string name="osma_badge_lifetime_10k_desc">Ten thousand salawat on this device</string>
+    <string name="osma_badge_lifetime_100k_title">One hundred thousand</string>
+    <string name="osma_badge_lifetime_100k_desc">One hundred thousand salawat on this device</string>
+    <string name="osma_badge_lifetime_1m_title">One million</string>
+    <string name="osma_badge_lifetime_1m_desc">One million salawat on this device</string>
+    <string name="osma_badge_friday_1000_title">Blessed Friday</string>
+    <string name="osma_badge_friday_1000_desc">One thousand salawat on a single Cairo Friday</string>
+    <string name="osma_badge_khatma_1_title">First khatma</string>
+    <string name="osma_badge_khatma_1_desc">Completed one Quran khatma in the app</string>
+    <string name="osma_badge_khatma_5_title">Five khatmas</string>
+    <string name="osma_badge_khatma_5_desc">Completed five Quran khatmas in the app</string>
+    <string name="osma_badge_albaqara_48_title">Al-Baqarah</string>
+    <string name="osma_badge_albaqara_48_desc">Read forty-eight pages of Surah Al-Baqarah via the challenge</string>
+    <string name="osma_badge_albaqara_200_title">Al-Baqarah habit</string>
+    <string name="osma_badge_albaqara_200_desc">Two hundred pages read via the Al-Baqarah challenge</string>
+    <string name="osma_badge_albaqara_500_title">Companion of Al-Baqarah</string>
+    <string name="osma_badge_albaqara_500_desc">Five hundred pages read via the Al-Baqarah challenge</string>
+    <string name="osma_badge_podium_top3_title">Top three</string>
+    <string name="osma_badge_podium_top3_desc">Finished in the top three of a weekly round</string>
+    <string name="osma_badge_challenge_days_title">%1$s days — %2$s</string>
+    <string name="osma_badge_challenge_days_desc">Reached the daily goal in %2$s on %1$s separate days</string>
+
     <!-- Takbeer Session Screen -->
     <string name="takbeer_back_cd">Back</string>
     <string name="takbeer_session_title">Group Takbeer Session</string>
@@ -1026,7 +1077,7 @@
     <string name="guide_content_experiences_body">Settings → Share &amp; community: stories users choose to publish.</string>
     <string name="guide_section_settings">Settings</string>
     <string name="guide_settings_hub_title">Settings hub</string>
-    <string name="guide_settings_hub_body">App (language, notifications, content, Mushaf), My account (nickname, backup, sync), and More (share, support, featured apps, about).</string>
+    <string name="guide_settings_hub_body">App (language, notifications, content, Mushaf) and More (my account, about, featured apps).</string>
     <string name="guide_settings_account_title">Account backup</string>
     <string name="guide_settings_account_body">Copy your backup code to move identity to another device without losing server ranks and medals.</string>
     <string name="guide_settings_mushaf_title">Mushaf reader</string>

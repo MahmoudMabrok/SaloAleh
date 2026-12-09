@@ -43,6 +43,8 @@ const {
   mirrorAlBaqaraChallenge,
 } = require('./firestore-utils');
 const { publishLatestVersion } = require('./app-config-utils');
+const { extractRoundPlayers } = require('./round-results-utils');
+const { writeLiveStandings } = require('./leagues-utils');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 const databaseURL = process.env.FIREBASE_DATABASE_URL;
@@ -836,6 +838,17 @@ async function main() {
   await populateHawqalaChallengeToday(db, LEADERBOARD_LIMIT);
 
   await populateMohamedLoversRound(db, admin, roundKey, isFinal, LEADERBOARD_LIMIT);
+
+  if (!isFinal) {
+    try {
+      const playersSnap = await db.ref(`mohamed_lovers/${roundKey}/players`).get();
+      const { players } = extractRoundPlayers(playersSnap.exists() ? playersSnap.val() : null);
+      const leaguePaths = writeLiveStandings({ roundKey, players });
+      console.log(`League live standings: ${leaguePaths.length} file(s) updated.`);
+    } catch (err) {
+      console.warn('League live standings failed (non-blocking):', err.message);
+    }
+  }
 
   // --- Ten Days of Dhul Hijjah leaderboard ---
   // await populateTenDaysLeaderboard(db);

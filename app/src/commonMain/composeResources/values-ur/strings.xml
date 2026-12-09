@@ -130,6 +130,9 @@
     <string name="challenges_card_fraction">%1$s / %2$s</string>
     <string name="challenges_card_progress_em">آج %2$s میں سے %1$s</string>
     <string name="challenges_card_remaining_short">باقی %1$s</string>
+    <string name="challenges_grid_community_today_label">آج کمیونٹی</string>
+    <string name="challenges_grid_community_lifetime_label">کل</string>
+    <string name="challenges_community_placeholder">—</string>
     <string name="challenges_albaqara_mushaf">مصحف</string>
     <string name="challenges_section_grid_ahl">اذکار</string>
     <string name="challenges_section_grid_completed">%2$s میں سے %1$s مکمل</string>
@@ -651,6 +654,54 @@
     <string name="achievement_celebration_round_streak_subtitle">آپ نے پورے راؤنڈ کے دوران ہر دن نبی ﷺ پر درود بھیجا، ایک دن بھی نہیں چھوڑا۔ آپ نے «مکمل ہفتہ» بیج کھول لیا۔ اسی خیر پر قائم رہیں۔</string>
     <string name="achievement_celebration_dismiss">شاندار! شکریہ</string>
 
+    <!-- Osma encouragement badges -->
+    <string name="achievements_section_osma">حوصلہ افزا بیجز</string>
+    <string name="osma_section_streak">درود کی سلسلہ</string>
+    <string name="osma_section_lifetime">کل درود</string>
+    <string name="osma_section_special">خصوصی بیجز</string>
+    <string name="osma_section_challenges">چیلنج کے دن</string>
+    <string name="osma_series_streak_title">درود کی سلسلہ</string>
+    <string name="osma_series_lifetime_title">کل درود</string>
+    <string name="osma_series_khatma_title">قرآن کی ختمہ</string>
+    <string name="osma_series_albaqara_title">سورۃ البقرہ</string>
+    <string name="osma_series_tier_complete">تمام مراحل مکمل</string>
+    <string name="osma_progress_label">%1$s / %2$s</string>
+    <string name="osma_unlock_congrats">نیا بیج کھل گیا</string>
+    <string name="osma_unlock_dismiss">الحمد للہ</string>
+    <string name="osma_unlocked_on">کھلنے کی تاریخ: %1$s</string>
+    <string name="osma_badge_streak_7_title">اچھی شروعات</string>
+    <string name="osma_badge_streak_7_desc">سات مسلسل دن درود</string>
+    <string name="osma_badge_streak_30_title">ثابت قدمی</string>
+    <string name="osma_badge_streak_30_desc">تیس مسلسل دن درود</string>
+    <string name="osma_badge_streak_100_title">استقامت</string>
+    <string name="osma_badge_streak_100_desc">سو مسلسل دن درود</string>
+    <string name="osma_badge_streak_365_title">پورا سال</string>
+    <string name="osma_badge_streak_365_desc">تین سو پینسٹھ مسلسل دن درود</string>
+    <string name="osma_badge_lifetime_1k_title">ایک ہزار</string>
+    <string name="osma_badge_lifetime_1k_desc">اس ڈیوائس پر ایک ہزار درود</string>
+    <string name="osma_badge_lifetime_10k_title">دس ہزار</string>
+    <string name="osma_badge_lifetime_10k_desc">اس ڈیوائس پر دس ہزار درود</string>
+    <string name="osma_badge_lifetime_100k_title">ایک لاکھ</string>
+    <string name="osma_badge_lifetime_100k_desc">اس ڈیوائس پر ایک لاکھ درود</string>
+    <string name="osma_badge_lifetime_1m_title">دس لاکھ</string>
+    <string name="osma_badge_lifetime_1m_desc">اس ڈیوائس پر دس لاکھ درود</string>
+    <string name="osma_badge_friday_1000_title">مبارک جمعہ</string>
+    <string name="osma_badge_friday_1000_desc">ایک جمعہ کو قاہرہ وقت میں ایک ہزار درود</string>
+    <string name="osma_badge_khatma_1_title">پہلی ختمہ</string>
+    <string name="osma_badge_khatma_1_desc">ایپ میں قرآن کی ایک ختمہ مکمل</string>
+    <string name="osma_badge_khatma_5_title">پانچ ختمے</string>
+    <string name="osma_badge_khatma_5_desc">ایپ میں قرآن کی پانچ ختمے مکمل</string>
+    <string name="osma_badge_albaqara_48_title">سورۃ البقرہ</string>
+    <string name="osma_badge_albaqara_48_desc">چیلنج سے سورۃ البقرہ کی ۴۸ صفحات</string>
+    <string name="osma_badge_albaqara_200_title">بقرہ کی مشق</string>
+    <string name="osma_badge_albaqara_200_desc">بقرہ چیلنج سے ۲۰۰ صفحات</string>
+    <string name="osma_badge_albaqara_500_title">بقرہ کا رفیق</string>
+    <string name="osma_badge_albaqara_500_desc">بقرہ چیلنج سے ۵۰۰ صفحات</string>
+    <string name="osma_badge_podium_top3_title">پہلے تین میں</string>
+    <string name="osma_badge_podium_top3_desc">ہفتہ وار راؤنڈ میں پہلی تین پوزیشن</string>
+    <string name="osma_badge_challenge_days_title">%1$s دن — %2$s</string>
+    <string name="osma_badge_challenge_days_desc">%2$s میں %1$s دن روزانہ ہدف پورا</string>
+
     <!-- Takbeer Session Screen -->
     <string name="takbeer_back_cd">واپس</string>
     <string name="takbeer_session_title">اجتماعی تکبیر سیشن</string>
@@ -997,7 +1048,7 @@
     <string name="guide_content_experiences_body">ترتیبات → اشتراک: صارفین کی کہانیاں۔</string>
     <string name="guide_section_settings">ترتیبات</string>
     <string name="guide_settings_hub_title">مرکز ترتیبات</string>
-    <string name="guide_settings_hub_body">ایپ، میرا اکاؤنٹ، مزید — زبان، اطلاع، بیک اپ، نمایاں ایپس۔</string>
+    <string name="guide_settings_hub_body">ایپ (زبان، اطلاع، مواد، مصحف) اور مزید (میرا اکاؤنٹ، ایپ کے بارے میں، نمایاں ایپس)۔</string>
     <string name="guide_settings_account_title">بیک اپ</string>
     <string name="guide_settings_account_body">بیک اپ کوڈ سے دوسری ڈیوائس پر پہچان بحال کریں۔</string>
     <string name="guide_settings_mushaf_title">مصحف</string>

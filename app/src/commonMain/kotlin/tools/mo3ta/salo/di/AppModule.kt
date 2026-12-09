@@ -30,9 +30,12 @@ import tools.mo3ta.salo.data.kalimat.KalimatChallengeStore
 import tools.mo3ta.salo.data.hawqala.HawqalaChallengeFirebaseClient
 import tools.mo3ta.salo.data.hawqala.HawqalaChallengeStore
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.ChallengesHubCommunityCache
 import tools.mo3ta.salo.data.engagement.ChallengesLayoutStore
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.engagement.EngagementStore
+import tools.mo3ta.salo.data.engagement.OsmaBadgeCoordinator
+import tools.mo3ta.salo.data.engagement.OsmaBadgeStore
 import tools.mo3ta.salo.data.engagement.RoundStreakStore
 import tools.mo3ta.salo.data.engagement.WeeklyGoalStore
 import tools.mo3ta.salo.data.firebase.FirestoreMirror
@@ -69,6 +72,10 @@ import tools.mo3ta.salo.data.community.GitLiveExperiencesRemoteConfigReader
 import tools.mo3ta.salo.data.community.experiencesApiLocalConfig
 import tools.mo3ta.salo.data.remote.HadithRemoteDataSource
 import tools.mo3ta.salo.data.remote.createHttpClient
+import tools.mo3ta.salo.data.league.LeagueCache
+import tools.mo3ta.salo.data.league.LeagueRemote
+import tools.mo3ta.salo.data.league.LeagueRemoteDataSource
+import tools.mo3ta.salo.data.league.LeagueRepository
 import tools.mo3ta.salo.data.roundresults.RoundResultsRemote
 import tools.mo3ta.salo.data.roundresults.RoundResultsRemoteDataSource
 import tools.mo3ta.salo.data.reminder.AlKahfReminderStore
@@ -133,8 +140,11 @@ val appModule = module {
     single { EngagementStore(get()) }
     single { DailyGoalStore(get()) }
     single { RoundStreakStore(get()) }
+    single { OsmaBadgeStore(get()) }
+    single { OsmaBadgeCoordinator(get(), get(), get(), get(), get(), get()) }
     single { ChallengeBadgeStore(get()) }
     single { ChallengesLayoutStore(get()) }
+    single { ChallengesHubCommunityCache(get()) }
     single { WeeklyGoalStore(get()) }
     single { HeartStore(get()) }
     single { DhikrChallengeStore(get()) }
@@ -169,6 +179,9 @@ val appModule = module {
     single { MilestoneTracker(get()) }
     single { DailyHadithStore(get()) }
     single<RoundResultsRemote> { RoundResultsRemoteDataSource(get()) }
+    single { LeagueCache(get()) }
+    single<LeagueRemote> { LeagueRemoteDataSource(get()) }
+    single { LeagueRepository(get(), get()) }
     single { MohamedLoversRepository(get(), get(), get(), get(), get(), get()) }
     single { LocalAccountReset(get()) }
     // One link per challenge that keeps a lifetime "total over time" counter, so restoring an
@@ -205,7 +218,7 @@ val appModule = module {
     single { AhlAlfadlStore(get()) }
     single<AhlAlfadlRemote> { AhlAlfadlRemoteDataSource(get()) }
     single { AhlAlfadlRepository(get(), get()) }
-    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { DhikrChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { IstighfarChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { AlBaqaraChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
@@ -216,11 +229,11 @@ val appModule = module {
     viewModel { KalimatChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { HawqalaChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { BaqiyatViewModel(get(), get(), get(), get(), get()) }
-    viewModel { AchievementsViewModel(get(), get(), get()) }
+    viewModel { AchievementsViewModel(get(), get(), get(), get(), get()) }
     viewModel { AccountBackupViewModel(get()) }
     viewModel {
         ChallengesViewModel(
-            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
         )
     }
     viewModel { HadithListViewModel(get()) }

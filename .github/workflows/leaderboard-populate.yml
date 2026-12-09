@@ -1,5 +1,8 @@
 name: Populate Round Leaderboard
 
+permissions:
+  contents: write
+
 on:
   # Triggered every 30 minutes by the Deno Deploy cron in deno-scheduler/,
   # which dispatches this workflow via the GitHub REST API. GitHub's own
@@ -40,3 +43,24 @@ jobs:
           FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
           ROUND_KEY: ${{ github.event.inputs.round_key }}
           LEADERBOARD_LIMIT: ${{ inputs.leaderboard_limit || github.event.inputs.leaderboard_limit || '30' }}
+
+      - name: Commit live league standings
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add leagues/
+          if git diff --staged --quiet; then
+            echo "No leagues changes to commit."
+            exit 0
+          fi
+          ROUND=$(node -e "console.log(require('./leagues/latest.json').roundId)" 2>/dev/null || echo "live")
+          git commit -m "chore: league standings ${ROUND} [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            echo "Push failed (attempt ${attempt}); rebasing..."
+            sleep $((attempt * 5))
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          exit 1

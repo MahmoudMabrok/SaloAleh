@@ -22,6 +22,7 @@ import tools.mo3ta.salo.data.alfhasana.AlfHasanaChallengeStore
 import tools.mo3ta.salo.data.baqiyat.BaqiyatStore
 import tools.mo3ta.salo.data.dhikr.DhikrChallengeStore
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.ChallengesHubCommunityCache
 import tools.mo3ta.salo.data.engagement.ChallengesLayoutMode
 import tools.mo3ta.salo.data.engagement.ChallengesLayoutStore
 import tools.mo3ta.salo.data.engagement.WeeklyGoalProgress
@@ -95,6 +96,7 @@ class ChallengesViewModel(
     private val alfHasanaStore: AlfHasanaChallengeStore,
     private val kalimatStore: KalimatChallengeStore,
     private val hawqalaStore: HawqalaChallengeStore,
+    private val hubCommunityCache: ChallengesHubCommunityCache,
 ) : ViewModel() {
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
@@ -148,6 +150,8 @@ class ChallengesViewModel(
 
     private val _daySummary = MutableStateFlow(ChallengesDaySummary())
     val daySummary: StateFlow<ChallengesDaySummary> = _daySummary.asStateFlow()
+
+    private var communityTotalsKnown = false
 
     fun setLayoutMode(mode: ChallengesLayoutMode) {
         layoutStore.layoutMode = mode
@@ -207,14 +211,17 @@ class ChallengesViewModel(
 
     fun onScreenEntered() {
         val today = Clock.System.todayIn(cairoZone)
+        val dateKey = today.toString()
         _streaks.value = challengeBadgeStore.getCurrentStreaks(today)
         _participatedToday.value = challengeBadgeStore.getActiveChallenges(today)
         _layoutMode.value = layoutStore.layoutMode
+        communityTotalsKnown = hubCommunityCache.loadToday(dateKey) != null
+        hubCommunityCache.loadToday(dateKey)?.let { _totals.value = it }
+        hubCommunityCache.loadOverall()?.let { _overallTotals.value = it }
         refreshLocalSnapshots(today)
         hydrateWeekly(today)
         _heroesLoading.value = _heroesBoard.value == null
         viewModelScope.launch {
-            val dateKey = today.toString()
             val db = runCatching { Firebase.database }.getOrNull() ?: run {
                 _heroesLoading.value = false
                 return@launch
@@ -244,34 +251,52 @@ class ChallengesViewModel(
             val kalimatAll = async { readTotal(db, "kalimat_challenge/totalKalimat") }
             val hawqalaAll = async { readTotal(db, "hawqala_challenge/totalHawqala") }
 
-            _totals.update {
-                ChallengesTotals(
-                    dhikr = dhikr.await(),
-                    baqiyat = baqiyat.await(),
-                    istighfar = istighfar.await(),
-                    zabad = zabad.await(),
-                    ghars = ghars.await(),
-                    quran = quran.await(),
-                    albaqara = albaqara.await(),
-                    alfHasana = alfHasana.await(),
-                    kalimat = kalimat.await(),
-                    hawqala = hawqala.await(),
+            val todayReads = listOf(
+                dhikr.await(), baqiyat.await(), istighfar.await(), zabad.await(), ghars.await(),
+                quran.await(), albaqara.await(), alfHasana.await(), kalimat.await(), hawqala.await(),
+            )
+            val overallReads = listOf(
+                dhikrAll.await(), baqiyatAll.await(), istighfarAll.await(), zabadAll.await(), gharsAll.await(),
+                quranAll.await(), albaqaraAll.await(), alfHasanaAll.await(), kalimatAll.await(), hawqalaAll.await(),
+            )
+            val todayFetched = todayReads.any { it != null }
+            val overallFetched = overallReads.any { it != null }
+            if (todayFetched) {
+                val prev = _totals.value
+                val merged = ChallengesTotals(
+                    dhikr = todayReads[0] ?: prev.dhikr,
+                    baqiyat = todayReads[1] ?: prev.baqiyat,
+                    istighfar = todayReads[2] ?: prev.istighfar,
+                    zabad = todayReads[3] ?: prev.zabad,
+                    ghars = todayReads[4] ?: prev.ghars,
+                    quran = todayReads[5] ?: prev.quran,
+                    albaqara = todayReads[6] ?: prev.albaqara,
+                    alfHasana = todayReads[7] ?: prev.alfHasana,
+                    kalimat = todayReads[8] ?: prev.kalimat,
+                    hawqala = todayReads[9] ?: prev.hawqala,
                 )
+                _totals.value = merged
+                hubCommunityCache.saveToday(dateKey, merged)
             }
-
-            _overallTotals.update {
-                ChallengesOverallTotals(
-                    dhikr = dhikrAll.await(),
-                    baqiyat = baqiyatAll.await(),
-                    istighfar = istighfarAll.await(),
-                    zabad = zabadAll.await(),
-                    ghars = gharsAll.await(),
-                    quran = quranAll.await(),
-                    albaqara = albaqaraAll.await(),
-                    alfHasana = alfHasanaAll.await(),
-                    kalimat = kalimatAll.await(),
-                    hawqala = hawqalaAll.await(),
+            if (overallFetched) {
+                val prev = _overallTotals.value
+                val merged = ChallengesOverallTotals(
+                    dhikr = overallReads[0] ?: prev.dhikr,
+                    baqiyat = overallReads[1] ?: prev.baqiyat,
+                    istighfar = overallReads[2] ?: prev.istighfar,
+                    zabad = overallReads[3] ?: prev.zabad,
+                    ghars = overallReads[4] ?: prev.ghars,
+                    quran = overallReads[5] ?: prev.quran,
+                    albaqara = overallReads[6] ?: prev.albaqara,
+                    alfHasana = overallReads[7] ?: prev.alfHasana,
+                    kalimat = overallReads[8] ?: prev.kalimat,
+                    hawqala = overallReads[9] ?: prev.hawqala,
                 )
+                _overallTotals.value = merged
+                hubCommunityCache.saveOverall(merged)
+            }
+            if (todayFetched || hubCommunityCache.loadToday(dateKey) != null) {
+                communityTotalsKnown = true
             }
 
             refreshLocalSnapshots(Clock.System.todayIn(cairoZone))
@@ -298,6 +323,7 @@ class ChallengesViewModel(
         val totals = _totals.value
         val overall = _overallTotals.value
         val streakMap = _streaks.value
+        val commKnown = communityTotalsKnown
 
         _challengeSnapshots.value = mapOf(
             ChallengeType.DHIKR to snapshot(
@@ -306,6 +332,7 @@ class ChallengesViewModel(
                 totals.dhikr,
                 overall.dhikr,
                 streakMap[ChallengeType.DHIKR] ?: 0,
+                commKnown,
             ),
             ChallengeType.BAQIYAT to snapshot(
                 baqiyatStore.todayCount(today),
@@ -313,6 +340,7 @@ class ChallengesViewModel(
                 totals.baqiyat,
                 overall.baqiyat,
                 streakMap[ChallengeType.BAQIYAT] ?: 0,
+                commKnown,
             ),
             ChallengeType.ISTIGHFAR to snapshot(
                 istighfarStore.todayCount(today),
@@ -320,6 +348,7 @@ class ChallengesViewModel(
                 totals.istighfar,
                 overall.istighfar,
                 streakMap[ChallengeType.ISTIGHFAR] ?: 0,
+                commKnown,
             ),
             ChallengeType.ZABAD to snapshot(
                 zabadStore.todayCount(today),
@@ -327,6 +356,7 @@ class ChallengesViewModel(
                 totals.zabad,
                 overall.zabad,
                 streakMap[ChallengeType.ZABAD] ?: 0,
+                commKnown,
             ),
             ChallengeType.GHARS to snapshot(
                 gharsStore.todayCount(today),
@@ -334,6 +364,7 @@ class ChallengesViewModel(
                 totals.ghars,
                 overall.ghars,
                 streakMap[ChallengeType.GHARS] ?: 0,
+                commKnown,
             ),
             ChallengeType.QURAN to snapshot(
                 quranStore.todayCount(today),
@@ -341,6 +372,7 @@ class ChallengesViewModel(
                 totals.quran,
                 overall.quran,
                 streakMap[ChallengeType.QURAN] ?: 0,
+                commKnown,
             ),
             ChallengeType.ALF_HASANA to snapshot(
                 alfHasanaStore.todayCount(today),
@@ -348,6 +380,7 @@ class ChallengesViewModel(
                 totals.alfHasana,
                 overall.alfHasana,
                 streakMap[ChallengeType.ALF_HASANA] ?: 0,
+                commKnown,
             ),
             ChallengeType.KALIMAT to snapshot(
                 kalimatStore.todayCount(today),
@@ -355,6 +388,7 @@ class ChallengesViewModel(
                 totals.kalimat,
                 overall.kalimat,
                 streakMap[ChallengeType.KALIMAT] ?: 0,
+                commKnown,
             ),
             ChallengeType.HAWQALA to snapshot(
                 hawqalaStore.todayCount(today),
@@ -362,6 +396,7 @@ class ChallengesViewModel(
                 totals.hawqala,
                 overall.hawqala,
                 streakMap[ChallengeType.HAWQALA] ?: 0,
+                commKnown,
             ),
         )
 
@@ -371,6 +406,7 @@ class ChallengesViewModel(
             totals.albaqara,
             overall.albaqara,
             streak = 0,
+            communityTotalsKnown = commKnown,
         )
 
         val khatmaUi = khatmaStore.toKhatmaUi(today)
@@ -411,10 +447,11 @@ class ChallengesViewModel(
         }.getOrNull()
     }
 
-    private suspend fun readTotal(db: dev.gitlive.firebase.database.FirebaseDatabase, path: String): Int {
+    private suspend fun readTotal(db: dev.gitlive.firebase.database.FirebaseDatabase, path: String): Int? {
         return runCatching {
-            (db.reference(path).valueEvents.first().value as? Number)?.toInt() ?: 0
-        }.getOrDefault(0)
+            val event = db.reference(path).valueEvents.first()
+            if (!event.exists) 0 else (event.value as? Number)?.toInt() ?: 0
+        }.getOrNull()
     }
 
     private fun snapshot(
@@ -423,12 +460,14 @@ class ChallengesViewModel(
         communityToday: Int,
         lifetimeTotal: Int,
         streak: Int,
+        communityTotalsKnown: Boolean,
     ) = ChallengeDailySnapshot(
         todayCount = todayCount,
         dailyGoal = dailyGoal,
         communityToday = communityToday,
         lifetimeTotal = lifetimeTotal,
         streak = streak,
+        communityTotalsKnown = communityTotalsKnown,
     )
 
     companion object {

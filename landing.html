@@ -1036,8 +1036,29 @@
   </div>
 </section>
 
+<!-- COMPETITION HEROES -->
+<section id="competition-heroes" style="background: var(--deep);">
+  <div class="lb-section">
+    <div class="lb-text reveal">
+      <p class="eyebrow" data-i18n="heroesEyebrow">أبطال المنافسة</p>
+      <h2 class="sec-title" data-i18n-html="heroesTitle">بطل اليوم <em>وأكبر تقدّم</em></h2>
+      <p class="sec-body" data-i18n="heroesBody">يُحدَّث مع إغلاق كل يوم بتوقيت القاهرة من بيانات المنافسة الأسبوعية.</p>
+    </div>
+    <div class="lb-card-wrap reveal reveal-delay-1">
+      <div class="lb-card">
+        <div class="lb-head">
+          <span class="lb-head-title" data-i18n="heroesCardTitle">أبطال اليوم</span>
+        </div>
+        <div id="heroes-rows">
+          <!-- filled by JS from stats.competitionHeroes -->
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- TOP STREAKS -->
-<section id="top-streaks" style="background: var(--deep);">
+<section id="top-streaks" style="background: var(--ink);">
   <div class="lb-section">
     <div class="lb-text reveal">
       <p class="eyebrow" data-i18n="streakEyebrow">أعلى السلاسل</p>
@@ -1193,6 +1214,12 @@ const STRINGS = {
     lbBody1: 'علامتك في المتصدرين هي فقط رمز بلدك وآخر ٦ أحرف من كود مشفر. لا اسم مستخدم. لا ملف شخصي. عدد الصلوات هو كل ما يهم.',
     lbBody2: 'يتجدد الترتيب كل ٣٠ دقيقة. في منتصف ليلة الجمعة بتوقيت القاهرة، يُكافأ أفضل ١٠ بشارات دائمة وتبدأ جولة جديدة.',
     lbCardTitle: 'قادة هذا الأسبوع', lbLive: 'مباشر',
+    heroesEyebrow: 'أبطال المنافسة',
+    heroesTitle: 'بطل اليوم <em>وأكبر تقدّم</em>',
+    heroesBody: 'يُحدَّث مع إغلاق كل يوم بتوقيت القاهرة من بيانات المنافسة الأسبوعية.',
+    heroesCardTitle: 'أبطال اليوم',
+    heroesEmpty: 'سيُعرض أبطال اليوم بعد أول إغلاق يومي.',
+    heroesProgressSuffix: ' تقدّم',
     streakEyebrow: 'أعلى السلاسل', streakTitle: 'أكثر <em>المواظبين</em>', streakBody: 'أعلى ١٠ لاعبين حسب سلسلة الأيام المتتالية في الجولة الحالية، مع مجموع صلواتهم.', streakCardTitle: 'أعلى الستريك',
     achEyebrow: 'الإنجازات', achTitle: 'اكسب شارات <em>لكل إنجاز</em>',
     achBody: 'من سلاسل ٧ أيام إلى أفضل ١٠ — كل إنجاز سجل دائم لتفانيك.',
@@ -1237,6 +1264,12 @@ const STRINGS = {
     lbBody1: 'Your leaderboard tag is just your country flag and the last 6 characters of a secure hash. No username. No profile. The salawat count is all that matters.',
     lbBody2: 'Leaderboard refreshes every 30 minutes. At Friday midnight Cairo time, the top 10 are awarded permanent rank badges and a new round opens.',
     lbCardTitle: "This Week's Leaders", lbLive: 'Live',
+    heroesEyebrow: 'Competition heroes',
+    heroesTitle: 'Daily champion <em>& biggest jump</em>',
+    heroesBody: 'Updated at each Cairo midnight close from the weekly salawat competition.',
+    heroesCardTitle: "Today's heroes",
+    heroesEmpty: 'Daily heroes appear after the first end-of-day stats run.',
+    heroesProgressSuffix: ' gain',
     streakEyebrow: 'Top Streaks', streakTitle: 'Most <em>consistent</em>', streakBody: 'Top 10 players by current round streak, with their round totals.', streakCardTitle: 'Highest Streaks',
     achEyebrow: 'Achievements', achTitle: 'Earn badges for every <em>milestone</em>',
     achBody: 'From 7-day streaks to top-10 finishes — each achievement is a permanent record of your dedication.',
@@ -1351,6 +1384,49 @@ function displayName(entry) {
   return (flag ? flag + ' ' : '') + escHtml(entry.countryCode || '') + ' • ' + shortUid(entry.uid);
 }
 
+function renderCompetitionHeroes(heroes) {
+  var el = document.getElementById('heroes-rows');
+  if (!el) return;
+  if (!heroes || (!heroes.dayChampion && !heroes.biggestDailyProgress)) {
+    var langEmpty = document.documentElement.lang;
+    var emptyKey = (STRINGS[langEmpty] && STRINGS[langEmpty].heroesEmpty) || '—';
+    el.innerHTML = '<p class="sec-body" style="padding:1rem 1.25rem;margin:0;opacity:.85;">' + escHtml(emptyKey) + '</p>';
+    return;
+  }
+  var rows = [];
+  function pushHero(label, entry, scoreText) {
+    if (!entry) return;
+    rows.push({
+      rank: rows.length + 1,
+      nickname: entry.nickname,
+      countryCode: entry.countryCode,
+      uid: entry.uid,
+      score: scoreText,
+    });
+  }
+  var lang = document.documentElement.lang;
+  var suffix = (STRINGS[lang] && STRINGS[lang].heroesProgressSuffix) || '';
+  if (heroes.dayChampion) {
+    var dc = heroes.dayChampion;
+  var dcScore = dc.scoreMasked ? (lang === 'ar' ? 'مخفي' : 'hidden') : (dc.todayScore || 0).toLocaleString();
+    pushHero(dc.labelAr, dc, dcScore);
+  }
+  if (heroes.biggestDailyProgress) {
+    var bp = heroes.biggestDailyProgress;
+    var bpScore = bp.scoreMasked
+      ? (lang === 'ar' ? 'مخفي' : 'hidden')
+      : ('+' + (bp.progress || 0).toLocaleString() + suffix);
+    pushHero(bp.labelAr, bp, bpScore);
+  }
+  el.innerHTML = rows.map(function (e, i) {
+    return '<div class="lb-row">' +
+      '<span class="lb-rank">' + (e.rank || (i + 1)) + '</span>' +
+      '<span class="lb-name">' + displayName(e) + '</span>' +
+      '<span class="lb-score">' + e.score + '</span>' +
+      '</div>';
+  }).join('');
+}
+
 function renderRows(containerId, entries, scoreKey) {
   var el = document.getElementById(containerId);
   if (!el || !entries || !entries.length) return;
@@ -1375,6 +1451,7 @@ function liveCountries(stats) {
 
 function refreshDynamicStrings() {
   if (!liveStats || !liveStats.data) return;
+  renderCompetitionHeroes(liveStats.data.competitionHeroes);
   var lang = document.documentElement.lang;
   var pill = document.querySelector('[data-i18n="feat3Pill"]');
   var c = liveCountries(liveStats.data);
@@ -1397,6 +1474,7 @@ function applyLiveStats(stats) {
   });
   refreshDynamicStrings();
   renderRows('lb-rows', stats.leaderboard, 'score');
+  renderCompetitionHeroes(stats.competitionHeroes);
   renderRows('streak-rows', stats.topStreaks, 'roundStreak');
 }
 

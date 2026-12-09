@@ -52,7 +52,7 @@ class SettingsFacebookScreenshotTest {
         }
         waitForIdle()
         onNodeWithTag("settings_hub").assertExists()
-        onNodeWithTag("settings_hub_share").performClick()
+        onNodeWithTag("settings_hub_about").performClick()
         waitForIdle()
         onNodeWithTag("settings_facebook_link").assertExists()
         capture(activity, "settings-facebook-link", "settings-facebook")

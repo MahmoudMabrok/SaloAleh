@@ -46,6 +46,7 @@ import tools.mo3ta.salo.data.engagement.EngagementStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.ui.AppSystemBarsEffect
 import tools.mo3ta.salo.ui.AchievementCelebrationDialog
+import tools.mo3ta.salo.ui.OsmaBadgeUnlockDialog
 import tools.mo3ta.salo.ui.AchievementsScreen
 import tools.mo3ta.salo.ui.AhlAdhikrScreen
 import tools.mo3ta.salo.ui.AhlAlfadlScreen
@@ -583,6 +584,13 @@ fun App(
             AchievementCelebrationDialog(
                 achievement = badge,
                 onDismiss = { pendingBadge = null },
+            )
+        }
+
+        mlState.pendingOsmaBadgeUnlock?.let { osmaId ->
+            OsmaBadgeUnlockDialog(
+                badgeId = osmaId,
+                onDismiss = { mohamedLoversViewModel.dismissOsmaBadgeUnlock() },
             )
         }
 

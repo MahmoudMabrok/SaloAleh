@@ -2,6 +2,7 @@ package tools.mo3ta.salo.presentation
 
 import kotlinx.datetime.Instant
 import tools.mo3ta.salo.domain.Achievement
+import tools.mo3ta.salo.domain.OsmaBadgeId
 import tools.mo3ta.salo.domain.HeroesBoard
 import tools.mo3ta.salo.domain.MOHAMED_LOVERS_MANUAL_DAILY_CAP
 
@@ -19,6 +20,8 @@ data class MohamedLoversLeaderboardEntry(
     val goldMedals: Int? = null,
     val silverMedals: Int? = null,
     val bronzeMedals: Int? = null,
+    /** Local-only top أوسمة emoji beside the current user's name on the leaderboard. */
+    val osmaBadgeEmoji: String? = null,
 ){
     val displayedRank = if (rank > 0) "#$rank " else ""
 }
@@ -99,6 +102,8 @@ data class MohamedLoversUiState(
     // Per-round daily salawat streak ("perfect week" badge)
     val roundStreak: Int = 0,
     val roundStreakCelebration: Achievement.RoundStreakBadge? = null,
+    val pendingOsmaBadgeUnlock: OsmaBadgeId? = null,
+    val selfTopOsmaBadgeEmoji: String? = null,
     val streakFreezeRemaining: Int = 0,
     val streakMissedDays: Int = 0,
     val streakAtRisk: Boolean = false,

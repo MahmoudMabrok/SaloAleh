@@ -14,9 +14,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,6 +51,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -88,6 +94,9 @@ import tools.mo3ta.salo.generated.resources.challenges_card_albaqara_unread
 import tools.mo3ta.salo.generated.resources.challenges_card_community_lifetime
 import tools.mo3ta.salo.generated.resources.challenges_card_community_today
 import tools.mo3ta.salo.generated.resources.challenges_card_done_status
+import tools.mo3ta.salo.generated.resources.challenges_community_placeholder
+import tools.mo3ta.salo.generated.resources.challenges_grid_community_today_label
+import tools.mo3ta.salo.generated.resources.challenges_grid_community_lifetime_label
 import tools.mo3ta.salo.generated.resources.challenges_card_fraction
 import tools.mo3ta.salo.generated.resources.challenges_card_goal_target
 import tools.mo3ta.salo.generated.resources.challenges_card_goal_times
@@ -144,6 +153,8 @@ import tools.mo3ta.salo.ui.toArabicIndicDigits
 private val HubCardBg = Color(0xFF101C33)
 private val HubGlow = Color(0xFFFFF6D2)
 private val HubGold = Color(0xFFF5D97A)
+private val GridDoneBorderOuter = Color(0xFFC6A35A)
+private val GridDoneBorderInner = Color(0xFFF5D97A)
 private val HubGoldTop = Color(0xFFF6DC8F)
 private val HubGoldBot = Color(0xFFD6A93F)
 private val HubGreenMid = Color(0xFF1F7A5C)
@@ -327,7 +338,9 @@ fun ChallengesHubContent(
                 gridTiles.chunked(2).forEachIndexed { index, row ->
                     item(key = "grid_row_$index") {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(158.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             row.forEach { card ->
@@ -335,6 +348,7 @@ fun ChallengesHubContent(
                                     card = card,
                                     modifier = Modifier
                                         .weight(1f)
+                                        .fillMaxHeight()
                                         .testTagChallenges("challenge_grid_${card.kind.name.lowercase()}"),
                                 )
                             }
@@ -1054,7 +1068,7 @@ private fun HubGoldStreakPill(streak: Int, compact: Boolean = false) {
 }
 
 @Composable
-private fun HubSoftStreakPill(streak: Int, onClick: (() -> Unit)?) {
+private fun HubSoftStreakPill(streak: Int, onClick: (() -> Unit)?, compact: Boolean = false) {
     val modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
     Surface(
         modifier = modifier,
@@ -1065,9 +1079,13 @@ private fun HubSoftStreakPill(streak: Int, onClick: (() -> Unit)?) {
         Text(
             text = "🔥 " + stringResource(Res.string.achievements_challenge_streak_days, streak.toArabicIndicDigits()),
             color = HubGold,
-            fontSize = 11.sp,
+            fontSize = if (compact) 10.sp else 11.sp,
             fontWeight = FontWeight.ExtraBold,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            maxLines = 1,
+            modifier = Modifier.padding(
+                horizontal = if (compact) 6.dp else 8.dp,
+                vertical = if (compact) 1.dp else 2.dp,
+            ),
         )
     }
 }
@@ -1337,74 +1355,131 @@ private fun AlbaqaraGridWideCard(card: ChallengeHubCard, modifier: Modifier = Mo
 private fun ChallengeGridTile(card: ChallengeHubCard, modifier: Modifier = Modifier) {
     val snap = card.snapshot
     val done = snap.isComplete
-    val inProgress = !done && snap.todayCount > 0
     val bg = if (done) {
         Brush.verticalGradient(listOf(HubGold.copy(alpha = 0.09f), HubCardBg))
     } else {
         Brush.linearGradient(listOf(HubCardBg, HubCardBg))
     }
+    val communityHero = if (snap.communityTotalsKnown) {
+        formatScoreArabicIndic(snap.communityToday)
+    } else {
+        stringResource(Res.string.challenges_community_placeholder)
+    }
+    val communityAllTime = if (snap.communityTotalsKnown) {
+        formatScoreArabicIndic(snap.lifetimeTotal)
+    } else {
+        stringResource(Res.string.challenges_community_placeholder)
+    }
+    val cardBorder = if (done) {
+        BorderStroke(
+            width = 2.dp,
+            brush = Brush.linearGradient(listOf(GridDoneBorderInner, GridDoneBorderOuter)),
+        )
+    } else {
+        BorderStroke(1.dp, Color.White.copy(alpha = 0.07f))
+    }
     Surface(
         onClick = card.onClick,
-        modifier = modifier,
+        modifier = modifier.defaultMinSize(minHeight = 152.dp),
         shape = RoundedCornerShape(20.dp),
         color = Color.Transparent,
-        border = BorderStroke(
-            1.dp,
-            if (done) HubGold.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.07f),
-        ),
+        border = cardBorder,
     ) {
         Column(
             modifier = Modifier
+                .fillMaxHeight()
                 .background(bg)
-                .padding(horizontal = 8.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(horizontal = 10.dp, vertical = 11.dp),
         ) {
-            HubProgressRing(
-                size = 64.dp,
-                strokeWidth = 6.dp,
-                progress = if (done) 1f else snap.progressFraction,
-                trackColor = Color.White.copy(alpha = 0.10f),
-                progressColor = if (done) HubGold else card.accent,
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 34.dp),
+                verticalAlignment = Alignment.Top,
             ) {
-                if (done) {
-                    Icon(Icons.Default.Check, null, tint = HubGold, modifier = Modifier.size(26.dp))
-                } else {
-                    Icon(card.icon, null, tint = card.accent, modifier = Modifier.size(26.dp))
+                Text(
+                    text = stringResource(card.titleRes),
+                    color = HubGlow,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Start,
+                    lineHeight = 17.sp,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 6.dp),
+                )
+                if (snap.streak > 0) {
+                    HubSoftStreakPill(
+                        streak = snap.streak,
+                        onClick = card.onStreakClick,
+                        compact = true,
+                    )
                 }
             }
-            Spacer(Modifier.height(5.dp))
+            Spacer(Modifier.weight(1f))
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = stringResource(Res.string.challenges_grid_community_today_label),
+                    color = HubGlow.copy(alpha = 0.52f),
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                )
+                GridCommunityTodayNumber(
+                    text = communityHero,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            Spacer(Modifier.weight(1f))
             Text(
-                text = stringResource(card.titleRes),
-                color = HubGlow,
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.ExtraBold,
-                maxLines = 2,
+                text = stringResource(
+                    Res.string.challenges_card_community_lifetime,
+                    communityAllTime,
+                ),
+                color = HubGlow.copy(alpha = 0.45f),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
-                lineHeight = 18.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 2.dp),
             )
-            Text(
-                text = when {
-                    done -> stringResource(Res.string.challenges_grid_done_today)
-                    !inProgress -> stringResource(Res.string.challenges_grid_not_started)
-                    else -> stringResource(
-                        Res.string.challenges_card_progress_em,
-                        snap.todayCount.toArabicIndicDigits(),
-                        snap.dailyGoal.toArabicIndicDigits(),
-                    )
-                },
-                color = if (done) HubGold else HubGlow.copy(alpha = 0.68f),
-                fontSize = 11.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-            if (snap.streak > 0) {
-                Spacer(Modifier.height(4.dp))
-                HubSoftStreakPill(streak = snap.streak, onClick = card.onStreakClick)
-            }
         }
     }
+}
+
+private val GridCommunityHeroMaxSp = 27.sp
+private val GridCommunityHeroMinSp = 18.sp
+
+@Composable
+private fun GridCommunityTodayNumber(text: String, modifier: Modifier = Modifier) {
+    var fontSize by remember(text) { mutableStateOf(GridCommunityHeroMaxSp) }
+    LaunchedEffect(text) {
+        fontSize = GridCommunityHeroMaxSp
+    }
+    Text(
+        text = text,
+        color = HubGold,
+        fontSize = fontSize,
+        fontWeight = FontWeight.Black,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Clip,
+        textAlign = TextAlign.Center,
+        modifier = modifier.fillMaxWidth(),
+        onTextLayout = { layout ->
+            if (layout.didOverflowWidth && fontSize.value > GridCommunityHeroMinSp.value) {
+                fontSize = (fontSize.value - 0.5f).coerceAtLeast(GridCommunityHeroMinSp.value).sp
+            }
+        },
+    )
 }
 
 @Composable

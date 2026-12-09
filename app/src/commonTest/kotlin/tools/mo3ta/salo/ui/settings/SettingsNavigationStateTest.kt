@@ -31,6 +31,14 @@ class SettingsNavigationStateTest {
     }
 
     @Test
+    fun saver_mapsLegacyShareAndSupportToAbout() {
+        val fromShare = SettingsNavigationState.Saver.restore(listOf("Share", null, false))
+        val fromSupport = SettingsNavigationState.Saver.restore(listOf("Support", null, false))
+        assertEquals(SettingsSubpage.About, fromShare?.subpage)
+        assertEquals(SettingsSubpage.About, fromSupport?.subpage)
+    }
+
+    @Test
     fun consumesSystemBack_whenAnyLayerOpen() {
         val nav = SettingsNavigationState()
         assertFalse(nav.consumesSystemBack)

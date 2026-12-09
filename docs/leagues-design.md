@@ -1,6 +1,6 @@
 # Leagues (الدوريات) — design proposal
 
-Status: **design + UI prototype** (feature flag off). No Firebase schema changes; league state is planned for `community-api/` (Deno KV + optional GitHub snapshots).
+Status: **design + UI prototype** (feature flag off). League state is **plain JSON in this repo** under `leagues/` (no Firebase, no Deno).
 
 ## 1. What exists today
 
@@ -36,8 +36,8 @@ flowchart TB
   Taps --> FC
   FC --> GL
   FC --> LR
-  LR --> Deno["League assignment + ranks (Deno KV)"]
-  Deno --> App["App: league card + detail"]
+  LR --> JSON["leagues/*.json (GitHub)"]
+  JSON --> App["App: league card + detail"]
   GL --> App
 ```
 
@@ -141,7 +141,7 @@ League job reads the same activity signal as round-results (player `totalCount` 
 | **Small tier population** | If tier has &lt;12 active players, merge into one group; disable relegation **to** a deserted tier. |
 | **Score mask (Friday last 12h)** | League detail shows **own** score always; others follow same mask rules as weekly leaderboard (premium / self). |
 | **Daily vs weekly toggle** | League card always **weekly** `totalCount`; daily toggle affects global board only — subtitle on league card states that. |
-| **Account restore** | Tier/group come from Deno state keyed by uid; restore does not reset league (like medals). |
+| **Account restore** | Tier/division come from `leagues/state.json` keyed by uid; restore does not reset league (like medals). |
 | **Abnormal / cap** | League uses published `totalCount`; client cap already limits Firebase — no extra league cap. |
 
 ---
@@ -186,54 +186,35 @@ League job reads the same activity signal as round-results (player `totalCount` 
 
 ---
 
-## 12. Backend plan (Deno `community-api/`, no new Firebase)
+## 12. Published JSON (`leagues/` in repo, no Firebase)
 
-### Data model (Deno KV)
+### Layout
 
-Keys (prefix `league/`):
-
-| Key | Value |
+| Path | Purpose |
 | --- | --- |
-| `league/meta/{roundKey}` | `{ closed: boolean, processedAt }` |
-| `league/user/{uid}` | `{ tier, tierNext, groupId, roundKey }` |
-| `league/group/{roundKey}/{tier}/{groupId}` | ordered snapshot `{ entries: [{ uid, score, rank, nickname?, countryCode? }] }` |
-| `league/pending/{roundKey}` | scratch during rollover job |
+| `leagues/state.json` | Server-side assignment ledger (`uid → { tier, divisionId }`); committed by jobs; app does not fetch this file. |
+| `leagues/latest.json` | Small index: `roundId`, `updatedAt`, `closed`, `promoteCount` / `relegateCount`, and `userIndex` map (`uid → { tier, divisionId }`) so the client can find its division without downloading every group. |
+| `leagues/<roundId>.json` | Closed-round summary: `promotions[]`, `demotions[]`, `closedAt` (idempotent; skip if already `closed`). |
+| `leagues/divisions/<roundId>/<divisionId>.json` | One division (~30 members): `{ uid, name, flag, score, rank, zone }`. |
 
-**No** RTDB/Firestore writes for leagues. Reads for scoring use existing published data:
+Members carry **uid** (needed for self lookup); display names match round-results hygiene (`cleanName`, country flag when present).
 
-1. **Primary score feed:** GitHub `stats/latest.json` during the live round (already refreshed by populate-leaderboard).
-2. **Close feed:** `round-results/{roundKey}.json` (full player list with scores) for final promotion job.
+### Generation (GitHub Actions)
 
-### HTTP API (add to `server.ts`)
-
-| Method | Path | Response |
+| When | Script | Commits |
 | --- | --- | --- |
-| GET | `/competition/league?uid=` | Viewer’s `{ tier, tierNameKey, groupId, rank, zone, roundKey, roundEndsAt, promoteCount, relegateCount, groupSize }` + masked neighbours summary |
-| GET | `/competition/league/group?uid=` | Full group list (masked scores per competition rules) |
+| Every ~30m in-round | `populate-leaderboard.js` → `writeLiveStandings` | `leagues/` via `leaderboard-populate.yml` |
+| Friday close | `aggregate-all-time.js` → `processLeagueRoundClose` | `leagues/` + `round-results/` via `aggregate-all-time.yml` |
 
-`Cache-Control: public, max-age=60`. Rate-limit like experiences. CORS same as `/competition/*`.
+Logic lives in `scripts/leagues-utils.js` (five tiers, divisions of 30, top **5** / bottom **5**, zero-score week drops one tier, mid-week joiners eligible for promotion). Unit tests: `node --test scripts/leagues.test.js`.
 
-Optional public artifact: `community/leagues/{roundKey}/summary.json` for debugging (no PII beyond what's already in round-results).
+Scores are read from Firebase player nodes in those same scripts — leagues never write to RTDB.
 
-### Weekly job
+### App integration
 
-**Trigger:** chained after `aggregate-all-time.yml` / round close (user-visible close **Friday 17:00 Cairo**; admin jobs may run slightly later) or a new workflow `league-rollover.yml`.
-
-**Steps:**
-
-1. Load closed `roundKey` players from `round-results/{roundKey}.json` (or admin Firebase read if file delayed).
-2. For each known `league/user/{uid}`, compute final group ranks and `tierNext` (§5–7).
-3. Write snapshots to KV + optional GitHub snapshot.
-4. For `roundKey+1`, assign groups (§4); set `league/user` rows.
-5. Mark `league/meta/{roundKey}` closed.
-
-**Incremental during the week:** lightweight cron (every 30m with populate-leaderboard) recomputes **rank order** inside existing groups from `stats/latest.json` without changing `groupId`.
-
-### App integration (post-prototype)
-
-- New `LeagueRemoteDataSource` → `{base}/competition/league` (same Remote Config base as experiences).
-- Feature flag `FeatureFlags.LEAGUES_ENABLED` (currently `false`).
-- No new Firebase rules.
+- `LeagueRemoteDataSource` fetches `https://mahmoudmabrok.github.io/SaloAleh/leagues/latest.json`, then the viewer’s `leagues/divisions/<roundId>/<divisionId>.json` (same hosting pattern as `round-results/`).
+- `LeagueCache` (settings) stores the last good division snapshot offline.
+- `FeatureFlags.LEAGUES_ENABLED` stays **`false`** until product turns the UI on; prototype UI still uses `LeagueSeedRepository` when the flag is off.
 
 ---
 
@@ -242,7 +223,7 @@ Optional public artifact: `community/leagues/{roundKey}/summary.json` for debugg
 - `FeatureFlags.LEAGUES_ENABLED = false`
 - Seeded `LeagueSeedRepository` + UI: `LeagueSummaryCard`, `LeagueDetailScreen` (`LeagueRules`: 5↑ / 5↓)
 - Robolectric screenshots on `screenshots` branch
-- No Deno endpoints or jobs implemented yet (specified above)
+- JSON generation in `scripts/leagues-utils.js` + app remote reader (`LeagueRepository`); flag still off
 
 ---
 

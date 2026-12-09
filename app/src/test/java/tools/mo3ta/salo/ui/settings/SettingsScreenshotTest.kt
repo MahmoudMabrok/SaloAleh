@@ -13,8 +13,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.runAndroidComposeUiTest
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.LayoutDirection
 import java.io.File
 import org.junit.Test
@@ -56,6 +56,7 @@ class SettingsScreenshotTest {
         waitForIdle()
         onNodeWithTag("settings_hub").assertExists()
         onNodeWithTag("settings_hub_grid").assertExists()
+        onNodeWithTag("settings_hub_about").assertExists()
         onNodeWithText("تطبيقات مميزة").assertExists()
         capture(activity, "settings-hub-grid")
 

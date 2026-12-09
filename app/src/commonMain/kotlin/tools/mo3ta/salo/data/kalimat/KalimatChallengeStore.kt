@@ -35,6 +35,7 @@ class KalimatChallengeStore(private val settings: Settings) {
         ensureToday(today)
         val newPending = settings.getInt(KEY_PENDING, 0) + 1
         settings.putInt(KEY_PENDING, newPending)
+        addLifetime(1)
         return publishWeekly(today, settings.getInt(KEY_REMOTE, 0) + newPending)
     }
 
@@ -47,6 +48,7 @@ class KalimatChallengeStore(private val settings: Settings) {
             if (applied > 0) {
                 settings.putInt(KEY_PENDING, settings.getInt(KEY_PENDING, 0) + applied)
                 settings.putInt(KEY_MANUAL, usedManual + applied)
+                addLifetime(applied)
             }
         }
         return publishWeekly(today, settings.getInt(KEY_REMOTE, 0) + settings.getInt(KEY_PENDING, 0))
@@ -101,6 +103,18 @@ class KalimatChallengeStore(private val settings: Settings) {
         return 0
     }
 
+    fun lifetimeCount(): Int = settings.getInt(KEY_LIFETIME, 0)
+
+    fun restoreLifetime(total: Int) {
+        val restored = total.coerceAtLeast(0)
+        if (restored > settings.getInt(KEY_LIFETIME, 0)) settings.putInt(KEY_LIFETIME, restored)
+    }
+
+    private fun addLifetime(delta: Int) {
+        if (delta <= 0) return
+        settings.putInt(KEY_LIFETIME, settings.getInt(KEY_LIFETIME, 0) + delta)
+    }
+
     private fun ensureToday(today: LocalDate) {
         val date = today.toString()
         if (settings.getStringOrNull(KEY_DATE) == date) return
@@ -118,5 +132,6 @@ class KalimatChallengeStore(private val settings: Settings) {
         const val KEY_REMOTE = "kalimat_challenge_count"
         const val KEY_PENDING = "kalimat_challenge_pending"
         const val KEY_MANUAL = "kalimat_challenge_manual"
+        const val KEY_LIFETIME = "kalimat_challenge_lifetime"
     }
 }

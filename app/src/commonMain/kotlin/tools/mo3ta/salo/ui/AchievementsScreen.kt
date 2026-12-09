@@ -104,8 +104,11 @@ import tools.mo3ta.salo.generated.resources.achievements_stat_best_rank
 import tools.mo3ta.salo.generated.resources.achievements_stat_rounds
 import tools.mo3ta.salo.generated.resources.achievements_streak_complete
 import tools.mo3ta.salo.generated.resources.achievements_streak_progress
+import tools.mo3ta.salo.generated.resources.achievements_section_osma
 import tools.mo3ta.salo.generated.resources.achievements_title
 import tools.mo3ta.salo.generated.resources.mohamed_lovers_code_copied
+import tools.mo3ta.salo.generated.resources.osma_unlocked_on
+import tools.mo3ta.salo.domain.OsmaBadgeState
 import tools.mo3ta.salo.presentation.AchievementsViewModel
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import androidx.compose.foundation.Canvas
@@ -206,9 +209,13 @@ fun AchievementsScreen(
     val achievements by viewModel.achievements.collectAsStateWithLifecycle()
     val currentStreak by viewModel.currentStreak.collectAsStateWithLifecycle()
     val challengeBadgeCounts by viewModel.challengeBadgeCounts.collectAsStateWithLifecycle()
+    val osmaBadges by viewModel.osmaBadges.collectAsStateWithLifecycle()
 
     val analyticsManager: AnalyticsManager = koinInject()
-    LaunchedEffect(Unit) { analyticsManager.logView("AchievementsScreen") }
+    LaunchedEffect(Unit) {
+        analyticsManager.logView("AchievementsScreen")
+        viewModel.refreshOsmaBadges()
+    }
 
     val streakItems = remember(achievements) {
         ALL_BADGES.filter { it.streakTarget != null }.map { spec ->
@@ -246,6 +253,7 @@ fun AchievementsScreen(
     val bestRank = remember(roundHistory) { roundHistory.minOfOrNull { it.rank } }
 
     var selectedSpec by remember { mutableStateOf<BadgeSpec?>(null) }
+    var selectedOsmaBadge by remember { mutableStateOf<OsmaBadgeState?>(null) }
     var selectedChallengeBadge by remember { mutableStateOf<ChallengeBadgeSpec?>(null) }
     var showMedalInfo by remember { mutableStateOf(false) }
     var showRoundStreakInfo by remember { mutableStateOf(false) }
@@ -288,10 +296,42 @@ fun AchievementsScreen(
                 .padding(bottom = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            StatCard("🏅", earnedBadgesCount.toString(), stringResource(Res.string.achievements_stat_badges), Modifier.weight(1f))
-            StatCard("🗓️", roundHistory.size.toString(), stringResource(Res.string.achievements_stat_rounds), Modifier.weight(1f))
-            StatCard("🥇", if (bestRank != null) "#$bestRank" else "—", stringResource(Res.string.achievements_stat_best_rank), Modifier.weight(1f))
+            StatCard(
+                "🏅",
+                earnedBadgesCount.toArabicIndicDigits(),
+                stringResource(Res.string.achievements_stat_badges),
+                Modifier.weight(1f),
+            )
+            StatCard(
+                "🗓️",
+                roundHistory.size.toArabicIndicDigits(),
+                stringResource(Res.string.achievements_stat_rounds),
+                Modifier.weight(1f),
+            )
+            StatCard(
+                "🥇",
+                if (bestRank != null) "#${bestRank.toArabicIndicDigits()}" else "—",
+                stringResource(Res.string.achievements_stat_best_rank),
+                Modifier.weight(1f),
+            )
         }
+
+        // ── Osma encouragement badges ──
+        SectionLabel(stringResource(Res.string.achievements_section_osma))
+        Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+            OsmaBadgesGrid(
+                badges = osmaBadges,
+                onBadgeClick = { selectedOsmaBadge = it },
+                onSeriesClick = { series ->
+                    selectedOsmaBadge = series.memberStates.lastOrNull { it.unlocked }
+                        ?: series.memberStates.firstOrNull { !it.unlocked }
+                        ?: series.memberStates.firstOrNull()
+                },
+            )
+        }
+
+        Spacer(Modifier.height(16.dp))
+        HorizontalDivider(color = Color.White.copy(alpha = 0.08f), modifier = Modifier.padding(horizontal = 16.dp))
 
         // ── Streak badges (horizontal row cards) ──
         SectionLabel(stringResource(Res.string.achievements_section_streak_badges))
@@ -424,6 +464,55 @@ fun AchievementsScreen(
         }
 
         Spacer(Modifier.height(32.dp))
+    }
+
+    selectedOsmaBadge?.let { state ->
+        val def = state.definition
+        val title = osmaBadgeTitle(def)
+        val description = osmaBadgeDescription(def)
+        AlertDialog(
+            onDismissRequest = { selectedOsmaBadge = null },
+            containerColor = MohamedLoversPalette.DeepBlue,
+            shape = RoundedCornerShape(20.dp),
+            title = {
+                Text(
+                    text = "${def.emoji}  $title",
+                    color = MohamedLoversPalette.Gold,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(Res.string.achievements_badge_how_label), color = Color.White.copy(alpha = 0.55f), fontSize = 13.sp)
+                    Text(description, color = Color.White, fontSize = 15.sp, lineHeight = 22.sp)
+                    if (state.unlockedAt != null) {
+                        Text(
+                            stringResource(Res.string.osma_unlocked_on, state.unlockedAt.toString()),
+                            color = MohamedLoversPalette.Gold.copy(alpha = 0.75f),
+                            fontSize = 12.sp,
+                        )
+                    } else if (!state.unlocked && state.target > 1) {
+                        Text(
+                            stringResource(
+                                Res.string.achievements_streak_progress,
+                                state.progress.coerceAtMost(state.target).toInt(),
+                                state.target.toInt(),
+                            ),
+                            color = Color.White.copy(alpha = 0.6f),
+                            fontSize = 12.sp,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { selectedOsmaBadge = null }) {
+                    Text(stringResource(Res.string.achievements_dialog_ok), color = MohamedLoversPalette.Gold, fontWeight = FontWeight.Bold)
+                }
+            },
+        )
     }
 
     // ── Badge tap-to-explain dialog ──
