@@ -32,6 +32,7 @@ import tools.mo3ta.salo.data.hawqala.HawqalaChallengeStore
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
 import tools.mo3ta.salo.data.engagement.ChallengesHubCommunityCache
 import tools.mo3ta.salo.data.engagement.ChallengesLayoutStore
+import tools.mo3ta.salo.data.engagement.ChallengesOrderStore
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.engagement.EngagementStore
 import tools.mo3ta.salo.data.engagement.OsmaBadgeCoordinator
@@ -155,6 +156,7 @@ val appModule = module {
     single { OsmaBadgeCoordinator(get(), get(), get(), get(), get(), get()) }
     single { ChallengeBadgeStore(get()) }
     single { ChallengesLayoutStore(get()) }
+    single { ChallengesOrderStore(get()) }
     single { ChallengesHubCommunityCache(get()) }
     single { WeeklyGoalStore(get()) }
     single { HeartStore(get()) }
@@ -253,7 +255,7 @@ val appModule = module {
     viewModel { AccountBackupViewModel(get()) }
     viewModel {
         ChallengesViewModel(
-            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
         )
     }
     viewModel { HadithListViewModel(get()) }

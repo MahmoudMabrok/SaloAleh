@@ -51,6 +51,7 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.adhan2)
+            implementation(libs.reorderable)
         }
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx)

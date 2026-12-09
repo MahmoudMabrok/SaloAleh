@@ -332,6 +332,7 @@ class ChallengesRedesignScreenshotTest {
                                 title = "التحديات",
                                 layoutMode = layoutMode,
                                 onLayoutModeChange = { layoutMode = it },
+                                onOpenReorder = {},
                                 countdownPill = { ChallengesCountdownPill(fixedRemainingSeconds = 29_742L) },
                             )
                         },

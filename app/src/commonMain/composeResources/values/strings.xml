@@ -183,6 +183,10 @@
     <string name="challenges_layout_hint_title">جديد ✨</string>
     <string name="challenges_layout_hint_body">تقدر تختار شكل عرض التحديات: قائمة أو شبكة</string>
     <string name="challenges_layout_hint_ok">تمام</string>
+    <string name="challenges_reorder_button">ترتيب</string>
+    <string name="challenges_reorder_title">ترتيب التحديات</string>
+    <string name="challenges_reorder_save">حفظ</string>
+    <string name="challenges_reorder_reset">استعادة الترتيب الافتراضي</string>
     <string name="ramadan_prep_title">الاستعداد لرمضان</string>
     <string name="ramadan_prep_subtitle">محاضرات ونصائح للاستعداد لشهر رمضان المبارك</string>
     <string name="ramadan_prep_done">تم</string>

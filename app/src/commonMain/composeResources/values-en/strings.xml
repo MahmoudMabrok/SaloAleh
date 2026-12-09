@@ -183,6 +183,10 @@
     <string name="challenges_layout_hint_title">New ✨</string>
     <string name="challenges_layout_hint_body">You can choose how challenges appear: list or grid.</string>
     <string name="challenges_layout_hint_ok">Got it</string>
+    <string name="challenges_reorder_button">Order</string>
+    <string name="challenges_reorder_title">Reorder challenges</string>
+    <string name="challenges_reorder_save">Save</string>
+    <string name="challenges_reorder_reset">Restore default order</string>
     <string name="ramadan_prep_title">Preparing for Ramadan</string>
     <string name="ramadan_prep_subtitle">Talks and tips to get ready for the blessed month</string>
     <string name="ramadan_prep_done">Done</string>

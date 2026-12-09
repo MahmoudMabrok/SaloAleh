@@ -181,6 +181,10 @@
     <string name="challenges_layout_hint_title">新功能 ✨</string>
     <string name="challenges_layout_hint_body">可选择挑战展示方式：列表或网格。</string>
     <string name="challenges_layout_hint_ok">好的</string>
+    <string name="challenges_reorder_button">排序</string>
+    <string name="challenges_reorder_title">挑战排序</string>
+    <string name="challenges_reorder_save">保存</string>
+    <string name="challenges_reorder_reset">恢复默认顺序</string>
     <string name="ramadan_prep_title">迎接斋月</string>
     <string name="ramadan_prep_subtitle">讲座与建议，为尊贵的斋月做好准备</string>
     <string name="ramadan_prep_done">已完成</string>

@@ -181,6 +181,10 @@
     <string name="challenges_layout_hint_title">نیا ✨</string>
     <string name="challenges_layout_hint_body">چیلنجز کی شکل منتخب کریں: فہرست یا گرڈ۔</string>
     <string name="challenges_layout_hint_ok">ٹھیک ہے</string>
+    <string name="challenges_reorder_button">ترتیب</string>
+    <string name="challenges_reorder_title">چیلنجز کی ترتیب</string>
+    <string name="challenges_reorder_save">محفوظ</string>
+    <string name="challenges_reorder_reset">طے شدہ ترتیب بحال کریں</string>
     <string name="ramadan_prep_title">رمضان کی تیاری</string>
     <string name="ramadan_prep_subtitle">مبارک ماہ کی تیاری کے لیے محاضرات اور نصائح</string>
     <string name="ramadan_prep_done">ہو گیا</string>
