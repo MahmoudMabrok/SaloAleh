@@ -60,14 +60,6 @@
                     android:host="kamapp-3b3ac.web.app"
                     android:pathPrefix="/group" />
             </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https"
-                    android:host="play.google.com"
-                    android:pathPrefix="/store/apps/details" />
-            </intent-filter>
         </activity>
 
         <service

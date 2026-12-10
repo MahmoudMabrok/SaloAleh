@@ -114,12 +114,15 @@ class MainActivity : ComponentActivity() {
 
         val finalEngagementData = engagementData.copy(shouldReshowFcmAlert = shouldReshowFcmAlert)
 
-        InstallReferrerHelper.checkInstallReferrer(this, referralStore)
+        InstallReferrerHelper.checkInstallReferrer(this, referralStore) { code ->
+            runOnUiThread { applyPendingGroupInvite(code) }
+        }
         newVersionState.value = extractNewVersionFromIntent(intent)
         applyNotificationIntent(intent)
         openChallengeState.value = extractOpenChallengeFromIntent(intent)
         handleReferralIntent(intent)
         handleGroupInviteIntent(intent)
+        restorePendingGroupInviteFromStore()
 
         setContent {
             App(
@@ -134,7 +137,10 @@ class MainActivity : ComponentActivity() {
                 openChallenge = openChallengeState.value,
                 onOpenChallengeHandled = { openChallengeState.value = null },
                 groupInviteCode = groupInviteCodeState.value,
-                onGroupInviteHandled = { groupInviteCodeState.value = null },
+                onGroupInviteHandled = {
+                    groupInviteCodeState.value = null
+                    referralStore.clearPendingGroupInviteCode()
+                },
                 autoClickDetected = autoClickDetectedState.value,
                 onAutoClickWarningDismissed = { autoClickDetectedState.value = false },
             )
@@ -274,6 +280,16 @@ class MainActivity : ComponentActivity() {
 
     private fun handleGroupInviteIntent(intent: Intent?) {
         val code = GroupInviteLink.parseInviteCode(intent?.data?.toString()) ?: return
+        applyPendingGroupInvite(code)
+    }
+
+    private fun restorePendingGroupInviteFromStore() {
+        if (groupInviteCodeState.value != null) return
+        referralStore.getPendingGroupInviteCode()?.let { applyPendingGroupInvite(it) }
+    }
+
+    private fun applyPendingGroupInvite(code: String) {
+        referralStore.savePendingGroupInviteCode(code)
         groupInviteCodeState.value = code
     }
 

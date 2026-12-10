@@ -38,17 +38,26 @@
             var params = new URLSearchParams(window.location.search);
             var code = (params.get('code') || '').toUpperCase();
             var scheme = 'saloaleh://group?code=' + encodeURIComponent(code);
-            var play =
-                'https://play.google.com/store/apps/details?id=tools.mo3ta.salo' +
-                (code ? '&invite=' + encodeURIComponent(code) : '');
+            var playBase = 'https://play.google.com/store/apps/details?id=tools.mo3ta.salo';
+            var play = playBase;
+            if (code) {
+                var referrer = 'group_' + code;
+                play = playBase + '&referrer=' + encodeURIComponent(referrer);
+            }
+            var isAndroid = /android/i.test(navigator.userAgent);
             document.getElementById('open').href = scheme;
+            var appOpened = false;
+            window.addEventListener('blur', function () { appOpened = true; });
             var iframe = document.createElement('iframe');
             iframe.style.display = 'none';
             iframe.src = scheme;
             document.body.appendChild(iframe);
             setTimeout(function () {
-                window.location.href = play;
-            }, 1500);
+                document.body.removeChild(iframe);
+                if (!appOpened && isAndroid) {
+                    window.location.href = play;
+                }
+            }, 2000);
         })();
     </script>
 </body>

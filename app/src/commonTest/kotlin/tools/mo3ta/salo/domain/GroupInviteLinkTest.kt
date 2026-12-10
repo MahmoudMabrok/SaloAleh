@@ -21,11 +21,12 @@ class GroupInviteLinkTest {
     }
 
     @Test
-    fun parseInviteCode_fromPlayStoreUrl() {
-        val code = GroupInviteLink.parseInviteCode(
-            "https://play.google.com/store/apps/details?id=tools.mo3ta.salo&invite=ABCDEFGH",
+    fun parseInviteCode_ignoresPlayStoreUrls() {
+        assertNull(
+            GroupInviteLink.parseInviteCode(
+                "https://play.google.com/store/apps/details?id=tools.mo3ta.salo&referrer=group_ABCDEFGH",
+            ),
         )
-        assertEquals("ABCDEFGH", code)
     }
 
     @Test
@@ -42,7 +43,7 @@ class GroupInviteLinkTest {
             GroupInviteLink.webUrl("abcdefgh"),
         )
         assertEquals(
-            "https://play.google.com/store/apps/details?id=tools.mo3ta.salo&invite=ABCDEFGH",
+            "https://play.google.com/store/apps/details?id=tools.mo3ta.salo&referrer=group_ABCDEFGH",
             GroupInviteLink.playStoreUrl("abcdefgh"),
         )
     }

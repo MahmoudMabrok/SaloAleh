@@ -16,20 +16,20 @@ object GroupInviteLink {
 
     fun playStoreUrl(code: String): String {
         val normalized = normalizeCode(code) ?: return PLAY_STORE_BASE
-        return "$PLAY_STORE_BASE&invite=$normalized"
+        val referrerValue = InstallReferrerParser.playStoreReferrerValue(normalized)
+        val encodedReferrer = encodeQueryComponent(referrerValue)
+        return "$PLAY_STORE_BASE&referrer=$encodedReferrer"
     }
 
     /**
-     * Extracts an invite code from an app link, custom scheme, or Play Store URL.
-     * Returns null when the URI is unrelated or the code fails validation.
+     * Extracts an invite code from an in-app deep link (custom scheme or hosted /group URL).
+     * Play Store installs use [InstallReferrerParser] instead — do not register Play URLs here.
      */
     fun parseInviteCode(uri: String?): String? {
         if (uri.isNullOrBlank()) return null
         val trimmed = uri.trim()
         if (!looksLikeGroupInvite(trimmed)) return null
-        val raw = queryParam(trimmed, "code")
-            ?: queryParam(trimmed, "invite")
-            ?: return null
+        val raw = queryParam(trimmed, "code") ?: return null
         val normalized = normalizeCode(raw) ?: return null
         return normalized.takeIf { isValidInviteCode(it) }
     }
@@ -46,13 +46,17 @@ object GroupInviteLink {
         if (uri.contains(WEB_HOST, ignoreCase = true) && uri.contains(WEB_PATH, ignoreCase = true)) {
             return true
         }
-        if (uri.contains("play.google.com", ignoreCase = true) &&
-            uri.contains("tools.mo3ta.salo", ignoreCase = true)
-        ) {
-            return queryParam(uri, "invite") != null
-        }
         return false
     }
+
+    private fun encodeQueryComponent(value: String): String =
+        value.map { ch ->
+            when {
+                ch in 'A'..'Z' || ch in 'a'..'z' || ch in '0'..'9' ||
+                    ch == '-' || ch == '_' || ch == '.' || ch == '~' -> ch.toString()
+                else -> "%${ch.code.toString(16).uppercase().padStart(2, '0')}"
+            }
+        }.joinToString("")
 
     private fun normalizeCode(raw: String): String? {
         val code = raw.trim().uppercase().filter { !it.isWhitespace() }
