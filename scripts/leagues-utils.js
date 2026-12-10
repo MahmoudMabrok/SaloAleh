@@ -190,44 +190,36 @@ function saveState(state, dir = DEFAULT_LEAGUES_DIR) {
   return file;
 }
 
-function divisionKey(tier, index) {
-  return `${tier}-${index}`;
+/** One division per tier (no group splits). */
+function singleDivisionId(tier) {
+  const safeTier = TIERS.includes(tier) ? tier : 'baraka';
+  return `${safeTier}-0`;
 }
 
-function countByDivision(state, tier) {
-  const counts = new Map();
+/**
+ * Idempotent: collapse every user in a tier onto `{tier}-0` (legacy multi-division state).
+ * @returns {boolean} whether any row changed
+ */
+function mergeSingleDivisionPerTier(state) {
+  let changed = false;
   for (const row of Object.values(state.users || {})) {
-    if (!row || row.tier !== tier || !row.divisionId) continue;
-    counts.set(row.divisionId, (counts.get(row.divisionId) || 0) + 1);
-  }
-  return counts;
-}
-
-/** Mid-week join: least-filled division in tier, creating a new bucket when all are full. */
-function pickDivisionForNewUser(state, tier) {
-  const counts = countByDivision(state, tier);
-  let bestId = null;
-  let bestCount = Infinity;
-  for (const [id, count] of counts.entries()) {
-    if (count < GROUP_SIZE && count < bestCount) {
-      bestCount = count;
-      bestId = id;
+    if (!row?.tier) continue;
+    const canonical = singleDivisionId(row.tier);
+    if (row.divisionId !== canonical) {
+      row.divisionId = canonical;
+      changed = true;
     }
   }
-  if (bestId) return bestId;
-  const nextIndex = counts.size === 0
-    ? 0
-    : Math.max(...[...counts.keys()].map(k => parseInt(k.split('-').pop(), 10)).filter(n => !Number.isNaN(n))) + 1;
-  return divisionKey(tier, nextIndex);
+  return changed;
 }
 
 function ensurePlayersInState(state, players) {
+  mergeSingleDivisionPerTier(state);
   for (const p of players || []) {
     if (!p?.uid) continue;
     if (state.users[p.uid]) continue;
     const tier = 'baraka';
-    const divisionId = pickDivisionForNewUser(state, tier);
-    state.users[p.uid] = { tier, divisionId };
+    state.users[p.uid] = { tier, divisionId: singleDivisionId(tier) };
   }
 }
 
@@ -254,14 +246,11 @@ function groupPlayersByDivision(state, players) {
 }
 
 function assignUsersToDivisionsForTier(uids, tier) {
-  const sorted = uids.slice().sort((a, b) => String(a).localeCompare(String(b)));
+  const divisionId = singleDivisionId(tier);
   const assignments = {};
-  for (let i = 0; i < sorted.length; i += GROUP_SIZE) {
-    const chunkIndex = Math.floor(i / GROUP_SIZE);
-    const divisionId = divisionKey(tier, chunkIndex);
-    for (const uid of sorted.slice(i, i + GROUP_SIZE)) {
-      assignments[uid] = { tier, divisionId };
-    }
+  const sorted = uids.slice().sort((a, b) => String(a).localeCompare(String(b)));
+  for (const uid of sorted) {
+    assignments[uid] = { tier, divisionId };
   }
   return assignments;
 }
@@ -368,6 +357,7 @@ function writeLiveStandings({
   dir = DEFAULT_LEAGUES_DIR,
 }) {
   const state = loadState(dir);
+  mergeSingleDivisionPerTier(state);
   if (Array.isArray(seedPlayers) && seedPlayers.length > 0) {
     applyInitialSeedIfNeeded(state, seedPlayers, seedRoundKey ?? roundKey);
   }
@@ -431,6 +421,7 @@ function processLeagueRoundClose({
   }
 
   const state = loadState(dir);
+  mergeSingleDivisionPerTier(state);
   applyInitialSeedIfNeeded(state, players, closedRound);
   ensurePlayersInState(state, players);
   const buckets = groupPlayersByDivision(state, players);
@@ -520,7 +511,8 @@ module.exports = {
   loadState,
   saveState,
   ensurePlayersInState,
-  pickDivisionForNewUser,
+  singleDivisionId,
+  mergeSingleDivisionPerTier,
   writeLiveStandings,
   buildPublicLeagueMovements,
   processLeagueRoundClose,

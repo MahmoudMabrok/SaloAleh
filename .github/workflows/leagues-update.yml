@@ -1,0 +1,62 @@
+name: Leagues Update
+
+# Mid-round refresh of leagues/ JSON (placement + live standings). The owner
+# dispatches externally ~every 3 hours. Round-close promotion/relegation stays in
+# aggregate-all-time.yml (Friday Cairo close).
+on:
+  workflow_dispatch:
+    inputs:
+      round_key:
+        description: 'Round key (yyyy-MM-dd). Defaults to the active Cairo week.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: saloaleh-leagues-json
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Refresh league standings JSON
+    runs-on: [self-hosted, kube-labs]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install firebase-admin
+        run: npm install firebase-admin
+        working-directory: scripts
+
+      - name: Update leagues
+        run: node scripts/leagues-update.js
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
+          ROUND_KEY: ${{ github.event.inputs.round_key }}
+
+      - name: Commit league standings
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add leagues/
+          if git diff --staged --quiet; then
+            echo "No leagues changes to commit."
+            exit 0
+          fi
+          ROUND=$(node -e "console.log(require('./leagues/latest.json').roundId)" 2>/dev/null || echo "live")
+          git commit -m "chore: league standings ${ROUND} [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            echo "Push failed (attempt ${attempt}); rebasing..."
+            sleep $((attempt * 5))
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          exit 1
