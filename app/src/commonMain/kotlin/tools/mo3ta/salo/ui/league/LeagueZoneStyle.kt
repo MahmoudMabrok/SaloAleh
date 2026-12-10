@@ -16,23 +16,21 @@ internal data class LeagueRowChrome(
 )
 
 internal fun leagueRowChrome(zone: LeagueZone, isCurrentUser: Boolean): LeagueRowChrome = when (zone) {
-    LeagueZone.Promotion -> LeagueRowChrome(
-        background = LeaguePromotionGreen.copy(alpha = if (isCurrentUser) 0.28f else 0.16f),
-        borderColor = LeaguePromotionGreen.copy(alpha = if (isCurrentUser) 1f else 0.85f),
-        borderWidth = if (isCurrentUser) 2.dp else 1.dp,
-    )
-    LeagueZone.Safe -> LeagueRowChrome(
-        background = MohamedLoversPalette.GoldGlow.copy(alpha = if (isCurrentUser) 0.07f else 0f),
-        borderColor = if (isCurrentUser) {
-            MohamedLoversPalette.GoldHighlight.copy(alpha = 0.65f)
-        } else {
-            MohamedLoversPalette.GoldBase.copy(alpha = 0.12f)
-        },
-        borderWidth = if (isCurrentUser) 1.5.dp else 0.dp,
-    )
+    LeagueZone.Promotion -> safeZoneRowChrome(isCurrentUser)
+    LeagueZone.Safe -> safeZoneRowChrome(isCurrentUser)
     LeagueZone.Relegation -> LeagueRowChrome(
         background = LeagueRelegationRed.copy(alpha = if (isCurrentUser) 0.32f else 0.18f),
         borderColor = LeagueRelegationRed.copy(alpha = if (isCurrentUser) 1f else 0.85f),
         borderWidth = if (isCurrentUser) 2.dp else 1.dp,
     )
 }
+
+private fun safeZoneRowChrome(isCurrentUser: Boolean) = LeagueRowChrome(
+    background = MohamedLoversPalette.GoldGlow.copy(alpha = if (isCurrentUser) 0.07f else 0f),
+    borderColor = if (isCurrentUser) {
+        MohamedLoversPalette.GoldHighlight.copy(alpha = 0.65f)
+    } else {
+        MohamedLoversPalette.GoldBase.copy(alpha = 0.12f)
+    },
+    borderWidth = if (isCurrentUser) 1.5.dp else 0.dp,
+)

@@ -45,7 +45,6 @@
     <string name="league_card_rank_in_group">المركز %1$s من %2$s</string>
     <string name="league_card_weekly_score">%1$s صلاة هذا الأسبوع</string>
     <string name="league_card_cta">عرض المستوى</string>
-    <string name="league_countdown_label">يتبقى على إغلاق الأسبوع: %1$s</string>
     <string name="league_zone_promotion">منطقة الصعود</string>
     <string name="league_zone_safe">منطقة الأمان</string>
     <string name="league_zone_relegation">منطقة الهبوط</string>

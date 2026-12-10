@@ -17,11 +17,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,9 +24,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
-import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.league.LeagueStanding
 import tools.mo3ta.salo.domain.league.LeagueTier
@@ -42,7 +34,6 @@ import tools.mo3ta.salo.generated.resources.league_card_global_note
 import tools.mo3ta.salo.generated.resources.league_card_rank_in_group
 import tools.mo3ta.salo.generated.resources.league_card_title
 import tools.mo3ta.salo.generated.resources.league_card_weekly_score
-import tools.mo3ta.salo.generated.resources.league_countdown_label
 import tools.mo3ta.salo.generated.resources.league_tier_baraka
 import tools.mo3ta.salo.generated.resources.league_tier_dhahab
 import tools.mo3ta.salo.generated.resources.league_tier_fadaa
@@ -51,9 +42,6 @@ import tools.mo3ta.salo.generated.resources.league_tier_nur
 import tools.mo3ta.salo.generated.resources.league_zone_promotion
 import tools.mo3ta.salo.generated.resources.league_zone_relegation
 import tools.mo3ta.salo.generated.resources.league_zone_safe
-import tools.mo3ta.salo.generated.resources.mohamed_lovers_countdown_day
-import tools.mo3ta.salo.generated.resources.mohamed_lovers_countdown_hour
-import tools.mo3ta.salo.generated.resources.mohamed_lovers_countdown_minute
 import tools.mo3ta.salo.ui.components.MohamedLoversFonts
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import tools.mo3ta.salo.ui.formatLongArabicIndicGrouped
@@ -124,7 +112,6 @@ internal fun LeagueSummaryCard(
           promoteCount = standing.promoteCount,
           relegateCount = standing.relegateCount,
       )
-      LeagueRoundCountdown(epochSeconds = standing.roundEndsAtEpochSeconds)
       Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.End,
@@ -211,29 +198,4 @@ private fun LeagueMiniZoneBar(
         Box(Modifier.weight(relegateCount.toFloat()).fillMaxWidth().height(8.dp).background(LeagueRelegationRed.copy(alpha = 0.85f)))
     }
     Spacer(Modifier.height(2.dp))
-}
-
-@Composable
-private fun LeagueRoundCountdown(epochSeconds: Long) {
-    val end = Instant.fromEpochSeconds(epochSeconds)
-    var remaining by remember { mutableStateOf(0L) }
-    LaunchedEffect(end) {
-        while (true) {
-            remaining = (end - Clock.System.now()).inWholeSeconds.coerceAtLeast(0)
-            delay(1000)
-        }
-    }
-    val days = (remaining / 86400).toInt()
-    val hours = ((remaining % 86400) / 3600).toInt()
-    val minutes = ((remaining % 3600) / 60).toInt()
-    val parts = buildList {
-        if (days > 0) add(stringResource(Res.string.mohamed_lovers_countdown_day, days.toArabicIndicDigits()))
-        if (hours > 0 || days > 0) add(stringResource(Res.string.mohamed_lovers_countdown_hour, hours.toArabicIndicDigits()))
-        add(stringResource(Res.string.mohamed_lovers_countdown_minute, minutes.toArabicIndicDigits()))
-    }
-    Text(
-        text = stringResource(Res.string.league_countdown_label, parts.joinToString(" ")),
-        style = TextStyle(fontFamily = MohamedLoversFonts.arabic, fontSize = 11.sp),
-        color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.6f),
-    )
 }
