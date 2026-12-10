@@ -13,6 +13,8 @@ data class ChallengeDailySnapshot(
     /** False until a successful RTDB read or a same-day cache hydrate (grid shows placeholder). */
     val communityTotalsKnown: Boolean = false,
 ) {
+    /** User logged any progress for this challenge on the hub's Cairo calendar day. */
+    val saidToday: Boolean get() = todayCount > 0
     val isComplete: Boolean get() = todayCount >= dailyGoal && dailyGoal > 0
     val remaining: Int get() = (dailyGoal - todayCount).coerceAtLeast(0)
     val progressFraction: Float

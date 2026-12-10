@@ -1139,21 +1139,26 @@ private fun ChallengeCompactCard(
 ) {
     val snap = card.snapshot
     val done = snap.isComplete
-    val inProgress = !done && snap.todayCount > 0
+    val inProgress = !done && snap.saidToday
     val bg = if (done) {
         Brush.horizontalGradient(listOf(HubGold.copy(alpha = 0.07f), HubCardBg))
     } else {
         Brush.linearGradient(listOf(HubCardBg, HubCardBg))
+    }
+    val listBorder = if (snap.saidToday) {
+        BorderStroke(
+            width = 2.dp,
+            brush = Brush.linearGradient(listOf(GridDoneBorderInner, GridDoneBorderOuter)),
+        )
+    } else {
+        BorderStroke(1.dp, Color.White.copy(alpha = 0.07f))
     }
     Surface(
         onClick = card.onClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         color = Color.Transparent,
-        border = BorderStroke(
-            1.dp,
-            if (done) HubGold.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.07f),
-        ),
+        border = listBorder,
     ) {
         Row(
             modifier = Modifier
@@ -1388,12 +1393,8 @@ private fun AlbaqaraGridWideCard(card: ChallengeHubCard, modifier: Modifier = Mo
 @Composable
 private fun ChallengeGridTile(card: ChallengeHubCard, modifier: Modifier = Modifier) {
     val snap = card.snapshot
-    val done = snap.isComplete
-    val bg = if (done) {
-        Brush.verticalGradient(listOf(HubGold.copy(alpha = 0.09f), HubCardBg))
-    } else {
-        Brush.linearGradient(listOf(HubCardBg, HubCardBg))
-    }
+    val saidToday = snap.saidToday
+    val bg = Brush.linearGradient(listOf(HubCardBg, HubCardBg))
     val communityHero = if (snap.communityTotalsKnown) {
         formatScoreArabicIndic(snap.communityToday)
     } else {
@@ -1404,7 +1405,7 @@ private fun ChallengeGridTile(card: ChallengeHubCard, modifier: Modifier = Modif
     } else {
         stringResource(Res.string.challenges_community_placeholder)
     }
-    val cardBorder = if (done) {
+    val cardBorder = if (saidToday) {
         BorderStroke(
             width = 2.dp,
             brush = Brush.linearGradient(listOf(GridDoneBorderInner, GridDoneBorderOuter)),
