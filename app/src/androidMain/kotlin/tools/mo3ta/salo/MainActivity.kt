@@ -64,7 +64,6 @@ class MainActivity : ComponentActivity() {
 
     private val notificationMessageState = mutableStateOf<NotificationMessage?>(null)
     private val streakMilestoneState = mutableStateOf<StreakMilestoneNotice?>(null)
-    private val newVersionState = mutableStateOf<String?>(null)
     private val referralCodeState = mutableStateOf<String?>(null)
     // Challenge screen requested by dragging a challenge bubble onto "open app".
     private val openChallengeState = mutableStateOf<NotificationAction?>(null)
@@ -120,7 +119,6 @@ class MainActivity : ComponentActivity() {
         InstallReferrerHelper.checkInstallReferrer(this, referralStore) { code ->
             runOnUiThread { applyPendingGroupInvite(code) }
         }
-        newVersionState.value = extractNewVersionFromIntent(intent)
         applyNotificationIntent(intent)
         openChallengeState.value = extractOpenChallengeFromIntent(intent)
         handleReferralIntent(intent)
@@ -134,7 +132,6 @@ class MainActivity : ComponentActivity() {
                 onNotificationPermissionRequest = {
                     requestNotificationPermissionIfNeeded()
                 },
-                newVersionAvailable = newVersionState.value,
                 notificationMessage = notificationMessageState.value,
                 streakMilestone = streakMilestoneState.value,
                 referralCode = referralCodeState.value,
@@ -154,7 +151,6 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        newVersionState.value = extractNewVersionFromIntent(intent)
         applyNotificationIntent(intent)
         openChallengeState.value = extractOpenChallengeFromIntent(intent)
         handleReferralIntent(intent)
@@ -180,11 +176,6 @@ class MainActivity : ComponentActivity() {
         return NotificationAction.from(value)
     }
 
-    private fun extractNewVersionFromIntent(intent: Intent?): String? {
-        if (intent?.getStringExtra(EXTRA_NOTIFICATION_TYPE) != NOTIFICATION_TYPE_VERSION_UPDATE) return null
-        return intent.getStringExtra(EXTRA_NEW_VERSION) ?: ""
-    }
-
     /**
      * Play-live release pushes open the store directly. Users who already updated
      * never receive the tray notification; this guards a stale tap the same way.
@@ -203,8 +194,6 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_NOTIFICATION_TYPE = "notification_type"
-        const val EXTRA_NEW_VERSION = "new_version"
-        const val NOTIFICATION_TYPE_VERSION_UPDATE = "version_update"
         const val EXTRA_NOTIF_TITLE = "notif_title"
         const val EXTRA_NOTIF_BODY = "notif_body"
         const val EXTRA_NOTIF_ACTION = "notif_action"

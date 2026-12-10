@@ -85,9 +85,9 @@ class NotificationLaunchIntentTest {
     }
 
     @Test
-    fun versionUpdateIntent_doesNotProduceNotificationMessage() {
+    fun playReleaseLiveIntent_doesNotProduceNotificationMessage() {
         val intent = Intent(context, MainActivity::class.java).apply {
-            putExtra(MainActivity.EXTRA_NOTIFICATION_TYPE, MainActivity.NOTIFICATION_TYPE_VERSION_UPDATE)
+            putExtra(MainActivity.EXTRA_NOTIFICATION_TYPE, PlayReleaseNotificationGate.NOTIFICATION_TYPE)
             putExtra(MainActivity.EXTRA_NOTIF_TITLE, "ignored")
             putExtra(MainActivity.EXTRA_NOTIF_BODY, "ignored")
         }

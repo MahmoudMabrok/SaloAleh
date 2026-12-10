@@ -115,7 +115,6 @@ import tools.mo3ta.salo.data.reminder.AlKahfReminderStore
 import tools.mo3ta.salo.data.opens.OpensCounterRepository
 import tools.mo3ta.salo.data.update.UpdateChecker
 import tools.mo3ta.salo.data.update.UpdatePrompt
-import tools.mo3ta.salo.domain.isNewerVersion
 import tools.mo3ta.salo.analytics.BillingAnalytics
 import tools.mo3ta.salo.presentation.MohamedLoversViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -164,7 +163,6 @@ private const val ALKAHF_REMINDER_ENABLED = true
 fun App(
     engagementData: EngagementData? = null,
     onNotificationPermissionRequest: (() -> Unit)? = null,
-    newVersionAvailable: String? = null,
     notificationMessage: NotificationMessage? = null,
     // Set when the user opens an Ahl Adhikr streak-milestone push (exactly 7, 30, or 90).
     streakMilestone: StreakMilestoneNotice? = null,
@@ -959,29 +957,13 @@ fun App(
             AutoClickDetectedDialog(onDismiss = onAutoClickWarningDismissed)
         }
 
-        // Update prompt, fed by two sources into one dialog. Tapping a "new version"
-        // FCM notification shows it immediately for the pushed version — an explicit
-        // tap outranks an earlier "Later" for that release. On a plain launch the
-        // remote-config check (app_config/latestVersion) decides instead, honoring the
-        // per-version dismissal. Either way the dialog only appears when the version is
-        // strictly newer than this build, and it is independent of the suppressed app
-        // announcements above so it always reaches users on old versions.
+        // Startup update prompt from remote config (app_config/latestVersion soft,
+        // minSupportedVersionCode forced). Independent of suppressed app announcements.
         val updateChecker = koinInject<UpdateChecker>()
         var pendingAppUpdate by remember { mutableStateOf<UpdatePrompt?>(null) }
-        LaunchedEffect(newVersionAvailable) {
+        LaunchedEffect(Unit) {
             if (!UPDATE_PROMPT_ENABLED) return@LaunchedEffect
-            val current = getAppVersion()
-            val decision = updateChecker.check(current, getAppVersionCode())
-            // A forced update (build below the minimum supported version) always wins,
-            // even over an explicit "new version" notification tap.
-            pendingAppUpdate = if (decision?.forced == true) {
-                decision
-            } else {
-                newVersionAvailable
-                    ?.takeIf { it.isNotBlank() && isNewerVersion(it, current) }
-                    ?.let { UpdatePrompt(it, forced = false) }
-                    ?: decision
-            }
+            pendingAppUpdate = updateChecker.check(getAppVersion(), getAppVersionCode())
         }
         // A forced update blocks the whole app, including onboarding; the soft prompt is
         // still suppressed while onboarding is on screen.

@@ -15,6 +15,7 @@ const {
   packageNameFromEnv,
   withPlayEdit,
 } = require('./play-version-code');
+const { publishLatestVersion } = require('./app-config-utils');
 
 const PENDING_PATH = path.join(__dirname, '..', 'release-notify', 'pending.json');
 const PLAY_PACKAGE_ID = 'tools.mo3ta.salo';
@@ -129,6 +130,7 @@ async function runReleaseNotifyCheck(env = process.env, deps = {}) {
   const writeState = deps.writePendingState || ((file, pending) => writePendingState(file, pending, filePath));
   const fetchTrack = deps.fetchProductionTrack || fetchProductionTrack;
   const sendFcm = deps.sendPlayReleaseFcm || sendPlayReleaseFcm;
+  const publishLatest = deps.publishLatestVersion || publishLatestVersion;
 
   const { file, pending } = readState();
   if (!pending) {
@@ -184,6 +186,12 @@ async function runReleaseNotifyCheck(env = process.env, deps = {}) {
 
   const { messageId, data } = await sendFcm(messaging, decision);
   console.log(`[release-notify] sent play-release FCM topic=${FCM_TOPIC} msgId=${messageId} v${decision.versionCode}`);
+
+  if (deps.database) {
+    await publishLatest(deps.database, decision.versionName);
+  } else if (admin.apps.length) {
+    await publishLatest(admin.database(), decision.versionName);
+  }
 
   const updated = {
     ...pending,

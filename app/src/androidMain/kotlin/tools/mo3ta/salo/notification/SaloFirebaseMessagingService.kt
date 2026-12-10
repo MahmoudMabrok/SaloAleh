@@ -60,9 +60,6 @@ class SaloFirebaseMessagingService : FirebaseMessagingService() {
             message.data[MainActivity.EXTRA_NOTIFICATION_TYPE]?.let {
                 putExtra(MainActivity.EXTRA_NOTIFICATION_TYPE, it)
             }
-            message.data[MainActivity.EXTRA_NEW_VERSION]?.let {
-                putExtra(MainActivity.EXTRA_NEW_VERSION, it)
-            }
             message.data[PlayReleaseNotificationGate.DATA_VERSION_CODE]?.let {
                 putExtra(PlayReleaseNotificationGate.DATA_VERSION_CODE, it)
             }

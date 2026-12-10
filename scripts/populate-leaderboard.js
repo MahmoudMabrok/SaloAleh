@@ -43,7 +43,6 @@ const {
   mirrorQuranChallenge,
   mirrorAlBaqaraChallenge,
 } = require('./firestore-utils');
-const { publishLatestVersion } = require('./app-config-utils');
 const { extractRoundPlayers } = require('./round-results-utils');
 const {
   writeLiveStandings,
@@ -104,50 +103,6 @@ function isRoundFinal(roundKey) {
   if (cairoDate > roundKey) return true;
   if (cairoDate === roundKey && cairoHour >= ROUND_CLOSE_HOUR_CAIRO) return true;
   return false;
-}
-
-// Delayed new-build notification: deploy.yml writes a scheduledBuildNotification
-// node (with firesAt) after a production release; we broadcast once that time
-// has passed, then delete the node so it fires exactly once.
-async function sendDueBuildNotification(db) {
-  const ref = db.ref('mohamed_lovers/scheduledBuildNotification');
-  const snap = await ref.get();
-  if (!snap.exists()) return;
-
-  const { version = '', firesAt = 0 } = snap.val() || {};
-  const now = Date.now();
-  if (typeof firesAt !== 'number' || now < firesAt) {
-    console.log(`[build-notif] scheduled v${version} not due yet (fires at ${new Date(firesAt).toISOString()}) — skipping`);
-    return;
-  }
-
-  const title = 'تحديث جديد قادم 🎉';
-  const body = version
-    ? `الإصدار ${version} في الطريق إليك — قد يستغرق ظهوره بعض الوقت، تحقق من المتجر قريباً`
-    : 'إصدار جديد من التطبيق في الطريق إليك — قد يستغرق ظهوره بعض الوقت، تحقق من المتجر قريباً';
-
-  // Single fan-out via the "general" FCM topic — both Android and iOS subscribe
-  // on launch once notifications are granted, so one send reaches everyone
-  // (no need to read users or loop over per-device tokens).
-  try {
-    const msgId = await admin.messaging().send({
-      topic: 'general',
-      notification: { title, body },
-      data: { title, body, notification_type: 'version_update', new_version: version },
-    });
-    console.log(`[build-notif] v${version} broadcast to topic "general" msgId=${msgId}`);
-  } catch (e) {
-    // Leave the node in place so the next run retries instead of silently dropping it.
-    console.error(`[build-notif] topic send failed: ${e.message} — leaving node for retry`);
-    return;
-  }
-
-  // Publish the version to remote config so clients on older builds show the
-  // in-app update prompt, timed with the broadcast the user just received.
-  await publishLatestVersion(db, version);
-
-  await ref.remove();
-  console.log('[build-notif] done — node cleared');
 }
 
 async function populateDhikrChallengeToday(db, limit = LEADERBOARD_LIMIT) {
@@ -829,9 +784,6 @@ async function main() {
   console.log(`Round key: ${roundKey} | isFinal: ${isFinal} | Limit: ${LEADERBOARD_LIMIT}`);
 
   const db = admin.database();
-
-  // Deliver any delayed new-build notification whose scheduled time has passed.
-  await sendDueBuildNotification(db);
 
   // Rank today's standalone challenge users.
   await populateDhikrChallengeToday(db, LEADERBOARD_LIMIT);
