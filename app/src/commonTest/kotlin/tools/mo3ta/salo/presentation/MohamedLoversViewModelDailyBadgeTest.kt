@@ -71,6 +71,7 @@ class MohamedLoversViewModelDailyBadgeTest {
             heartStore = HeartStore(MapSettings()),
             osmaBadgeCoordinator = testOsmaBadgeCoordinator(),
             leaguesFeatureGate = testLeaguesFeatureGate(),
+            leagueRepository = testLeagueRepository(),
             startTimers = false,
         )
     }

@@ -237,7 +237,7 @@ val appModule = module {
     single { AhlAlfadlStore(get()) }
     single<AhlAlfadlRemote> { AhlAlfadlRemoteDataSource(get()) }
     single { AhlAlfadlRepository(get(), get()) }
-    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { GroupsListViewModel(get()) }
     viewModel { GroupsRankingViewModel(get()) }
     viewModel { params -> GroupDetailViewModel(get(), params.get()) }

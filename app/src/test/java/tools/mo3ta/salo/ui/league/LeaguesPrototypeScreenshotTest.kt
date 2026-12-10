@@ -36,7 +36,7 @@ import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 @OptIn(ExperimentalTestApi::class)
 class LeaguesPrototypeScreenshotTest {
 
-    private val standing = LeagueSeedRepository.sampleStanding()
+    private val standing = LeagueSeedRepository.realisticScreenshotStanding()
 
     @Test
     fun leagueCard_coexistsWithGlobalLeaderboard() = runAndroidComposeUiTest<ComponentActivity> {
@@ -116,7 +116,7 @@ class LeaguesPrototypeScreenshotTest {
         mainClock.advanceTimeBy(900)
         waitForIdle()
         onNodeWithText("منطقة الهبوط", substring = true).assertIsDisplayed()
-        onNodeWithText("لاعب 30", substring = true).assertIsDisplayed()
+        onNodeWithText("سليم", substring = true).assertIsDisplayed()
         snapshotPng(activity!!, "league_list_bottom.png")
     }
 

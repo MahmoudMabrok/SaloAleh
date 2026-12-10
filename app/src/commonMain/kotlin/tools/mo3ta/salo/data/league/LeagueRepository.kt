@@ -1,6 +1,7 @@
 package tools.mo3ta.salo.data.league
 
 import tools.mo3ta.salo.domain.league.LeagueMember
+import tools.mo3ta.salo.domain.league.leagueDisplayName
 import tools.mo3ta.salo.domain.league.LeagueRules
 import tools.mo3ta.salo.domain.league.LeagueStanding
 import tools.mo3ta.salo.domain.league.LeagueTier
@@ -36,7 +37,7 @@ private fun LeagueDivisionSnapshot.toStanding(viewerUid: String, tier: LeagueTie
     val domainMembers = members.map { dto ->
         LeagueMember(
             uid = dto.uid,
-            displayName = dto.name,
+            displayName = leagueDisplayName(dto.uid, dto.name),
             countryCode = dto.flag.orEmpty(),
             weeklyScore = dto.score,
             isCurrentUser = dto.uid == viewerUid,

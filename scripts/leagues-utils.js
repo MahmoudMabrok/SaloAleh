@@ -14,6 +14,7 @@ const PROMOTE_COUNT = 5;
 const RELEGATE_COUNT = 5;
 const SCHEMA_VERSION = 1;
 const DEFAULT_LEAGUES_DIR = path.join(__dirname, '..', 'leagues');
+const LEAGUE_ANONYMOUS_NAME = 'مجهول';
 const DIVISIONS_SUBDIR = 'divisions';
 const INITIAL_SEED_BAND_SIZE = 30;
 /** Highest tier first: ranks 1–30 فضاء … 91–120 نور; rank 121+ → بركة. */
@@ -65,6 +66,13 @@ function compareLeaguePlayers(a, b) {
   return String(a.uid).localeCompare(String(b.uid));
 }
 
+function leaguePublicName(uid, nickname) {
+  const name = typeof nickname === 'string' ? nickname.trim().slice(0, 20) : '';
+  if (name.length > 0) return name;
+  const suffix = typeof uid === 'string' ? uid.slice(-6).toUpperCase() : '';
+  return suffix.length > 0 ? suffix : LEAGUE_ANONYMOUS_NAME;
+}
+
 function playerToMember(player, rank, groupSize, promote, relegate) {
   const counts = promote != null && relegate != null
     ? { promote, relegate }
@@ -72,7 +80,7 @@ function playerToMember(player, rank, groupSize, promote, relegate) {
   const flag = cleanCountryCode(player.countryCode);
   return {
     uid: player.uid,
-    name: cleanName(player.nickname),
+    name: leaguePublicName(player.uid, player.nickname),
     ...(flag ? { flag } : {}),
     score: typeof player.score === 'number' ? player.score : 0,
     rank,
@@ -397,7 +405,7 @@ function buildPublicLeagueMovements(promotions, demotions, players) {
     const p = byUid.get(row.uid) || {};
     const flag = cleanCountryCode(p.countryCode);
     const entry = {
-      name: cleanName(p.nickname || p.name || ''),
+      name: leaguePublicName(row.uid, p.nickname || p.name || ''),
       fromTier: row.fromTier,
       toTier: row.toTier,
     };
@@ -501,6 +509,7 @@ module.exports = {
   movementCountsForDivisionSize,
   zoneForRank,
   compareLeaguePlayers,
+  leaguePublicName,
   computeTierNext,
   tierForInitialSeedRank,
   buildInitialSeedTierByUid,

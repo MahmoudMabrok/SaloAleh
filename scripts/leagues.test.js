@@ -12,6 +12,7 @@ const {
   writeLiveStandings,
   buildPublicLeagueMovements,
   processLeagueRoundClose,
+  leaguePublicName,
   loadState,
   tierForInitialSeedRank,
   buildInitialSeedTierByUid,
@@ -25,6 +26,17 @@ const {
 function player(uid, score, updatedAt = 0) {
   return { uid, score, updatedAt, nickname: `n-${uid}`, countryCode: 'EG' };
 }
+
+describe('leaguePublicName', () => {
+  it('uses nickname when set', () => {
+    assert.equal(leaguePublicName('abc', 'TESNIM'), 'TESNIM');
+  });
+
+  it('falls back to uid suffix when nickname blank', () => {
+    const uid = '023ccb5cd07e0308bdbf6d28c6663e24d53e25bf8ba718bacf52f38e01025e0b';
+    assert.equal(leaguePublicName(uid, ''), '025E0B');
+  });
+});
 
 describe('zoneForRank', () => {
   it('marks top 5 promotion and bottom 5 relegation in a group of 30', () => {

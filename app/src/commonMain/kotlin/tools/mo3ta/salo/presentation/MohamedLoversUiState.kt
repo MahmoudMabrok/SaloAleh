@@ -5,6 +5,7 @@ import tools.mo3ta.salo.domain.Achievement
 import tools.mo3ta.salo.domain.OsmaBadgeId
 import tools.mo3ta.salo.domain.HeroesBoard
 import tools.mo3ta.salo.domain.MOHAMED_LOVERS_MANUAL_DAILY_CAP
+import tools.mo3ta.salo.domain.league.LeagueStanding
 
 data class MohamedLoversLeaderboardEntry(
     val rank: Int,
@@ -49,6 +50,8 @@ data class MohamedLoversUiState(
     val roundScoreMaskEnabled: Boolean = true,
     /** Peer leagues UI — from Firebase Remote Config `leagues_enabled` (default false). */
     val leaguesEnabled: Boolean = false,
+    /** Live division snapshot for the signed-in user; null while loading or when not placed. */
+    val leagueStanding: LeagueStanding? = null,
     val networkTimeLabel: String = "",
     val canCount: Boolean = false,
     val syncedTotal: Int = 0,
