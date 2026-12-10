@@ -55,7 +55,19 @@ Currently commented out in `populate-leaderboard.js`. Formats if re-enabled:
 | 2 | Lost position in top 3 | `المنافسة تشتد في العشر 🔥` | `تراجع ترتيبك في عشر ذي الحجة — زِد من عملك الصالح وارتقِ!` |
 | 3 | Dropped from top 10 | `خرجت من قائمة العشر الأوائل 😔` | `مكانك في عشر ذي الحجة يستحق المنافسة — عُد وزِد من عملك الصالح!` |
 
-### 1.5 New Build Notification
+### 1.5 Play-live release notification
+
+Broadcast via FCM topic `general` when Google Play reports the pending production `versionCode` as `completed` or `inProgress`. Triggered hourly by `.github/workflows/release-notify-play-live.yml` after a production deploy with **notify_users** enabled (state in `release-notify/pending.json`).
+
+| # | Segment | Title | Body |
+|---|---------|-------|------|
+| 1 | With versionName | `إصدار جديد من صلوا عليه 🌙` | `حدّث التطبيق الآن من متجر Google Play (الإصدار {versionName})` |
+| 2 | Without versionName | `إصدار جديد من صلوا عليه 🌙` | `حدّث التطبيق الآن من متجر Google Play` |
+
+- Data-only FCM: `notification_type=play_release_live`, `version_code`, `play_url` (optional `version_name`).
+- Android shows the tray notification only when `VERSION_CODE < version_code`; tap opens Play (`market://` with https fallback).
+
+### 1.6 New Build Notification
 
 Broadcast via FCM topic `general`. Triggered by `schedule-build-notification.js` (schedules) + `populate-leaderboard.js` (delivers when due), or directly by `notify-new-build.js`.
 

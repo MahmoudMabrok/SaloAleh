@@ -1,0 +1,51 @@
+name: Release Notify (Play live)
+
+permissions:
+  contents: write
+
+on:
+  schedule:
+  # Hourly — Play review/propagation can lag; cheap no-op when pending.json is empty.
+  - cron: '0 * * * *'
+  workflow_dispatch:
+
+jobs:
+  check-and-notify:
+    name: Notify when production build is live
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install firebase-admin
+        run: npm install firebase-admin --no-save
+        working-directory: scripts
+
+      - name: Check Play track and send FCM if live
+        id: notify
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_PACKAGE_NAME: tools.mo3ta.salo
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
+        run: node scripts/release-notify-play-live.js
+
+      - name: Commit notified state
+        env:
+          RESULT: ${{ steps.notify.outcome }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add release-notify/pending.json
+          if git diff --cached --quiet; then
+            echo "No pending.json changes to commit"
+            exit 0
+          fi
+          git commit -m "chore: release notify state [skip ci]"
+          git push origin HEAD:main
