@@ -921,6 +921,7 @@
     <string name="settings_support_header">الدعم</string>
     <string name="settings_support_app">🤲 شارك في الثواب</string>
     <string name="settings_about_header">عن التطبيق</string>
+    <string name="settings_about_promote_header">الدعم وشارك الأجر</string>
     <string name="settings_app_opens_count">مرات فتح التطبيق</string>
     <string name="settings_app_guide">دليل التطبيق</string>
     <string name="settings_privacy_policy">سياسة الخصوصية</string>

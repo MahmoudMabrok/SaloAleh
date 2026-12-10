@@ -337,20 +337,19 @@ fun SettingsScreen(
             onBack = { navigation.popOneLevel() },
             testTag = "settings_category_about",
         ) {
+            SettingsAboutPromoteSection(
+                supportEnabled = billingManager.isEnabled,
+                supporterTier = supporterTier,
+                onOpenPaywall = onOpenPaywall,
+                onOpenReferral = onOpenReferral,
+            )
             SettingsAboutInfoSection(
                 onOpenAppGuide = onOpenAppGuide,
                 selectedSalawatVariant = selectedSalawatVariant,
                 onOpenSalawatVariantPicker = { navigation.salawatVariantSheetOpen = true },
             )
-            if (billingManager.isEnabled) {
-                SettingsAboutSupportSection(
-                    supporterTier = supporterTier,
-                    onOpenPaywall = onOpenPaywall,
-                )
-            }
-            SettingsAboutShareRewardSection(
+            SettingsAboutCommunitySection(
                 analyticsManager = analyticsManager,
-                onOpenReferral = onOpenReferral,
                 onOpenExperiences = onOpenExperiences,
             )
         }
@@ -581,10 +580,6 @@ internal fun SettingsAboutInfoSection(
         label = stringResource(Res.string.settings_privacy_policy),
         onClick = { uriHandler.openUri("https://mahmoudmabrok.github.io/MyDataCenter/policy/salo.html") },
     )
-    SettingLinkRow(
-        label = stringResource(Res.string.settings_share_app),
-        onClick = { shareText(getStoreUrl()) },
-    )
     SalawatVariantButton(
         selectedIndex = selectedSalawatVariant,
         onClick = onOpenSalawatVariantPicker,
@@ -611,35 +606,41 @@ internal fun SettingsAboutInfoSection(
 }
 
 @Composable
-internal fun SettingsAboutSupportSection(
+internal fun SettingsAboutPromoteSection(
+    supportEnabled: Boolean,
     supporterTier: SupportTier?,
     onOpenPaywall: () -> Unit,
-) {
-    SettingsHubSubsectionTitle(stringResource(Res.string.settings_support_header))
-    if (supporterTier != null) {
-        SupporterStatusCard(tier = supporterTier, onClick = onOpenPaywall)
-    } else {
-        SettingLinkRow(
-            label = stringResource(Res.string.settings_support_app),
-            labelColor = MohamedLoversPalette.GoldGlow,
-            onClick = onOpenPaywall,
-        )
-    }
-}
-
-@Composable
-internal fun SettingsAboutShareRewardSection(
-    analyticsManager: AnalyticsManager,
     onOpenReferral: () -> Unit,
-    onOpenExperiences: () -> Unit,
 ) {
-    SettingsHubSubsectionTitle(stringResource(Res.string.settings_referral_header))
-    val uriHandler = LocalUriHandler.current
+    SettingsHubSubsectionTitle(stringResource(Res.string.settings_about_promote_header))
+    if (supportEnabled) {
+        if (supporterTier != null) {
+            SupporterStatusCard(tier = supporterTier, onClick = onOpenPaywall)
+        } else {
+            SettingLinkRow(
+                label = stringResource(Res.string.settings_support_app),
+                labelColor = MohamedLoversPalette.GoldGlow,
+                onClick = onOpenPaywall,
+            )
+        }
+    }
+    SettingLinkRow(
+        label = stringResource(Res.string.settings_share_app),
+        onClick = { shareText(getStoreUrl()) },
+    )
     SettingLinkRow(
         label = stringResource(Res.string.settings_invite_friends),
         labelColor = MohamedLoversPalette.GoldGlow,
         onClick = onOpenReferral,
     )
+}
+
+@Composable
+internal fun SettingsAboutCommunitySection(
+    analyticsManager: AnalyticsManager,
+    onOpenExperiences: () -> Unit,
+) {
+    val uriHandler = LocalUriHandler.current
     SettingLinkRow(
         label = stringResource(Res.string.settings_contact_us),
         onClick = { uriHandler.openUri("mailto:mahmoudmabrok3579@gmail.com") },
