@@ -1,0 +1,114 @@
+{
+  "roundId": "2026-12-11",
+  "tier": "baraka",
+  "divisionId": "baraka-4",
+  "groupSize": 30,
+  "promoteCount": 2,
+  "relegateCount": 2,
+  "members": [
+    {
+      "uid": "e54e215998489d8c842a5ef7044503ecf605c5a34ea49e573f679c4d30d75aca",
+      "name": "فاطمه محمد",
+      "flag": "EG",
+      "score": 1218,
+      "rank": 1,
+      "zone": "promotion"
+    },
+    {
+      "uid": "f7525d905f2657ecc3b8273e0dde6d041b8ad52efd68c20f49648212296fb45a",
+      "name": "محمد عابد محمد السيد",
+      "flag": "EG",
+      "score": 1001,
+      "rank": 2,
+      "zone": "promotion"
+    },
+    {
+      "uid": "f932b57c3875565c0a24c9d7a62d0f63f6f5e4f5530597db33fe74dd3a5538aa",
+      "name": "هُدىٰ🌍\".",
+      "flag": "EG",
+      "score": 891,
+      "rank": 3,
+      "zone": "safe"
+    },
+    {
+      "uid": "fe568ac43cde880f3ecec04b956f29d5f3d91c92becc5a2d68fdb76a919f7a58",
+      "name": "عبد الصمد",
+      "flag": "MA",
+      "score": 428,
+      "rank": 4,
+      "zone": "safe"
+    },
+    {
+      "uid": "e5cf4a1c59150dabb62a23fc254ae6c65c0f9586f2e29f7209dea609196f3b89",
+      "name": "مومن",
+      "flag": "EG",
+      "score": 180,
+      "rank": 5,
+      "zone": "safe"
+    },
+    {
+      "uid": "e056812997011cb398dca3e77694af55c7624a4c3bdd99d323a7caa4269c7e67",
+      "name": "هناء",
+      "flag": "EG",
+      "score": 36,
+      "rank": 6,
+      "zone": "safe"
+    },
+    {
+      "uid": "e86516dc5dbf69b95be5d64b58156bececd159a88d81809d73ea652dfef0979a",
+      "name": "العوامي",
+      "flag": "EG",
+      "score": 17,
+      "rank": 7,
+      "zone": "safe"
+    },
+    {
+      "uid": "df600f968a9f16ce0dc03758f03f618483f53724fbcaa127fe0d22ba9bb34413",
+      "name": "المتوكل على الله",
+      "flag": "IQ",
+      "score": 13,
+      "rank": 8,
+      "zone": "safe"
+    },
+    {
+      "uid": "f7e78ae1615ac57ec544ab7c87d1e39459dc8afd423ed9f96279ccd0bd7c3857",
+      "name": "7c3857",
+      "flag": "IQ",
+      "score": 10,
+      "rank": 9,
+      "zone": "safe"
+    },
+    {
+      "uid": "e5520daf2c632a8ecd278d9a4e6a54aea74db5993766c777db68aa7102d24375",
+      "name": "محمود سامي الجندي",
+      "flag": "EG",
+      "score": 3,
+      "rank": 10,
+      "zone": "safe"
+    },
+    {
+      "uid": "ec1087b30a5a0a553318f14605fec55125ef553da254524d2bfe12843a42a5c7",
+      "name": "42a5c7",
+      "flag": "EG",
+      "score": 2,
+      "rank": 11,
+      "zone": "safe"
+    },
+    {
+      "uid": "fff41fbdf0d4c914bcd214285752b30d3fdb121e45118c42251987bbe6329bf7",
+      "name": "شوشو",
+      "flag": "LY",
+      "score": 2,
+      "rank": 12,
+      "zone": "relegation"
+    },
+    {
+      "uid": "f35787e6c5c4fe9794c200568e9ed3b8bc7e71d22526a703e7f01c2818a33557",
+      "name": "moonlight",
+      "flag": "EG",
+      "score": 1,
+      "rank": 13,
+      "zone": "relegation"
+    }
+  ]
+}

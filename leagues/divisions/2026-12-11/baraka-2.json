@@ -1,0 +1,250 @@
+{
+  "roundId": "2026-12-11",
+  "tier": "baraka",
+  "divisionId": "baraka-2",
+  "groupSize": 30,
+  "promoteCount": 5,
+  "relegateCount": 5,
+  "members": [
+    {
+      "uid": "13593a5c631ed21ef11f9867f8eca99e9c0a6eb35bfeedf3b442e09c95cadd12",
+      "name": "ن",
+      "flag": "EG",
+      "score": 226,
+      "rank": 1,
+      "zone": "promotion"
+    },
+    {
+      "uid": "3384369323d1dc2973612096afc69b9cef0832d5153732825d33a69cd18a93c9",
+      "name": "نورهان",
+      "flag": "EG",
+      "score": 215,
+      "rank": 2,
+      "zone": "promotion"
+    },
+    {
+      "uid": "75c061aa3eb5236b62653f803b2a9bf7a1e2eae2711ac623d22e6afbd47f1e13",
+      "name": "مصطفى",
+      "flag": "IQ",
+      "score": 200,
+      "rank": 3,
+      "zone": "promotion"
+    },
+    {
+      "uid": "44d829f674189e52ef91a83907b9c0ca74737fa646165bb2dadebe4454c15b60",
+      "name": "سيف",
+      "flag": "LY",
+      "score": 101,
+      "rank": 4,
+      "zone": "promotion"
+    },
+    {
+      "uid": "1f289435bce92caf4c59ced8a67598075ced0ef8c24656bb054dd93d01b783f5",
+      "name": "علاء وحسام",
+      "flag": "EG",
+      "score": 92,
+      "rank": 5,
+      "zone": "promotion"
+    },
+    {
+      "uid": "570db58067c54c9f5603f9b0af20b5b59e62a32d03d3004ddbb245ab692ad922",
+      "name": "2ad922",
+      "flag": "EG",
+      "score": 86,
+      "rank": 6,
+      "zone": "safe"
+    },
+    {
+      "uid": "1e0d9cf9da928400e7d808dcd5777199bc262dff69b7f9c6c35c7b707279f41b",
+      "name": "مسلم",
+      "flag": "SY",
+      "score": 58,
+      "rank": 7,
+      "zone": "safe"
+    },
+    {
+      "uid": "3b5792859dc3274a9301d0b44cf0738cf7d02ef1141488d9674f97af6ada651c",
+      "name": "Nada",
+      "flag": "EG",
+      "score": 44,
+      "rank": 8,
+      "zone": "safe"
+    },
+    {
+      "uid": "209fce67eb6900503f2f8070d64f461e8d2f9157baf76b54b27e25cba961fdd2",
+      "name": "محمد محسن",
+      "flag": "EG",
+      "score": 25,
+      "rank": 9,
+      "zone": "safe"
+    },
+    {
+      "uid": "5e06302c684fe632b605ca5451a4b117ea2ed34962911226762eb62bb6488efa",
+      "name": "488efa",
+      "flag": "SD",
+      "score": 18,
+      "rank": 10,
+      "zone": "safe"
+    },
+    {
+      "uid": "463d30eacefc2e936c04693fcfd1e56450e8899603a851d637a968f455bc53d4",
+      "name": "طه",
+      "flag": "DZ",
+      "score": 15,
+      "rank": 11,
+      "zone": "safe"
+    },
+    {
+      "uid": "4e7aea705b032f9e9ffb6f31361f79c506ffbdff4f46196f855aaec20bd71824",
+      "name": "d71824",
+      "flag": "EG",
+      "score": 11,
+      "rank": 12,
+      "zone": "safe"
+    },
+    {
+      "uid": "5660caf06e828bff5331df32a6e0a75d56b7a1a31a4c40302c60bf2d4eff2b91",
+      "name": "ff2b91",
+      "flag": "EG",
+      "score": 10,
+      "rank": 13,
+      "zone": "safe"
+    },
+    {
+      "uid": "32b2b473e05c6d29746a090d9def2403454d0fd9dca88830cd416e86bb3415a3",
+      "name": "وداد",
+      "flag": "TN",
+      "score": 10,
+      "rank": 14,
+      "zone": "safe"
+    },
+    {
+      "uid": "29a4f3d9c97b39c8d508f9b6651728cb0cf44c0d69ed73952a6856799d9da1a2",
+      "name": "احمد",
+      "flag": "PS",
+      "score": 9,
+      "rank": 15,
+      "zone": "safe"
+    },
+    {
+      "uid": "3944dc29ed393570fdc63cfc52cfed843d9bb35b056f2d42e435a86e14dc17ed",
+      "name": "dc17ed",
+      "flag": "SD",
+      "score": 8,
+      "rank": 16,
+      "zone": "safe"
+    },
+    {
+      "uid": "24e87ef61582f93e62b04955e3e5836159600399bfdf20a00688dc5773bd1556",
+      "name": "وضاح",
+      "flag": "SD",
+      "score": 7,
+      "rank": 17,
+      "zone": "safe"
+    },
+    {
+      "uid": "08063da9c67c724d3eeee60026b34f83d47dd6eaff79bfd527ff170079ddba2e",
+      "name": "هبه محمد عثمان",
+      "flag": "EG",
+      "score": 6,
+      "rank": 18,
+      "zone": "safe"
+    },
+    {
+      "uid": "69575e96378eb22baafcfe022bb25d8fc3436f9698fd00182b5840d15d8e2258",
+      "name": "8e2258",
+      "flag": "EG",
+      "score": 5,
+      "rank": 19,
+      "zone": "safe"
+    },
+    {
+      "uid": "74573b13b605056b71ccd19394ecd59be55b53660f3de30b36121e6d791cebd4",
+      "name": "أبو أنس",
+      "flag": "EG",
+      "score": 4,
+      "rank": 20,
+      "zone": "safe"
+    },
+    {
+      "uid": "1ba55312cc700f74329aba73cec5216590b75c524066de8de3144325cff60bd4",
+      "name": "f60bd4",
+      "flag": "TN",
+      "score": 3,
+      "rank": 21,
+      "zone": "safe"
+    },
+    {
+      "uid": "267681b667a9338bb7742751d0a805170ce9bb91cecf2b3bba8fa40d23f92647",
+      "name": "f92647",
+      "flag": "SA",
+      "score": 3,
+      "rank": 22,
+      "zone": "safe"
+    },
+    {
+      "uid": "3ee35a1b87ddebdd6d2752ae83c8dd3b3155bc2f257d99e8fd21ce376799fd54",
+      "name": "99fd54",
+      "flag": "EG",
+      "score": 2,
+      "rank": 23,
+      "zone": "safe"
+    },
+    {
+      "uid": "2ce368c448ff4256db611ffffb0e516e435546cac31f3a86a94c4406f7760bc8",
+      "name": "760bc8",
+      "flag": "EG",
+      "score": 2,
+      "rank": 24,
+      "zone": "safe"
+    },
+    {
+      "uid": "24d43cf30ae57d591c29ab01abc7c541b7ad4bd9249f94997333edf64fd84752",
+      "name": "d84752",
+      "flag": "SD",
+      "score": 1,
+      "rank": 25,
+      "zone": "safe"
+    },
+    {
+      "uid": "39bf755531f7bb314163b91dfb1ac6a0c9182e42ae9ac3dde63fc7c3b859155c",
+      "name": "محمود الكنج",
+      "flag": "PS",
+      "score": 1,
+      "rank": 26,
+      "zone": "relegation"
+    },
+    {
+      "uid": "4401c8bc6e894a7acfd9caff3905ae051d2469a9bb6c4971b22a6f5ac1b3d84d",
+      "name": "أماني",
+      "flag": "EG",
+      "score": 1,
+      "rank": 27,
+      "zone": "relegation"
+    },
+    {
+      "uid": "6e315dd43d00d5d8edb6f4205e47050014088650acda71342fa875dc54e997bd",
+      "name": "e997bd",
+      "flag": "MR",
+      "score": 1,
+      "rank": 28,
+      "zone": "relegation"
+    },
+    {
+      "uid": "3876913f9589fe2465d164f0b6b4d4aa581c7984a61e2365147dc56eda0fbb05",
+      "name": "0fbb05",
+      "flag": "EG",
+      "score": 1,
+      "rank": 29,
+      "zone": "relegation"
+    },
+    {
+      "uid": "47d07d5bec9e7ccb91ee4d92e400c3a6f5539c8ca1c0ee9b7351da02bc47fa5f",
+      "name": "47fa5f",
+      "flag": "EG",
+      "score": 1,
+      "rank": 30,
+      "zone": "relegation"
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "roundId": "2026-12-11",
+  "tier": "baraka",
+  "divisionId": "baraka-1",
+  "groupSize": 30,
+  "promoteCount": 5,
+  "relegateCount": 5,
+  "members": [
+    {
+      "uid": "fdeae1cc2259b3a735d8528881664e6d989b83315af982bfa32be3a3bfe2f5e4",
+      "name": "يوسف",
+      "flag": "EG",
+      "score": 309,
+      "rank": 1,
+      "zone": "promotion"
+    },
+    {
+      "uid": "03e2ae6f7e54651eb27c7d9c60214ceb318edba66b51915e4f3f67fe076fecad",
+      "name": "6fecad",
+      "flag": "EG",
+      "score": 100,
+      "rank": 2,
+      "zone": "promotion"
+    },
+    {
+      "uid": "a0929b322dd8297792b3535019bad7ad1a575340da18ad4a85db88c27c54be4a",
+      "name": "محمدشمس الدين الهتار",
+      "flag": "YE",
+      "score": 7,
+      "rank": 3,
+      "zone": "promotion"
+    },
+    {
+      "uid": "03429d43f05e151ae8dab8d70674352641358332f37f7fa8183df2f38ff237cc",
+      "name": "ريتاج هاني",
+      "flag": "EG",
+      "score": 4,
+      "rank": 4,
+      "zone": "promotion"
+    },
+    {
+      "uid": "8760ea25f292a5344130717620b5c4fbd71130998f2eb19d4976f6cd6cefb8fe",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 5,
+      "zone": "promotion"
+    },
+    {
+      "uid": "88ac4c1074d45a518091ea349528f8443af31f358e066aad6cb60e81cc2970d9",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 6,
+      "zone": "safe"
+    },
+    {
+      "uid": "8cca17f935e9803e6b0a0d1542990ddf25c3b3e802b7cb78ea29005f0217c685",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 7,
+      "zone": "safe"
+    },
+    {
+      "uid": "922d63f8fbc2c2a7b74d2cb1f1ab7934ecfba4be7034ae2f005a8ac9d775100e",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 8,
+      "zone": "safe"
+    },
+    {
+      "uid": "9782c9bcdf1a5b15a6bc52f3a6c146f6609ebbbca4692b4a82491ccca579f03f",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 9,
+      "zone": "safe"
+    },
+    {
+      "uid": "9ad38f8aeda0b51340ca7fdcf33d1e88bb67b4bc8e16ac3e9155524c47389bb7",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 10,
+      "zone": "safe"
+    },
+    {
+      "uid": "9e64efd58595600efb4575a3dc208d8f919f5d42ed75c0c3daa37dd414d41c2f",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 11,
+      "zone": "safe"
+    },
+    {
+      "uid": "ab91f8869225c4fba84897b158a3125db3b4d709cc94f64e4fcb5add5e6e5239",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 12,
+      "zone": "safe"
+    },
+    {
+      "uid": "b5f7638ebe00655447b95c1038cc486bc6643205f1d503be7ea90ab8c9fa79c0",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 13,
+      "zone": "safe"
+    },
+    {
+      "uid": "b67b79c72d820da5b6684aea3827c6b256fad3dab2d7e92ebf7658a998e57209",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 14,
+      "zone": "safe"
+    },
+    {
+      "uid": "bb488bfbe82e819a31ee23014eb7a7af9dda67e382f3b2cb59012dbe5a2035d3",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 15,
+      "zone": "safe"
+    },
+    {
+      "uid": "bfbc669f7769e82ac984477a5f02e4250211ef24621d7c2b48746c941a03791e",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 16,
+      "zone": "safe"
+    },
+    {
+      "uid": "c16c4cd127563928ee769ad3181dbcb1f474fb6590db301bad1df09134c651fa",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 17,
+      "zone": "safe"
+    },
+    {
+      "uid": "c6421374f068c678692632c5ca24d9f3805d8ca9e628eb5f55e7c18f3f21e682",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 18,
+      "zone": "safe"
+    },
+    {
+      "uid": "cd262b89fb4c96affc82b1a97a302f85d11a0e6204520cbb4063371ae2008470",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 19,
+      "zone": "safe"
+    },
+    {
+      "uid": "cf3492d7f266fdb77689840ea6623957d4af1777ff4f78b54d89f5581d2e8220",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 20,
+      "zone": "safe"
+    },
+    {
+      "uid": "d12dc6a87538d81cb322a8fac681c2963ceae22dd465be4990e72c0a9cb11c18",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 21,
+      "zone": "safe"
+    },
+    {
+      "uid": "d1d05c71d54c34c708fbc7b098b74cb3bc8348b10133f5c8584dada36248b08f",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 22,
+      "zone": "safe"
+    },
+    {
+      "uid": "d6e4b09ec26281eccc1e61e556673e3bc255497aa7e8b2feb4a9e99d02692ae0",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 23,
+      "zone": "safe"
+    },
+    {
+      "uid": "db32f7f9b9dff78b35655ddabb4e80a49229f69de42a1b5bec58efc696815e74",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 24,
+      "zone": "safe"
+    },
+    {
+      "uid": "e88bdad6360cbae8eb072c143015ac70e1a61183286c1ce3a01b508ac2a06a7f",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 25,
+      "zone": "safe"
+    },
+    {
+      "uid": "e8bd040bc7aba7a6c9e791d4b2cdd3c7bfc16ffa7551961a4bf1bbebb844fc98",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 26,
+      "zone": "relegation"
+    },
+    {
+      "uid": "efe3d9d4091710f70d4066070da5d4f5cfa05c353a2d8e884106ee4f5225d935",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 27,
+      "zone": "relegation"
+    },
+    {
+      "uid": "f897357ce43fe82ef26a110b4a6c8ac2a9146a19888697d8b1dcc25c6ac3df37",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 28,
+      "zone": "relegation"
+    },
+    {
+      "uid": "fb71ba503d13a4a8804233bdbc3819ed6065396030f54e63ac5202fe8f5343e7",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 29,
+      "zone": "relegation"
+    },
+    {
+      "uid": "fcbdaa7a40f7544f8f238ad7a81f89d1797eaff8262f12191d75a01df04aec27",
+      "name": "مجهول",
+      "score": 0,
+      "rank": 30,
+      "zone": "relegation"
+    }
+  ]
+}
