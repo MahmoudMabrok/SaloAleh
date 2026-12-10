@@ -17,7 +17,11 @@ jobs:
     name: node --test scripts
     runs-on: ubuntu-latest
     steps:
+      # Full history so release-notes tests can run git merge-base --is-ancestor
+      # against the real production tags (v4.7.1, v5.0.x, the older 4.10 line).
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
