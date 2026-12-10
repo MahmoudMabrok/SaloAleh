@@ -1,4 +1,4 @@
-# Leagues (الدوريات) — design proposal
+# Leagues (المستويات) — design proposal
 
 Status: **design + UI prototype** (feature flag off). League state is **plain JSON in this repo** under `leagues/` (no Firebase, no Deno).
 
@@ -56,15 +56,15 @@ Five tiers, respectful and familiar (metals, not punitive labels):
 
 | Tier id | Arabic name | Meaning in copy |
 | --- | --- | --- |
-| `baraka` | **دوري البركة** | Entry / learning pace |
-| `nur` | **دوري النور** | Steady growth |
-| `fidda` | **دوري الفضة** | Intermediate |
-| `dhahab` | **دوري الذهب** | Advanced |
-| `fadaa` | **دوري الفضاء** | Top peer group (not “elite enemy”) |
+| `baraka` | **مستوى البركة** | Entry / learning pace |
+| `nur` | **مستوى النور** | Steady growth |
+| `fidda` | **مستوى الفضة** | Intermediate |
+| `dhahab` | **مستوى الذهب** | Advanced |
+| `fadaa` | **مستوى الفضاء** | Top peer group (not “elite enemy”) |
 
 UI shows tier name + small metal accent (bronze/silver/gold palette already in `MohamedLoversPalette`). Prototype uses الفضة as the sample tier.
 
-**Copy principle (anti-confusion):** always say **«دوريك هذا الأسبوع»** and **«لا يغيّر ترتيبك في المسابقة العامة»** near the entry card.
+**Copy principle (anti-confusion):** section title **«المستوى»** on the competition sheet; where needed add **«مستواك هذا الأسبوع»** and **«لا يغيّر ترتيبك في المسابقة العامة»** near the entry card.
 
 ---
 
@@ -112,7 +112,7 @@ Evaluated **once** per round at close, **before** next round’s first assignmen
 | **Main tap screen** | Unchanged. Optional future: tiny league tier chip on rank strip — **not in v1** (avoid noise). |
 | **Info sheet (المسابقة)** | Order: competition card → **league summary card** (flag on) → totals → share → **global** leaderboard. |
 | **League detail** | Full list (collapsible zones; viewer’s zone expanded by default), promotion/relegation shading, countdown to round end (reuse Cairo window). |
-| **Round end / recap** | v1: one line in recap — «ارتقيت إلى دوري الفضة» / «ستبقى في دوريك». No separate league results site (keeps round-results.md simple). |
+| **Round end / recap** | v1: one line in recap — «ارتقيت إلى مستوى الفضة» / «ستبقى في مستواك». No separate league results site (keeps round-results.md simple). |
 | **أهل الذكر / الفضل / Heroes** | No league pills; cross-link only in help text if needed. |
 | **Notifications** | Not in v1; see §15 (future work). |
 
@@ -156,7 +156,7 @@ League job reads the same activity signal as round-results (player `totalCount` 
 
 | Risk | Mitigation |
 | --- | --- |
-| Two leaderboards confuse (“which rank matters?”) | Global stays titled **«لوحة المتصدرين»**; league **«دوريك»**; fixed order; explicit subtitle that global rank is unchanged. |
+| Two leaderboards confuse (“which rank matters?”) | Global stays titled **«لوحة المتصدرين»**; league section **«المستوى»**; fixed order; explicit subtitle that global rank is unchanged. |
 | Beginners feel punished by relegation | Copy frames tiers as **مستويات** not failure; `baraka` named warmly; one zero week drops one tier (§7), not instant expulsion from leagues. |
 | Demotivation in low tier | Show **distance to promotion** (places + points), not only rank. |
 | Mid-week join perceived unfairness | Detail copy states promotion at close applies to mid-week joiners with no minimum score (§14). |
@@ -249,7 +249,7 @@ Scores are read from Firebase player nodes in those same scripts — leagues nev
 | Event | Suggested copy | Channel |
 | --- | --- | --- |
 | Promoted | «بارك الله فيك — صعدت إلى {tier}» | FCM opt-in (leaderboard prefs) |
-| Relegated (gentle) | «دوريك القادم: {tier} — فرصة للعودة بقوة» | Same |
+| Relegated (gentle) | «مستواك القادم: {tier} — فرصة للعودة بقوة» | Same |
 | Zone warning (48h before close) | «أنت قريب من منطقة الصعود / الهبوط» | Optional, once per round |
 
 Do not duplicate global top-10 notification logic for leagues.

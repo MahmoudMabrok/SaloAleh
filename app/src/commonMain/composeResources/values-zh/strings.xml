@@ -66,7 +66,7 @@
     <string name="league_layout_list">列表视图</string>
     <string name="league_layout_grid">网格视图</string>
     <string name="league_info_title">联赛如何运作？</string>
-    <string name="league_info_tiers_body">五个等级（祝福→太空）。每周在与全球排行榜分开的约 30 人小组中竞争。</string>
+    <string name="league_info_tiers_body">五个等级（祝福→太空）。每周与本等级所有玩家竞争，与全球排行榜分开。新玩家从祝福等级开始。</string>
     <string name="league_info_promotion">晋级区：前 %1$s 名升一级。</string>
     <string name="league_info_safe">安全区：中间保持当前等级。</string>
     <string name="league_info_relegation">降级区：后 %1$s 名降一级。</string>
