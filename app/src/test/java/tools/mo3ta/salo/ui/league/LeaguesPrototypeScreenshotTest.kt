@@ -79,6 +79,29 @@ class LeaguesPrototypeScreenshotTest {
     }
 
     @Test
+    fun league_sections_promotion_expanded() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(MohamedLoversPalette.SkyTop)) {
+                    LeagueDetailScreen(
+                        standing = standing,
+                        onBack = {},
+                        screenshotOptions = LeagueDetailScreenshotOptions(
+                            layout = LeagueMembersLayout.LIST,
+                            pinnedExpandedZones = setOf(LeagueZone.Promotion),
+                        ),
+                    )
+                }
+            }
+        }
+        mainClock.advanceTimeBy(900)
+        waitForIdle()
+        onNodeWithText("منطقة الصعود", substring = true).assertIsDisplayed()
+        onNodeWithText("يوسف", substring = true).assertIsDisplayed()
+        snapshotPng(activity!!, "league_sections_promotion_expanded.png")
+    }
+
+    @Test
     fun league_sections_grid() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
