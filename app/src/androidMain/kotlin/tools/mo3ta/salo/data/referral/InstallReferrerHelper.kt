@@ -1,14 +1,17 @@
 package tools.mo3ta.salo.data.referral
 
 import android.content.Context
-import android.net.Uri
 import com.android.installreferrer.api.InstallReferrerClient
 import com.android.installreferrer.api.InstallReferrerStateListener
+import tools.mo3ta.salo.domain.InstallReferrerParser
 
 object InstallReferrerHelper {
 
-    fun checkInstallReferrer(context: Context, referralStore: ReferralStore) {
-        if (referralStore.isReferralApplied()) return
+    fun checkInstallReferrer(
+        context: Context,
+        referralStore: ReferralStore,
+        onGroupInviteFromReferrer: (String) -> Unit = {},
+    ) {
         if (referralStore.isInstallReferrerChecked()) return
 
         val client = InstallReferrerClient.newBuilder(context).build()
@@ -21,9 +24,15 @@ object InstallReferrerHelper {
                 }
                 try {
                     val referrer = client.installReferrer.installReferrer ?: ""
-                    val code = extractReferralCode(referrer)
-                    if (code != null && referralStore.getPendingReferralCode() == null) {
-                        referralStore.savePendingReferralCode(code)
+                    val groupCode = InstallReferrerParser.extractGroupInviteCode(referrer)
+                    if (groupCode != null) {
+                        referralStore.savePendingGroupInviteCode(groupCode)
+                        onGroupInviteFromReferrer(groupCode)
+                    } else if (!referralStore.isReferralApplied()) {
+                        val code = InstallReferrerParser.extractReferralCode(referrer)
+                        if (code != null && referralStore.getPendingReferralCode() == null) {
+                            referralStore.savePendingReferralCode(code)
+                        }
                     }
                 } catch (_: Exception) {
                     // Ignore failures — best effort
@@ -35,17 +44,5 @@ object InstallReferrerHelper {
 
             override fun onInstallReferrerServiceDisconnected() {}
         })
-    }
-
-    private fun extractReferralCode(referrer: String): String? {
-        val decoded = Uri.decode(referrer)
-        val params = decoded.split("&")
-        for (param in params) {
-            val parts = param.split("=", limit = 2)
-            if (parts.size == 2 && parts[0] == "referral_code") {
-                return parts[1].takeIf { it.isNotBlank() }
-            }
-        }
-        return null
     }
 }

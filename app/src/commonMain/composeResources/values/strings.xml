@@ -1258,7 +1258,10 @@
 
     <!-- Friend groups (RTDB) -->
     <string name="groups_chip_label">مجموعتي</string>
-    <string name="groups_title">مجموعتي</string>
+    <string name="groups_title">المجموعات</string>
+    <string name="groups_filter_all">الكل</string>
+    <string name="groups_filter_mine">مجموعتي</string>
+    <string name="groups_filter_mine_empty">لست في مجموعة بعد. أنشئ واحدة أو انضم برمز الدعوة.</string>
     <string name="groups_subtitle">كون فريقًا صغيرًا من الأحباب ونافسوا في الصلاة على النبي ﷺ — اليوم والأسبوع والمجموع.</string>
     <string name="groups_create_button">إنشاء مجموعة</string>
     <string name="groups_join_button">انضم بالرمز</string>
@@ -1278,7 +1281,7 @@
     <string name="groups_period_week">هذا الأسبوع</string>
     <string name="groups_period_alltime">الإجمالي</string>
     <string name="groups_total_label">مجموع المجموعة</string>
-    <string name="groups_share_message">انضم لمجموعتي في صلوا عليه! الرمز: %1$s\n%2$s</string>
+    <string name="groups_share_message">انضم لمجموعتي في صلوا عليه!\nالرمز: %1$s\n%2$s\n%3$s</string>
     <string name="groups_rename_title">تعديل الاسم</string>
     <string name="groups_leave_button">مغادرة المجموعة</string>
     <string name="groups_delete_button">حذف المجموعة</string>

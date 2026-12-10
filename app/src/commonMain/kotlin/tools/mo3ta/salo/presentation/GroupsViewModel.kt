@@ -2,8 +2,11 @@ package tools.mo3ta.salo.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -20,7 +23,10 @@ import tools.mo3ta.salo.domain.validateGroupNameInput
 data class GroupsListUiState(
     val loading: Boolean = true,
     val groups: List<FriendGroupSummary> = emptyList(),
+    val leaderboard: GroupsLeaderboardSnapshot = GroupsLeaderboardSnapshot(),
     val weeklyChampion: GroupWeeklyChampion? = null,
+    val hubFilter: GroupsHubFilter = GroupsHubFilter.ALL,
+    val myGroupIds: Set<String> = emptySet(),
     val error: GroupsFailure? = null,
     val showCreateDialog: Boolean = false,
     val showJoinDialog: Boolean = false,
@@ -49,6 +55,9 @@ class GroupsListViewModel(
     private val _state = MutableStateFlow(GroupsListUiState())
     val state: StateFlow<GroupsListUiState> = _state.asStateFlow()
 
+    private val _openDetail = MutableSharedFlow<GroupsOpenDetail>(extraBufferCapacity = 1)
+    val openDetail: SharedFlow<GroupsOpenDetail> = _openDetail.asSharedFlow()
+
     init {
         refresh()
     }
@@ -58,13 +67,19 @@ class GroupsListViewModel(
         viewModelScope.launch {
             val listResult = groups.loadMyGroups()
             val championResult = groups.loadWeeklyGroupChampion()
+            val leaderboardResult = groups.loadGroupsLeaderboard()
+            val mine = listResult.getOrElse { emptyList() }.map { it.id }.toSet()
+            val champion = championResult.getOrNull()
+            val snapshot = leaderboardResult.getOrElse { GroupsLeaderboardSnapshot() }
             listResult
                 .onSuccess { list ->
                     _state.update {
                         it.copy(
                             loading = false,
                             groups = list,
-                            weeklyChampion = championResult.getOrNull(),
+                            myGroupIds = mine,
+                            leaderboard = snapshot,
+                            weeklyChampion = champion,
                             error = null,
                         )
                     }
@@ -73,12 +88,18 @@ class GroupsListViewModel(
                     _state.update {
                         it.copy(
                             loading = false,
-                            weeklyChampion = championResult.getOrNull(),
+                            myGroupIds = mine,
+                            leaderboard = snapshot,
+                            weeklyChampion = champion,
                             error = err.toFailure(),
                         )
                     }
                 }
         }
+    }
+
+    fun setHubFilter(filter: GroupsHubFilter) {
+        _state.update { it.copy(hubFilter = filter) }
     }
 
     fun openCreate() {
@@ -112,10 +133,11 @@ class GroupsListViewModel(
         _state.update { it.copy(busy = true, draftError = null) }
         viewModelScope.launch {
             groups.create(name)
-                .onSuccess {
+                .onSuccess { created ->
                     _state.update {
                         it.copy(busy = false, showCreateDialog = false, draftName = "")
                     }
+                    _openDetail.tryEmit(GroupsOpenDetail(created.id))
                     refresh()
                 }
                 .onFailure { err ->
@@ -130,10 +152,11 @@ class GroupsListViewModel(
         _state.update { it.copy(busy = true, draftError = null) }
         viewModelScope.launch {
             groups.join(_state.value.draftCode)
-                .onSuccess {
+                .onSuccess { joined ->
                     _state.update {
                         it.copy(busy = false, showJoinDialog = false, draftCode = "")
                     }
+                    _openDetail.tryEmit(GroupsOpenDetail(joined.id))
                     refresh()
                 }
                 .onFailure { err ->
@@ -146,6 +169,25 @@ class GroupsListViewModel(
 
     fun dismissToast() {
         _state.update { it.copy(toast = null) }
+    }
+
+    /** Join from an invite deep link; emits [openDetail] on success. */
+    fun joinFromInviteCode(code: String) {
+        _state.update { it.copy(busy = true, toast = null) }
+        viewModelScope.launch {
+            groups.join(code)
+                .onSuccess { joined ->
+                    _state.update { it.copy(busy = false) }
+                    _openDetail.tryEmit(GroupsOpenDetail(joined.id))
+                    refresh()
+                }
+                .onFailure { err ->
+                    _state.update {
+                        it.copy(busy = false, toast = err.toFailure())
+                    }
+                    refresh()
+                }
+        }
     }
 
     private fun Throwable.toFailure(): GroupsFailure =

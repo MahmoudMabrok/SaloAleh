@@ -72,16 +72,17 @@ import tools.mo3ta.salo.domain.GroupWeeklyChampion
 import tools.mo3ta.salo.domain.GroupsLeaderboardEntry
 import tools.mo3ta.salo.presentation.GroupDetailUiState
 import tools.mo3ta.salo.presentation.GroupDetailViewModel
+import tools.mo3ta.salo.presentation.GroupsHubFilter
 import tools.mo3ta.salo.presentation.GroupsListViewModel
 import tools.mo3ta.salo.presentation.GroupsRankingUiState
 import tools.mo3ta.salo.presentation.GroupsRankingViewModel
+import tools.mo3ta.salo.domain.GroupInviteLink
 import tools.mo3ta.salo.ui.components.MohamedLoversFonts
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import tools.mo3ta.salo.ui.components.SupporterRowSurface
 import tools.mo3ta.salo.ui.components.supporterRowHighlight
 import tools.mo3ta.salo.ui.copyToClipboard
-import tools.mo3ta.salo.ui.formatLongArabicIndicGrouped
-import tools.mo3ta.salo.ui.toArabicIndicDigits
+import tools.mo3ta.salo.ui.formatDisplayScoreGrouped
 import tools.mo3ta.salo.ui.shareText
 
 private val GroupsNavy = Color(0xFF09142B)
@@ -94,24 +95,30 @@ private val GroupsMuted = Color(0xFF9FAFC9)
 fun GroupsListScreen(
     onBack: () -> Unit,
     onOpenGroup: (String) -> Unit,
-    onOpenRanking: () -> Unit,
+    pendingInviteCode: String? = null,
+    onPendingInviteHandled: () -> Unit = {},
     viewModel: GroupsListViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) { viewModel.refresh() }
 
-    LaunchedEffect(state.loading, state.groups) {
-        if (!state.loading && state.groups.size == 1) {
-            onOpenGroup(state.groups.single().id)
+    LaunchedEffect(Unit) {
+        viewModel.openDetail.collect { event ->
+            onOpenGroup(event.groupId)
         }
     }
 
-  GroupsListContent(
+    LaunchedEffect(pendingInviteCode) {
+        val code = pendingInviteCode?.trim()?.uppercase() ?: return@LaunchedEffect
+        onPendingInviteHandled()
+        viewModel.joinFromInviteCode(code)
+    }
+
+    GroupsListContent(
         state = state,
         onBack = onBack,
         onOpenGroup = onOpenGroup,
-        onOpenRanking = onOpenRanking,
         onRefresh = viewModel::refresh,
         onCreate = viewModel::openCreate,
         onJoin = viewModel::openJoin,
@@ -120,6 +127,8 @@ fun GroupsListScreen(
         onDraftCode = viewModel::onDraftCodeChange,
         onSubmitCreate = viewModel::submitCreate,
         onSubmitJoin = viewModel::submitJoin,
+        onHubFilter = viewModel::setHubFilter,
+        onDismissToast = viewModel::dismissToast,
     )
 }
 
@@ -129,7 +138,6 @@ internal fun GroupsListContent(
     state: tools.mo3ta.salo.presentation.GroupsListUiState,
     onBack: () -> Unit,
     onOpenGroup: (String) -> Unit,
-    onOpenRanking: () -> Unit,
     onRefresh: () -> Unit,
     onCreate: () -> Unit,
     onJoin: () -> Unit,
@@ -138,6 +146,8 @@ internal fun GroupsListContent(
     onDraftCode: (String) -> Unit,
     onSubmitCreate: () -> Unit,
     onSubmitJoin: () -> Unit,
+    onHubFilter: (GroupsHubFilter) -> Unit,
+    onDismissToast: () -> Unit = {},
 ) {
     Scaffold(
         modifier = Modifier.testTag("groups_list_screen"),
@@ -177,7 +187,7 @@ internal fun GroupsListContent(
                 lineHeight = 18.sp,
             )
             Spacer(Modifier.height(12.dp))
-            if (state.groups.isEmpty() && !state.loading) {
+            if (state.myGroupIds.isEmpty() && !state.loading) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = onCreate,
@@ -195,14 +205,43 @@ internal fun GroupsListContent(
                 }
                 Spacer(Modifier.height(10.dp))
             }
-            OutlinedButton(onClick = onOpenRanking, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.groups_ranking_open), color = GroupsGold)
-            }
             state.weeklyChampion?.let { champion ->
-                Spacer(Modifier.height(12.dp))
                 GroupsWeeklyChampionCard(champion = champion)
+                Spacer(Modifier.height(12.dp))
             }
-            Spacer(Modifier.height(16.dp))
+            Text(
+                text = stringResource(Res.string.groups_ranking_round_subtitle),
+                color = GroupsMuted,
+                fontSize = 12.sp,
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = state.hubFilter == GroupsHubFilter.ALL,
+                    onClick = { onHubFilter(GroupsHubFilter.ALL) },
+                    label = { Text(stringResource(Res.string.groups_filter_all)) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = GroupsGold.copy(alpha = 0.2f),
+                        selectedLabelColor = GroupsGold,
+                        labelColor = GroupsMuted,
+                    ),
+                )
+                FilterChip(
+                    selected = state.hubFilter == GroupsHubFilter.MINE,
+                    onClick = { onHubFilter(GroupsHubFilter.MINE) },
+                    label = { Text(stringResource(Res.string.groups_filter_mine)) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = GroupsGold.copy(alpha = 0.2f),
+                        selectedLabelColor = GroupsGold,
+                        labelColor = GroupsMuted,
+                    ),
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            val visibleEntries = when (state.hubFilter) {
+                GroupsHubFilter.ALL -> state.leaderboard.entries
+                GroupsHubFilter.MINE -> state.leaderboard.entries.filter { it.groupId in state.myGroupIds }
+            }
             when {
                 state.loading -> {
                     CircularProgressIndicator(
@@ -210,16 +249,42 @@ internal fun GroupsListContent(
                         color = GroupsGold,
                     )
                 }
-                state.groups.isEmpty() -> {
+                state.hubFilter == GroupsHubFilter.MINE && state.myGroupIds.isEmpty() -> {
                     GroupsEmptyState(modifier = Modifier.testTag("groups_empty_state"))
                 }
-                else -> {
-                    val group = state.groups.first()
-                    GroupSummaryCard(
-                        group = group,
-                        onClick = { onOpenGroup(group.id) },
-                    )
+                visibleEntries.isEmpty() -> {
+                    if (state.hubFilter == GroupsHubFilter.ALL && state.leaderboard.entries.isEmpty()) {
+                        GroupsEmptyState(modifier = Modifier.testTag("groups_empty_state"))
+                    } else {
+                        Text(
+                            stringResource(Res.string.groups_filter_mine_empty),
+                            color = GroupsMuted,
+                            fontSize = 13.sp,
+                        )
+                    }
                 }
+                else -> {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.weight(1f, fill = false),
+                    ) {
+                        items(visibleEntries, key = { it.groupId }) { entry ->
+                            GroupGlobalRankingRow(
+                                entry = entry,
+                                isMine = entry.groupId in state.myGroupIds,
+                                onClick = { onOpenGroup(entry.groupId) },
+                            )
+                        }
+                    }
+                }
+            }
+            state.toast?.let { failure ->
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = groupsErrorMessage(failure),
+                    color = Color(0xFFFF8A80),
+                    fontSize = 12.sp,
+                )
             }
             state.error?.let { failure ->
                 Spacer(Modifier.height(8.dp))
@@ -347,8 +412,8 @@ private fun GroupSummaryCard(
             Text(
                 stringResource(
                     Res.string.groups_members_and_today,
-                    formatLongArabicIndicGrouped(group.memberCount.toLong()),
-                    formatLongArabicIndicGrouped(group.totals.today.toLong()),
+                    formatDisplayScoreGrouped(group.memberCount.toLong()),
+                    formatDisplayScoreGrouped(group.totals.today.toLong()),
                 ),
                 color = GroupsMuted,
                 fontSize = 12.sp,
@@ -455,7 +520,7 @@ private fun GroupDetailTopBar(
                     Text(
                         stringResource(
                             Res.string.groups_member_count_subtitle,
-                            formatLongArabicIndicGrouped(it.memberCount.toLong()),
+                            formatDisplayScoreGrouped(it.memberCount.toLong()),
                         ),
                         color = GroupsMuted,
                         fontSize = 12.sp,
@@ -501,11 +566,12 @@ private fun GroupDetailBody(
     Spacer(Modifier.height(8.dp))
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items(detail.members, key = { it.uid }) { member ->
+            val isViewer = member.uid == detail.viewerUid
             MemberRow(
                 member = member,
                 period = state.period,
-                isViewer = member.uid == detail.viewerUid,
-                canRemove = detail.isOwner && !member.isOwner,
+                isViewer = isViewer,
+                canRemove = detail.isOwner && !member.isOwner && !isViewer,
                 onRemove = { onRemoveMember(member.uid) },
             )
         }
@@ -528,7 +594,7 @@ private fun GroupStatsUpdatedLine(updatedAtMillis: Long?) {
             .toLocalDateTime(TimeZone.of("Africa/Cairo"))
         val hour = local.hour.toString().padStart(2, '0')
         val minute = local.minute.toString().padStart(2, '0')
-        "${local.date} $hour:$minute".toArabicIndicDigits()
+        "${local.date} $hour:$minute"
     }
     Text(
         text = stringResource(Res.string.groups_stats_updated, label),
@@ -586,7 +652,7 @@ private fun GroupTotalsRow(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                formatLongArabicIndicGrouped(total.toLong()),
+                formatDisplayScoreGrouped(total.toLong()),
                 color = MohamedLoversPalette.GoldHighlight,
                 fontSize = 36.sp,
                 fontWeight = FontWeight.Bold,
@@ -600,8 +666,8 @@ private fun GroupTotalsRow(
                     Text(
                         stringResource(
                             Res.string.groups_total_rank_line,
-                            formatLongArabicIndicGrouped(rank.toLong()),
-                            formatLongArabicIndicGrouped(among.toLong()),
+                            formatDisplayScoreGrouped(rank.toLong()),
+                            formatDisplayScoreGrouped(among.toLong()),
                         ),
                         color = MohamedLoversPalette.GoldHighlight,
                         fontSize = 14.sp,
@@ -618,7 +684,7 @@ private fun GroupTotalsRow(
                         Text(
                             stringResource(
                                 Res.string.groups_champion_wins,
-                                formatLongArabicIndicGrouped(detail.championWins.toLong()),
+                                formatDisplayScoreGrouped(detail.championWins.toLong()),
                             ),
                             color = GroupsGold,
                             fontSize = 12.sp,
@@ -632,7 +698,9 @@ private fun GroupTotalsRow(
 
 @Composable
 private fun InviteRow(code: String, inviteUrl: String) {
-    val shareMessage = stringResource(Res.string.groups_share_message, code, inviteUrl)
+    val deepLink = inviteUrl.ifBlank { GroupInviteLink.webUrl(code) }
+    val storeLink = GroupInviteLink.playStoreUrl(code)
+    val shareMessage = stringResource(Res.string.groups_share_message, code, deepLink, storeLink)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
@@ -718,7 +786,7 @@ private fun MemberRow(
             }
         }
         Text(
-            formatLongArabicIndicGrouped(score.toLong()),
+            formatDisplayScoreGrouped(score.toLong()),
             color = GroupsGold,
             fontWeight = FontWeight.SemiBold,
         )
@@ -746,7 +814,7 @@ private fun GroupMemberRankSlot(rank: Int, rankColor: Color, isViewer: Boolean) 
             Text(text = medal, fontSize = 20.sp)
         } else {
             Text(
-                text = formatLongArabicIndicGrouped(rank.toLong()),
+                text = formatDisplayScoreGrouped(rank.toLong()),
                 style = TextStyle(
                     fontFamily = MohamedLoversFonts.display,
                     fontSize = 16.sp,
@@ -1022,8 +1090,8 @@ private fun GroupsWeeklyChampionCard(champion: GroupWeeklyChampion) {
                     stringResource(
                         Res.string.groups_week_champion_body,
                         champion.winnerName,
-                        formatLongArabicIndicGrouped(champion.total.toLong()),
-                        formatLongArabicIndicGrouped(champion.memberCount.toLong()),
+                        formatDisplayScoreGrouped(champion.total.toLong()),
+                        formatDisplayScoreGrouped(champion.memberCount.toLong()),
                     ),
                     color = Color.White,
                     fontSize = 13.sp,
@@ -1034,7 +1102,11 @@ private fun GroupsWeeklyChampionCard(champion: GroupWeeklyChampion) {
 }
 
 @Composable
-private fun GroupGlobalRankingRow(entry: GroupsLeaderboardEntry, isMine: Boolean) {
+private fun GroupGlobalRankingRow(
+    entry: GroupsLeaderboardEntry,
+    isMine: Boolean,
+    onClick: () -> Unit = {},
+) {
     val rowShape = RoundedCornerShape(12.dp)
     val rankColor = when (entry.rank) {
         1 -> MohamedLoversPalette.GoldHighlight
@@ -1042,41 +1114,46 @@ private fun GroupGlobalRankingRow(entry: GroupsLeaderboardEntry, isMine: Boolean
         3 -> MohamedLoversPalette.RankBronze
         else -> MohamedLoversPalette.GoldGlow.copy(alpha = 0.45f)
     }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(rowShape)
-            .supporterRowHighlight(
-                shape = rowShape,
-                isSupporter = false,
-                isCurrentUser = isMine,
-                currentUserFill = MohamedLoversPalette.GoldBase.copy(alpha = 0.1f),
-                currentUserBorder = MohamedLoversPalette.GoldHighlight.copy(alpha = 0.65f),
-                surface = SupporterRowSurface.Dark,
-                borderWidth = 1.5.dp,
-            )
-            .background(if (isMine) Color.Transparent else GroupsCard)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    Surface(
+        onClick = onClick,
+        shape = rowShape,
+        color = if (isMine) Color.Transparent else GroupsCard,
     ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(rowShape)
+                .supporterRowHighlight(
+                    shape = rowShape,
+                    isSupporter = false,
+                    isCurrentUser = isMine,
+                    currentUserFill = MohamedLoversPalette.GoldBase.copy(alpha = 0.1f),
+                    currentUserBorder = MohamedLoversPalette.GoldHighlight.copy(alpha = 0.65f),
+                    surface = SupporterRowSurface.Dark,
+                    borderWidth = 1.5.dp,
+                )
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
         GroupMemberRankSlot(rank = entry.rank, rankColor = rankColor, isViewer = isMine)
         Column(Modifier.weight(1f)) {
             Text(entry.name, color = Color.White, fontWeight = FontWeight.Medium)
             Text(
                 stringResource(
                     Res.string.groups_ranking_members,
-                    formatLongArabicIndicGrouped(entry.memberCount.toLong()),
+                    formatDisplayScoreGrouped(entry.memberCount.toLong()),
                 ),
                 color = GroupsMuted,
                 fontSize = 11.sp,
             )
         }
         Text(
-            formatLongArabicIndicGrouped(entry.total.toLong()),
+            formatDisplayScoreGrouped(entry.total.toLong()),
             color = GroupsGold,
             fontWeight = FontWeight.SemiBold,
         )
+        }
     }
 }
 

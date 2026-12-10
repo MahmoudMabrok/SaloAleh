@@ -1246,7 +1246,10 @@
 
     <!-- Friend groups -->
     <string name="groups_chip_label">My group</string>
-    <string name="groups_title">My group</string>
+    <string name="groups_title">Groups</string>
+    <string name="groups_filter_all">All</string>
+    <string name="groups_filter_mine">My group</string>
+    <string name="groups_filter_mine_empty">You are not in a group yet. Create one or join with an invite code.</string>
     <string name="groups_subtitle">Form a small team and compete in salawat — today, this week, and all-time.</string>
     <string name="groups_create_button">Create group</string>
     <string name="groups_join_button">Join with code</string>
@@ -1266,7 +1269,7 @@
     <string name="groups_period_week">This week</string>
     <string name="groups_period_alltime">All-time</string>
     <string name="groups_total_label">Group total</string>
-    <string name="groups_share_message">Join my SaloAleh group! Code: %1$s\n%2$s</string>
+    <string name="groups_share_message">Join my SaloAleh group!\nCode: %1$s\n%2$s\n%3$s</string>
     <string name="groups_rename_title">Rename</string>
     <string name="groups_leave_button">Leave group</string>
     <string name="groups_delete_button">Delete group</string>

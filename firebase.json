@@ -15,6 +15,10 @@
       {
         "source": "/refer",
         "destination": "/refer/index.html"
+      },
+      {
+        "source": "/group",
+        "destination": "/group/index.html"
       }
     ]
   }

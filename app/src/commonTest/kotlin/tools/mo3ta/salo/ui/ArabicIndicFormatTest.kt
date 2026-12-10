@@ -20,4 +20,10 @@ class ArabicIndicFormatTest {
     fun formatLongArabicIndicGroupedHandlesBillions() {
         assertEquals("٩٬٨٧٦٬٥٤٣٬٢١٠", formatLongArabicIndicGrouped(9_876_543_210L))
     }
+
+    @Test
+    fun formatDisplayScoreGrouped_usesWesternDigits() {
+        assertEquals("0", formatDisplayScoreGrouped(0))
+        assertEquals("1,234", formatDisplayScoreGrouped(1_234))
+    }
 }

@@ -25,6 +25,12 @@ class ReferralStore(private val settings: Settings) {
 
     fun clearPendingReferralCode() = settings.remove(KEY_PENDING_REFERRAL_CODE)
 
+    fun getPendingGroupInviteCode(): String? = settings.getStringOrNull(KEY_PENDING_GROUP_INVITE)
+
+    fun savePendingGroupInviteCode(code: String) = settings.putString(KEY_PENDING_GROUP_INVITE, code)
+
+    fun clearPendingGroupInviteCode() = settings.remove(KEY_PENDING_GROUP_INVITE)
+
     fun isInstallReferrerChecked(): Boolean = settings.getBoolean(KEY_INSTALL_REFERRER_CHECKED, false)
 
     fun markInstallReferrerChecked() = settings.putBoolean(KEY_INSTALL_REFERRER_CHECKED, true)
@@ -38,6 +44,7 @@ class ReferralStore(private val settings: Settings) {
         const val KEY_REFERRAL_APPLIED = "referral_applied"
         const val KEY_REFERRED_BY = "referred_by"
         const val KEY_PENDING_REFERRAL_CODE = "pending_referral_code"
+        const val KEY_PENDING_GROUP_INVITE = "pending_group_invite_code"
         const val KEY_INSTALL_REFERRER_CHECKED = "install_referrer_checked"
         const val KEY_FIRST_LAUNCH_DONE = "first_launch_done"
         const val REFERRAL_CODE_LENGTH = 8

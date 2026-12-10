@@ -15,6 +15,7 @@ import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
 import tools.mo3ta.salo.domain.GroupWeeklyChampion
 import tools.mo3ta.salo.domain.GroupsLeaderboardEntry
 import tools.mo3ta.salo.domain.GroupsLeaderboardSnapshot
+import tools.mo3ta.salo.domain.GroupInviteLink
 import tools.mo3ta.salo.domain.GroupLimits
 import tools.mo3ta.salo.domain.GroupTotals
 import tools.mo3ta.salo.domain.GroupsException
@@ -360,7 +361,7 @@ class FriendGroupsFirebaseClient(
     }
 
     private fun inviteShareUrl(code: String): String =
-        if (code.isBlank()) PLAY_STORE_URL else "$PLAY_STORE_URL&invite=$code"
+        if (code.isBlank()) GroupInviteLink.WEB_URL_FALLBACK else GroupInviteLink.webUrl(code)
 
     private fun isoNow(): String {
         val now = Clock.System.now().toLocalDateTime(TimeZone.UTC)
