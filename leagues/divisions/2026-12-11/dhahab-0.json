@@ -10,7 +10,7 @@
       "uid": "9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b",
       "name": "مراوي 😘",
       "flag": "LY",
-      "score": 12562,
+      "score": 12648,
       "rank": 1,
       "zone": "promotion"
     },
@@ -18,7 +18,7 @@
       "uid": "54c07329b0bd693bf2fd0811131cbdf5b57ce178fda5243a394e7cd2f8a713a1",
       "name": "فطومى",
       "flag": "EG",
-      "score": 3737,
+      "score": 3753,
       "rank": 2,
       "zone": "promotion"
     },
@@ -63,11 +63,19 @@
       "zone": "safe"
     },
     {
+      "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
+      "name": "انجي",
+      "flag": "EG",
+      "score": 506,
+      "rank": 8,
+      "zone": "safe"
+    },
+    {
       "uid": "13c1d43f906acb514240c424319420403e289a8dce3132213c907f47352f22f8",
       "name": "ام احمد",
       "flag": "EG",
       "score": 505,
-      "rank": 8,
+      "rank": 9,
       "zone": "safe"
     },
     {
@@ -75,15 +83,15 @@
       "name": "إسراء",
       "flag": "EG",
       "score": 423,
-      "rank": 9,
+      "rank": 10,
       "zone": "safe"
     },
     {
-      "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
-      "name": "انجي",
+      "uid": "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a",
+      "name": "زهراء",
       "flag": "EG",
-      "score": 416,
-      "rank": 10,
+      "score": 295,
+      "rank": 11,
       "zone": "safe"
     },
     {
@@ -91,14 +99,6 @@
       "name": "كريمة",
       "flag": "DZ",
       "score": 250,
-      "rank": 11,
-      "zone": "safe"
-    },
-    {
-      "uid": "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a",
-      "name": "زهراء",
-      "flag": "EG",
-      "score": 106,
       "rank": 12,
       "zone": "safe"
     },
