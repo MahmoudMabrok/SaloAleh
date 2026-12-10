@@ -3,8 +3,8 @@
   "tier": "baraka",
   "divisionId": "baraka-4",
   "groupSize": 30,
-  "promoteCount": 2,
-  "relegateCount": 2,
+  "promoteCount": 3,
+  "relegateCount": 3,
   "members": [
     {
       "uid": "e54e215998489d8c842a5ef7044503ecf605c5a34ea49e573f679c4d30d75aca",
@@ -28,7 +28,7 @@
       "flag": "EG",
       "score": 891,
       "rank": 3,
-      "zone": "safe"
+      "zone": "promotion"
     },
     {
       "uid": "fe568ac43cde880f3ecec04b956f29d5f3d91c92becc5a2d68fdb76a919f7a58",
@@ -79,11 +79,27 @@
       "zone": "safe"
     },
     {
+      "uid": "7245bc8c0090bdffa92174d8e27e1f866f28e0a1f0c78f09c969c1ef5d135dba",
+      "name": "عبدالله مجاهد",
+      "flag": "EG",
+      "score": 5,
+      "rank": 10,
+      "zone": "safe"
+    },
+    {
+      "uid": "6e33fd17049bb555a9aacfdbcfef724e554acab1801fc3808c0738b7bf932ac1",
+      "name": "صلي علي النبي",
+      "flag": "EG",
+      "score": 4,
+      "rank": 11,
+      "zone": "safe"
+    },
+    {
       "uid": "e5520daf2c632a8ecd278d9a4e6a54aea74db5993766c777db68aa7102d24375",
       "name": "محمود سامي الجندي",
       "flag": "EG",
       "score": 3,
-      "rank": 10,
+      "rank": 12,
       "zone": "safe"
     },
     {
@@ -91,7 +107,7 @@
       "name": "42a5c7",
       "flag": "EG",
       "score": 2,
-      "rank": 11,
+      "rank": 13,
       "zone": "safe"
     },
     {
@@ -99,7 +115,15 @@
       "name": "شوشو",
       "flag": "LY",
       "score": 2,
-      "rank": 12,
+      "rank": 14,
+      "zone": "relegation"
+    },
+    {
+      "uid": "f619b19ef6f5a4553cad0cf35837ff94436a82dba40dd5715fc8a65679ac1fe1",
+      "name": "سلمان",
+      "flag": "EG",
+      "score": 2,
+      "rank": 15,
       "zone": "relegation"
     },
     {
@@ -107,7 +131,7 @@
       "name": "moonlight",
       "flag": "EG",
       "score": 1,
-      "rank": 13,
+      "rank": 16,
       "zone": "relegation"
     }
   ]
