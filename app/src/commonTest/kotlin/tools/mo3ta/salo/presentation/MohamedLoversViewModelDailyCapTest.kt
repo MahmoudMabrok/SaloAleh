@@ -92,6 +92,7 @@ class MohamedLoversViewModelDailyCapTest {
             heartStore = HeartStore(MapSettings()),
             osmaBadgeCoordinator = testOsmaBadgeCoordinator(),
             leaguesFeatureGate = testLeaguesFeatureGate(),
+            leagueRepository = testLeagueRepository(),
             startTimers = false,
         )
         return Fixture(vm, fake, sessionStore, dailyGoalStore)

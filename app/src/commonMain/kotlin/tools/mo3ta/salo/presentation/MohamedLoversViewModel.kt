@@ -32,7 +32,11 @@ import tools.mo3ta.salo.data.heart.HEART_TAP_BONUS
 import tools.mo3ta.salo.data.heart.HeartStore
 import tools.mo3ta.salo.data.heart.lastHeartResetBoundary
 import tools.mo3ta.salo.data.heart.settleHeart
+import tools.mo3ta.salo.data.league.LeagueRepository
 import tools.mo3ta.salo.data.league.LeaguesFeatureGate
+import tools.mo3ta.salo.domain.league.LeaguePlayerHint
+import tools.mo3ta.salo.domain.league.LeagueStanding
+import tools.mo3ta.salo.domain.league.enrichLeagueStanding
 import tools.mo3ta.salo.data.notification.NotificationSettingsStore
 import tools.mo3ta.salo.data.billing.PremiumFeature
 import tools.mo3ta.salo.data.billing.PremiumStore
@@ -71,6 +75,7 @@ class MohamedLoversViewModel(
     private val heartStore: HeartStore,
     private val osmaBadgeCoordinator: OsmaBadgeCoordinator,
     private val leaguesFeatureGate: LeaguesFeatureGate,
+    private val leagueRepository: LeagueRepository,
     private val startTimers: Boolean = true,
 ) : ViewModel() {
 
@@ -101,6 +106,7 @@ class MohamedLoversViewModel(
     private var roundScoreMaskEnabled: Boolean = true
     private var roundResultsJob: Job? = null
     private var hasBootstrappedOnce: Boolean = false
+    private var rawLeagueStanding: LeagueStanding? = null
 
     init {
         _state.update {
@@ -185,6 +191,7 @@ class MohamedLoversViewModel(
             }
 
             val bootstrap = repository.bootstrap()
+            val leaguesOn = leaguesFeatureGate.isEnabled()
             currentWindow = bootstrap.competitionWindow
 
             // Score masking is scoped to a single round — clear it once a new round has started.
@@ -197,6 +204,7 @@ class MohamedLoversViewModel(
             if (roundChanged) {
                 remoteLeaderboard = FirebaseLeaderboard(emptyList(), false)
                 remoteSelfPlayer = null
+                rawLeagueStanding = null
                 lastProjectedRank = 0
             }
             _state.update {
@@ -226,6 +234,8 @@ class MohamedLoversViewModel(
                     winnerCode = if (roundChanged) "" else it.winnerCode,
                     roundPlayerCount = if (roundChanged) 0 else it.roundPlayerCount,
                     roundTotal = if (roundChanged) 0 else it.roundTotal,
+                    leagueStanding = if (roundChanged) null else it.leagueStanding,
+                    leaguesEnabled = leaguesOn,
                 )
             }
             if (streakSnap.justReset) {
@@ -1169,6 +1179,9 @@ class MohamedLoversViewModel(
             }
 
             authUid = uid
+            if (state.value.leaguesEnabled) {
+                refreshLeagueStanding()
+            }
             launch { repository.fetchStrictMode().onSuccess { info -> applyStrictMode(info) } }
             val selfPublishedName = sessionStore.getPublishedName()
             _state.update { it.copy(selfDisplayTag = buildMohamedLoversDisplayTag(uid, it.countryCode, selfPublishedName)) }
@@ -1532,6 +1545,8 @@ class MohamedLoversViewModel(
         }
         if (authoritativeRank > 0) sessionStore.saveLastKnownRank(authoritativeRank)
 
+        publishLeagueStandingFromCache()
+
         _state.update {
             it.copy(
                 syncedTotal = selfRemoteTotal,
@@ -1548,6 +1563,42 @@ class MohamedLoversViewModel(
                 rankMovementNewRank = if (rankDelta != null) newRank else it.rankMovementNewRank,
             )
         }
+    }
+
+    private fun refreshLeagueStanding() {
+        if (!state.value.leaguesEnabled) return
+        val uid = authUid ?: return
+        viewModelScope.launch {
+            val fetched = runCatching { leagueRepository.fetchStanding(uid) }.getOrNull()
+            rawLeagueStanding = fetched
+            publishLeagueStandingFromCache()
+        }
+    }
+
+    private fun publishLeagueStandingFromCache() {
+        val raw = rawLeagueStanding ?: return
+        val hints = collectLeaguePlayerHints()
+        val enriched = enrichLeagueStanding(raw, hints)
+        if (enriched == state.value.leagueStanding) return
+        _state.update { it.copy(leagueStanding = enriched) }
+    }
+
+    private fun collectLeaguePlayerHints(): List<LeaguePlayerHint> {
+        val uid = authUid
+        val byUid = linkedMapOf<String, LeaguePlayerHint>()
+        remoteLeaderboard.entries.forEach { entry ->
+            if (entry.uid.isNotBlank()) {
+                byUid[entry.uid] = LeaguePlayerHint(entry.uid, entry.nickname, entry.countryCode)
+            }
+        }
+        remoteSelfPlayer?.let { player ->
+            if (uid != null) {
+                val nick = sessionStore.getPublishedName()
+                val country = player.countryCode.ifBlank { state.value.countryCode }
+                byUid[uid] = LeaguePlayerHint(uid, nick, country)
+            }
+        }
+        return byUid.values.toList()
     }
 
     private fun refreshOsmaBadges(

@@ -86,6 +86,7 @@ class MohamedLoversViewModelHeartTest {
             heartStore = heartStore,
             osmaBadgeCoordinator = testOsmaBadgeCoordinator(),
             leaguesFeatureGate = testLeaguesFeatureGate(),
+            leagueRepository = testLeagueRepository(),
             startTimers = false,
         )
     }

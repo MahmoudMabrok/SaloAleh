@@ -83,7 +83,6 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.coroutines.delay
 import tools.mo3ta.salo.data.billing.FeatureFlags
-import tools.mo3ta.salo.data.league.LeagueSeedRepository
 import tools.mo3ta.salo.ui.league.LeagueSummaryCard
 import tools.mo3ta.salo.ui.formatScoreArabicIndic
 import tools.mo3ta.salo.ui.shareBitmap
@@ -200,9 +199,9 @@ internal fun MohamedLoversInfoSheet(
                 roundPlayerCount = state.roundPlayerCount,
                 roundEndInstant = state.roundEndInstant,
             )
-            if (leaguesEnabled) {
+            state.leagueStanding?.let { standing ->
                 LeagueSummaryCard(
-                    standing = LeagueSeedRepository.sampleStanding(),
+                    standing = standing,
                     onOpenDetail = onOpenLeague,
                 )
             }

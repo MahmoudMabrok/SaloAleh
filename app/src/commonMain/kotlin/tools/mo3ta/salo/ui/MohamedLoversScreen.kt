@@ -144,7 +144,6 @@ import tools.mo3ta.salo.ui.components.UserAchievementsSheet
 import tools.mo3ta.salo.ui.settings.PremiumPromoDialog
 import tools.mo3ta.salo.data.league.LeagueIntroStore
 import tools.mo3ta.salo.data.league.LeagueLayoutStore
-import tools.mo3ta.salo.data.league.LeagueSeedRepository
 import tools.mo3ta.salo.ui.league.LeagueDetailScreen
 
 @Composable
@@ -602,10 +601,11 @@ fun MohamedLoversScreen(
                 featureNote = stringResource(Res.string.premium_promo_others_achievements_note),
             )
         }
-        if (state.leaguesEnabled && showLeagueDetail) {
+        val leagueStanding = state.leagueStanding
+        if (state.leaguesEnabled && showLeagueDetail && leagueStanding != null) {
             PlatformBackHandler(enabled = true) { showLeagueDetail = false }
             LeagueDetailScreen(
-                standing = LeagueSeedRepository.sampleStanding(),
+                standing = leagueStanding,
                 onBack = { showLeagueDetail = false },
                 introStore = leagueIntroStore,
                 layoutStore = leagueLayoutStore,
