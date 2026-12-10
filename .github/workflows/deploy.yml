@@ -31,11 +31,6 @@ on:
         required: false
         type: boolean
         default: true
-      publish_new_update:
-        description: 'Publish new update (schedule in-app update notification)'
-        required: false
-        type: boolean
-        default: false
       notify_users:
         description: 'When production deploy succeeds, queue FCM after the build is live on Play'
         required: false
@@ -448,28 +443,3 @@ jobs:
           git commit -m "chore: queue release notify v${{ needs.deploy-android.outputs.version_code }} [skip ci]"
           git push origin HEAD:main
 
-  schedule-build-notification:
-    name: Schedule delayed build notification
-    runs-on: ubuntu-latest
-    needs: [deploy-android]
-    if: needs.deploy-android.result == 'success' && github.event.inputs.track == 'production' && github.event.inputs.publish_new_update == 'true'
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install firebase-admin
-        run: npm install firebase-admin
-        working-directory: scripts
-
-      - name: Queue delayed build notification in RTDB
-        run: node scripts/schedule-build-notification.js
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
-          NEW_BUILD_VERSION: ${{ github.event.inputs.version_name }}
-          GOOGLE_PLAY_TRACK: production
-          NOTIFY_DELAY_HOURS: '2'

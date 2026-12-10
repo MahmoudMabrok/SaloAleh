@@ -67,15 +67,6 @@ Broadcast via FCM topic `general` when Google Play reports the pending productio
 - Data-only FCM: `notification_type=play_release_live`, `version_code`, `play_url` (optional `version_name`).
 - Android shows the tray notification only when `VERSION_CODE < version_code`; tap opens Play (`market://` with https fallback).
 
-### 1.6 New Build Notification
-
-Broadcast via FCM topic `general`. Triggered by `schedule-build-notification.js` (schedules) + `populate-leaderboard.js` (delivers when due), or directly by `notify-new-build.js`.
-
-| # | Segment | Title | Body |
-|---|---------|-------|------|
-| 1 | With version | `تحديث جديد قادم 🎉` | `الإصدار {version} في الطريق إليك — قد يستغرق ظهوره بعض الوقت، تحقق من المتجر قريباً` |
-| 2 | Without version | `تحديث جديد قادم 🎉` | `إصدار جديد من التطبيق في الطريق إليك — قد يستغرق ظهوره بعض الوقت، تحقق من المتجر قريباً` |
-
 ---
 
 ## 2. Client-Side Local Notifications

@@ -2,9 +2,8 @@
 //
 // The app reads `mohamed_lovers/app_config/latestVersion` (a versionName string
 // like "3.9.2") and, when it is newer than the running build, shows the in-app
-// update prompt. We publish it at the same moment the "new version available"
-// FCM broadcast is sent, so the prompt lines up with when users are told the
-// update is live (after the store has had time to propagate the release).
+// update prompt. Play-live release notify publishes it when the production
+// build is confirmed live on Google Play (see release-notify-play-live.js).
 
 const APP_CONFIG_PATH = 'mohamed_lovers/app_config';
 

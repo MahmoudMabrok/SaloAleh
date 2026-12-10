@@ -36,11 +36,7 @@ object NotificationLaunchIntent {
     }
 
     fun parseNotificationMessage(intent: Intent?): NotificationMessage? {
-        val type = intent?.getStringExtra(MainActivity.EXTRA_NOTIFICATION_TYPE)
-        if (
-            type == MainActivity.NOTIFICATION_TYPE_VERSION_UPDATE ||
-            type == PlayReleaseNotificationGate.NOTIFICATION_TYPE
-        ) {
+        if (intent?.getStringExtra(MainActivity.EXTRA_NOTIFICATION_TYPE) == PlayReleaseNotificationGate.NOTIFICATION_TYPE) {
             return null
         }
         val title = intent?.getStringExtra(MainActivity.EXTRA_NOTIF_TITLE)
