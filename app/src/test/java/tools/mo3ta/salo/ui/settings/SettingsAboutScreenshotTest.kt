@@ -57,6 +57,9 @@ class SettingsAboutScreenshotTest {
         onNodeWithTag("settings_hub_about").performClick()
         waitForIdle()
         onNodeWithTag("settings_category_about").assertExists()
+        onNodeWithText("الدعم وشارك الأجر").assertExists()
+        onNodeWithText("مشاركة التطبيق").assertExists()
+        onNodeWithText("ادعُ أصدقاءك وشاركهم الأجر").assertExists()
         onNodeWithText("دليل التطبيق").assertExists()
         capture(activity, "about-merged-top")
 
