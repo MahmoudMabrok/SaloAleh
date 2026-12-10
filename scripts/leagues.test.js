@@ -8,7 +8,8 @@ const {
   movementCountsForDivisionSize,
   computeTierNext,
   rankDivisionMembers,
-  pickDivisionForNewUser,
+  singleDivisionId,
+  mergeSingleDivisionPerTier,
   writeLiveStandings,
   buildPublicLeagueMovements,
   processLeagueRoundClose,
@@ -50,10 +51,14 @@ describe('zoneForRank', () => {
 
   it('scales promotion and relegation for small divisions (~1/6, min 1, max 5)', () => {
     assert.deepEqual(movementCountsForDivisionSize(30), { promote: 5, relegate: 5 });
+    assert.deepEqual(movementCountsForDivisionSize(200), { promote: 5, relegate: 5 });
     assert.deepEqual(movementCountsForDivisionSize(12), { promote: 2, relegate: 2 });
     assert.deepEqual(movementCountsForDivisionSize(5), { promote: 1, relegate: 1 });
     assert.equal(zoneForRank(3, 12), 'safe');
     assert.equal(zoneForRank(11, 12), 'relegation');
+    assert.equal(zoneForRank(5, 200), 'promotion');
+    assert.equal(zoneForRank(196, 200), 'relegation');
+    assert.equal(zoneForRank(100, 200), 'safe');
   });
 });
 
@@ -113,7 +118,7 @@ describe('initial league seeding', () => {
     assert.equal(isLeagueStateUnseeded(state), true);
   });
 
-  it('seeds once and splits divisions of up to 30', () => {
+  it('seeds once into a single division per tier', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'leagues-seed-'));
     const state = { schemaVersion: 1, users: {} };
     const players = Array.from({ length: 35 }, (_, i) => player(`u${i}`, 100 - i, 0));
@@ -126,6 +131,11 @@ describe('initial league seeding', () => {
     assert.equal(reloaded.initialSeedRound, '2026-12-04');
     assert.equal(reloaded.users.u0.tier, fadaa);
     assert.equal(Object.values(reloaded.users).filter(r => r.tier === fadaa).length, 30);
+    assert.equal(
+      new Set(Object.values(reloaded.users).filter(r => r.tier === fadaa).map(r => r.divisionId)).size,
+      1,
+    );
+    assert.equal(reloaded.users.u0.divisionId, singleDivisionId(fadaa));
   });
 });
 
@@ -160,16 +170,33 @@ describe('rankDivisionMembers', () => {
   });
 });
 
-describe('pickDivisionForNewUser', () => {
-  it('prefers the least-filled division under 30', () => {
+describe('single division per tier', () => {
+  it('places brand-new players in baraka-0', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'leagues-new-'));
+    const players = [player('newbie', 1, 0), player('veteran', 500, 0)];
+    const state = loadState(dir);
+    state.users.veteran = { tier: 'dhahab', divisionId: 'dhahab-2' };
+    saveState(state, dir);
+    writeLiveStandings({ roundKey: '2026-12-05', players, dir });
+    const reloaded = loadState(dir);
+    assert.equal(reloaded.users.newbie.tier, 'baraka');
+    assert.equal(reloaded.users.newbie.divisionId, singleDivisionId('baraka'));
+    assert.equal(reloaded.users.veteran.tier, 'dhahab');
+    assert.equal(reloaded.users.veteran.divisionId, singleDivisionId('dhahab'));
+  });
+
+  it('merges legacy multi-division tiers idempotently', () => {
     const state = {
       users: {
-        u1: { tier: 'baraka', divisionId: 'baraka-0' },
-        u2: { tier: 'baraka', divisionId: 'baraka-0' },
-        u3: { tier: 'baraka', divisionId: 'baraka-1' },
+        a: { tier: 'fidda', divisionId: 'fidda-0' },
+        b: { tier: 'fidda', divisionId: 'fidda-3' },
+        c: { tier: 'nur', divisionId: 'nur-1' },
       },
     };
-    assert.equal(pickDivisionForNewUser(state, 'baraka'), 'baraka-1');
+    assert.equal(mergeSingleDivisionPerTier(state), true);
+    assert.equal(state.users.b.divisionId, 'fidda-0');
+    assert.equal(state.users.c.divisionId, 'nur-0');
+    assert.equal(mergeSingleDivisionPerTier(state), false);
   });
 });
 
@@ -224,5 +251,32 @@ describe('writeLiveStandings + round close', () => {
     assert.ok(state.users.u0);
     const latest2 = JSON.parse(fs.readFileSync(path.join(dir, 'latest.json'), 'utf8'));
     assert.equal(latest2.roundId, '2026-12-12');
+  });
+
+  it('applies top 5 / bottom 5 in a large single division', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'leagues-large-'));
+    const players = Array.from({ length: 200 }, (_, i) => player(`u${i}`, 1000 - i, i));
+    writeLiveStandings({ roundKey: '2026-12-05', players, dir });
+    const division = JSON.parse(
+      fs.readFileSync(path.join(dir, 'divisions', '2026-12-05', `${singleDivisionId('baraka')}.json`), 'utf8'),
+    );
+    assert.equal(division.members.length, 200);
+    assert.equal(division.promoteCount, 5);
+    assert.equal(division.relegateCount, 5);
+    const top = division.members.find(m => m.uid === 'u0');
+    const bottom = division.members.find(m => m.uid === 'u199');
+    assert.equal(top.zone, 'promotion');
+    assert.equal(bottom.zone, 'relegation');
+    const close = processLeagueRoundClose({
+      closedRound: '2026-12-05',
+      newRoundKey: '2026-12-12',
+      players,
+      closedAt: '2026-12-05T17:10:00+02:00',
+      dir,
+    });
+    assert.equal(close.promotions.filter(p => p.uid === 'u0').length, 1);
+    assert.equal(close.promotions.filter(p => p.uid === 'u4').length, 1);
+    // Baraka floor: relegation zone does not emit a demotion row when already at lowest tier.
+    assert.equal(close.demotions.filter(p => p.uid === 'u199').length, 0);
   });
 });

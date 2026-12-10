@@ -53,7 +53,7 @@ class LeaguesPrototypeScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithText("دوريك هذا الأسبوع", substring = true).assertIsDisplayed()
+        onNodeWithText("المستوى", substring = true).assertIsDisplayed()
         onNodeWithText("المتصدرون", substring = true).assertIsDisplayed()
         snapshotPng(activity!!, "leagues_info_sheet_coexistence.png")
     }
@@ -135,8 +135,9 @@ class LeaguesPrototypeScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithText("كيف تعمل الدوريات", substring = true).assertIsDisplayed()
-        onNodeWithText("نفس نقاط الأسبوع", substring = true).assertIsDisplayed()
+        onNodeWithText("كيف تعمل المستويات", substring = true).assertIsDisplayed()
+        onNodeWithText("الجميع في مستواك", substring = true).assertIsDisplayed()
+        onNodeWithText("مستوى البركة", substring = true).assertIsDisplayed()
         snapshotPng(activity!!, "league_info.png")
     }
 
@@ -196,7 +197,7 @@ class LeaguesPrototypeScreenshotTest {
         waitForIdle()
         onNodeWithTag("league_coach_overlay").assertIsDisplayed()
         if (step == 0) {
-            onNodeWithText("دوري الفضة", substring = true).assertIsDisplayed()
+            onNodeWithText("مستوى الفضة", substring = true).assertIsDisplayed()
         }
         if (step == 1) {
             onNodeWithText("منطقة الصعود", substring = true).assertIsDisplayed()
