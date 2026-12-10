@@ -6,7 +6,7 @@ import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-const val APP_OPENS_COUNTER_URL = "https://visits.mo3ta.top/c/rrUbWVwS.json"
+const val APP_OPENS_COUNTER_URL = "https://visits.mo3ta.top/c/0KbzXLkF.json"
 
 internal val OPENS_COUNTER_JSON = Json { ignoreUnknownKeys = true }
 

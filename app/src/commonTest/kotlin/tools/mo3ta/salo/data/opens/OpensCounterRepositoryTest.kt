@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-private const val SAMPLE_JSON = """{"id":"rrUbWVwS","title":"As","views":123456,"incremented":true}"""
+private const val SAMPLE_JSON = """{"id":"0KbzXLkF","title":"As","views":123456,"incremented":true}"""
 
 class OpensCounterRepositoryTest {
 
