@@ -66,7 +66,7 @@
     <string name="league_layout_list">فہرست کا منظر</string>
     <string name="league_layout_grid">گرڈ منظر</string>
     <string name="league_info_title">لیگز کیسے کام کرتی ہیں؟</string>
-    <string name="league_info_tiers_body">پانچ درجے (برکت سے فضاء)۔ ہر ہفتہ تقریباً ٣٠ کھلاڑیوں کے ساتھ اپنی سطح پر مقابلہ — عالمی لیڈر بورڈ سے الگ۔</string>
+    <string name="league_info_tiers_body">پانچ درجے (برکت سے فضاء)۔ ہر ہفتہ اپنے درجے میں سب کے ساتھ مقابلہ — عالمی لیڈر بورڈ سے الگ۔ نئے کھلاڑی برکت درجے سے شروع کرتے ہیں۔</string>
     <string name="league_info_promotion">ترقی کا زون: اوپر کے %1$s ایک درجہ اوپر جاتے ہیں۔</string>
     <string name="league_info_safe">محفوظ زون: درمیانہ ہمانہی سطح پر رہتا ہے۔</string>
     <string name="league_info_relegation">تنزلی کا زون: آخر کے %1$s ایک درجہ نیچے آتے ہیں۔</string>

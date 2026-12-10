@@ -31,7 +31,7 @@ flowchart TB
     Taps["Taps / manual / extension"]
     FC["Firebase player.totalCount"]
     GL["Global top-10 leaderboard"]
-    LR["League groups (~30)"]
+    LR["League tier divisions (1 per tier)"]
   end
   Taps --> FC
   FC --> GL
@@ -68,20 +68,20 @@ UI shows tier name + small metal accent (bronze/silver/gold palette already in `
 
 ---
 
-## 4. Group sizing and assignment
+## 4. Divisions and assignment
 
 | Parameter | Value | Rationale |
 | --- | --- | --- |
-| Target group size | **30** | Enough density for “near me” rivalry; small enough to load in one screen. |
-| Min group size | **12** | Below this, merge with adjacent tier or widen bin (see edge cases). |
-| Max group size | **36** | Hard cap before split into `groupId` suffix (`fidda-7a`, `fidda-7b`). |
-| Group key | `{roundKey}/{tier}/{groupId}` | `groupId` stable hash bucket (see placement). |
+| Divisions per tier | **1** | Each tier has a single division (`{tier}-0`). No splits — large tiers (200+ players) are normal. |
+| Reference group size | **30** | Promotion/relegation UI and locked **5↑ / 5↓** zones apply when division size ≥ 30; smaller divisions scale movement (~⅙, min 1, max 5). |
+| Division key | `{roundKey}/{tier}/{divisionId}` | `divisionId` is always `{tier}-0`. |
 
 **Placement algorithm (new + returning users)**
 
-1. **Returning:** `tierNext` from last round’s outcome (promote / stay / relegate), default `baraka` for first-time league participants.
-2. **New user mid-round:** join **current** `roundKey` at `tierNext` (or `baraka` if null); assign to the **least-filled** open group in that tier; if all groups ≥36, create new `groupId`.
-3. **Inactive last round** (see §7): keep tier but may be placed in a **regrouped** bucket so active players are not stuck with ghosts.
+1. **Returning:** `tierNext` from last round’s outcome (promote / stay / relegate), written into `leagues/state.json` at Friday close.
+2. **Not yet in league state** (brand-new install or first league week for that uid): join **current** `roundKey` at **`baraka`** (`baraka-0`), regardless of global rank.
+3. **Inactive last round** (see §7): tier may drop one step at close; still a single division within that tier.
+4. **Legacy state:** jobs idempotently merge multiple divisions in one tier onto `{tier}-0` on the next mid-round or close run.
 
 Stable sort within group: `totalCount` desc, then `updatedAt` asc (earlier tie-break favours consistency with Firebase ordering), then `uid` lexicographic.
 
@@ -111,7 +111,7 @@ Evaluated **once** per round at close, **before** next round’s first assignmen
 | --- | --- |
 | **Main tap screen** | Unchanged. Optional future: tiny league tier chip on rank strip — **not in v1** (avoid noise). |
 | **Info sheet (المسابقة)** | Order: competition card → **league summary card** (flag on) → totals → share → **global** leaderboard. |
-| **League detail** | Full list (~30), promotion/relegation shading, your row pinned, countdown to round end (reuse Cairo window). |
+| **League detail** | Full list (collapsible zones; viewer’s zone expanded by default), promotion/relegation shading, countdown to round end (reuse Cairo window). |
 | **Round end / recap** | v1: one line in recap — «ارتقيت إلى مستوى الفضة» / «ستبقى في مستواك». No separate league results site (keeps round-results.md simple). |
 | **أهل الذكر / الفضل / Heroes** | No league pills; cross-link only in help text if needed. |
 | **Notifications** | Not in v1; see §15 (future work). |
@@ -138,7 +138,7 @@ League job reads the same activity signal as round-results (player `totalCount` 
 | --- | --- |
 | **Time zone** | All boundaries: `Africa/Cairo` only; countdown uses same `roundEndsAt` as competition API. |
 | **Mid-week join** | Placed immediately; promotion/relegation at close uses the same ranks 1–5 / 26–30 rules with **no** minimum activity. |
-| **Small tier population** | If tier has &lt;12 active players, merge into one group; disable relegation **to** a deserted tier. |
+| **Large division** | One division per tier; list UI uses collapsible zones so only the viewer’s section is fully expanded by default. |
 | **Score mask (Friday last 12h)** | League detail shows **own** score always; others follow same mask rules as weekly leaderboard (premium / self). |
 | **Daily vs weekly toggle** | League card always **weekly** `totalCount`; daily toggle affects global board only — subtitle on league card states that. |
 | **Account restore** | Tier/division come from `leagues/state.json` keyed by uid; restore does not reset league (like medals). |
@@ -195,7 +195,7 @@ League job reads the same activity signal as round-results (player `totalCount` 
 | `leagues/state.json` | Server-side assignment ledger (`uid → { tier, divisionId }`); committed by jobs; app does not fetch this file. |
 | `leagues/latest.json` | Small index: `roundId`, `updatedAt`, `closed`, `promoteCount` / `relegateCount`, and `userIndex` map (`uid → { tier, divisionId }`) so the client can find its division without downloading every group. |
 | `leagues/<roundId>.json` | Closed-round summary: `promotions[]`, `demotions[]`, `closedAt` (idempotent; skip if already `closed`). |
-| `leagues/divisions/<roundId>/<divisionId>.json` | One division (~30 members): `{ uid, name, flag, score, rank, zone }`. |
+| `leagues/divisions/<roundId>/<divisionId>.json` | One tier division (all members in that tier): `{ uid, name, flag, score, rank, zone }`. |
 
 Members carry **uid** (needed for self lookup); display names match round-results hygiene (`cleanName`, country flag when present).
 
@@ -203,10 +203,12 @@ Members carry **uid** (needed for self lookup); display names match round-result
 
 | When | Script | Commits |
 | --- | --- | --- |
-| Every ~30m in-round | `populate-leaderboard.js` → `writeLiveStandings` | `leagues/` via `leaderboard-populate.yml` |
+| ~Every 3h in-round (external dispatch) | `leagues-update.js` → `writeLiveStandings` | `leagues/` via `leagues-update.yml` (`workflow_dispatch` only) |
 | Friday close | `aggregate-all-time.js` → `processLeagueRoundClose` | `leagues/` + `round-results/` via `aggregate-all-time.yml` |
 
-Logic lives in `scripts/leagues-utils.js` (five tiers, divisions of 30, top **5** / bottom **5** at full size or ~⅙ when smaller, zero-score week drops one tier, mid-week joiners eligible for promotion). **First run only:** seed from the last closed round’s global ranks (30 per band: `fadaa`, `dhahab`, `fidda`, `nur`, then `baraka`; upper bands fill first when &lt;120 players). Unit tests: `node --test scripts/leagues.test.js`.
+`leaderboard-populate.yml` no longer touches `leagues/`. All three league-related workflows share concurrency group `saloaleh-leagues-json` so populate, leagues-update, and aggregate do not overlap commits.
+
+Logic lives in `scripts/leagues-utils.js` (five tiers, **one division per tier**, top **5** / bottom **5** when division size ≥ 30 or ~⅙ when smaller, zero-score week drops one tier, mid-week joiners eligible for promotion). **First run only:** seed from the last closed round’s global ranks (30 per band: `fadaa`, `dhahab`, `fidda`, `nur`, then `baraka`; upper bands fill first when &lt;120 players). Unit tests: `node --test scripts/leagues.test.js`.
 
 Scores are read from Firebase player nodes in those same scripts — leagues never write to RTDB.
 

@@ -136,7 +136,8 @@ class LeaguesPrototypeScreenshotTest {
         }
         waitForIdle()
         onNodeWithText("كيف تعمل المستويات", substring = true).assertIsDisplayed()
-        onNodeWithText("نفس نقاط الأسبوع", substring = true).assertIsDisplayed()
+        onNodeWithText("الجميع في مستواك", substring = true).assertIsDisplayed()
+        onNodeWithText("مستوى البركة", substring = true).assertIsDisplayed()
         snapshotPng(activity!!, "league_info.png")
     }
 

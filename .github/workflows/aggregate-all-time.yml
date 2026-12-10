@@ -15,6 +15,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: saloaleh-leagues-json
+  cancel-in-progress: false
+
 jobs:
   aggregate:
     name: Sum past rounds into allTimeTotal

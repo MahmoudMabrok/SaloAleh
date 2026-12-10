@@ -66,7 +66,7 @@
     <string name="league_layout_list">عرض القائمة</string>
     <string name="league_layout_grid">عرض الشبكة</string>
     <string name="league_info_title">كيف تعمل المستويات؟</string>
-    <string name="league_info_tiers_body">خمسة مستويات (بركة، نور، فضة، ذهب، فضاء). كل أسبوع تُنافس نحو ٣٠ لاعبًا في مستواك — منفصل عن ترتيب المسابقة العامة.</string>
+    <string name="league_info_tiers_body">خمسة مستويات (بركة، نور، فضة، ذهب، فضاء). كل أسبوع تُنافس الجميع في مستواك — منفصل عن ترتيب المسابقة العامة. يبدأ اللاعبون الجدد في مستوى البركة.</string>
     <string name="league_info_promotion">منطقة الصعود: أعلى %1$s يصعدون مستوى واحد.</string>
     <string name="league_info_safe">منطقة الأمان: الوسط يبقى في نفس المستوى.</string>
     <string name="league_info_relegation">منطقة الهبوط: آخر %1$s يعودون مستوى واحد للخلف.</string>
