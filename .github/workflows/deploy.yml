@@ -36,6 +36,11 @@ on:
         required: false
         type: boolean
         default: false
+      notify_users:
+        description: 'When production deploy succeeds, queue FCM after the build is live on Play'
+        required: false
+        type: boolean
+        default: false
 
 jobs:
 
@@ -45,6 +50,7 @@ jobs:
 
     outputs:
       version_code: ${{ steps.bump.outputs.version_code }}
+      version_name: ${{ github.event.inputs.version_name }}
       play_latest_version_code: ${{ steps.bump.outputs.play_latest_version_code }}
       gradle_version_code: ${{ steps.bump.outputs.gradle_version_code }}
 
@@ -408,6 +414,39 @@ jobs:
           RELEASE_TARGET: ${{ github.ref_name }}
           RELEASE_REPO: ${{ github.repository }}
         run: node scripts/release-notes.js
+
+  queue-release-notify-pending:
+    name: Queue Play-live release notification
+    runs-on: ubuntu-latest
+    needs: [deploy-android]
+    if: needs.deploy-android.result == 'success' && github.event.inputs.track == 'production' && github.event.inputs.notify_users == 'true'
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Write release-notify pending.json
+        env:
+          RELEASE_NOTIFY_MODE: queue
+          RELEASE_VERSION_CODE: ${{ needs.deploy-android.outputs.version_code }}
+          RELEASE_VERSION_NAME: ${{ needs.deploy-android.outputs.version_name }}
+          RELEASE_PLAY_URL: https://play.google.com/store/apps/details?id=tools.mo3ta.salo
+        run: node scripts/release-notify-play-live.js
+
+      - name: Commit pending release notification
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add release-notify/pending.json
+          git diff --cached --quiet && echo "No pending.json changes" && exit 0
+          git commit -m "chore: queue release notify v${{ needs.deploy-android.outputs.version_code }} [skip ci]"
+          git push origin HEAD:main
 
   schedule-build-notification:
     name: Schedule delayed build notification

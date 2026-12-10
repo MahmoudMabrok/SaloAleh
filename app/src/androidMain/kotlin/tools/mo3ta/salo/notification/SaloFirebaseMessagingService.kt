@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import tools.mo3ta.salo.BuildConfig
 import tools.mo3ta.salo.MainActivity
 import tools.mo3ta.salo.R
 import tools.mo3ta.salo.domain.STREAK_MILESTONE_NOTIFICATION_TYPE
@@ -45,6 +46,15 @@ class SaloFirebaseMessagingService : FirebaseMessagingService() {
         val body = message.data["body"] ?: message.notification?.body ?: return
         if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return
 
+        if (message.data[MainActivity.EXTRA_NOTIFICATION_TYPE] == PlayReleaseNotificationGate.NOTIFICATION_TYPE) {
+            val pushed = PlayReleaseNotificationGate.parsePushedVersionCode(
+                message.data[PlayReleaseNotificationGate.DATA_VERSION_CODE],
+            ) ?: return
+            if (!PlayReleaseNotificationGate.shouldShowNotification(BuildConfig.VERSION_CODE, pushed)) {
+                return
+            }
+        }
+
         val launchIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             message.data[MainActivity.EXTRA_NOTIFICATION_TYPE]?.let {
@@ -52,6 +62,12 @@ class SaloFirebaseMessagingService : FirebaseMessagingService() {
             }
             message.data[MainActivity.EXTRA_NEW_VERSION]?.let {
                 putExtra(MainActivity.EXTRA_NEW_VERSION, it)
+            }
+            message.data[PlayReleaseNotificationGate.DATA_VERSION_CODE]?.let {
+                putExtra(PlayReleaseNotificationGate.DATA_VERSION_CODE, it)
+            }
+            message.data[PlayReleaseNotificationGate.DATA_PLAY_URL]?.let {
+                putExtra(PlayReleaseNotificationGate.DATA_PLAY_URL, it)
             }
             putExtra(MainActivity.EXTRA_NOTIF_TITLE, title)
             putExtra(MainActivity.EXTRA_NOTIF_BODY, body)

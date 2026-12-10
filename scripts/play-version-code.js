@@ -215,14 +215,54 @@ async function main(env = process.env) {
   return result;
 }
 
+async function getPlayAccessToken(serviceAccount) {
+  const assertion = signServiceAccountJwt(serviceAccount);
+  const tokenResponse = await fetch(TOKEN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion,
+    }),
+    signal: AbortSignal.timeout(30000),
+  });
+  const tokenJson = await tokenResponse.json().catch(() => ({}));
+  if (!tokenResponse.ok || !tokenJson.access_token) {
+    const detail = [tokenJson.error, tokenJson.error_description].filter(Boolean).join(': ') || 'no access_token';
+    throw new Error(`Google Play authentication failed (${tokenResponse.status}): ${detail}.`);
+  }
+  return tokenJson.access_token;
+}
+
+async function withPlayEdit(accessToken, packageName, fn, fetchImpl) {
+  const call = fetchImpl || playFetch;
+  const root = `${PLAY_API}/${encodeURIComponent(packageName)}/edits`;
+  const edit = await call(accessToken, 'POST', root, {});
+  const editId = edit && edit.id;
+  if (!editId) {
+    throw new Error('Google Play did not return an edit id.');
+  }
+  try {
+    return await fn({ call, root, editId });
+  } finally {
+    await call(accessToken, 'DELETE', `${root}/${encodeURIComponent(editId)}`).catch((error) => {
+      console.error(`Warning: could not delete the read-only Play edit ${editId}: ${error.message}`);
+    });
+  }
+}
+
 module.exports = {
+  PLAY_API,
   asVersionCode,
   collectTrackVersionCodes,
   collectBundleVersionCodes,
   chooseNextVersionCode,
+  getPlayAccessToken,
   loadServiceAccount,
   packageNameFromEnv,
+  playFetch,
   queryPlayVersionCodes,
+  withPlayEdit,
   writeGithubOutput,
 };
 

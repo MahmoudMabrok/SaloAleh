@@ -35,6 +35,9 @@ import tools.mo3ta.salo.data.security.AutoClickGuardStore
 import tools.mo3ta.salo.domain.GroupInviteLink
 import tools.mo3ta.salo.domain.StreakMilestoneNotice
 import tools.mo3ta.salo.notification.NotificationLaunchIntent
+import tools.mo3ta.salo.notification.PlayReleaseNotificationGate
+import tools.mo3ta.salo.ui.getAppVersionCode
+import tools.mo3ta.salo.ui.openPlayStoreListing
 import tools.mo3ta.salo.input.isSyntheticTap
 import tools.mo3ta.salo.notification.NotificationAction
 import tools.mo3ta.salo.notification.NotificationChannels
@@ -123,6 +126,7 @@ class MainActivity : ComponentActivity() {
         handleReferralIntent(intent)
         handleGroupInviteIntent(intent)
         restorePendingGroupInviteFromStore()
+        maybeOpenPlayStoreFromReleaseNotification(intent)
 
         setContent {
             App(
@@ -155,6 +159,7 @@ class MainActivity : ComponentActivity() {
         openChallengeState.value = extractOpenChallengeFromIntent(intent)
         handleReferralIntent(intent)
         handleGroupInviteIntent(intent)
+        maybeOpenPlayStoreFromReleaseNotification(intent)
     }
 
     /**
@@ -178,6 +183,22 @@ class MainActivity : ComponentActivity() {
     private fun extractNewVersionFromIntent(intent: Intent?): String? {
         if (intent?.getStringExtra(EXTRA_NOTIFICATION_TYPE) != NOTIFICATION_TYPE_VERSION_UPDATE) return null
         return intent.getStringExtra(EXTRA_NEW_VERSION) ?: ""
+    }
+
+    /**
+     * Play-live release pushes open the store directly. Users who already updated
+     * never receive the tray notification; this guards a stale tap the same way.
+     */
+    private fun maybeOpenPlayStoreFromReleaseNotification(intent: Intent?) {
+        if (intent?.getStringExtra(EXTRA_NOTIFICATION_TYPE) != PlayReleaseNotificationGate.NOTIFICATION_TYPE) return
+        val pushed = PlayReleaseNotificationGate.parsePushedVersionCode(
+            intent.getStringExtra(PlayReleaseNotificationGate.DATA_VERSION_CODE),
+        ) ?: return
+        if (!PlayReleaseNotificationGate.shouldShowNotification(getAppVersionCode(), pushed)) return
+        val playUrl = intent.getStringExtra(PlayReleaseNotificationGate.DATA_PLAY_URL)
+            ?.takeIf { it.isNotBlank() }
+            ?: "https://play.google.com/store/apps/details?id=$packageName"
+        openPlayStoreListing(packageName, playUrl)
     }
 
     companion object {
