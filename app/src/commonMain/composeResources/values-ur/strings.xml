@@ -45,7 +45,6 @@
     <string name="league_card_rank_in_group">درجہ %1$s از %2$s</string>
     <string name="league_card_weekly_score">%1$s درود اس ہفتے</string>
     <string name="league_card_cta">لیگ دیکھیں</string>
-    <string name="league_countdown_label">ہفتے کے بند ہونے میں: %1$s</string>
     <string name="league_zone_promotion">ترقی کا علاقہ</string>
     <string name="league_zone_safe">محفوظ علاقہ</string>
     <string name="league_zone_relegation">تنزلی کا علاقہ</string>

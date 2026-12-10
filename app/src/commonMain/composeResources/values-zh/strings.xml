@@ -45,7 +45,6 @@
     <string name="league_card_rank_in_group">第 %1$s 名，共 %2$s 人</string>
     <string name="league_card_weekly_score">本周 %1$s 次赞颂</string>
     <string name="league_card_cta">查看联赛</string>
-    <string name="league_countdown_label">本周剩余：%1$s</string>
     <string name="league_zone_promotion">晋级区</string>
     <string name="league_zone_safe">安全区</string>
     <string name="league_zone_relegation">降级区</string>

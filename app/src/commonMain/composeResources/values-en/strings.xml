@@ -45,7 +45,6 @@
     <string name="league_card_rank_in_group">Rank %1$s of %2$s</string>
     <string name="league_card_weekly_score">%1$s salawat this week</string>
     <string name="league_card_cta">View league</string>
-    <string name="league_countdown_label">Time left this week: %1$s</string>
     <string name="league_zone_promotion">Promotion zone</string>
     <string name="league_zone_safe">Safe zone</string>
     <string name="league_zone_relegation">Relegation zone</string>
