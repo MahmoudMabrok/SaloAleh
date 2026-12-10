@@ -214,6 +214,23 @@ class ChallengesRedesignScreenshotTest {
     }
 
     @Test
+    fun gridSaidTodayBorderMixScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val albaqara = ChallengeDailySnapshot(
+            todayCount = 0,
+            dailyGoal = 1,
+            communityToday = 320,
+            lifetimeTotal = 12_000,
+            streak = 0,
+            communityTotalsKnown = true,
+        )
+        setContent {
+            HubSample(mode = ChallengesLayoutMode.GRID, showHint = false, albaqara = albaqara, scrollIndex = 0)
+        }
+        waitForIdle()
+        capture(activity, "grid-said-today-borders")
+    }
+
+    @Test
     fun gridLayoutScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
         val albaqara = ChallengeDailySnapshot(
             todayCount = 0,

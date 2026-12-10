@@ -226,17 +226,23 @@ class ChallengesViewModel(
         _weekly.value = weeklyGoalStore.snapshotAll(Clock.System.todayIn(cairoZone))
     }
 
+    /** Re-reads local stores (today counts, streaks) — cheap; call when the hub tab resumes. */
+    fun refreshHubLocalProgress() {
+        val today = Clock.System.todayIn(cairoZone)
+        _streaks.value = challengeBadgeStore.getCurrentStreaks(today)
+        _participatedToday.value = challengeBadgeStore.getActiveChallenges(today)
+        refreshLocalSnapshots(today)
+        hydrateWeekly(today)
+    }
+
     fun onScreenEntered() {
         val today = Clock.System.todayIn(cairoZone)
         val dateKey = today.toString()
-        _streaks.value = challengeBadgeStore.getCurrentStreaks(today)
-        _participatedToday.value = challengeBadgeStore.getActiveChallenges(today)
+        refreshHubLocalProgress()
         _layoutMode.value = layoutStore.layoutMode
         communityTotalsKnown = hubCommunityCache.loadToday(dateKey) != null
         hubCommunityCache.loadToday(dateKey)?.let { _totals.value = it }
         hubCommunityCache.loadOverall()?.let { _overallTotals.value = it }
-        refreshLocalSnapshots(today)
-        hydrateWeekly(today)
         _heroesLoading.value = _heroesBoard.value == null
         viewModelScope.launch {
             val db = runCatching { Firebase.database }.getOrNull() ?: run {

@@ -1,13 +1,48 @@
 package tools.mo3ta.salo.presentation
 
+import com.russhwolf.settings.MapSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
+import tools.mo3ta.salo.data.dhikr.DhikrChallengeStore
 import tools.mo3ta.salo.domain.ChallengeType
 import tools.mo3ta.salo.presentation.KhatmaPhase2Ui
 import tools.mo3ta.salo.presentation.KhatmaUi
 import tools.mo3ta.salo.ui.challenges.quranSectionProgress
 
 class ChallengesHubModelsTest {
+
+    @Test
+    fun saidToday_trueWhenAnyProgress_falseAtZero() {
+        assertEquals(false, ChallengeDailySnapshot(todayCount = 0, dailyGoal = 100).saidToday)
+        assertEquals(true, ChallengeDailySnapshot(todayCount = 1, dailyGoal = 100).saidToday)
+        assertEquals(true, ChallengeDailySnapshot(todayCount = 100, dailyGoal = 100).saidToday)
+    }
+
+    @Test
+    fun saidToday_independentOfDailyGoalCompletion() {
+        val partial = ChallengeDailySnapshot(todayCount = 7, dailyGoal = 100)
+        assertEquals(true, partial.saidToday)
+        assertEquals(false, partial.isComplete)
+    }
+
+    /**
+     * Hub passes an explicit Cairo [LocalDate] into stores; progress from yesterday must not count as said today
+     * when the device calendar has rolled forward (stores key off the passed day, not device-local midnight).
+     */
+    @Test
+    fun saidToday_resetsWhenHubDayAdvancesPastStoredProgress() {
+        val store = DhikrChallengeStore(MapSettings())
+        val yesterday = LocalDate(2026, 7, 10)
+        val today = LocalDate(2026, 7, 11)
+        store.incrementToday(yesterday)
+        val yesterdaySnap = ChallengeDailySnapshot(todayCount = store.todayCount(yesterday), dailyGoal = 100)
+        val todaySnap = ChallengeDailySnapshot(todayCount = store.todayCount(today), dailyGoal = 100)
+        assertTrue(yesterdaySnap.saidToday)
+        assertFalse(todaySnap.saidToday)
+    }
 
     @Test
     fun daySummaryCountsCompletedGoalsAndLongestStreak() {
