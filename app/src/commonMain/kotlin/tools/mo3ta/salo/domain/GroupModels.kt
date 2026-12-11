@@ -9,9 +9,12 @@ enum class GroupLeaderboardPeriod(val wire: String) {
     ;
 
     companion object {
+        /** Tabs on group detail — week (current round) default; no all-time. */
+        val detailTabs: List<GroupLeaderboardPeriod> = listOf(WEEK, TODAY)
+
         fun fromWire(raw: String?): GroupLeaderboardPeriod = entries.firstOrNull {
             it.wire == raw?.trim()?.lowercase()
-        } ?: TODAY
+        } ?: WEEK
     }
 }
 
@@ -68,6 +71,8 @@ data class FriendGroupDetail(
     val weekRank: Int? = null,
     val weekRankAmong: Int? = null,
     val championWins: Int = 0,
+    /** False when the viewer opened a group from the public hub without joining. */
+    val viewerIsMember: Boolean = true,
 )
 
 @Serializable

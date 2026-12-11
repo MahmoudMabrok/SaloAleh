@@ -30,6 +30,8 @@ import tools.mo3ta.salo.generated.resources.league_zone_promotion
 import tools.mo3ta.salo.generated.resources.league_zone_relegation
 import tools.mo3ta.salo.generated.resources.league_zone_safe
 import tools.mo3ta.salo.ui.components.LeaderboardFlagAvatar
+import tools.mo3ta.salo.domain.maskCurrentRoundWeekScore
+import tools.mo3ta.salo.generated.resources.mohamed_lovers_round_score_hidden
 import tools.mo3ta.salo.ui.components.MohamedLoversFonts
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import tools.mo3ta.salo.ui.formatLongArabicIndicGrouped
@@ -40,8 +42,10 @@ fun LeagueMemberDetailDialog(
     rank: Int,
     member: LeagueMember,
     zone: LeagueZone,
+    roundScoreMaskActive: Boolean = false,
     onDismiss: () -> Unit,
 ) {
+    val maskScore = maskCurrentRoundWeekScore(roundScoreMaskActive, member.isCurrentUser)
     val zoneLabel = when (zone) {
         LeagueZone.Promotion -> stringResource(Res.string.league_zone_promotion)
         LeagueZone.Safe -> stringResource(Res.string.league_zone_safe)
@@ -63,6 +67,7 @@ fun LeagueMemberDetailDialog(
                 member = member,
                 zoneLabel = zoneLabel,
                 displayName = name,
+                maskWeeklyScore = maskScore,
             )
         },
         confirmButton = {
@@ -82,6 +87,7 @@ internal fun LeagueMemberDetailBody(
     member: LeagueMember,
     zoneLabel: String,
     displayName: String,
+    maskWeeklyScore: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -107,10 +113,14 @@ internal fun LeagueMemberDetailBody(
         Spacer(Modifier.height(4.dp))
         DetailRow(stringResource(Res.string.league_detail_rank, rank.toArabicIndicDigits()))
         DetailRow(
-            stringResource(
-                Res.string.league_detail_score_weekly,
-                formatLongArabicIndicGrouped(member.weeklyScore.toLong()),
-            ),
+            if (maskWeeklyScore) {
+                stringResource(Res.string.mohamed_lovers_round_score_hidden)
+            } else {
+                stringResource(
+                    Res.string.league_detail_score_weekly,
+                    formatLongArabicIndicGrouped(member.weeklyScore.toLong()),
+                )
+            },
         )
         DetailRow(zoneLabel)
     }

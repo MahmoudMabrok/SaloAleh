@@ -44,6 +44,24 @@ describe('buildGroupStatsPatch', () => {
   });
 });
 
+describe('leaderboard vs stats week total', () => {
+  it('hub entry total matches stats totals.week from the same patch', () => {
+    const group = { id: 'g1', name: 'المحبون', memberCount: 1, members: { u1: true } };
+    const playersByUid = {
+      u1: { totalCount: 4_845, todayCount: 335, yesterdayTotalScore: 4_510 },
+    };
+    const patch = buildGroupStatsPatch(group, playersByUid, { u1: 0 });
+    const weekTotal = patch['groups/g1/stats/totals/week'];
+    assert.equal(weekTotal, 4_845);
+    const { entries } = rankGroupsByWeekTotal(
+      [{ id: 'g1', name: 'المحبون', memberCount: 1 }],
+      { g1: weekTotal },
+    );
+    assert.equal(entries[0].total, weekTotal);
+    assert.notEqual(entries[0].total, patch['groups/g1/stats/totals/today']);
+  });
+});
+
 describe('rankGroupsByWeekTotal', () => {
   const groups = [
     { id: 'a', name: 'ألف', memberCount: 3 },

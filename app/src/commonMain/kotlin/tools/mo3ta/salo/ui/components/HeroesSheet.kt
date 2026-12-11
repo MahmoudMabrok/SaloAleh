@@ -52,6 +52,7 @@ fun HeroesSheet(
     board: HeroesBoard?,
     isLoading: Boolean,
     onDismiss: () -> Unit,
+    roundScoreMaskActive: Boolean = false,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -62,6 +63,7 @@ fun HeroesSheet(
         HeroesSheetPanel(
             board = board,
             isLoading = isLoading,
+            roundScoreMaskActive = roundScoreMaskActive,
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
@@ -76,6 +78,7 @@ fun HeroesSheet(
 internal fun HeroesSheetPanel(
     board: HeroesBoard?,
     isLoading: Boolean,
+    roundScoreMaskActive: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -122,7 +125,7 @@ internal fun HeroesSheetPanel(
                 }
 
                 board.challenges.forEach { challenge ->
-                    HeroesChallengeSection(challenge)
+                    HeroesChallengeSection(challenge, roundScoreMaskActive = roundScoreMaskActive)
                     Spacer(Modifier.height(12.dp))
                 }
             }
@@ -131,7 +134,10 @@ internal fun HeroesSheetPanel(
 }
 
 @Composable
-internal fun HeroesChallengeSection(challenge: HeroChallenge) {
+internal fun HeroesChallengeSection(
+    challenge: HeroChallenge,
+    roundScoreMaskActive: Boolean = false,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -160,14 +166,17 @@ internal fun HeroesChallengeSection(challenge: HeroChallenge) {
             )
         } else {
             challenge.entries.forEach { entry ->
-                HeroRow(entry)
+                HeroRow(
+                    entry = entry,
+                    maskRoundScore = roundScoreMaskActive && challenge.type == HeroChallengeType.Salawat,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun HeroRow(entry: HeroEntry) {
+private fun HeroRow(entry: HeroEntry, maskRoundScore: Boolean = false) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -201,11 +210,14 @@ private fun HeroRow(entry: HeroEntry) {
             )
             Spacer(Modifier.width(2.dp))
         }
-        Text(
-            text = entry.count.toString(),
+        RoundWeekScoreText(
+            scoreText = entry.count.toString(),
+            masked = maskRoundScore,
+            style = androidx.compose.ui.text.TextStyle(
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+            ),
             color = MohamedLoversPalette.GoldHighlight,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
         )
     }
 }

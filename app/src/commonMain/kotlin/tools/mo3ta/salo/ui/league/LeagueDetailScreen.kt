@@ -55,6 +55,7 @@ import tools.mo3ta.salo.generated.resources.league_layout_grid
 import tools.mo3ta.salo.generated.resources.league_layout_list
 import tools.mo3ta.salo.ui.components.MohamedLoversFonts
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
+import tools.mo3ta.salo.ui.components.RoundScoreMaskBanner
 import tools.mo3ta.salo.ui.components.MohamedLoversSkyBackground
 
 /** For Robolectric only: scroll list to bottom after first layout. */
@@ -76,6 +77,7 @@ data class LeagueDetailScreenshotOptions(
 fun LeagueDetailScreen(
     standing: LeagueStanding,
     onBack: () -> Unit,
+    roundScoreMaskActive: Boolean = false,
     introStore: LeagueIntroStore? = null,
     layoutStore: LeagueLayoutStore? = null,
     forceCoachMarkReplay: Boolean = false,
@@ -232,9 +234,13 @@ fun LeagueDetailScreen(
                     .padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
+                if (roundScoreMaskActive) {
+                    RoundScoreMaskBanner()
+                }
                 LeagueMembersSection(
                     standing = standing,
                     layout = layout,
+                    roundScoreMaskActive = roundScoreMaskActive,
                     expandedZones = expandedZones,
                     onToggleZone = { zone ->
                         expandedZones = if (expandedZones.contains(zone)) {
@@ -303,6 +309,7 @@ fun LeagueDetailScreen(
             rank = rank,
             member = member,
             zone = zone,
+            roundScoreMaskActive = roundScoreMaskActive,
             onDismiss = { selectedMember = null },
         )
     }

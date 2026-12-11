@@ -176,6 +176,26 @@ class GroupsScreenshotTest {
     }
 
     @Test
+    fun groupsHubAllMaskedScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                hubScaffold(
+                    GroupsListUiState(
+                        loading = false,
+                        hubFilter = GroupsHubFilter.ALL,
+                        myGroupIds = setOf("g-mine"),
+                        weeklyChampion = sampleChampion,
+                        leaderboard = hubLeaderboard,
+                        roundScoreMaskActive = true,
+                    ),
+                )
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "groups_hub_all_masked")
+    }
+
+    @Test
     fun groupsHubAllScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -287,8 +307,10 @@ class GroupsScreenshotTest {
                     GroupDetailPreviewBody(
                         state = GroupDetailUiState(
                             loading = false,
-                            detail = sampleDetail,
-                            period = GroupLeaderboardPeriod.TODAY,
+                            detail = sampleDetail.copy(
+                                totals = GroupTotals(today = 830, week = 12_400, allTime = 245_000),
+                            ),
+                            period = GroupLeaderboardPeriod.WEEK,
                         ),
                     )
                 }
@@ -296,6 +318,61 @@ class GroupsScreenshotTest {
         }
         waitForIdle()
         capture(this.activity, "group_detail_leaderboard")
+    }
+
+    @Test
+    fun groupDetailNonMemberWeekScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val otherGroup = sampleDetail.copy(
+            id = "g-other",
+            name = "صل على رسول الله",
+            isOwner = false,
+            viewerIsMember = false,
+            inviteCode = "",
+            inviteUrl = "",
+            totals = GroupTotals(today = 120, week = 919, allTime = 8_000),
+            weekRank = 2,
+            weekRankAmong = 4,
+        )
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = otherGroup,
+                            period = GroupLeaderboardPeriod.WEEK,
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "group_detail_non_member_week")
+    }
+
+    @Test
+    fun groupDetailOwnGroupWeekMatchesHubScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val ownWeek = 4_845
+        val own = sampleDetail.copy(
+            id = "g-mine",
+            name = "المحبون",
+            totals = GroupTotals(today = 335, week = ownWeek, allTime = 50_000),
+        )
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = own,
+                            period = GroupLeaderboardPeriod.WEEK,
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "group_detail_own_week")
     }
 
     @Test

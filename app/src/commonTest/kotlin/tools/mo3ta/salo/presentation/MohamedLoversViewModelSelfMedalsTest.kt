@@ -21,6 +21,7 @@ import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.data.time.NetworkTimeProvider
 import tools.mo3ta.salo.domain.FakeMohamedLoversFirebaseApi
 import tools.mo3ta.salo.domain.MohamedLoversCompetitionWindow
+import tools.mo3ta.salo.domain.RoundScoreMaskGate
 import tools.mo3ta.salo.domain.MohamedLoversMedals
 import tools.mo3ta.salo.domain.MohamedLoversPlayer
 import tools.mo3ta.salo.domain.MohamedLoversRepository
@@ -72,6 +73,7 @@ class MohamedLoversViewModelSelfMedalsTest {
             osmaBadgeCoordinator = testOsmaBadgeCoordinator(),
             leaguesFeatureGate = testLeaguesFeatureGate(),
             leagueRepository = testLeagueRepository(),
+            roundScoreMaskGate = RoundScoreMaskGate(networkTime),
             startTimers = false,
         )
     }

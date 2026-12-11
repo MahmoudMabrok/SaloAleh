@@ -36,7 +36,7 @@ class GroupsListViewModelTest {
     @Test
     fun submitCreate_emitsOpenDetail() = runTest {
         val fake = RecordingFriendGroups()
-        val vm = GroupsListViewModel(fake)
+        val vm = GroupsListViewModel(fake, testRoundScoreMaskGate(maskWindowActive = false))
         val events = mutableListOf<GroupsOpenDetail>()
         backgroundScope.launch { vm.openDetail.collect { events.add(it) } }
         advanceUntilIdle()
@@ -52,7 +52,7 @@ class GroupsListViewModelTest {
     @Test
     fun submitJoin_emitsOpenDetail() = runTest {
         val fake = RecordingFriendGroups()
-        val vm = GroupsListViewModel(fake)
+        val vm = GroupsListViewModel(fake, testRoundScoreMaskGate(maskWindowActive = false))
         val events = mutableListOf<GroupsOpenDetail>()
         backgroundScope.launch { vm.openDetail.collect { events.add(it) } }
         advanceUntilIdle()

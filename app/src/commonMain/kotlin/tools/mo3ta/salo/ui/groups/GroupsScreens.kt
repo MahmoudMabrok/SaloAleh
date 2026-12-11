@@ -49,6 +49,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
@@ -77,8 +78,11 @@ import tools.mo3ta.salo.presentation.GroupsListViewModel
 import tools.mo3ta.salo.presentation.GroupsRankingUiState
 import tools.mo3ta.salo.presentation.GroupsRankingViewModel
 import tools.mo3ta.salo.domain.GroupInviteLink
+import tools.mo3ta.salo.domain.maskCurrentRoundWeekScore
 import tools.mo3ta.salo.ui.components.MohamedLoversFonts
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
+import tools.mo3ta.salo.ui.components.RoundScoreMaskBanner
+import tools.mo3ta.salo.ui.components.RoundWeekScoreText
 import tools.mo3ta.salo.ui.components.SupporterRowSurface
 import tools.mo3ta.salo.ui.components.supporterRowHighlight
 import tools.mo3ta.salo.ui.copyToClipboard
@@ -237,6 +241,10 @@ internal fun GroupsListContent(
                     ),
                 )
             }
+            if (state.roundScoreMaskActive) {
+                RoundScoreMaskBanner()
+                Spacer(Modifier.height(8.dp))
+            }
             Spacer(Modifier.height(12.dp))
             val visibleEntries = when (state.hubFilter) {
                 GroupsHubFilter.ALL -> state.leaderboard.entries
@@ -272,6 +280,7 @@ internal fun GroupsListContent(
                             GroupGlobalRankingRow(
                                 entry = entry,
                                 isMine = entry.groupId in state.myGroupIds,
+                                roundScoreMaskActive = state.roundScoreMaskActive,
                                 onClick = { onOpenGroup(entry.groupId) },
                             )
                         }
@@ -428,7 +437,26 @@ fun GroupDetailScreen(
     groupId: String,
     onBack: () -> Unit,
     onDeleted: () -> Unit,
-    viewModel: GroupDetailViewModel = koinViewModel { parametersOf(groupId) },
+) {
+  // New ViewModel instance per group — Koin otherwise reuses the first cached detail VM.
+    key(groupId) {
+        val viewModel: GroupDetailViewModel = koinViewModel { parametersOf(groupId) }
+        GroupDetailScreenContent(
+            groupId = groupId,
+            onBack = onBack,
+            onDeleted = onDeleted,
+            viewModel = viewModel,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GroupDetailScreenContent(
+    groupId: String,
+    onBack: () -> Unit,
+    onDeleted: () -> Unit,
+    viewModel: GroupDetailViewModel,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val detail = state.detail
@@ -436,7 +464,7 @@ fun GroupDetailScreen(
     Scaffold(
         modifier = Modifier.testTag("group_detail_screen"),
         containerColor = GroupsNavy,
-        topBar = { GroupDetailTopBar(detail = detail, onBack = onBack) },
+        topBar = { GroupDetailTopBar(groupId = groupId, detail = detail, onBack = onBack) },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -486,7 +514,13 @@ internal fun GroupDetailPreviewBody(
     Scaffold(
         modifier = Modifier.testTag("group_detail_screen"),
         containerColor = GroupsNavy,
-        topBar = { GroupDetailTopBar(detail = detail, onBack = onBack) },
+        topBar = {
+            GroupDetailTopBar(
+                groupId = detail.id,
+                detail = detail,
+                onBack = onBack,
+            )
+        },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -509,6 +543,7 @@ internal fun GroupDetailPreviewBody(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GroupDetailTopBar(
+    groupId: String,
     detail: tools.mo3ta.salo.domain.FriendGroupDetail?,
     onBack: () -> Unit,
 ) {
@@ -519,6 +554,7 @@ private fun GroupDetailTopBar(
                     detail?.name ?: stringResource(Res.string.groups_title),
                     color = MohamedLoversPalette.GoldGlow,
                     fontWeight = FontWeight.Bold,
+                    modifier = Modifier.testTag("group_detail_title_$groupId"),
                 )
                 detail?.let {
                     Text(
@@ -559,12 +595,22 @@ private fun GroupDetailBody(
 ) {
     val detail = state.detail ?: return
     PeriodChips(period = state.period, onSelect = onPeriod)
+    if (state.roundScoreMaskActive && state.period == GroupLeaderboardPeriod.WEEK) {
+        RoundScoreMaskBanner()
+        Spacer(Modifier.height(8.dp))
+    }
     GroupStatsUpdatedLine(detail.statsUpdatedAtMillis)
     Spacer(Modifier.height(8.dp))
-    GroupTotalsRow(detail = detail, period = state.period)
+    GroupTotalsRow(
+        detail = detail,
+        period = state.period,
+        roundScoreMaskActive = state.roundScoreMaskActive,
+    )
     Spacer(Modifier.height(8.dp))
-    InviteRow(code = detail.inviteCode, inviteUrl = detail.inviteUrl)
-    Spacer(Modifier.height(12.dp))
+    if (detail.viewerIsMember) {
+        InviteRow(code = detail.inviteCode, inviteUrl = detail.inviteUrl)
+        Spacer(Modifier.height(12.dp))
+    }
     Text(
         stringResource(Res.string.groups_leaderboard_title),
         color = GroupsGold,
@@ -578,19 +624,22 @@ private fun GroupDetailBody(
                 member = member,
                 period = state.period,
                 isViewer = isViewer,
+                roundScoreMaskActive = state.roundScoreMaskActive,
                 canRemove = detail.isOwner && !member.isOwner && !isViewer,
                 onRemove = { onRemoveMember(member.uid) },
             )
         }
     }
-    Spacer(Modifier.height(12.dp))
-    GroupActions(
-        isOwner = detail.isOwner,
-        busy = state.busy,
-        onRename = onRename,
-        onLeave = onLeave,
-        onDelete = onDelete,
-    )
+    if (detail.viewerIsMember) {
+        Spacer(Modifier.height(12.dp))
+        GroupActions(
+            isOwner = detail.isOwner,
+            busy = state.busy,
+            onRename = onRename,
+            onLeave = onLeave,
+            onDelete = onDelete,
+        )
+    }
 }
 
 @Composable
@@ -614,10 +663,11 @@ private fun GroupStatsUpdatedLine(updatedAtMillis: Long?) {
 @Composable
 private fun PeriodChips(period: GroupLeaderboardPeriod, onSelect: (GroupLeaderboardPeriod) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        GroupLeaderboardPeriod.entries.forEach { p ->
+        GroupLeaderboardPeriod.detailTabs.forEach { p ->
             FilterChip(
                 selected = period == p,
                 onClick = { onSelect(p) },
+                modifier = Modifier.testTag("group_detail_period_${p.wire}"),
                 label = { Text(periodLabel(p)) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = GroupsGold.copy(alpha = 0.2f),
@@ -640,12 +690,17 @@ private fun periodLabel(period: GroupLeaderboardPeriod): String = when (period) 
 private fun GroupTotalsRow(
     detail: tools.mo3ta.salo.domain.FriendGroupDetail,
     period: GroupLeaderboardPeriod,
+    roundScoreMaskActive: Boolean,
 ) {
     val total = when (period) {
         GroupLeaderboardPeriod.TODAY -> detail.totals.today
         GroupLeaderboardPeriod.WEEK -> detail.totals.week
         GroupLeaderboardPeriod.ALL_TIME -> detail.totals.allTime
     }
+    val maskTotal = maskCurrentRoundWeekScore(
+        roundScoreMaskActive && period == GroupLeaderboardPeriod.WEEK,
+        detail.viewerIsMember,
+    )
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
@@ -658,12 +713,16 @@ private fun GroupTotalsRow(
                 fontSize = 12.sp,
             )
             Spacer(Modifier.height(4.dp))
-            Text(
-                formatDisplayScoreGrouped(total.toLong()),
+            RoundWeekScoreText(
+                scoreText = formatDisplayScoreGrouped(total.toLong()),
+                masked = maskTotal,
+                modifier = Modifier.testTag("group_detail_total"),
+                style = TextStyle(
+                    fontFamily = MohamedLoversFonts.display,
+                    fontSize = 36.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
                 color = MohamedLoversPalette.GoldHighlight,
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Bold,
-                style = TextStyle(fontFamily = MohamedLoversFonts.display),
             )
             if (period == GroupLeaderboardPeriod.WEEK) {
                 val rank = detail.weekRank
@@ -709,7 +768,9 @@ private fun InviteRow(code: String, inviteUrl: String) {
     val storeLink = GroupInviteLink.playStoreUrl(code)
     val shareMessage = stringResource(Res.string.groups_share_message, code, deepLink, storeLink)
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("group_invite_row"),
         shape = RoundedCornerShape(14.dp),
         color = GroupsCard,
     ) {
@@ -752,10 +813,15 @@ private fun MemberRow(
     member: tools.mo3ta.salo.domain.FriendGroupMemberRow,
     period: GroupLeaderboardPeriod,
     isViewer: Boolean,
+    roundScoreMaskActive: Boolean,
     canRemove: Boolean,
     onRemove: () -> Unit,
 ) {
     val score = member.score(period)
+    val maskScore = maskCurrentRoundWeekScore(
+        roundScoreMaskActive && period == GroupLeaderboardPeriod.WEEK,
+        isViewer,
+    )
     val rowShape = RoundedCornerShape(12.dp)
     val rankColor = when (member.rank) {
         1 -> MohamedLoversPalette.GoldHighlight
@@ -792,10 +858,11 @@ private fun MemberRow(
                 )
             }
         }
-        Text(
-            formatDisplayScoreGrouped(score.toLong()),
+        RoundWeekScoreText(
+            scoreText = formatDisplayScoreGrouped(score.toLong()),
+            masked = maskScore,
+            style = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp),
             color = GroupsGold,
-            fontWeight = FontWeight.SemiBold,
         )
         if (canRemove) {
             IconButton(onClick = onRemove) {
@@ -842,7 +909,10 @@ private fun GroupActions(
     onDelete: () -> Unit,
 ) {
     if (isOwner) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.testTag("group_detail_actions"),
+        ) {
             OutlinedButton(onClick = onRename, enabled = !busy) {
                 Text(stringResource(Res.string.groups_rename_title), color = GroupsGold)
             }
@@ -852,7 +922,13 @@ private fun GroupActions(
             }
         }
     } else {
-        OutlinedButton(onClick = onLeave, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = onLeave,
+            enabled = !busy,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("group_detail_actions"),
+        ) {
             Text(stringResource(Res.string.groups_leave_button), color = GroupsGold)
         }
     }
@@ -1054,6 +1130,7 @@ internal fun GroupsRankingContent(
                             GroupGlobalRankingRow(
                                 entry = entry,
                                 isMine = entry.groupId in state.myGroupIds,
+                                roundScoreMaskActive = state.roundScoreMaskActive,
                             )
                         }
                     }
@@ -1112,8 +1189,10 @@ private fun GroupsWeeklyChampionCard(champion: GroupWeeklyChampion) {
 private fun GroupGlobalRankingRow(
     entry: GroupsLeaderboardEntry,
     isMine: Boolean,
+    roundScoreMaskActive: Boolean = false,
     onClick: () -> Unit = {},
 ) {
+    val maskScore = maskCurrentRoundWeekScore(roundScoreMaskActive, isMine)
     val rowShape = RoundedCornerShape(12.dp)
     val rankColor = when (entry.rank) {
         1 -> MohamedLoversPalette.GoldHighlight
@@ -1156,11 +1235,20 @@ private fun GroupGlobalRankingRow(
                 fontSize = 11.sp,
             )
         }
-        Text(
-            formatDisplayScoreGrouped(entry.total.toLong()),
-            color = GroupsGold,
-            fontWeight = FontWeight.SemiBold,
-        )
+        Column(horizontalAlignment = Alignment.End) {
+            RoundWeekScoreText(
+                scoreText = formatDisplayScoreGrouped(entry.total.toLong()),
+                masked = maskScore,
+                modifier = Modifier.testTag("groups_hub_row_score_${entry.groupId}"),
+                style = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp),
+                color = GroupsGold,
+            )
+            Text(
+                stringResource(Res.string.groups_hub_score_period),
+                color = GroupsMuted,
+                fontSize = 10.sp,
+            )
+        }
         }
     }
 }

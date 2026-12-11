@@ -96,6 +96,7 @@ import tools.mo3ta.salo.domain.AccountRestoreManager
 import tools.mo3ta.salo.domain.ChallengeLifetimeLink
 import tools.mo3ta.salo.data.session.LocalAccountReset
 import tools.mo3ta.salo.domain.MohamedLoversRepository
+import tools.mo3ta.salo.domain.RoundScoreMaskGate
 import tools.mo3ta.salo.data.tendays.TenDaysStore
 import tools.mo3ta.salo.data.tendays.TenDaysFirebaseClient
 import tools.mo3ta.salo.audio.TakbeerSoundPlayer
@@ -199,6 +200,7 @@ val appModule = module {
     single { LeagueRepository(get(), get()) }
     single<LeaguesRemoteConfigReader> { GitLiveLeaguesRemoteConfigReader() }
     single { LeaguesFeatureGate(get()) }
+    single { RoundScoreMaskGate(get()) }
     single { MohamedLoversRepository(get(), get(), get(), get(), get(), get()) }
     single { LocalAccountReset(get()) }
     // One link per challenge that keeps a lifetime "total over time" counter, so restoring an
@@ -237,10 +239,10 @@ val appModule = module {
     single { AhlAlfadlStore(get()) }
     single<AhlAlfadlRemote> { AhlAlfadlRemoteDataSource(get()) }
     single { AhlAlfadlRepository(get(), get()) }
-    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { GroupsListViewModel(get()) }
-    viewModel { GroupsRankingViewModel(get()) }
-    viewModel { params -> GroupDetailViewModel(get(), params.get()) }
+    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { GroupsListViewModel(get(), get()) }
+    viewModel { GroupsRankingViewModel(get(), get()) }
+    viewModel { params -> GroupDetailViewModel(get(), get(), params.get()) }
     viewModel { DhikrChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { IstighfarChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { AlBaqaraChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }

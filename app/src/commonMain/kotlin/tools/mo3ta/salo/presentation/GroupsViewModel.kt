@@ -18,6 +18,7 @@ import tools.mo3ta.salo.domain.GroupsException
 import tools.mo3ta.salo.domain.GroupWeeklyChampion
 import tools.mo3ta.salo.domain.GroupsFailure
 import tools.mo3ta.salo.domain.GroupsLeaderboardSnapshot
+import tools.mo3ta.salo.domain.RoundScoreMaskGate
 import tools.mo3ta.salo.domain.validateGroupNameInput
 
 data class GroupsListUiState(
@@ -35,21 +36,24 @@ data class GroupsListUiState(
     val draftError: GroupsFailure? = null,
     val busy: Boolean = false,
     val toast: GroupsFailure? = null,
+    val roundScoreMaskActive: Boolean = false,
 )
 
 data class GroupDetailUiState(
     val loading: Boolean = true,
     val detail: FriendGroupDetail? = null,
-    val period: GroupLeaderboardPeriod = GroupLeaderboardPeriod.TODAY,
+    val period: GroupLeaderboardPeriod = GroupLeaderboardPeriod.WEEK,
     val error: GroupsFailure? = null,
     val busy: Boolean = false,
     val showRenameDialog: Boolean = false,
     val renameDraft: String = "",
     val toast: GroupsFailure? = null,
+    val roundScoreMaskActive: Boolean = false,
 )
 
 class GroupsListViewModel(
     private val groups: FriendGroups,
+    private val roundScoreMaskGate: RoundScoreMaskGate,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(GroupsListUiState())
@@ -71,6 +75,7 @@ class GroupsListViewModel(
             val mine = listResult.getOrElse { emptyList() }.map { it.id }.toSet()
             val champion = championResult.getOrNull()
             val snapshot = leaderboardResult.getOrElse { GroupsLeaderboardSnapshot() }
+            val maskActive = roundScoreMaskGate.isActive()
             listResult
                 .onSuccess { list ->
                     _state.update {
@@ -80,6 +85,7 @@ class GroupsListViewModel(
                             myGroupIds = mine,
                             leaderboard = snapshot,
                             weeklyChampion = champion,
+                            roundScoreMaskActive = maskActive,
                             error = null,
                         )
                     }
@@ -91,6 +97,7 @@ class GroupsListViewModel(
                             myGroupIds = mine,
                             leaderboard = snapshot,
                             weeklyChampion = champion,
+                            roundScoreMaskActive = maskActive,
                             error = err.toFailure(),
                         )
                     }
@@ -196,6 +203,7 @@ class GroupsListViewModel(
 
 class GroupDetailViewModel(
     private val groups: FriendGroups,
+    private val roundScoreMaskGate: RoundScoreMaskGate,
     groupId: String,
 ) : ViewModel() {
 
@@ -204,15 +212,23 @@ class GroupDetailViewModel(
     val state: StateFlow<GroupDetailUiState> = _state.asStateFlow()
 
     init {
-        load(GroupLeaderboardPeriod.TODAY)
+        load(GroupLeaderboardPeriod.WEEK)
     }
 
     fun load(period: GroupLeaderboardPeriod) {
-        _state.update { it.copy(loading = true, period = period, error = null) }
+        val maskActive = roundScoreMaskGate.isActive()
+        _state.update { it.copy(loading = true, period = period, error = null, roundScoreMaskActive = maskActive) }
         viewModelScope.launch {
             groups.loadGroup(groupId, period)
                 .onSuccess { detail ->
-                    _state.update { it.copy(loading = false, detail = detail, error = null) }
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            detail = detail,
+                            error = null,
+                            roundScoreMaskActive = roundScoreMaskGate.isActive(),
+                        )
+                    }
                 }
                 .onFailure { err ->
                     _state.update { it.copy(loading = false, error = err.toFailure()) }
@@ -313,10 +329,12 @@ data class GroupsRankingUiState(
     val weeklyChampion: GroupWeeklyChampion? = null,
     val myGroupIds: Set<String> = emptySet(),
     val error: GroupsFailure? = null,
+    val roundScoreMaskActive: Boolean = false,
 )
 
 class GroupsRankingViewModel(
     private val groups: FriendGroups,
+    private val roundScoreMaskGate: RoundScoreMaskGate,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(GroupsRankingUiState())
@@ -331,6 +349,7 @@ class GroupsRankingViewModel(
         viewModelScope.launch {
             val mine = groups.loadMyGroups().getOrElse { emptyList() }.map { it.id }.toSet()
             val championResult = groups.loadWeeklyGroupChampion()
+            val maskActive = roundScoreMaskGate.isActive()
             groups.loadGroupsLeaderboard()
                 .onSuccess { snapshot ->
                     _state.update {
@@ -339,6 +358,7 @@ class GroupsRankingViewModel(
                             snapshot = snapshot,
                             weeklyChampion = championResult.getOrNull(),
                             myGroupIds = mine,
+                            roundScoreMaskActive = maskActive,
                             error = null,
                         )
                     }
@@ -349,6 +369,7 @@ class GroupsRankingViewModel(
                             loading = false,
                             weeklyChampion = championResult.getOrNull(),
                             myGroupIds = mine,
+                            roundScoreMaskActive = maskActive,
                             error = (err as? GroupsException)?.failure ?: GroupsFailure.Unavailable,
                         )
                     }

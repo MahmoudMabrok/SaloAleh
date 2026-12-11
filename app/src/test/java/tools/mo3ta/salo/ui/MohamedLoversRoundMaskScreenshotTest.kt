@@ -97,7 +97,7 @@ class MohamedLoversRoundMaskScreenshotTest {
         onNodeWithText("15016").assertDoesNotExist()
         onNodeWithText("3600").assertDoesNotExist()
         onAllNodesWithText("•••")[0].assertIsDisplayed()
-        onNodeWithText("3727").assertIsDisplayed()
+        onNodeWithText("٣٬٧٢٧").assertIsDisplayed()
 
         val view = activity!!.window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
