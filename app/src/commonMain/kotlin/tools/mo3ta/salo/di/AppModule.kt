@@ -235,7 +235,7 @@ val appModule = module {
     single { FriendGroupsFirebaseClient(get()) }
     single { FriendGroupsSessionCache() }
     single { GroupsRepository(get()) }
-    single<FriendGroups> { SessionCachedFriendGroups(get(), get()) }
+    single<FriendGroups> { SessionCachedFriendGroups(get<GroupsRepository>(), get()) }
     single { HadithListRepository(get()) }
     single { AhlAdhikrStore(get()) }
     single<AhlAdhikrRemote> { AhlAdhikrRemoteDataSource(get()) }
