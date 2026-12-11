@@ -28,7 +28,8 @@ concurrency:
 jobs:
   populate:
     name: Write leaderboard to Firebase
-    runs-on: [self-hosted, kube-labs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 

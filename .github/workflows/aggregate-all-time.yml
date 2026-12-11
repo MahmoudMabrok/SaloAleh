@@ -15,14 +15,17 @@ on:
 permissions:
   contents: write
 
+# Separate from saloaleh-leagues-json so a stuck leaderboard-populate run cannot
+# block Friday round close (aggregate seeds the new round and commits leagues/).
 concurrency:
-  group: saloaleh-leagues-json
+  group: saloaleh-aggregate-round-close
   cancel-in-progress: false
 
 jobs:
   aggregate:
     name: Sum past rounds into allTimeTotal
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -60,7 +63,7 @@ jobs:
             fi
             echo "Push failed (attempt ${attempt}); rebasing on latest ${GITHUB_REF_NAME}..."
             sleep $((attempt * 5))
-            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
           done
           echo "Could not push round results after 3 attempts." >&2
           exit 1

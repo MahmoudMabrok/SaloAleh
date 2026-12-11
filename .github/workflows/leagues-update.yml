@@ -21,7 +21,8 @@ concurrency:
 jobs:
   update:
     name: Refresh league standings JSON
-    runs-on: [self-hosted, kube-labs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -55,8 +56,8 @@ jobs:
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               exit 0
             fi
-            echo "Push failed (attempt ${attempt}); rebasing..."
+            echo "Push failed (attempt ${attempt}); rebasing on latest ${GITHUB_REF_NAME}..."
             sleep $((attempt * 5))
-            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
           done
           exit 1
