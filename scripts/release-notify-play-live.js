@@ -6,16 +6,6 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const admin = require('firebase-admin');
-
-const {
-  asVersionCode,
-  getPlayAccessToken,
-  loadServiceAccount,
-  packageNameFromEnv,
-  withPlayEdit,
-} = require('./play-version-code');
-const { publishLatestVersion } = require('./app-config-utils');
 
 const PENDING_PATH = path.join(__dirname, '..', 'release-notify', 'pending.json');
 const PLAY_PACKAGE_ID = 'tools.mo3ta.salo';
@@ -26,8 +16,19 @@ const LIVE_RELEASE_STATUSES = new Set(['completed', 'inProgress']);
 const PUSH_TITLE = 'إصدار جديد من صلوا عليه 🌙';
 const NOTIFICATION_TYPE = 'play_release_live';
 
+function asVersionCode(value) {
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 0) return value;
+  if (typeof value === 'string' && /^[0-9]+$/.test(value)) return Number(value);
+  return null;
+}
+
 function defaultPlayUrl() {
   return (process.env.PLAY_STORE_URL || DEFAULT_PLAY_URL).trim();
+}
+
+function pendingPathFromEnv() {
+  const override = (process.env.RELEASE_NOTIFY_PENDING_PATH || '').trim();
+  return override || PENDING_PATH;
 }
 
 function readPendingState(filePath = PENDING_PATH) {
@@ -100,7 +101,20 @@ function buildFcmData({ versionCode, versionName, playUrl }) {
   };
 }
 
+function loadPlayVersionCode() {
+  return require('./play-version-code');
+}
+
+function loadFirebaseAdmin() {
+  return require('firebase-admin');
+}
+
+function loadPublishLatestVersion() {
+  return require('./app-config-utils').publishLatestVersion;
+}
+
 async function fetchProductionTrack({ accessToken, packageName, fetchImpl }) {
+  const { withPlayEdit } = loadPlayVersionCode();
   return withPlayEdit(
     accessToken,
     packageName,
@@ -130,7 +144,7 @@ async function runReleaseNotifyCheck(env = process.env, deps = {}) {
   const writeState = deps.writePendingState || ((file, pending) => writePendingState(file, pending, filePath));
   const fetchTrack = deps.fetchProductionTrack || fetchProductionTrack;
   const sendFcm = deps.sendPlayReleaseFcm || sendPlayReleaseFcm;
-  const publishLatest = deps.publishLatestVersion || publishLatestVersion;
+  const publishLatest = deps.publishLatestVersion || loadPublishLatestVersion();
 
   const { file, pending } = readState();
   if (!pending) {
@@ -153,6 +167,11 @@ async function runReleaseNotifyCheck(env = process.env, deps = {}) {
   if (deps.isVersionLiveOnProduction) {
     isLive = await deps.isVersionLiveOnProduction(versionCode);
   } else {
+    const {
+      getPlayAccessToken,
+      loadServiceAccount,
+      packageNameFromEnv,
+    } = loadPlayVersionCode();
     const serviceAccount = loadServiceAccount(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON);
     const packageName = packageNameFromEnv(env);
     const accessToken = await getPlayAccessToken(serviceAccount);
@@ -171,12 +190,14 @@ async function runReleaseNotifyCheck(env = process.env, deps = {}) {
   }
 
   let messaging = deps.messaging;
+  let admin;
   if (!messaging) {
     const serviceAccountJson = env.FIREBASE_SERVICE_ACCOUNT;
     const databaseURL = env.FIREBASE_DATABASE_URL;
     if (!serviceAccountJson || !databaseURL) {
       throw new Error('FIREBASE_SERVICE_ACCOUNT and FIREBASE_DATABASE_URL are required to send FCM');
     }
+    admin = loadFirebaseAdmin();
     admin.initializeApp({
       credential: admin.credential.cert(JSON.parse(serviceAccountJson)),
       databaseURL,
@@ -189,8 +210,11 @@ async function runReleaseNotifyCheck(env = process.env, deps = {}) {
 
   if (deps.database) {
     await publishLatest(deps.database, decision.versionName);
-  } else if (admin.apps.length) {
-    await publishLatest(admin.database(), decision.versionName);
+  } else {
+    const firebaseAdmin = admin || loadFirebaseAdmin();
+    if (firebaseAdmin.apps.length) {
+      await publishLatest(firebaseAdmin.database(), decision.versionName);
+    }
   }
 
   const updated = {
@@ -239,6 +263,7 @@ module.exports = {
   FCM_TOPIC,
   NOTIFICATION_TYPE,
   PUSH_TITLE,
+  asVersionCode,
   buildFcmBody,
   buildFcmData,
   isVersionLiveOnProductionTrack,
@@ -259,6 +284,7 @@ if (require.main === module) {
         versionCode: process.env.RELEASE_VERSION_CODE,
         versionName: process.env.RELEASE_VERSION_NAME,
         playUrl: process.env.RELEASE_PLAY_URL,
+        filePath: pendingPathFromEnv(),
       });
       console.log(
         `[release-notify] queued v${pending.versionCode} (${pending.versionName}) status=pending`,
