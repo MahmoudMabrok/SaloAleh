@@ -1755,4 +1755,9 @@
     <string name="ramadan_history_khatma_no">not done</string>
     <string name="ramadan_suhoor_lead_minutes">%1$d min</string>
 
+    <string name="crash_apology_title">معذرت، غیر متوقع خرابی ہوئی</string>
+    <string name="crash_apology_message">ہمیں اطلاع مل گئی ہے اور ہم جلد از جلد درست کریں گے۔ آپ کے صبر کا شکریہ۔</string>
+    <string name="crash_reopen_app">ایپ دوبارہ کھولیں</string>
+    <string name="crash_close_app">بند کریں</string>
+
 </resources>

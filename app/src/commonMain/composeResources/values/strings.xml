@@ -1813,4 +1813,9 @@
     <string name="ramadan_history_khatma_no">لم تتم</string>
     <string name="ramadan_suhoor_lead_minutes">%1$d د</string>
 
+    <string name="crash_apology_title">عذرًا، حدث خطأ غير متوقع</string>
+    <string name="crash_apology_message">تم إبلاغنا بالمشكلة وسنعمل على إصلاحه في أقرب وقت. شكرًا لصبرك.</string>
+    <string name="crash_reopen_app">إعادة فتح التطبيق</string>
+    <string name="crash_close_app">إغلاق</string>
+
 </resources>
