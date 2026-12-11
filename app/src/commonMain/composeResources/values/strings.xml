@@ -628,6 +628,7 @@
     <!-- Winners Dialog -->
     <string name="winners_title">نتائج المسابقة</string>
     <string name="winners_subtitle">أفضل ٣ مصلّين هذا الأسبوع</string>
+    <string name="winners_subtitle_few">أبرز المصلّين هذا الأسبوع</string>
     <string name="winners_barakah">بارك الله فيكم وتقبّل صلاتكم على النبي ﷺ</string>
     <string name="winners_cta">ما شاء الله — متابعة</string>
 
@@ -643,6 +644,21 @@
     <string name="recap_taps_up">+%1$d صلاة عن الأسبوع الماضي</string>
     <string name="recap_taps_down">%1$d صلاة عن الأسبوع الماضي</string>
     <string name="recap_cta">ابدأ الجولة الجديدة</string>
+    <string name="recap_round_date_range">جولة %1$s %2$s – %3$s %4$s %5$s</string>
+
+    <!-- Cairo calendar month names (competition round range, etc.) -->
+    <string name="calendar_month_01">يناير</string>
+    <string name="calendar_month_02">فبراير</string>
+    <string name="calendar_month_03">مارس</string>
+    <string name="calendar_month_04">أبريل</string>
+    <string name="calendar_month_05">مايو</string>
+    <string name="calendar_month_06">يونيو</string>
+    <string name="calendar_month_07">يوليو</string>
+    <string name="calendar_month_08">أغسطس</string>
+    <string name="calendar_month_09">سبتمبر</string>
+    <string name="calendar_month_10">أكتوبر</string>
+    <string name="calendar_month_11">نوفمبر</string>
+    <string name="calendar_month_12">ديسمبر</string>
 
     <!-- New Round Countdown -->
     <string name="new_round_title">انتهت الجولة!</string>

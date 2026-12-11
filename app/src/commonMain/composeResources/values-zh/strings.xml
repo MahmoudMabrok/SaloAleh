@@ -603,6 +603,7 @@
     <!-- Winners Dialog -->
     <string name="winners_title">比赛结果</string>
     <string name="winners_subtitle">本周前三名</string>
+    <string name="winners_subtitle_few">本周优胜者</string>
     <string name="winners_barakah">愿真主赐福你们，接受你们对先知ﷺ的祝福</string>
     <string name="winners_cta">真棒 — 继续</string>
 
@@ -614,6 +615,20 @@
     <string name="recap_taps_up">+%1$d 比上周多</string>
     <string name="recap_taps_down">%1$d 比上周少</string>
     <string name="recap_cta">开始新回合</string>
+    <string name="recap_round_date_range">第 %1$s %2$s – %3$s %4$s %5$s 轮</string>
+
+    <string name="calendar_month_01">1月</string>
+    <string name="calendar_month_02">2月</string>
+    <string name="calendar_month_03">3月</string>
+    <string name="calendar_month_04">4月</string>
+    <string name="calendar_month_05">5月</string>
+    <string name="calendar_month_06">6月</string>
+    <string name="calendar_month_07">7月</string>
+    <string name="calendar_month_08">8月</string>
+    <string name="calendar_month_09">9月</string>
+    <string name="calendar_month_10">10月</string>
+    <string name="calendar_month_11">11月</string>
+    <string name="calendar_month_12">12月</string>
 
     <!-- Streak Grace Dialog -->
     <string name="grace_warning_title">我们保住了您的连续记录</string>

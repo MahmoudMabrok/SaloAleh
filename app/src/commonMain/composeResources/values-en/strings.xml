@@ -628,6 +628,7 @@
     <!-- Winners Dialog -->
     <string name="winners_title">Competition Results</string>
     <string name="winners_subtitle">Top 3 this week</string>
+    <string name="winners_subtitle_few">Top performers this week</string>
     <string name="winners_barakah">May Allah bless you and accept your prayers upon the Prophet ﷺ</string>
     <string name="winners_cta">Masha\'Allah — Continue</string>
 
@@ -643,6 +644,20 @@
     <string name="recap_taps_up">+%1$d prayers more than last week</string>
     <string name="recap_taps_down">%1$d prayers fewer than last week</string>
     <string name="recap_cta">Start new round</string>
+    <string name="recap_round_date_range">Round %1$s %2$s – %3$s %4$s %5$s</string>
+
+    <string name="calendar_month_01">January</string>
+    <string name="calendar_month_02">February</string>
+    <string name="calendar_month_03">March</string>
+    <string name="calendar_month_04">April</string>
+    <string name="calendar_month_05">May</string>
+    <string name="calendar_month_06">June</string>
+    <string name="calendar_month_07">July</string>
+    <string name="calendar_month_08">August</string>
+    <string name="calendar_month_09">September</string>
+    <string name="calendar_month_10">October</string>
+    <string name="calendar_month_11">November</string>
+    <string name="calendar_month_12">December</string>
 
     <!-- Streak Grace Dialog -->
     <string name="grace_warning_title">We saved your streak</string>

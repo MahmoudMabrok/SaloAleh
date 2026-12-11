@@ -14,10 +14,40 @@ class RoundResultsOverlayLogicTest {
     }
 
     @Test
+    fun friday_before_close_does_not_show_last_weeks_published_results() {
+        val now = Instant.parse("2026-12-11T14:35:00Z") // Fri 16:35 Cairo
+        assertFalse(
+            RoundResultsOverlayLogic.shouldShowOverlay(now, seenRound = null, latestRound = "2026-12-04"),
+        )
+        assertFalse(
+            RoundResultsOverlayLogic.shouldPollForResults(now, seenRound = null, latestRound = "2026-12-04"),
+        )
+    }
+
+    @Test
     fun friday_1701_new_round_active_results_not_published_yet() {
         val now = Instant.parse("2026-11-06T15:01:00Z") // Fri 17:01 Cairo
         assertTrue(RoundResultsOverlayLogic.shouldPollForResults(now, seenRound = null, latestRound = "2026-10-30"))
         assertFalse(RoundResultsOverlayLogic.shouldShowOverlay(now, seenRound = null, latestRound = "2026-10-30"))
+    }
+
+    @Test
+    fun shows_within_48h_after_close_when_latest_matches() {
+        val now = Instant.parse("2026-12-11T15:20:00Z") // Fri 17:20 Cairo, just after close
+        assertTrue(
+            RoundResultsOverlayLogic.shouldShowOverlay(now, seenRound = null, latestRound = "2026-12-11"),
+        )
+    }
+
+    @Test
+    fun hides_after_recap_window_expires() {
+        val now = Instant.parse("2026-12-14T16:00:00Z") // Sun 18:00 Cairo, >48h after Fri 11 close
+        assertFalse(
+            RoundResultsOverlayLogic.shouldShowOverlay(now, seenRound = null, latestRound = "2026-12-11"),
+        )
+        assertFalse(
+            RoundResultsOverlayLogic.shouldPollForResults(now, seenRound = null, latestRound = "2026-12-11"),
+        )
     }
 
     @Test

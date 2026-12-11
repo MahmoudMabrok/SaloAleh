@@ -15,7 +15,23 @@ import tools.mo3ta.salo.domain.MohamedLoversCompetitionWindow
 // Friday round close, Africa/Cairo local time (DST handled by the zone).
 // Keep in sync with ROUND_CLOSE_HOUR_CAIRO in deno-scheduler/main.ts and the scripts.
 internal const val ROUND_BOUNDARY_HOUR = 17
+
+/** How long after a round's Friday close the results recap overlay may appear. */
+internal const val ROUND_RESULTS_RECAP_WINDOW_HOURS = 48
+
 private val cairoZone = TimeZone.of("Africa/Cairo")
+
+/** Cairo instant when the competition round identified by [roundKey] (its Friday date) closes. */
+internal fun competitionRoundCloseInstant(roundKey: String): Instant {
+    val date = LocalDate.parse(roundKey)
+    return date.atTime(ROUND_BOUNDARY_HOUR, 0).toInstant(cairoZone)
+}
+
+internal fun isWithinRoundResultsRecapWindow(now: Instant, closedRoundKey: String): Boolean {
+    val close = competitionRoundCloseInstant(closedRoundKey)
+    val end = close.plus(ROUND_RESULTS_RECAP_WINDOW_HOURS, DateTimeUnit.HOUR, cairoZone)
+    return now >= close && now < end
+}
 
 /** ISO date key (`YYYY-MM-DD`) of the Friday seven days before [roundKey]. */
 internal fun priorCompetitionRoundKey(roundKey: String): String {

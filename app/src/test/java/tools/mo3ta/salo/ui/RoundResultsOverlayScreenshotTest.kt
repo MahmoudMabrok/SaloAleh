@@ -82,6 +82,7 @@ class RoundResultsOverlayScreenshotTest {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Box(Modifier.fillMaxSize()) {
                     RoundEndResultsScreen(
+                        roundKey = "2026-12-04",
                         winnersTop3 = testPodiumWinners(),
                         recapRank = 14,
                         recapTotalPlayers = 320,
@@ -102,6 +103,7 @@ class RoundResultsOverlayScreenshotTest {
         waitForIdle()
         onNodeWithText("أحمد", substring = true).assertExists()
         onNodeWithText("٥٢,٤٠٠", substring = false).assertExists()
+        onNodeWithText("جولة ٢٧ نوفمبر – ٤ ديسمبر ٢٠٢٦", substring = false).assertExists()
         onNodeWithText("قائمة أفضل ١٠", substring = true).assertDoesNotExist()
         capture(activity, "round-end-results-overlay")
     }
@@ -112,6 +114,7 @@ class RoundResultsOverlayScreenshotTest {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Box(Modifier.fillMaxSize()) {
                     RoundEndResultsScreen(
+                        roundKey = "2026-11-06",
                         winnersTop3 = testPodiumWinners(),
                         recapRank = 2,
                         recapTotalPlayers = 320,

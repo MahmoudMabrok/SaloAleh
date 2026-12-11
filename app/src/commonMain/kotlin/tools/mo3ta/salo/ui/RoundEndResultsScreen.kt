@@ -49,6 +49,7 @@ import tools.mo3ta.salo.generated.resources.recap_taps_up
 import tools.mo3ta.salo.generated.resources.recap_top10_honor
 import tools.mo3ta.salo.generated.resources.winners_barakah
 import tools.mo3ta.salo.generated.resources.winners_subtitle
+import tools.mo3ta.salo.generated.resources.winners_subtitle_few
 import tools.mo3ta.salo.generated.resources.winners_title
 import tools.mo3ta.salo.presentation.MohamedLoversLeaderboardEntry
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
@@ -59,6 +60,7 @@ internal fun showRoundEndTop10Honor(achievement: Achievement.RankAchievement?): 
 
 @Composable
 internal fun RoundEndResultsScreen(
+    roundKey: String,
     winnersTop3: List<MohamedLoversLeaderboardEntry>,
     recapRank: Int,
     recapTotalPlayers: Int,
@@ -69,6 +71,8 @@ internal fun RoundEndResultsScreen(
     animatePodium: Boolean = true,
 ) {
     val showPodium = winnersTop3.size >= 3
+    val showWinnersBlock = winnersTop3.isNotEmpty()
+    val roundRangeLabel = roundKey.takeIf { it.isNotBlank() }?.let { formatCompetitionRoundRangeLabel(it) }
     val showTop10Honor = showRoundEndTop10Honor(achievement)
 
     Box(
@@ -88,7 +92,7 @@ internal fun RoundEndResultsScreen(
                 .padding(horizontal = 24.dp, vertical = 48.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (showPodium) {
+            if (showWinnersBlock) {
                 Text(text = "🏆", fontSize = 52.sp)
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -99,22 +103,45 @@ internal fun RoundEndResultsScreen(
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = stringResource(Res.string.winners_subtitle),
+                    text = stringResource(
+                        if (showPodium) Res.string.winners_subtitle else Res.string.winners_subtitle_few,
+                    ),
                     color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.5f),
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center,
                 )
+                if (!roundRangeLabel.isNullOrBlank()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = roundRangeLabel,
+                        color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.42f),
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 Spacer(Modifier.height(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    ResultPodiumColumn(entry = winnersTop3[1], rank = 2, barHeight = 60.dp, animatePodium = animatePodium)
-                    Spacer(Modifier.width(8.dp))
-                    ResultPodiumColumn(entry = winnersTop3[0], rank = 1, barHeight = 80.dp, animatePodium = animatePodium)
-                    Spacer(Modifier.width(8.dp))
-                    ResultPodiumColumn(entry = winnersTop3[2], rank = 3, barHeight = 44.dp, animatePodium = animatePodium)
+                if (showPodium) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        ResultPodiumColumn(entry = winnersTop3[1], rank = 2, barHeight = 60.dp, animatePodium = animatePodium)
+                        Spacer(Modifier.width(8.dp))
+                        ResultPodiumColumn(entry = winnersTop3[0], rank = 1, barHeight = 80.dp, animatePodium = animatePodium)
+                        Spacer(Modifier.width(8.dp))
+                        ResultPodiumColumn(entry = winnersTop3[2], rank = 3, barHeight = 44.dp, animatePodium = animatePodium)
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        winnersTop3.forEach { entry ->
+                            ResultWinnerRow(entry = entry)
+                        }
+                    }
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
@@ -202,6 +229,47 @@ internal fun RoundEndResultsScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ResultWinnerRow(entry: MohamedLoversLeaderboardEntry) {
+    val rankColor = when (entry.rank) {
+        1 -> MohamedLoversPalette.GoldHighlight
+        2 -> MohamedLoversPalette.RankSilver
+        3 -> MohamedLoversPalette.RankBronze
+        else -> MohamedLoversPalette.GoldGlow
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White.copy(alpha = 0.06f))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = entry.rank.toArabicIndicDigits(),
+            color = rankColor,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = entry.displayTag,
+            color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.75f),
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = formatScoreArabicIndic(entry.totalCount),
+            color = rankColor,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
