@@ -1280,6 +1280,7 @@
     <string name="groups_period_today">اليوم</string>
     <string name="groups_period_week">هذا الأسبوع</string>
     <string name="groups_period_alltime">الإجمالي</string>
+    <string name="groups_hub_score_period">الأسبوع</string>
     <string name="groups_total_label">مجموع المجموعة</string>
     <string name="groups_share_message">انضم لمجموعتي في صلوا عليه!\nالرمز: %1$s\n%2$s\n%3$s</string>
     <string name="groups_rename_title">تعديل الاسم</string>

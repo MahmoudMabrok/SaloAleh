@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
@@ -48,8 +49,10 @@ import tools.mo3ta.salo.generated.resources.league_zone_promotion
 import tools.mo3ta.salo.generated.resources.league_zone_relegation
 import tools.mo3ta.salo.generated.resources.league_zone_safe
 import tools.mo3ta.salo.ui.components.LeaderboardFlagAvatar
+import tools.mo3ta.salo.domain.maskCurrentRoundWeekScore
 import tools.mo3ta.salo.ui.components.MohamedLoversFonts
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
+import tools.mo3ta.salo.ui.components.RoundWeekScoreText
 import tools.mo3ta.salo.ui.formatLongArabicIndicGrouped
 import tools.mo3ta.salo.ui.toArabicIndicDigits
 
@@ -94,6 +97,7 @@ internal fun leagueZoneBuckets(
 internal fun LeagueMembersSection(
     standing: LeagueStanding,
     layout: LeagueMembersLayout,
+    roundScoreMaskActive: Boolean = false,
     expandedZones: Set<LeagueZone>,
     onToggleZone: (LeagueZone) -> Unit,
     highlightCoachYou: Boolean,
@@ -121,6 +125,7 @@ internal fun LeagueMembersSection(
                 entries = entries,
                 expanded = expanded,
                 layout = layout,
+                roundScoreMaskActive = roundScoreMaskActive,
                 headerModifier = Modifier.onGloballyPositioned { coords ->
                     onHeaderPositioned(coords.boundsInRoot())
                 },
@@ -140,6 +145,7 @@ private fun LeagueZoneSectionBlock(
     entries: List<Pair<Int, LeagueMember>>,
     expanded: Boolean,
     layout: LeagueMembersLayout,
+    roundScoreMaskActive: Boolean,
     headerModifier: Modifier,
     onHeaderClick: () -> Unit,
     highlightCoachYou: Boolean,
@@ -207,6 +213,7 @@ private fun LeagueZoneSectionBlock(
                                 rank = rank,
                                 member = member,
                                 zone = zone,
+                                roundScoreMaskActive = roundScoreMaskActive,
                                 highlight = highlightCoachYou && member.isCurrentUser,
                                 onClick = { onMemberClick(rank, member, zone) },
                                 modifier = if (member.isCurrentUser) selfRowModifier else Modifier,
@@ -224,6 +231,7 @@ private fun LeagueZoneSectionBlock(
                                         rank = rank,
                                         member = member,
                                         zone = zone,
+                                        roundScoreMaskActive = roundScoreMaskActive,
                                         highlight = highlightCoachYou && member.isCurrentUser,
                                         onClick = { onMemberClick(rank, member, zone) },
                                         modifier = Modifier
@@ -248,10 +256,12 @@ internal fun LeagueMemberListRow(
     rank: Int,
     member: LeagueMember,
     zone: LeagueZone,
+    roundScoreMaskActive: Boolean = false,
     highlight: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val maskScore = maskCurrentRoundWeekScore(roundScoreMaskActive, member.isCurrentUser)
     val chrome = leagueRowChrome(zone, member.isCurrentUser || highlight)
     val name = if (member.isCurrentUser) {
         stringResource(Res.string.league_detail_you)
@@ -291,14 +301,23 @@ internal fun LeagueMemberListRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = stringResource(
-                    Res.string.league_detail_score_weekly,
-                    formatLongArabicIndicGrouped(member.weeklyScore.toLong()),
-                ),
-                style = TextStyle(fontFamily = MohamedLoversFonts.arabic, fontSize = 10.sp),
-                color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.55f),
-            )
+            if (maskScore) {
+                RoundWeekScoreText(
+                    scoreText = "",
+                    masked = true,
+                    style = TextStyle(fontFamily = MohamedLoversFonts.arabic, fontSize = 10.sp),
+                )
+            } else {
+                Text(
+                    text = stringResource(
+                        Res.string.league_detail_score_weekly,
+                        formatLongArabicIndicGrouped(member.weeklyScore.toLong()),
+                    ),
+                    style = TextStyle(fontFamily = MohamedLoversFonts.arabic, fontSize = 10.sp),
+                    color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.55f),
+                    modifier = Modifier.testTag("league_member_weekly_score"),
+                )
+            }
         }
     }
 }
@@ -308,10 +327,12 @@ private fun LeagueMemberGridCard(
     rank: Int,
     member: LeagueMember,
     zone: LeagueZone,
+    roundScoreMaskActive: Boolean = false,
     highlight: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val maskScore = maskCurrentRoundWeekScore(roundScoreMaskActive, member.isCurrentUser)
     val chrome = leagueRowChrome(zone, member.isCurrentUser || highlight)
     val name = if (member.isCurrentUser) {
         stringResource(Res.string.league_detail_you)
@@ -343,8 +364,9 @@ private fun LeagueMemberGridCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Text(
-            text = formatLongArabicIndicGrouped(member.weeklyScore.toLong()),
+        RoundWeekScoreText(
+            scoreText = formatLongArabicIndicGrouped(member.weeklyScore.toLong()),
+            masked = maskScore,
             style = TextStyle(fontFamily = MohamedLoversFonts.arabic, fontSize = 10.sp),
             color = MohamedLoversPalette.GoldBase.copy(alpha = 0.8f),
         )

@@ -59,6 +59,24 @@ class LeaguesPrototypeScreenshotTest {
     }
 
     @Test
+    fun league_sections_list_masked() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(MohamedLoversPalette.SkyTop)) {
+                    LeagueDetailScreen(
+                        standing = standing,
+                        onBack = {},
+                        roundScoreMaskActive = true,
+                        screenshotOptions = LeagueDetailScreenshotOptions(layout = LeagueMembersLayout.LIST),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        snapshotPng(activity!!, "league_detail_masked.png")
+    }
+
+    @Test
     fun league_sections_list() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {

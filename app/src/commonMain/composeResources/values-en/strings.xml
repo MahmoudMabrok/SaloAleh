@@ -1268,6 +1268,7 @@
     <string name="groups_period_today">Today</string>
     <string name="groups_period_week">This week</string>
     <string name="groups_period_alltime">All-time</string>
+    <string name="groups_hub_score_period">This week</string>
     <string name="groups_total_label">Group total</string>
     <string name="groups_share_message">Join my SaloAleh group!\nCode: %1$s\n%2$s\n%3$s</string>
     <string name="groups_rename_title">Rename</string>

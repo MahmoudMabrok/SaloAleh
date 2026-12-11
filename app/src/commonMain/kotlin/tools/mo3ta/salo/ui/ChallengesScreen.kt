@@ -39,6 +39,7 @@ import tools.mo3ta.salo.analytics.AppAnalytics
 import tools.mo3ta.salo.data.engagement.WEEKLY_GOAL_UNSET
 import tools.mo3ta.salo.data.engagement.WeeklyGoalStore
 import tools.mo3ta.salo.domain.ChallengeType
+import tools.mo3ta.salo.domain.RoundScoreMaskGate
 import tools.mo3ta.salo.domain.ramadan.RamadanSectionPhase
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.challenges_cairo_time_note
@@ -120,6 +121,8 @@ fun ChallengesScreen(
     val viewModel: ChallengesViewModel = koinViewModel()
     val heroesBoard by viewModel.heroesBoard.collectAsState()
     val heroesLoading by viewModel.heroesLoading.collectAsState()
+    val roundScoreMaskGate: RoundScoreMaskGate = koinInject()
+    val roundScoreMaskActive = remember(roundScoreMaskGate) { roundScoreMaskGate.isActive() }
     val showHeroesSheet by viewModel.showHeroesSheet.collectAsState()
     val weekly by viewModel.weekly.collectAsState()
     val layoutMode by viewModel.layoutMode.collectAsState()
@@ -311,6 +314,7 @@ fun ChallengesScreen(
         HeroesSheet(
             board = heroesBoard,
             isLoading = heroesLoading,
+            roundScoreMaskActive = roundScoreMaskActive,
             onDismiss = { viewModel.dismissHeroesSheet() },
         )
     }

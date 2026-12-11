@@ -1234,6 +1234,7 @@
     <string name="groups_period_today">今日</string>
     <string name="groups_period_week">本周</string>
     <string name="groups_period_alltime">总计</string>
+    <string name="groups_hub_score_period">本周</string>
     <string name="groups_total_label">小组合计</string>
     <string name="groups_share_message">加入我在「صلوا عليه」的小组！\n邀请码：%1$s\n%2$s\n%3$s</string>
     <string name="groups_rename_title">重命名</string>

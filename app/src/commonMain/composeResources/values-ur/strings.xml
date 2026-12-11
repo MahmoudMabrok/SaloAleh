@@ -1234,6 +1234,7 @@
     <string name="groups_period_today">آج</string>
     <string name="groups_period_week">اس ہفتے</string>
     <string name="groups_period_alltime">کل</string>
+    <string name="groups_hub_score_period">اس ہفتے</string>
     <string name="groups_total_label">گروپ کا کل</string>
     <string name="groups_share_message">صلوا عليه میں میرے گروپ میں شامل ہوں!\nکوڈ: %1$s\n%2$s\n%3$s</string>
     <string name="groups_rename_title">نام تبدیل کریں</string>

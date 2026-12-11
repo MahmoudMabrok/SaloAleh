@@ -20,7 +20,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.time.computeFinalMinutesTick
-import tools.mo3ta.salo.data.time.isRoundScoreMaskActive
+import tools.mo3ta.salo.domain.RoundScoreMaskGate
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.engagement.EngagementStore
 import tools.mo3ta.salo.data.engagement.OsmaBadgeCoordinator
@@ -76,6 +76,7 @@ class MohamedLoversViewModel(
     private val osmaBadgeCoordinator: OsmaBadgeCoordinator,
     private val leaguesFeatureGate: LeaguesFeatureGate,
     private val leagueRepository: LeagueRepository,
+    private val roundScoreMaskGate: RoundScoreMaskGate,
     private val startTimers: Boolean = true,
 ) : ViewModel() {
 
@@ -103,7 +104,6 @@ class MohamedLoversViewModel(
     private var overtakeCooldownUntil: Long = 0L
     private var rankMovementShown: Boolean = false
     private var sawLeaderboardLive: Boolean = false
-    private var roundScoreMaskEnabled: Boolean = true
     private var roundResultsJob: Job? = null
     private var hasBootstrappedOnce: Boolean = false
     private var rawLeagueStanding: LeagueStanding? = null
@@ -255,13 +255,10 @@ class MohamedLoversViewModel(
     }
 
     private fun refreshRoundScoreMaskState() {
-        val roundEnd = _state.value.roundEndInstant ?: return
-        val now = currentWindow.networkNow ?: Clock.System.now()
-        val active = isRoundScoreMaskActive(now, roundEnd, roundScoreMaskEnabled)
         _state.update {
             it.copy(
-                roundScoreMaskActive = active,
-                roundScoreMaskEnabled = roundScoreMaskEnabled,
+                roundScoreMaskActive = roundScoreMaskGate.isActive(),
+                roundScoreMaskEnabled = roundScoreMaskGate.configEnabled,
             )
         }
     }
@@ -1193,7 +1190,7 @@ class MohamedLoversViewModel(
             launch { syncExternalAllowance(roundKey) }
             launch {
                 repository.fetchAppConfig().onSuccess { cfg ->
-                    roundScoreMaskEnabled = cfg?.roundScoreMaskEnabled ?: true
+                    roundScoreMaskGate.setConfigEnabled(cfg?.roundScoreMaskEnabled ?: true)
                     refreshRoundScoreMaskState()
                 }
             }

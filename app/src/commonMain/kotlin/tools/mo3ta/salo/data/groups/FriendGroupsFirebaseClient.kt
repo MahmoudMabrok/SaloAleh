@@ -131,7 +131,7 @@ class FriendGroupsFirebaseClient(
         val viewer = uid()
         val groupSnap = root().child(GROUPS_ROOT).child(groupId).valueEvents.first()
         if (!groupSnap.exists) throw GroupsException(GroupsFailure.NotFound)
-        if (!isMember(groupSnap, viewer)) throw GroupsException(GroupsFailure.Forbidden)
+        val viewerIsMember = isMember(groupSnap, viewer)
 
         val groupMap = groupSnap.value as? Map<*, *> ?: throw GroupsException(GroupsFailure.Unavailable)
         val name = groupMap["name"] as? String ?: ""
@@ -164,20 +164,24 @@ class FriendGroupsFirebaseClient(
         }
 
         val ranked = rankMembers(rows, period)
+        val leaderboard = loadGroupsLeaderboard()
+        val weekRankAmong = leaderboard.rankedGroupCount.takeIf { it > 0 }
         return FriendGroupDetail(
             id = groupId,
             name = name,
-            inviteCode = inviteCode,
+            inviteCode = if (viewerIsMember) inviteCode else "",
             memberCount = members.size,
-            isOwner = ownerUid == viewer,
+            isOwner = viewerIsMember && ownerUid == viewer,
             totals = totals,
             members = ranked,
             viewerUid = viewer,
             period = period.wire,
-            inviteUrl = inviteShareUrl(inviteCode),
+            inviteUrl = if (viewerIsMember) inviteShareUrl(inviteCode) else "",
             statsUpdatedAtMillis = statsUpdatedAt,
             weekRank = parseWeekRank(statsMap),
+            weekRankAmong = weekRankAmong,
             championWins = parseChampionWins(statsMap),
+            viewerIsMember = viewerIsMember,
         )
     }
 

@@ -27,6 +27,10 @@ import tools.mo3ta.salo.domain.FriendGroupSummary
 import tools.mo3ta.salo.domain.GroupInviteLink
 import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
 import tools.mo3ta.salo.domain.GroupTotals
+import tools.mo3ta.salo.domain.MohamedLoversCompetitionWindow
+import tools.mo3ta.salo.domain.RoundScoreMaskGate
+import tools.mo3ta.salo.data.time.NetworkTimeProvider
+import kotlinx.datetime.Instant
 import tools.mo3ta.salo.domain.GroupWeeklyChampion
 import tools.mo3ta.salo.domain.GroupsLeaderboardSnapshot
 import tools.mo3ta.salo.presentation.GroupsListViewModel
@@ -69,7 +73,7 @@ class GroupInviteLaunchRobolectricTest {
     @Test
     fun pendingInviteCode_triggersJoinAndOpenDetail() = runAndroidComposeUiTest<ComponentActivity> {
         val fake = TrackingFriendGroups()
-        val viewModel = GroupsListViewModel(fake)
+        val viewModel = GroupsListViewModel(fake, inactiveRoundScoreMaskGate())
         var openedGroupId: String? = null
         var handled = false
 
@@ -98,6 +102,18 @@ class GroupInviteLaunchRobolectricTest {
         assertEquals("ABCDEFGH", store.getPendingGroupInviteCode())
         store.clearPendingGroupInviteCode()
         assertEquals(null, store.getPendingGroupInviteCode())
+    }
+
+    private fun inactiveRoundScoreMaskGate(): RoundScoreMaskGate {
+        val time = object : NetworkTimeProvider {
+            override fun prime() {}
+            override fun getCompetitionWindow() = MohamedLoversCompetitionWindow(
+                networkNow = Instant.parse("2026-11-05T20:00:00Z"),
+                roundEnd = Instant.parse("2026-11-06T15:00:00Z"),
+                roundKey = "2026-11-06",
+            )
+        }
+        return RoundScoreMaskGate(time)
     }
 
     private class TrackingFriendGroups : FriendGroups {

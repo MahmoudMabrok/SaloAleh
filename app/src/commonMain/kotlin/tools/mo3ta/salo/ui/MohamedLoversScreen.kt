@@ -607,6 +607,7 @@ fun MohamedLoversScreen(
             LeagueDetailScreen(
                 standing = leagueStanding,
                 onBack = { showLeagueDetail = false },
+                roundScoreMaskActive = state.roundScoreMaskActive,
                 introStore = leagueIntroStore,
                 layoutStore = leagueLayoutStore,
                 forceCoachMarkReplay = replayLeagueCoachMark,

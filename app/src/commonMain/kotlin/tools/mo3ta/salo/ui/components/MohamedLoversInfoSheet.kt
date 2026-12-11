@@ -866,20 +866,6 @@ internal fun LeaderboardCard(
 }
 
 @Composable
-private fun RoundScoreMaskBanner() {
-    Text(
-        text = stringResource(Res.string.mohamed_lovers_round_score_mask_banner),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(MohamedLoversPalette.GoldHighlight.copy(alpha = 0.1f))
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        style = bodyStyle().copy(fontSize = 11.sp, fontWeight = FontWeight.W600),
-        color = MohamedLoversPalette.GoldHighlight,
-    )
-}
-
-@Composable
 private fun LeaderboardRow(
     entry: MohamedLoversLeaderboardEntry,
     isPremium: Boolean = false,
@@ -1038,7 +1024,7 @@ private fun LeaderboardRow(
             verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
             when {
-                !isMe && roundScoreMaskActive -> HiddenScoreDots()
+                !isMe && roundScoreMaskActive -> HiddenRoundScoreDots()
                 FeatureFlags.SCORE_MASKING_ENABLED && entry.scoreMasked && !isMe -> {
                     MaskedScore(entry.totalCount)
                 }
@@ -1076,20 +1062,6 @@ private fun MedalPill(emoji: String, count: Int, color: Color, onClick: () -> Un
             .background(color.copy(alpha = 0.15f))
             .clickable { onClick() }
             .padding(horizontal = 5.dp, vertical = 2.dp),
-    )
-}
-
-@Composable
-private fun HiddenScoreDots() {
-    Text(
-        text = stringResource(Res.string.mohamed_lovers_round_score_hidden),
-        style = TextStyle(
-            fontFamily = MohamedLoversFonts.display,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.W700,
-            letterSpacing = 2.sp,
-        ),
-        color = MohamedLoversPalette.GoldGlow.copy(alpha = 0.55f),
     )
 }
 
