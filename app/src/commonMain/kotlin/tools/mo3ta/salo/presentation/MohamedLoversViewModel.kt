@@ -1130,6 +1130,7 @@ class MohamedLoversViewModel(
                 repository.saveLastRoundTaps(syncedTaps)
             }
         }
+        repository.markRoundResultsSeen(snapshot.round)
         _state.update {
             it.copy(
                 showRoundEndBanner = false,

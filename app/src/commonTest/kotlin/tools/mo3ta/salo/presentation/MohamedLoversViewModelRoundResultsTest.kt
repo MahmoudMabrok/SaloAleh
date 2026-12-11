@@ -71,6 +71,15 @@ class MohamedLoversViewModelRoundResultsTest {
         fakeApi: FakeMohamedLoversFirebaseApi = FakeMohamedLoversFirebaseApi(),
     ): MohamedLoversViewModel {
         val sessionStore = MohamedLoversSessionStore(MapSettings())
+        return buildViewModel(provider, remote, fakeApi, sessionStore)
+    }
+
+    private fun buildViewModel(
+        provider: MutableClockProvider,
+        remote: FakeRoundResultsRemote,
+        fakeApi: FakeMohamedLoversFirebaseApi,
+        sessionStore: MohamedLoversSessionStore,
+    ): MohamedLoversViewModel {
         val repo = MohamedLoversRepository(
             fakeApi,
             provider,
@@ -168,10 +177,12 @@ class MohamedLoversViewModelRoundResultsTest {
             ),
         )
         val fakeApi = FakeMohamedLoversFirebaseApi()
-        val vm = buildViewModel(provider, remote, fakeApi)
+        val sessionStore = MohamedLoversSessionStore(MapSettings())
+        val vm = buildViewModel(provider, remote, fakeApi, sessionStore)
         advanceTimeBy(1)
         assertTrue(vm.state.value.showRoundEndResults)
         assertEquals("2026-11-06", vm.state.value.roundResultsOverlayRound)
+        assertEquals("2026-11-06", sessionStore.getRoundResultsSeenRound())
         vm.dismissRoundEndResults()
         assertFalse(vm.state.value.showRoundEndResults)
         remote.fetchCount = 0

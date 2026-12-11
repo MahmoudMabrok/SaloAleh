@@ -3,6 +3,8 @@ package tools.mo3ta.salo.data.time
 import kotlinx.datetime.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class CompetitionWindowUtilsTest {
 
@@ -48,6 +50,22 @@ class CompetitionWindowUtilsTest {
         assertEquals("2026-11-13", buildCompetitionWindow(at1701).roundKey)
         assertEquals("2026-11-06", closedCompetitionRoundKey(at1701))
         assertEquals("2026-10-30", priorCompetitionRoundKey("2026-11-06"))
+    }
+
+    @Test
+    fun round_close_instant_is_friday_17h_cairo_on_round_key_date() {
+        assertEquals(
+            Instant.parse("2026-12-04T15:00:00Z"),
+            competitionRoundCloseInstant("2026-12-04"),
+        )
+    }
+
+    @Test
+    fun recap_window_spans_48_hours_after_close() {
+        val close = competitionRoundCloseInstant("2026-12-11")
+        assertTrue(isWithinRoundResultsRecapWindow(close, "2026-12-11"))
+        assertTrue(isWithinRoundResultsRecapWindow(Instant.parse("2026-12-11T15:20:00Z"), "2026-12-11"))
+        assertFalse(isWithinRoundResultsRecapWindow(Instant.parse("2026-12-14T16:00:00Z"), "2026-12-11"))
     }
 
     @Test

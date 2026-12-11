@@ -603,6 +603,7 @@
     <!-- Winners Dialog -->
     <string name="winners_title">مقابلے کے نتائج</string>
     <string name="winners_subtitle">اس ہفتے کے بہترین ٣ مصلّی</string>
+    <string name="winners_subtitle_few">اس ہفتے کے نمایاں مصلّی</string>
     <string name="winners_barakah">اللہ آپ کو برکت دے اور نبی ﷺ پر آپ کا درود قبول فرمائے</string>
     <string name="winners_cta">ما شاء اللہ — جاری رکھیں</string>
 
@@ -614,6 +615,20 @@
     <string name="recap_taps_up">+%1$d پچھلے ہفتے سے زیادہ درود</string>
     <string name="recap_taps_down">%1$d پچھلے ہفتے سے کم درود</string>
     <string name="recap_cta">نیا راؤنڈ شروع کریں</string>
+    <string name="recap_round_date_range">راؤنڈ %1$s %2$s – %3$s %4$s %5$s</string>
+
+    <string name="calendar_month_01">جنوری</string>
+    <string name="calendar_month_02">فروری</string>
+    <string name="calendar_month_03">مارچ</string>
+    <string name="calendar_month_04">اپریل</string>
+    <string name="calendar_month_05">مئی</string>
+    <string name="calendar_month_06">جون</string>
+    <string name="calendar_month_07">جولائی</string>
+    <string name="calendar_month_08">اگست</string>
+    <string name="calendar_month_09">ستمبر</string>
+    <string name="calendar_month_10">اکتوبر</string>
+    <string name="calendar_month_11">نومبر</string>
+    <string name="calendar_month_12">دسمبر</string>
 
     <!-- Streak Grace Dialog -->
     <string name="grace_warning_title">ہم نے آپ کی سلسلہ بچا لی</string>
