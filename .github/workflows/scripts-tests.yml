@@ -23,6 +23,9 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Queue mode without script dependencies
+        run: node --test scripts/release-notify-queue-cli.test.js
+
       - name: Install firebase-admin
         run: npm install firebase-admin --no-save
         working-directory: scripts
