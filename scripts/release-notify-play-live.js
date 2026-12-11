@@ -1,4 +1,5 @@
-// Polls Google Play until a pending production versionCode is live, then sends one
+// Polls Google Play until a pending production versionCode is on the production
+// track and its versionName appears on the public store listing, then sends one
 // FCM data broadcast and marks release-notify/pending.json as notified.
 //
 // State lives in the repo (release-notify/pending.json) so hourly runs are cheap
@@ -6,6 +7,10 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const {
+  evaluatePlayStoreVersionGate,
+  fetchPlayStoreListingHtml,
+} = require('./play-store-listing-version');
 
 const PENDING_PATH = path.join(__dirname, '..', 'release-notify', 'pending.json');
 const PLAY_PACKAGE_ID = 'tools.mo3ta.salo';
@@ -64,7 +69,20 @@ function isVersionLiveOnProductionTrack(productionTrack, versionCode) {
   return false;
 }
 
-function shouldSendPlayReleaseNotification({ pending, isLive, now = new Date() }) {
+/**
+ * @param {object} params
+ * @param {object} params.pending
+ * @param {boolean} [params.isLive] legacy shortcut — treated as both track and store ready
+ * @param {boolean} [params.isLiveOnTrack]
+ * @param {{ ready: boolean, reason: string, storeVersion?: string|null }} [params.playStoreGate]
+ */
+function shouldSendPlayReleaseNotification({
+  pending,
+  isLive,
+  isLiveOnTrack,
+  playStoreGate,
+  now = new Date(),
+}) {
   if (!pending || pending.status === 'notified' || pending.notifiedAt) {
     return { action: 'skip', reason: 'already_notified' };
   }
@@ -72,16 +90,41 @@ function shouldSendPlayReleaseNotification({ pending, isLive, now = new Date() }
   if (versionCode == null) {
     return { action: 'skip', reason: 'invalid_version_code' };
   }
-  if (!isLive) {
-    return { action: 'wait', reason: 'not_live_yet', versionCode };
+  const versionName = (pending.versionName || '').trim();
+  const liveOnTrack = typeof isLiveOnTrack === 'boolean' ? isLiveOnTrack : Boolean(isLive);
+  const storeReady =
+    playStoreGate == null
+      ? liveOnTrack && Boolean(isLive)
+      : playStoreGate.ready;
+
+  if (!liveOnTrack) {
+    return { action: 'wait', reason: 'not_live_on_production_track', versionCode, versionName };
+  }
+  if (!storeReady) {
+    const reason = playStoreGate?.reason || 'not_visible_on_play_store';
+    return {
+      action: 'wait',
+      reason,
+      versionCode,
+      versionName,
+      storeVersion: playStoreGate?.storeVersion ?? null,
+    };
   }
   return {
     action: 'send',
     versionCode,
-    versionName: (pending.versionName || '').trim(),
+    versionName,
     playUrl: (pending.playUrl || defaultPlayUrl()).trim(),
     notifiedAt: now.toISOString(),
   };
+}
+
+function logPlayStoreWait(versionCode, versionName, gate) {
+  const storePart = gate.storeVersion ? `store=${gate.storeVersion}` : 'store=unknown';
+  console.log(
+    `[release-notify] v${versionCode} (${versionName}) waiting on public Play listing — `
+      + `${gate.reason} (${storePart}); pending kept for retry`,
+  );
 }
 
 function buildFcmBody(versionName) {
@@ -163,9 +206,10 @@ async function runReleaseNotifyCheck(env = process.env, deps = {}) {
     return { outcome: 'noop', reason: 'already_notified', versionCode };
   }
 
-  let isLive;
+  const versionName = (pending.versionName || '').trim();
+  let isLiveOnTrack;
   if (deps.isVersionLiveOnProduction) {
-    isLive = await deps.isVersionLiveOnProduction(versionCode);
+    isLiveOnTrack = await deps.isVersionLiveOnProduction(versionCode);
   } else {
     const {
       getPlayAccessToken,
@@ -176,13 +220,41 @@ async function runReleaseNotifyCheck(env = process.env, deps = {}) {
     const packageName = packageNameFromEnv(env);
     const accessToken = await getPlayAccessToken(serviceAccount);
     const productionTrack = await fetchTrack({ accessToken, packageName, fetchImpl: deps.fetchImpl });
-    isLive = isVersionLiveOnProductionTrack(productionTrack, versionCode);
+    isLiveOnTrack = isVersionLiveOnProductionTrack(productionTrack, versionCode);
   }
 
-  const decision = shouldSendPlayReleaseNotification({ pending, isLive });
+  if (!isLiveOnTrack) {
+    console.log(
+      `[release-notify] v${versionCode} (${versionName}) not on production track yet — pending kept for retry`,
+    );
+    return { outcome: 'waiting', versionCode, reason: 'not_live_on_production_track' };
+  }
+
+  let playStoreGate;
+  if (deps.playStoreGate) {
+    playStoreGate = await deps.playStoreGate({ pending, versionCode, versionName });
+  } else {
+    const fetchResult = deps.fetchPlayStoreListingHtml
+      ? await deps.fetchPlayStoreListingHtml({ playUrl: pending.playUrl })
+      : await fetchPlayStoreListingHtml({
+          playUrl: pending.playUrl,
+          fetchImpl: deps.fetchImpl,
+        });
+    if (!fetchResult.ok) {
+      playStoreGate = { ready: false, reason: fetchResult.reason, storeVersion: null };
+    } else {
+      playStoreGate = evaluatePlayStoreVersionGate(versionName, fetchResult.html);
+    }
+  }
+
+  const decision = shouldSendPlayReleaseNotification({
+    pending,
+    isLiveOnTrack,
+    playStoreGate,
+  });
   if (decision.action === 'wait') {
-    console.log(`[release-notify] v${versionCode} not live on production yet — exit`);
-    return { outcome: 'waiting', versionCode };
+    logPlayStoreWait(versionCode, versionName, playStoreGate);
+    return { outcome: 'waiting', versionCode, reason: decision.reason, storeVersion: decision.storeVersion };
   }
   if (decision.action === 'skip') {
     console.log(`[release-notify] skip (${decision.reason})`);
@@ -208,13 +280,10 @@ async function runReleaseNotifyCheck(env = process.env, deps = {}) {
   const { messageId, data } = await sendFcm(messaging, decision);
   console.log(`[release-notify] sent play-release FCM topic=${FCM_TOPIC} msgId=${messageId} v${decision.versionCode}`);
 
-  if (deps.database) {
+  if (deps.database != null) {
     await publishLatest(deps.database, decision.versionName);
-  } else {
-    const firebaseAdmin = admin || loadFirebaseAdmin();
-    if (firebaseAdmin.apps.length) {
-      await publishLatest(firebaseAdmin.database(), decision.versionName);
-    }
+  } else if (admin) {
+    await publishLatest(admin.database(), decision.versionName);
   }
 
   const updated = {
@@ -267,6 +336,7 @@ module.exports = {
   buildFcmBody,
   buildFcmData,
   isVersionLiveOnProductionTrack,
+  logPlayStoreWait,
   readPendingState,
   writePendingState,
   shouldSendPlayReleaseNotification,
