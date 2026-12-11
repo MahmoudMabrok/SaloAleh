@@ -10,7 +10,7 @@
       "uid": "9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b",
       "name": "مراوي 😘",
       "flag": "LY",
-      "score": 12648,
+      "score": 21444,
       "rank": 1,
       "zone": "promotion"
     },
@@ -18,7 +18,7 @@
       "uid": "54c07329b0bd693bf2fd0811131cbdf5b57ce178fda5243a394e7cd2f8a713a1",
       "name": "فطومى",
       "flag": "EG",
-      "score": 3753,
+      "score": 3759,
       "rank": 2,
       "zone": "promotion"
     },
@@ -26,7 +26,7 @@
       "uid": "f1f6eb16470420b6dd4709632f23af700bf36abc7fcac301fc4a7d6cb09204af",
       "name": "نوري",
       "flag": "EG",
-      "score": 2643,
+      "score": 3389,
       "rank": 3,
       "zone": "promotion"
     },
@@ -47,26 +47,26 @@
       "zone": "promotion"
     },
     {
+      "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
+      "name": "انجي",
+      "flag": "EG",
+      "score": 936,
+      "rank": 6,
+      "zone": "safe"
+    },
+    {
       "uid": "9116451108bb1c79a8ab38df6ac4e289dbd2be33d797bec73549f600eb68e32e",
       "name": "آية حسين جودة",
       "flag": "EG",
       "score": 882,
-      "rank": 6,
+      "rank": 7,
       "zone": "safe"
     },
     {
       "uid": "6b4a83c051ba8e34f813ee2c75c916320c59fb165425366d28136f0bf1b146c9",
       "name": "ياسمين",
       "flag": "EG",
-      "score": 820,
-      "rank": 7,
-      "zone": "safe"
-    },
-    {
-      "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
-      "name": "انجي",
-      "flag": "EG",
-      "score": 506,
+      "score": 839,
       "rank": 8,
       "zone": "safe"
     },

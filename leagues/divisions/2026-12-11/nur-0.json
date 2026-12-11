@@ -10,8 +10,16 @@
       "uid": "69af189b65a0850e2da90c80577ff1d7151b0dfcbd9549abf4ff471e985fe774",
       "name": "Basmala",
       "flag": "EG",
-      "score": 200,
+      "score": 2412,
       "rank": 1,
+      "zone": "promotion"
+    },
+    {
+      "uid": "fe074505c81be524d48611d2d367eb47f09d3b6190267015e32a4338092d504b",
+      "name": "2d504b",
+      "flag": "EG",
+      "score": 200,
+      "rank": 2,
       "zone": "promotion"
     },
     {
@@ -19,20 +27,12 @@
       "name": "مصطفي",
       "flag": "EG",
       "score": 106,
-      "rank": 2,
+      "rank": 3,
       "zone": "promotion"
     },
     {
       "uid": "01e8b306de4924832b560ba66bf0214147104f2681bf2dbefdbf376d5c541c61",
       "name": "عشاق النبي",
-      "flag": "EG",
-      "score": 100,
-      "rank": 3,
-      "zone": "promotion"
-    },
-    {
-      "uid": "fe074505c81be524d48611d2d367eb47f09d3b6190267015e32a4338092d504b",
-      "name": "2d504b",
       "flag": "EG",
       "score": 100,
       "rank": 4,

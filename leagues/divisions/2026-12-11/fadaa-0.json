@@ -10,23 +10,23 @@
       "uid": "5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305",
       "name": "يونس",
       "flag": "EG",
-      "score": 72571,
+      "score": 82602,
       "rank": 1,
-      "zone": "promotion"
-    },
-    {
-      "uid": "c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c",
-      "name": "سهير",
-      "flag": "EG",
-      "score": 62800,
-      "rank": 2,
       "zone": "promotion"
     },
     {
       "uid": "4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93",
       "name": "امة الله",
       "flag": "TN",
-      "score": 59472,
+      "score": 70533,
+      "rank": 2,
+      "zone": "promotion"
+    },
+    {
+      "uid": "c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c",
+      "name": "سهير",
+      "flag": "EG",
+      "score": 65964,
       "rank": 3,
       "zone": "promotion"
     },
@@ -34,7 +34,7 @@
       "uid": "187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8",
       "name": "ايه",
       "flag": "EG",
-      "score": 40340,
+      "score": 48850,
       "rank": 4,
       "zone": "promotion"
     },
@@ -42,7 +42,7 @@
       "uid": "5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24",
       "name": "ماجده ابراهيم دسوقي",
       "flag": "EG",
-      "score": 30498,
+      "score": 32618,
       "rank": 5,
       "zone": "promotion"
     },
@@ -50,7 +50,7 @@
       "uid": "498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07",
       "name": "اسماء",
       "flag": "EG",
-      "score": 15016,
+      "score": 15215,
       "rank": 6,
       "zone": "safe"
     },
@@ -63,66 +63,66 @@
       "zone": "safe"
     },
     {
+      "uid": "a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba",
+      "name": "MF1979",
+      "flag": "SA",
+      "score": 7789,
+      "rank": 8,
+      "zone": "safe"
+    },
+    {
       "uid": "64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec",
       "name": "توتو",
       "flag": "EG",
-      "score": 7140,
-      "rank": 8,
+      "score": 7584,
+      "rank": 9,
       "zone": "safe"
     },
     {
       "uid": "275916fdc1bb2ab8266a6aa2bfe57b60cdf66b7ccb6752a9930cad3e77ce558b",
       "name": "رحمك الله ابى🥲",
       "flag": "EG",
-      "score": 6257,
-      "rank": 9,
-      "zone": "safe"
-    },
-    {
-      "uid": "960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972",
-      "name": "وأغفر لأبــي 🤍🤲🏼",
-      "flag": "EG",
-      "score": 6154,
+      "score": 7098,
       "rank": 10,
       "zone": "safe"
     },
     {
-      "uid": "76626e020a7d45932223ba5eeee768bb507287201287313a7110c1d34c9078c6",
-      "name": "محب سيدنا محمد",
-      "flag": "EG",
-      "score": 5976,
+      "uid": "17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153",
+      "name": "فيصل ربي اغفر لامي",
+      "flag": "SA",
+      "score": 7071,
       "rank": 11,
-      "zone": "safe"
-    },
-    {
-      "uid": "379839d8c1d8da1cf2c7c259eeb6723923dc29e05b11b7d01fed282a911a4560",
-      "name": "عايدة المغربى",
-      "flag": "EG",
-      "score": 5773,
-      "rank": 12,
       "zone": "safe"
     },
     {
       "uid": "c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e",
       "name": "🤎",
       "flag": "EG",
-      "score": 5622,
+      "score": 6516,
+      "rank": 12,
+      "zone": "safe"
+    },
+    {
+      "uid": "76626e020a7d45932223ba5eeee768bb507287201287313a7110c1d34c9078c6",
+      "name": "محب سيدنا محمد",
+      "flag": "EG",
+      "score": 6406,
       "rank": 13,
       "zone": "safe"
     },
     {
-      "uid": "3622480b43b3f61c8b9e91f13e7b089ba8611a1f2df81d107779e7f838c87adf",
-      "name": "مجدى",
+      "uid": "960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972",
+      "name": "وأغفر لأبــي 🤍🤲🏼",
       "flag": "EG",
-      "score": 5445,
+      "score": 6166,
       "rank": 14,
       "zone": "safe"
     },
     {
-      "uid": "a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba",
-      "name": "MF1979",
-      "flag": "SA",
-      "score": 5083,
+      "uid": "379839d8c1d8da1cf2c7c259eeb6723923dc29e05b11b7d01fed282a911a4560",
+      "name": "عايدة المغربى",
+      "flag": "EG",
+      "score": 5974,
       "rank": 15,
       "zone": "safe"
     },
@@ -130,23 +130,23 @@
       "uid": "cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b",
       "name": "محمود",
       "flag": "EG",
-      "score": 4510,
+      "score": 5838,
       "rank": 16,
+      "zone": "safe"
+    },
+    {
+      "uid": "3622480b43b3f61c8b9e91f13e7b089ba8611a1f2df81d107779e7f838c87adf",
+      "name": "مجدى",
+      "flag": "EG",
+      "score": 5445,
+      "rank": 17,
       "zone": "safe"
     },
     {
       "uid": "7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9",
       "name": "نور\") 🌷",
       "flag": "EG",
-      "score": 4088,
-      "rank": 17,
-      "zone": "safe"
-    },
-    {
-      "uid": "1038c1e3a18ad925076d67738f423f7bf2614ce3e6dd57de168f32e97a14d069",
-      "name": "Israa",
-      "flag": "EG",
-      "score": 2687,
+      "score": 4987,
       "rank": 18,
       "zone": "safe"
     },
@@ -154,15 +154,15 @@
       "uid": "ed5768c38a647a64430e1a785165a151217bbc0885f181892edd7081c02d8012",
       "name": "جمال",
       "flag": "EG",
-      "score": 1713,
+      "score": 3256,
       "rank": 19,
       "zone": "safe"
     },
     {
-      "uid": "17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153",
-      "name": "فيصل ربي اغفر لامي",
-      "flag": "SA",
-      "score": 1445,
+      "uid": "1038c1e3a18ad925076d67738f423f7bf2614ce3e6dd57de168f32e97a14d069",
+      "name": "Israa",
+      "flag": "EG",
+      "score": 2687,
       "rank": 20,
       "zone": "safe"
     },
@@ -170,16 +170,32 @@
       "uid": "e19303d494c8e6a893a37f219f3904e30e34353905f8dae559af8f781401e59e",
       "name": "فاطمة من المغرب",
       "flag": "MA",
-      "score": 1234,
+      "score": 2251,
       "rank": 21,
+      "zone": "safe"
+    },
+    {
+      "uid": "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9",
+      "name": "الحمد لله ❤️",
+      "flag": "EG",
+      "score": 2008,
+      "rank": 22,
+      "zone": "safe"
+    },
+    {
+      "uid": "d11a956c0a0c3cca356f31ecf7b04f7f9b57cfd1cd0364ea1400bb7ed26ef279",
+      "name": "محمود عبدالكريم",
+      "flag": "EG",
+      "score": 1484,
+      "rank": 23,
       "zone": "safe"
     },
     {
       "uid": "936caa4c51af9e815f2e86546232a3353dddff01a40a2a569d5acbfbdbb823a6",
       "name": "طريق النور 🌸🌱",
       "flag": "IQ",
-      "score": 1230,
-      "rank": 22,
+      "score": 1300,
+      "rank": 24,
       "zone": "safe"
     },
     {
@@ -187,31 +203,23 @@
       "name": "MK",
       "flag": "EG",
       "score": 1073,
-      "rank": 23,
-      "zone": "safe"
-    },
-    {
-      "uid": "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9",
-      "name": "الحمد لله ❤️",
-      "flag": "EG",
-      "score": 907,
-      "rank": 24,
+      "rank": 25,
       "zone": "safe"
     },
     {
       "uid": "64e85794876b1e8aba43a2a0c0558031a141f6004ff2f20cab748290d7ee3255",
       "name": "اميره",
       "flag": "SO",
-      "score": 480,
-      "rank": 25,
-      "zone": "safe"
+      "score": 633,
+      "rank": 26,
+      "zone": "relegation"
     },
     {
       "uid": "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64",
       "name": "محمد",
       "flag": "EG",
       "score": 360,
-      "rank": 26,
+      "rank": 27,
       "zone": "relegation"
     },
     {
@@ -219,7 +227,7 @@
       "name": "ام مريم",
       "flag": "EG",
       "score": 222,
-      "rank": 27,
+      "rank": 28,
       "zone": "relegation"
     },
     {
@@ -227,19 +235,12 @@
       "name": "8b55b4",
       "flag": "EG",
       "score": 150,
-      "rank": 28,
+      "rank": 29,
       "zone": "relegation"
     },
     {
       "uid": "4417e6bba6510459a1ef4dfdd372e7c1ac277f9da00de1d1f56ceef9fdeade24",
       "name": "EADE24",
-      "score": 0,
-      "rank": 29,
-      "zone": "relegation"
-    },
-    {
-      "uid": "d11a956c0a0c3cca356f31ecf7b04f7f9b57cfd1cd0364ea1400bb7ed26ef279",
-      "name": "6EF279",
       "score": 0,
       "rank": 30,
       "zone": "relegation"

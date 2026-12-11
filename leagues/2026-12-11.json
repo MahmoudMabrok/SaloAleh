@@ -1,0 +1,1002 @@
+{
+  "schemaVersion": 1,
+  "roundId": "2026-12-11",
+  "closed": true,
+  "closedAt": "2026-12-11T17:57:50+02:00",
+  "promoteCount": 5,
+  "relegateCount": 5,
+  "promotions": [
+    {
+      "uid": "f619b19ef6f5a4553cad0cf35837ff94436a82dba40dd5715fc8a65679ac1fe1",
+      "fromTier": "baraka",
+      "toTier": "nur",
+      "rank": 1,
+      "divisionId": "baraka-0"
+    },
+    {
+      "uid": "7b85959a8f58db8b6980a3a6614f8e96d1eee9ca7a764cd9ac927d05cb91acfc",
+      "fromTier": "baraka",
+      "toTier": "nur",
+      "rank": 2,
+      "divisionId": "baraka-0"
+    },
+    {
+      "uid": "8da818017f4684fdba51aa4e57c70bb232d9dbfd3f73a3b4848c154a29bafc7d",
+      "fromTier": "baraka",
+      "toTier": "nur",
+      "rank": 3,
+      "divisionId": "baraka-0"
+    },
+    {
+      "uid": "e54e215998489d8c842a5ef7044503ecf605c5a34ea49e573f679c4d30d75aca",
+      "fromTier": "baraka",
+      "toTier": "nur",
+      "rank": 4,
+      "divisionId": "baraka-0"
+    },
+    {
+      "uid": "3384369323d1dc2973612096afc69b9cef0832d5153732825d33a69cd18a93c9",
+      "fromTier": "baraka",
+      "toTier": "nur",
+      "rank": 5,
+      "divisionId": "baraka-0"
+    },
+    {
+      "uid": "69af189b65a0850e2da90c80577ff1d7151b0dfcbd9549abf4ff471e985fe774",
+      "fromTier": "nur",
+      "toTier": "fidda",
+      "rank": 1,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "fe074505c81be524d48611d2d367eb47f09d3b6190267015e32a4338092d504b",
+      "fromTier": "nur",
+      "toTier": "fidda",
+      "rank": 2,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "188988597a191c9c7523ac0d978004d2e0b50c0f9270e5b1cf8d7e39c03ed1d6",
+      "fromTier": "nur",
+      "toTier": "fidda",
+      "rank": 3,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "01e8b306de4924832b560ba66bf0214147104f2681bf2dbefdbf376d5c541c61",
+      "fromTier": "nur",
+      "toTier": "fidda",
+      "rank": 4,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "80570a5c1b4619670d48d52ae05fdb87393a817958149af0d37fd671e0ba9418",
+      "fromTier": "nur",
+      "toTier": "fidda",
+      "rank": 5,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "6c724568060aeb96c0f0af4c79180bd5cceb373df09e4e5134cb7b1041d2ef84",
+      "fromTier": "fidda",
+      "toTier": "dhahab",
+      "rank": 1,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "597d34b959d8e0d29664d50c10c0b49980c947637d13c80463b512bbd12adcc1",
+      "fromTier": "fidda",
+      "toTier": "dhahab",
+      "rank": 2,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "c61ab182bc794cc572bc447fba13410b63f1d075e7731f49bd1fc5b06a07660e",
+      "fromTier": "fidda",
+      "toTier": "dhahab",
+      "rank": 3,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "34d891a2bb8d445cf73dbdef4ef7b7a620a05ecb05759ff90ba4693705248703",
+      "fromTier": "fidda",
+      "toTier": "dhahab",
+      "rank": 4,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "85fef473d51cf8a279c8c020a11710801cc74787d2aa2ff60496697ef11f5316",
+      "fromTier": "fidda",
+      "toTier": "dhahab",
+      "rank": 5,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b",
+      "fromTier": "dhahab",
+      "toTier": "fadaa",
+      "rank": 1,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "54c07329b0bd693bf2fd0811131cbdf5b57ce178fda5243a394e7cd2f8a713a1",
+      "fromTier": "dhahab",
+      "toTier": "fadaa",
+      "rank": 2,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "f1f6eb16470420b6dd4709632f23af700bf36abc7fcac301fc4a7d6cb09204af",
+      "fromTier": "dhahab",
+      "toTier": "fadaa",
+      "rank": 3,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "0f77cff8e0f74b2ff7f45aa29ddac147fdcad9c169c38e83f97c81f382558192",
+      "fromTier": "dhahab",
+      "toTier": "fadaa",
+      "rank": 4,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "ea49f4192a125477c83520882c53537f79998fa6bfdb83d7628cef54efed0f24",
+      "fromTier": "dhahab",
+      "toTier": "fadaa",
+      "rank": 5,
+      "divisionId": "dhahab-0"
+    }
+  ],
+  "demotions": [
+    {
+      "uid": "0d26cdc72e9fae6ae0610d24d4dd3430d17f303844846f2156ff962f3193f4fe",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 9,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "1d970119fd30d8b6ccd798a0f643a837893734f0c95b06f68f60f518177adbd9",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 10,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "39b90bf5de3edee3997f0e5caec2b3f77e338cf7eccbe116ff5b187e4339317f",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 11,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "4d639c655c9a0ea1921ed9cbc09dcf478d7786dce5afe8650d0a37a83830ac7d",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 12,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "4f5be4e28cd1411f690a09055f3692c1ff50e16c7b078c1aef1b9692519e708b",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 13,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "6d4266a530552a6a58751c649f0277e58278ffc2893af44715c4ee60dff3b37f",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 14,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "7da34409285226fb5b00e40e53da2119fd69d198c7781e942ddc2ffc2656258f",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 15,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "80f0095b17ff3ec690c3058591b87c5f38a3058f2a2530caa381ca728b0077c7",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 16,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "863766cec55e044fc7054292f6e220829a9feb6552128c09acd34bce43dd23a9",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 17,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "8640e028262d4b1533bede9c563946f3d1c81830ac0ef034a6c9d6b933222672",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 18,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "8eadff9eb878193f14dfbcc11da546096fe8716d29983fad753cc958c9c62a34",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 19,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "9e03925fc5967aeee8902bf8aff2ac0e2a6a296d882c654132e089dbeb44159a",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 20,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "a2bebc2535a8679947ddcbba9dba8f8c1469b8f2d0c951cfa02b7c8d44657e1f",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 21,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "a96689712db3ee2e50bfe86b1fec6c4e658839858f83443cd43b9312548a0042",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 22,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "aea67c2693b87ca566263b5ddb79009bb663b1e9a242e1782481aea11b529d4d",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 23,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "afef1415bb23e8a8442a6dd653c971c47b170b7b259b4bb5f05680d754dee5dd",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 24,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "b2c9bc961ac3e9b3efc8201ae28c83d50c819a3e260ac4248295a53b1c22134b",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 25,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "c9a6e8190cefadffde877bc859eee60050248067b0d56d026713abd711af385a",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 26,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "d224b05f8b4fe6f83259a2cb7ad74be6d39e372532397566fab853f52a694cc7",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 27,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "de72dadbae8a936d8aaf3be2f2c3259cb134163572c65380f2891a2a504304b9",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 28,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "ecd0a2d8735e8b508b8732d521f201ad6a0cdd8d702120bb763da1ef975bccbd",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 29,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "fd25524b3d18fdf4acdfef2bca9bbdde126e18fcb263bc8f8f5b36a5d940337a",
+      "fromTier": "nur",
+      "toTier": "baraka",
+      "rank": 30,
+      "divisionId": "nur-0"
+    },
+    {
+      "uid": "0054a9643da7cd6df78bc8e190a418a6decb0087e4302c63940ee5232f18d0a1",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 11,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "02e511908f5d8ed6ac8c7652babec1d6bc4e1750d4b111c8a05ecf9c0ae118d9",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 12,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "0b2fb10cc942c73d2a5bdc89ba912f4e6308426003c4c8cd0724707360d7fb15",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 13,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "1b5ca3b272399de606da101d81e0c20f5ab34013a0335dfe9899d22ce0fc4979",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 14,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "2314f5a7803e79161907ece176359de193ab46b22a7b3233d84a79c694b6a24b",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 15,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "4d0b1943e69de24f9279909a8fbb68bb2f2098628d6ba648861292ea3fb2cac3",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 16,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "586ea85ed1ba94989faaa7838cd53a358de1a4a73e1e8521db550550138d6ee2",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 17,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "77ab46045f709cdf733a37d3fc0eca9224caf46e8fbf01419d19bbd7327f1eeb",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 18,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "84bd6b92ea633a4ad931df4e5d9f533a97fcfc82c643cbe37b819780eb6bd41a",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 19,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "8cf42eb4fccab8d343265f59044887fe5dab10dba4d4f8e3d4d2c535321587d6",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 20,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "acb5fab3c4080f9d93b0028154bc0171ad3e8612858b5bbd2aa5f4908db2aaf3",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 21,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "bb6ff6dd57bdc15df210d44947c5bc97398ee0b1672d4bbd72def9bb4775d0b5",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 22,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "bcf4ff9e19aa742e0b8338f043624fdc22a6b99e406eae96007881c80abe36e4",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 23,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "c0834635e8d0b436cacf35d3c4f082d8febf10e539203b6162ebee5597d9b196",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 24,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "c455ea2a86996d476ff0286dbae220f0327f2d2d32a1973fd7e73fb896ecc2b3",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 25,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "d2c0b6dddcc2d3c9be69d26e7833e8f5e256b7bbe709e4fb88d4f47b7bd8abee",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 26,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "df30877cefebe6d08b6bb3098b4daa9f1d945222c495581eb14e5b4b842e1324",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 27,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "e9a612440f315fc6a77f5f20e9929214857cea5ae5c6ceef110dd3e0ac2b0e50",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 28,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "fa8b1f415503cf7648c0fb3dbc8bec5e9f8ffb9b6558fea18a4beae4c61aea5c",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 29,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "feb22eed916cfb5f6a3525e466ee439192f82aeb2a75ca1bb7ecc0d72000d9b2",
+      "fromTier": "fidda",
+      "toTier": "nur",
+      "rank": 30,
+      "divisionId": "fidda-0"
+    },
+    {
+      "uid": "06d0de7b81bc41f07b1b8f3c8fc0b5b6ed92ddd185608a8d65ceab63c45e6df8",
+      "fromTier": "dhahab",
+      "toTier": "fidda",
+      "rank": 18,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "1c9e2945f86d12213887868f5efa25c0bc8d192262a24885c47345bae197b957",
+      "fromTier": "dhahab",
+      "toTier": "fidda",
+      "rank": 19,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "3938be0a15f5179dde4a2558081d63d254b6248a606a2cc687ecf783f8186abf",
+      "fromTier": "dhahab",
+      "toTier": "fidda",
+      "rank": 20,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "4d32a9805c24188e1a43cbc944184ff437a722560728ebf66330d46fe5abeb90",
+      "fromTier": "dhahab",
+      "toTier": "fidda",
+      "rank": 21,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "558e6134eea0150a1ad23a057efe9b8a0a2c93d2c2958ec6b6f8ed8ceda3448a",
+      "fromTier": "dhahab",
+      "toTier": "fidda",
+      "rank": 22,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "62bf7e4b3202358f8dbd37f96da8be12e7bfec57835f9b84595a7856841bef15",
+      "fromTier": "dhahab",
+      "toTier": "fidda",
+      "rank": 23,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "6870c9817ef7e6636d914604219ab386e04ca1df2103557264b42eff376d4abe",
+      "fromTier": "dhahab",
+      "toTier": "fidda",
+      "rank": 24,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "8df6539dd67c8fdeb456d00c4abfc995fab8d315b7caccc001f54057fb1bed5d",
+      "fromTier": "dhahab",
+      "toTier": "fidda",
+      "rank": 25,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "9468b38aee1231479fc5a0d776f5aea71de0b315bd89f968ab17a174016204ec",
+      "fromTier": "dhahab",
+      "toTier": "fidda",
+      "rank": 26,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "9be070d16d3bb3f6f89fa11dbb046cdbadbbbb1566d098d5654c3b0fcdc5eca7",
+      "fromTier": "dhahab",
+      "toTier": "fidda",
+      "rank": 27,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "c5c750ead57dce4afba7c61428cda2b13c0453c851fd3185cae9db8106255e5e",
+      "fromTier": "dhahab",
+      "toTier": "fidda",
+      "rank": 28,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "f9dc0d11c4fbab2e2215b4f41560e8e19640393af268145407cf680a2f998499",
+      "fromTier": "dhahab",
+      "toTier": "fidda",
+      "rank": 29,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "faa4d924212ddcecfa575d51316f7f3f9b3a4d9313e391062deb941d1606717d",
+      "fromTier": "dhahab",
+      "toTier": "fidda",
+      "rank": 30,
+      "divisionId": "dhahab-0"
+    },
+    {
+      "uid": "64e85794876b1e8aba43a2a0c0558031a141f6004ff2f20cab748290d7ee3255",
+      "fromTier": "fadaa",
+      "toTier": "dhahab",
+      "rank": 26,
+      "divisionId": "fadaa-0"
+    },
+    {
+      "uid": "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64",
+      "fromTier": "fadaa",
+      "toTier": "dhahab",
+      "rank": 27,
+      "divisionId": "fadaa-0"
+    },
+    {
+      "uid": "f42af80b38c2f0573c4149f596cfbd05c3ebf168c19a46882289c4ed1b0b66c4",
+      "fromTier": "fadaa",
+      "toTier": "dhahab",
+      "rank": 28,
+      "divisionId": "fadaa-0"
+    },
+    {
+      "uid": "d524daa8967d263d4aa4ffc79c2c1f72f62b735daffdf678826c8726448b55b4",
+      "fromTier": "fadaa",
+      "toTier": "dhahab",
+      "rank": 29,
+      "divisionId": "fadaa-0"
+    },
+    {
+      "uid": "4417e6bba6510459a1ef4dfdd372e7c1ac277f9da00de1d1f56ceef9fdeade24",
+      "fromTier": "fadaa",
+      "toTier": "dhahab",
+      "rank": 30,
+      "divisionId": "fadaa-0"
+    }
+  ],
+  "movements": {
+    "promoted": [
+      {
+        "name": "سلمان",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "عوض صالح عبدالحميد",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "ذات النقاب 🥷🏼",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "فاطمه محمد",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "نورهان",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "Basmala",
+        "fromTier": "nur",
+        "toTier": "fidda",
+        "flag": "EG"
+      },
+      {
+        "name": "2d504b",
+        "fromTier": "nur",
+        "toTier": "fidda",
+        "flag": "EG"
+      },
+      {
+        "name": "مصطفي",
+        "fromTier": "nur",
+        "toTier": "fidda",
+        "flag": "EG"
+      },
+      {
+        "name": "عشاق النبي",
+        "fromTier": "nur",
+        "toTier": "fidda",
+        "flag": "EG"
+      },
+      {
+        "name": "روان",
+        "fromTier": "nur",
+        "toTier": "fidda",
+        "flag": "EG"
+      },
+      {
+        "name": "نورهان 🌧️💗",
+        "fromTier": "fidda",
+        "toTier": "dhahab",
+        "flag": "EG"
+      },
+      {
+        "name": "منه الله محمد",
+        "fromTier": "fidda",
+        "toTier": "dhahab",
+        "flag": "EG"
+      },
+      {
+        "name": "حبيبي يا رسول الله",
+        "fromTier": "fidda",
+        "toTier": "dhahab",
+        "flag": "EG"
+      },
+      {
+        "name": "248703",
+        "fromTier": "fidda",
+        "toTier": "dhahab",
+        "flag": "MA"
+      },
+      {
+        "name": "اسد",
+        "fromTier": "fidda",
+        "toTier": "dhahab",
+        "flag": "LY"
+      },
+      {
+        "name": "مراوي 😘",
+        "fromTier": "dhahab",
+        "toTier": "fadaa",
+        "flag": "LY"
+      },
+      {
+        "name": "فطومى",
+        "fromTier": "dhahab",
+        "toTier": "fadaa",
+        "flag": "EG"
+      },
+      {
+        "name": "نوري",
+        "fromTier": "dhahab",
+        "toTier": "fadaa",
+        "flag": "EG"
+      },
+      {
+        "name": "عاج 🦣",
+        "fromTier": "dhahab",
+        "toTier": "fadaa",
+        "flag": "EG"
+      },
+      {
+        "name": "يارب عفوك ورضاك",
+        "fromTier": "dhahab",
+        "toTier": "fadaa",
+        "flag": "EG"
+      }
+    ],
+    "demoted": [
+      {
+        "name": "93F4FE",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "7ADBD9",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "39317F",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "30AC7D",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "9E708B",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "F3B37F",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "56258F",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "0077C7",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "DD23A9",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "222672",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "C62A34",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "44159A",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "657E1F",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "8A0042",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "529D4D",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "DEE5DD",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "22134B",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "AF385A",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "694CC7",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "4304B9",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "5BCCBD",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "40337A",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "18D0A1",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "E118D9",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "D7FB15",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "FC4979",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "B6A24B",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "B2CAC3",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "8D6EE2",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "7F1EEB",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "6BD41A",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "1587D6",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "B2AAF3",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "75D0B5",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "BE36E4",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "D9B196",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "ECC2B3",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "D8ABEE",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "2E1324",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "2B0E50",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "1AEA5C",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "00D9B2",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "5E6DF8",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "97B957",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "186ABF",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "ABEB90",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "A3448A",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "1BEF15",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "6D4ABE",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "1BED5D",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "6204EC",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "C5ECA7",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "255E5E",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "998499",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "06717D",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "اميره",
+        "fromTier": "fadaa",
+        "toTier": "dhahab",
+        "flag": "SO"
+      },
+      {
+        "name": "محمد",
+        "fromTier": "fadaa",
+        "toTier": "dhahab",
+        "flag": "EG"
+      },
+      {
+        "name": "ام مريم",
+        "fromTier": "fadaa",
+        "toTier": "dhahab",
+        "flag": "EG"
+      },
+      {
+        "name": "8b55b4",
+        "fromTier": "fadaa",
+        "toTier": "dhahab",
+        "flag": "EG"
+      },
+      {
+        "name": "EADE24",
+        "fromTier": "fadaa",
+        "toTier": "dhahab"
+      }
+    ]
+  }
+}
