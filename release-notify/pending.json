@@ -1,3 +1,10 @@
 {
-  "pending": null
+  "pending": {
+    "versionCode": 216,
+    "versionName": "5.1.0",
+    "playUrl": "https://play.google.com/store/apps/details?id=tools.mo3ta.salo",
+    "status": "pending",
+    "createdAt": "2026-12-11T10:38:47.133Z",
+    "notifiedAt": null
+  }
 }
