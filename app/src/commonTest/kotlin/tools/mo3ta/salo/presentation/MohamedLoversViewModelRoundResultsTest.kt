@@ -107,6 +107,29 @@ class MohamedLoversViewModelRoundResultsTest {
     }
 
     @Test
+    fun dec_11_2026_friday_1701_empty_new_round_with_stale_latest_json() = runTest {
+        val provider = MutableClockProvider(
+            MohamedLoversCompetitionWindow(
+                networkNow = Instant.parse("2026-12-11T15:01:00Z"),
+                roundKey = "2026-12-18",
+                roundEnd = Instant.parse("2026-12-18T15:00:00Z"),
+            ),
+        )
+        val remote = FakeRoundResultsRemote()
+        remote.snapshot = RoundResultsSnapshot(round = "2026-11-27")
+        val vm = buildViewModel(provider, remote)
+        advanceTimeBy(1)
+        assertEquals("2026-12-18", vm.state.value.roundKey)
+        assertEquals(0, vm.state.value.roundTotal)
+        assertEquals(0, vm.state.value.roundPlayerCount)
+        assertEquals(0, vm.state.value.roundCompetitionScore)
+        assertFalse(vm.state.value.isLoading)
+        assertFalse(vm.state.value.showRoundEndResults)
+        assertTrue(vm.state.value.showNewRoundLeaderboardEmpty)
+        assertFalse(vm.state.value.roundScoreMaskActive)
+    }
+
+    @Test
     fun at_friday_1701_active_round_does_not_wait_for_results() = runTest {
         val provider = MutableClockProvider(
             MohamedLoversCompetitionWindow(

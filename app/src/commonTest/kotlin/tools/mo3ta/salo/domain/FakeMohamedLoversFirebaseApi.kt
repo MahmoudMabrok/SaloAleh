@@ -27,9 +27,15 @@ open class FakeMohamedLoversFirebaseApi : MohamedLoversFirebaseApi {
     override fun observeSelfPlayer(roundKey: String, uid: String): Flow<Result<MohamedLoversPlayer?>> =
         selfPlayerFlow ?: flowOf(Result.success(null))
 
-    override suspend fun fetchRoundPlayerCount(roundKey: String): Result<Int> = Result.success(0)
+    val roundPlayerCounts = mutableMapOf<String, Int>()
 
-    override suspend fun fetchRoundTotal(roundKey: String): Result<Int> = Result.success(0)
+    override suspend fun fetchRoundPlayerCount(roundKey: String): Result<Int> =
+        Result.success(roundPlayerCounts[roundKey] ?: 0)
+
+    val roundTotals = mutableMapOf<String, Int>()
+
+    override suspend fun fetchRoundTotal(roundKey: String): Result<Int> =
+        Result.success(roundTotals[roundKey] ?: 0)
 
     override suspend fun fetchAllTimeTotal(): Result<Long> = Result.success(0L)
 
