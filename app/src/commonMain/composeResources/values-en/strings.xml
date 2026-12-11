@@ -1789,4 +1789,9 @@
     <string name="ramadan_history_khatma_no">not done</string>
     <string name="ramadan_suhoor_lead_minutes">%1$d min</string>
 
+    <string name="crash_apology_title">Sorry, something went wrong</string>
+    <string name="crash_apology_message">We’ve been notified and will fix this as soon as we can. Thank you for your patience.</string>
+    <string name="crash_reopen_app">Reopen the app</string>
+    <string name="crash_close_app">Close</string>
+
 </resources>

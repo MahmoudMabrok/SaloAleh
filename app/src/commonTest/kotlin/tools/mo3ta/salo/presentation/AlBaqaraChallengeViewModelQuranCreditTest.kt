@@ -54,6 +54,7 @@ class AlBaqaraChallengeViewModelQuranCreditTest {
         override fun setUserId(uid: String) {}
         override fun logAction(name: String, params: Map<String, String>) {}
         override fun logView(name: String, params: Map<String, String>) {}
+        override fun logCrash(params: Map<String, String>) {}
     }
 
     private val countryCode = object : CountryCodeProvider {
