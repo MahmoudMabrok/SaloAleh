@@ -1,0 +1,214 @@
+{
+  "allTimeSalawat": 13339740,
+  "weekSalawat": 16883,
+  "todaySalawat": 16883,
+  "activePlayers": 47,
+  "countriesCount": 9,
+  "countries": [
+    "DZ",
+    "EG",
+    "LY",
+    "MA",
+    "MR",
+    "SA",
+    "SN",
+    "TN",
+    "YE"
+  ],
+  "topScore": 7686,
+  "roundKey": "2026-12-18",
+  "leaderboard": [
+    {
+      "bronzeMedals": 1,
+      "countryCode": "EG",
+      "goldMedals": 17,
+      "nickname": "يونس",
+      "rank": 1,
+      "rankChange": "same",
+      "score": 7686,
+      "silverMedals": 9,
+      "uid": "5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305"
+    },
+    {
+      "bronzeMedals": 5,
+      "countryCode": "EG",
+      "nickname": "سهير",
+      "rank": 2,
+      "rankChange": "same",
+      "score": 2121,
+      "silverMedals": 1,
+      "uid": "c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c"
+    },
+    {
+      "countryCode": "LY",
+      "nickname": "مراوي 😘",
+      "rank": 3,
+      "rankChange": "same",
+      "score": 1821,
+      "uid": "9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b"
+    },
+    {
+      "countryCode": "EG",
+      "nickname": "نوري",
+      "rank": 4,
+      "rankChange": "same",
+      "score": 1545,
+      "uid": "f1f6eb16470420b6dd4709632f23af700bf36abc7fcac301fc4a7d6cb09204af"
+    },
+    {
+      "countryCode": "EG",
+      "nickname": "سلفيه وأ فتخر",
+      "rank": 5,
+      "rankChange": "same",
+      "roundStreak": 46,
+      "score": 1258,
+      "uid": "114381b1f8800560af057f45b33f61c850dfceff88bb11b26afd728f7254d8d0"
+    },
+    {
+      "countryCode": "TN",
+      "nickname": "امة الله",
+      "rank": 6,
+      "rankChange": "same",
+      "score": 1120,
+      "silverMedals": 1,
+      "uid": "4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93"
+    },
+    {
+      "countryCode": "EG",
+      "nickname": "انجي",
+      "rank": 7,
+      "rankChange": "same",
+      "roundStreak": 3,
+      "score": 175,
+      "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a"
+    },
+    {
+      "countryCode": "SA",
+      "nickname": "MF1979",
+      "rank": 8,
+      "rankChange": "same",
+      "score": 166,
+      "silverMedals": 1,
+      "uid": "a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba"
+    },
+    {
+      "countryCode": "EG",
+      "nickname": "الحمد لله ❤️",
+      "rank": 9,
+      "rankChange": "same",
+      "score": 118,
+      "uid": "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9"
+    },
+    {
+      "countryCode": "EG",
+      "nickname": "ام منه",
+      "rank": 10,
+      "rankChange": "same",
+      "roundStreak": 1,
+      "score": 104,
+      "uid": "f769fd4051dba068926834ab30cc1b21a1b1c776721dac8cf0c075805f49f58a"
+    }
+  ],
+  "topStreaks": [
+    {
+      "rank": 1,
+      "uid": "114381b1f8800560af057f45b33f61c850dfceff88bb11b26afd728f7254d8d0",
+      "nickname": "سلفيه وأ فتخر",
+      "score": 1258,
+      "roundStreak": 46,
+      "countryCode": "EG"
+    },
+    {
+      "rank": 2,
+      "uid": "793e8dabbca3bb15d501839ca24dffef8023fa2299003e81ac3bf402e335f34c",
+      "nickname": "MK",
+      "score": 1,
+      "roundStreak": 16,
+      "countryCode": "EG"
+    },
+    {
+      "rank": 3,
+      "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
+      "nickname": "انجي",
+      "score": 175,
+      "roundStreak": 3,
+      "countryCode": "EG"
+    },
+    {
+      "rank": 4,
+      "uid": "a0929b322dd8297792b3535019bad7ad1a575340da18ad4a85db88c27c54be4a",
+      "nickname": "محمدشمس الدين الهتار",
+      "score": 1,
+      "roundStreak": 3,
+      "countryCode": "YE"
+    },
+    {
+      "rank": 5,
+      "uid": "34d891a2bb8d445cf73dbdef4ef7b7a620a05ecb05759ff90ba4693705248703",
+      "nickname": "248703",
+      "score": 36,
+      "roundStreak": 2,
+      "countryCode": "MA"
+    },
+    {
+      "rank": 6,
+      "uid": "f769fd4051dba068926834ab30cc1b21a1b1c776721dac8cf0c075805f49f58a",
+      "nickname": "ام منه",
+      "score": 104,
+      "roundStreak": 1,
+      "countryCode": "EG"
+    },
+    {
+      "rank": 7,
+      "uid": "8af96124b58abd338c98897f53606dffcc707a138e9c0829d1389f536507bad6",
+      "nickname": "07bad6",
+      "score": 102,
+      "roundStreak": 1,
+      "countryCode": "EG"
+    },
+    {
+      "rank": 8,
+      "uid": "57480d4e43afb81016afe61320cb028f45afc6bad371bb5d5edbac1235b8683e",
+      "nickname": "كيمو درامي",
+      "score": 101,
+      "roundStreak": 1,
+      "countryCode": "SN"
+    },
+    {
+      "rank": 9,
+      "uid": "be83ed8f0cf1fc5669f50871f3e213247d672f22e399ce4ac440b7461c5bfe2c",
+      "nickname": "Mahmoud",
+      "score": 70,
+      "roundStreak": 1,
+      "countryCode": "EG"
+    },
+    {
+      "rank": 10,
+      "uid": "2b275801f2ef46d90c59ff11ed0fba881a0424a200b76e7935fd5258d5e5a45f",
+      "nickname": "e5a45f",
+      "score": 41,
+      "roundStreak": 1,
+      "countryCode": "DZ"
+    }
+  ],
+  "updatedAt": "2026-12-11T21:46:25.529Z",
+  "competitionHeroes": {
+    "date": "2026-12-11",
+    "dayChampion": {
+      "labelAr": "بطل اليوم",
+      "uid": "5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305",
+      "nickname": "يونس",
+      "countryCode": "EG",
+      "todayScore": 7686
+    },
+    "biggestDailyProgress": {
+      "labelAr": "أكبر تقدّم اليوم",
+      "uid": "5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305",
+      "nickname": "يونس",
+      "countryCode": "EG",
+      "todayScore": 7686,
+      "previousDayScore": 1,
+      "progress": 7685
+    }
+  }
+}
