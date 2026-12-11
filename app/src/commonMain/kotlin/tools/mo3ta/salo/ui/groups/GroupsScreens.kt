@@ -79,6 +79,8 @@ import tools.mo3ta.salo.presentation.GroupsRankingUiState
 import tools.mo3ta.salo.presentation.GroupsRankingViewModel
 import tools.mo3ta.salo.domain.GroupInviteLink
 import tools.mo3ta.salo.domain.maskCurrentRoundWeekScore
+import tools.mo3ta.salo.domain.maskRoundCompetitionScore
+import tools.mo3ta.salo.domain.masksDuringRoundScoreHide
 import tools.mo3ta.salo.ui.components.MohamedLoversFonts
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 import tools.mo3ta.salo.ui.components.RoundScoreMaskBanner
@@ -595,7 +597,7 @@ private fun GroupDetailBody(
 ) {
     val detail = state.detail ?: return
     PeriodChips(period = state.period, onSelect = onPeriod)
-    if (state.roundScoreMaskActive && state.period == GroupLeaderboardPeriod.WEEK) {
+    if (state.roundScoreMaskActive && state.period.masksDuringRoundScoreHide()) {
         RoundScoreMaskBanner()
         Spacer(Modifier.height(8.dp))
     }
@@ -617,7 +619,10 @@ private fun GroupDetailBody(
         fontWeight = FontWeight.SemiBold,
     )
     Spacer(Modifier.height(8.dp))
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.testTag("group_detail_members_list"),
+    ) {
         items(detail.members, key = { it.uid }) { member ->
             val isViewer = member.uid == detail.viewerUid
             MemberRow(
@@ -697,8 +702,9 @@ private fun GroupTotalsRow(
         GroupLeaderboardPeriod.WEEK -> detail.totals.week
         GroupLeaderboardPeriod.ALL_TIME -> detail.totals.allTime
     }
-    val maskTotal = maskCurrentRoundWeekScore(
-        roundScoreMaskActive && period == GroupLeaderboardPeriod.WEEK,
+    val maskTotal = maskRoundCompetitionScore(
+        roundScoreMaskActive,
+        period,
         detail.viewerIsMember,
     )
     Surface(
@@ -818,8 +824,9 @@ private fun MemberRow(
     onRemove: () -> Unit,
 ) {
     val score = member.score(period)
-    val maskScore = maskCurrentRoundWeekScore(
-        roundScoreMaskActive && period == GroupLeaderboardPeriod.WEEK,
+    val maskScore = maskRoundCompetitionScore(
+        roundScoreMaskActive,
+        period,
         isViewer,
     )
     val rowShape = RoundedCornerShape(12.dp)
@@ -858,12 +865,14 @@ private fun MemberRow(
                 )
             }
         }
-        RoundWeekScoreText(
-            scoreText = formatDisplayScoreGrouped(score.toLong()),
-            masked = maskScore,
-            style = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp),
-            color = GroupsGold,
-        )
+        Box(Modifier.testTag("group_detail_member_score_${member.uid}")) {
+            RoundWeekScoreText(
+                scoreText = formatDisplayScoreGrouped(score.toLong()),
+                masked = maskScore,
+                style = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp),
+                color = GroupsGold,
+            )
+        }
         if (canRemove) {
             IconButton(onClick = onRemove) {
                 Icon(Icons.Default.PersonRemove, null, tint = Color(0xFFFF8A80))

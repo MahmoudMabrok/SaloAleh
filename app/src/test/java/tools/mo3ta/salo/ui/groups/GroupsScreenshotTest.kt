@@ -351,6 +351,106 @@ class GroupsScreenshotTest {
     }
 
     @Test
+    fun groupDetailTodayMaskedOwnGroupScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = sampleDetail,
+                            period = GroupLeaderboardPeriod.TODAY,
+                            roundScoreMaskActive = true,
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "group_detail_today_masked_own")
+    }
+
+    @Test
+    fun groupDetailWeekMaskedOwnGroupScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = sampleDetail,
+                            period = GroupLeaderboardPeriod.WEEK,
+                            roundScoreMaskActive = true,
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "group_detail_week_masked_own")
+    }
+
+    @Test
+    fun groupDetailTodayMaskedNonMemberScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val otherGroup = sampleDetail.copy(
+            id = "g-other",
+            name = "صل على رسول الله",
+            isOwner = false,
+            viewerIsMember = false,
+            inviteCode = "",
+            inviteUrl = "",
+            totals = GroupTotals(today = 120, week = 919, allTime = 8_000),
+        )
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = otherGroup,
+                            period = GroupLeaderboardPeriod.TODAY,
+                            roundScoreMaskActive = true,
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "group_detail_today_masked_non_member")
+    }
+
+    @Test
+    fun groupDetailWeekMaskedNonMemberScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val otherGroup = sampleDetail.copy(
+            id = "g-other",
+            name = "صل على رسول الله",
+            isOwner = false,
+            viewerIsMember = false,
+            inviteCode = "",
+            inviteUrl = "",
+            totals = GroupTotals(today = 120, week = 919, allTime = 8_000),
+            weekRank = 2,
+            weekRankAmong = 4,
+        )
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = otherGroup,
+                            period = GroupLeaderboardPeriod.WEEK,
+                            roundScoreMaskActive = true,
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "group_detail_week_masked_non_member")
+    }
+
+    @Test
     fun groupDetailOwnGroupWeekMatchesHubScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
         val ownWeek = 4_845
         val own = sampleDetail.copy(

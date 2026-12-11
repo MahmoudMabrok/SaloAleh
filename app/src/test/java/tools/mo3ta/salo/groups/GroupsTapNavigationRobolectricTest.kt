@@ -14,7 +14,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
@@ -132,6 +136,70 @@ class GroupsTapNavigationRobolectricTest {
         onNodeWithTag("groups_hub_row_score_g-mine", useUnmergedTree = true).assertTextEquals("4,845")
         onNodeWithTag("groups_hub_row_score_g-target", useUnmergedTree = true).assertTextEquals("•••")
     }
+
+    @Test
+    fun maskActive_todayTab_hidesOtherMemberTodayScores_showsOwn() =
+        runAndroidComposeUiTest<ComponentActivity> {
+            val detail = detailById["g-mine"]!!.copy(
+                totals = GroupTotals(today = 375, week = weekTotalMine, allTime = 50_000),
+                members = listOf(
+                    FriendGroupMemberRow(
+                        "other",
+                        "أحمد",
+                        todayCount = 40,
+                        weekCount = 500,
+                        allTimeCount = 1_000,
+                        rank = 1,
+                    ),
+                    FriendGroupMemberRow(
+                        "viewer",
+                        "محمود",
+                        todayCount = 335,
+                        weekCount = weekTotalMine,
+                        allTimeCount = 10_000,
+                        rank = 2,
+                    ),
+                ),
+            )
+            setContent {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = detail,
+                            period = GroupLeaderboardPeriod.TODAY,
+                            roundScoreMaskActive = true,
+                        ),
+                    )
+                }
+            }
+            waitForIdle()
+            onNodeWithTag("group_detail_total", useUnmergedTree = true).assertTextEquals("375")
+            onAllNodesWithText("•••", useUnmergedTree = true).assertCountEquals(1)
+            onNodeWithTag("group_detail_members_list").performScrollToNode(hasText("335"))
+            onNodeWithText("335", useUnmergedTree = true).assertIsDisplayed()
+        }
+
+    @Test
+    fun maskActive_todayTab_masksGroupTotalForSpectator() =
+        runAndroidComposeUiTest<ComponentActivity> {
+            setContent {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = detailById["g-target"]!!,
+                            period = GroupLeaderboardPeriod.TODAY,
+                            roundScoreMaskActive = true,
+                        ),
+                    )
+                }
+            }
+            waitForIdle()
+            onNodeWithTag("group_detail_total", useUnmergedTree = true).assertTextEquals("•••")
+            onNodeWithText("120", useUnmergedTree = true).assertDoesNotExist()
+            onNodeWithText("40", useUnmergedTree = true).assertDoesNotExist()
+        }
 
     @Test
     fun maskInactive_showsAllHubScores() = runAndroidComposeUiTest<ComponentActivity> {
