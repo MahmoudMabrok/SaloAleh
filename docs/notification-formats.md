@@ -57,7 +57,7 @@ Currently commented out in `populate-leaderboard.js`. Formats if re-enabled:
 
 ### 1.5 Play-live release notification
 
-Broadcast via FCM topic `general` when Google Play reports the pending production `versionCode` as `completed` or `inProgress`. Triggered hourly by `.github/workflows/release-notify-play-live.yml` after a production deploy with **notify_users** enabled (state in `release-notify/pending.json`).
+Broadcast via FCM topic `general` when the pending production `versionCode` is on the production track (`completed` or `inProgress`) **and** the pending `versionName` is visible on the public Play Store listing page. Triggered hourly by `.github/workflows/release-notify-play-live.yml` after a production deploy with **notify_users** enabled (state in `release-notify/pending.json`).
 
 | # | Segment | Title | Body |
 |---|---------|-------|------|

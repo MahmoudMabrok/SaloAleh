@@ -26,7 +26,7 @@ jobs:
         run: npm install firebase-admin --no-save
         working-directory: scripts
 
-      - name: Check Play track and send FCM if live
+      - name: Check Play track and store listing; send FCM if public
         id: notify
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}

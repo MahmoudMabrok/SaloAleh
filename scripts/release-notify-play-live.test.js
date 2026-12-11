@@ -14,6 +14,10 @@ const {
   NOTIFICATION_TYPE,
 } = require('./release-notify-play-live');
 
+function readyStoreGate(version = '5.1.2') {
+  return { ready: true, reason: 'store_version_visible', storeVersion: version };
+}
+
 describe('isVersionLiveOnProductionTrack', () => {
   it('accepts completed and in-progress production releases', () => {
     const track = {
@@ -46,19 +50,39 @@ describe('shouldSendPlayReleaseNotification', () => {
     status: 'pending',
   };
 
-  it('waits when the version is not live yet', () => {
-    const decision = shouldSendPlayReleaseNotification({ pending, isLive: false });
+  it('waits when the version is not live on the production track', () => {
+    const decision = shouldSendPlayReleaseNotification({
+      pending,
+      isLiveOnTrack: false,
+      playStoreGate: { ready: false, reason: 'not_live_on_production_track' },
+    });
     assert.equal(decision.action, 'wait');
+    assert.equal(decision.reason, 'not_live_on_production_track');
   });
 
-  it('sends once live and never after notified', () => {
-    const live = shouldSendPlayReleaseNotification({ pending, isLive: true });
+  it('waits when the track is live but the public store listing is not ready', () => {
+    const decision = shouldSendPlayReleaseNotification({
+      pending,
+      isLiveOnTrack: true,
+      playStoreGate: { ready: false, reason: 'store_version_older_than_expected', storeVersion: '4.0.0' },
+    });
+    assert.equal(decision.action, 'wait');
+    assert.equal(decision.reason, 'store_version_older_than_expected');
+  });
+
+  it('sends only when the track and store gate are both ready', () => {
+    const live = shouldSendPlayReleaseNotification({
+      pending,
+      isLiveOnTrack: true,
+      playStoreGate: readyStoreGate(pending.versionName),
+    });
     assert.equal(live.action, 'send');
     assert.equal(live.versionCode, 130);
 
     const done = shouldSendPlayReleaseNotification({
       pending: { ...pending, status: 'notified', notifiedAt: '2026-01-01T00:00:00.000Z' },
-      isLive: true,
+      isLiveOnTrack: true,
+      playStoreGate: readyStoreGate(),
     });
     assert.equal(done.action, 'skip');
     assert.equal(done.reason, 'already_notified');
@@ -108,6 +132,9 @@ describe('pending.json state', () => {
       {
         pendingPath: filePath,
         isVersionLiveOnProduction: async (code) => code === 141,
+        playStoreGate: async () => readyStoreGate('4.2.1'),
+        database: {},
+        publishLatestVersion: async () => {},
         messaging,
       },
     );
@@ -116,6 +143,41 @@ describe('pending.json state', () => {
     assert.equal(pending.status, 'notified');
     assert.equal(pending.fcmMessageId, 'projects/test/messages/abc');
     assert.ok(pending.notifiedAt);
+  });
+
+  it('keeps pending when the store page is not ready yet', async () => {
+    const filePath = path.join(dir, 'pending.json');
+    writeNewPendingRelease({ versionCode: 143, versionName: '4.2.3', filePath });
+
+    let fcmCalls = 0;
+    let publishCalls = 0;
+    const result = await runReleaseNotifyCheck(
+      {},
+      {
+        pendingPath: filePath,
+        isVersionLiveOnProduction: async () => true,
+        playStoreGate: async () => ({
+          ready: false,
+          reason: 'store_version_older_than_expected',
+          storeVersion: '4.2.2',
+        }),
+        messaging: {
+          send: async () => {
+            fcmCalls += 1;
+            return 'x';
+          },
+        },
+        publishLatestVersion: async () => {
+          publishCalls += 1;
+        },
+      },
+    );
+    assert.equal(result.outcome, 'waiting');
+    assert.equal(result.reason, 'store_version_older_than_expected');
+    assert.equal(fcmCalls, 0);
+    assert.equal(publishCalls, 0);
+    const { pending } = readPendingState(filePath);
+    assert.equal(pending.status, 'pending');
   });
 
   it('is idempotent on re-run after notify', async () => {
@@ -142,6 +204,7 @@ describe('pending.json state', () => {
           sendCount += 1;
           return true;
         },
+        playStoreGate: async () => readyStoreGate('4.2.2'),
         messaging: { send: async () => { sendCount += 1; return 'x'; } },
       },
     );
