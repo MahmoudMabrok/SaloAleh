@@ -105,6 +105,7 @@ class MohamedLoversViewModel(
     private var rankMovementShown: Boolean = false
     private var sawLeaderboardLive: Boolean = false
     private var roundResultsJob: Job? = null
+    private var roundStatsJob: Job? = null
     private var hasBootstrappedOnce: Boolean = false
     private var rawLeagueStanding: LeagueStanding? = null
 
@@ -170,6 +171,7 @@ class MohamedLoversViewModel(
         val blockUi = !hasBootstrappedOnce
         selfJob?.cancel()
         leaderboardJob?.cancel()
+        roundStatsJob?.cancel()
         if (blockUi) {
             remoteLeaderboard = FirebaseLeaderboard(emptyList(), false)
             remoteSelfPlayer = null
@@ -277,8 +279,6 @@ class MohamedLoversViewModel(
                 val tick = computeFinalMinutesTick(remaining)
                 if (tick.shouldFlush) flushPendingSession()
                 if (tick.showNewRound) {
-                    _state.update { it.copy(showNewRoundCountdown = true) }
-                    delay(3_000)
                     refresh()
                     break
                 }
@@ -1146,28 +1146,41 @@ class MohamedLoversViewModel(
         }
     }
 
+    /** Fetches round-scoped aggregates; ignores stale responses after a round rollover. */
+    private fun fetchRoundStats(roundKey: String) {
+        roundStatsJob?.cancel()
+        roundStatsJob = viewModelScope.launch {
+            repository.fetchRoundTotal(roundKey).onSuccess { total ->
+                if (state.value.roundKey == roundKey) {
+                    _state.update { it.copy(roundTotal = total) }
+                }
+            }
+            repository.fetchRoundPlayerCount(roundKey).onSuccess { count ->
+                if (state.value.roundKey == roundKey) {
+                    _state.update { it.copy(roundPlayerCount = count) }
+                    applyLeaderboard()
+                }
+            }
+        }
+        viewModelScope.launch {
+            repository.fetchAllTimeTotal().onSuccess { total ->
+                _state.update { it.copy(allTimeTotal = total) }
+            }
+        }
+    }
+
     private fun connectToLeaderboardIfPossible() {
         val roundKey = state.value.roundKey
         if (!state.value.firebaseConfigured || roundKey.isNullOrBlank()) {
             selfJob?.cancel(); leaderboardJob?.cancel()
+            roundStatsJob?.cancel()
             remoteLeaderboard = FirebaseLeaderboard(emptyList(), false); remoteSelfPlayer = null
             endLeaderboardModeSwitch()
             applyLeaderboard()
             return
         }
 
-        viewModelScope.launch {
-            repository.fetchRoundTotal(roundKey).onSuccess { total ->
-                _state.update { it.copy(roundTotal = total) }
-            }
-            repository.fetchRoundPlayerCount(roundKey).onSuccess { count ->
-                _state.update { it.copy(roundPlayerCount = count) }
-                applyLeaderboard()
-            }
-            repository.fetchAllTimeTotal().onSuccess { total ->
-                _state.update { it.copy(allTimeTotal = total) }
-            }
-        }
+        fetchRoundStats(roundKey)
 
         viewModelScope.launch {
             val uid = repository.ensureAnonymousUser().getOrElse {

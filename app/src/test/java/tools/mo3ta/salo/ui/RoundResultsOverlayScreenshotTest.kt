@@ -171,7 +171,7 @@ class RoundResultsOverlayScreenshotTest {
         waitForIdle()
         onNodeWithTag("leaderboard_new_round_empty").assertExists()
         onNodeWithText("مستخدم_اختبار", substring = true).assertExists()
-        onNodeWithText("5", substring = true).assertExists()
-        capture(activity, "new-round-empty")
+        onNodeWithText("الجولة الجديدة بدأت", substring = true).assertExists()
+        capture(activity, "new-round-empty-leaderboard-dec-11-2026")
     }
 }
