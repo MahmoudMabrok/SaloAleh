@@ -1216,7 +1216,7 @@
     <string name="groups_filter_all">全部</string>
     <string name="groups_filter_mine">我的小组</string>
     <string name="groups_filter_mine_empty">你尚未加入小组。请创建或通过邀请码加入。</string>
-    <string name="groups_subtitle">组建小团队，在赞圣中友好比拼——今日、本周与总计。</string>
+    <string name="groups_subtitle">组建亲友小团队，在本周轮次中为主先知 ﷺ 赞圣竞赛。</string>
     <string name="groups_create_button">创建小组</string>
     <string name="groups_join_button">输入邀请码加入</string>
     <string name="groups_empty_title">还没有小组</string>
