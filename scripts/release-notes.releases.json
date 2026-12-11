@@ -1,914 +1,1258 @@
 [
   {
+    "tagName": "v5.0.3",
+    "publishedAt": "2026-12-10T21:29:11Z",
+    "createdAt": "2026-12-10T21:29:02Z",
+    "isDraft": false,
+    "production": true,
+    "commitSha": "70a9ba1f7b5f373292d85180dcb0e6bfb37a34ce"
+  },
+  {
+    "tagName": "v5.0.2",
+    "publishedAt": "2026-12-10T13:07:03Z",
+    "createdAt": "2026-12-10T13:06:54Z",
+    "isDraft": false,
+    "production": true,
+    "commitSha": "43991a034e3313538301e6bcc73947ff2984a081"
+  },
+  {
+    "tagName": "v5.0.1",
+    "publishedAt": "2026-12-10T07:14:08Z",
+    "createdAt": "2026-12-10T07:13:59Z",
+    "isDraft": false,
+    "production": true,
+    "commitSha": "b8744868f7555ee5560652ce0c137739d396c636"
+  },
+  {
+    "tagName": "v5.0.0",
+    "publishedAt": "2026-12-09T17:07:45Z",
+    "createdAt": "2026-12-09T17:07:32Z",
+    "isDraft": false,
+    "production": true,
+    "commitSha": "9af784f457d0bb9e0b665a967f223c95fa72ab90"
+  },
+  {
+    "tagName": "v4.7.1",
+    "publishedAt": "2026-12-09T05:47:11Z",
+    "createdAt": "2026-12-09T05:47:02Z",
+    "isDraft": false,
+    "production": true,
+    "commitSha": "7ca03f0c2d135646b8159571a8b67de78da5a3f2"
+  },
+  {
     "tagName": "v4.6.1",
     "publishedAt": "2026-12-07T16:25:08Z",
+    "createdAt": "2026-12-07T16:24:59Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "2a7511f06f7b2a09403b6319545a08c250fd9bb2"
   },
   {
     "tagName": "v4.6.5.1",
     "publishedAt": "2026-11-28T16:35:53Z",
+    "createdAt": "2026-11-28T16:35:45Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "052e49928568107608c1c49715feb1b96ae31113"
   },
   {
     "tagName": "v4.2.5.1",
     "publishedAt": "2026-11-25T19:46:44Z",
+    "createdAt": "2026-11-25T19:46:36Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "b882e5e6b78f739ed21aff4d2f159a5da6172233"
   },
   {
     "tagName": "v333",
     "publishedAt": "2026-11-15T05:50:52Z",
+    "createdAt": "2026-11-15T05:50:45Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "6ad7d18dc27b06e2f24f9e4bca7b0e8126988690"
   },
   {
     "tagName": "vr.t.y",
     "publishedAt": "2026-11-15T05:38:26Z",
+    "createdAt": "2026-11-15T05:38:17Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "4ca6fda4295557443740cf101992078b360809d6"
   },
   {
     "tagName": "v1.2.3",
     "publishedAt": "2026-11-14T19:43:18Z",
+    "createdAt": "2026-11-14T19:43:10Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "cdf73327a63f0ea84962e1c38b0e27c96a8af508"
   },
   {
     "tagName": "v4.0.5",
     "publishedAt": "2026-11-12T21:49:15Z",
+    "createdAt": "2026-11-12T21:49:05Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "138e2f5bf5cbed6dc78ea750b51254adf9fe05b6"
   },
   {
     "tagName": "v4.2.4",
     "publishedAt": "2026-11-10T07:39:46Z",
+    "createdAt": "2026-11-10T07:39:42Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "0ac81d1115626e45e36ab8b776b9fb99a56f8d51"
   },
   {
     "tagName": "v4.2.2",
     "publishedAt": "2026-11-08T19:24:24Z",
+    "createdAt": "2026-11-08T19:24:22Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "b110e40a7ba9e763515917e2a3a5691a43de572a"
   },
   {
     "tagName": "v4.2.1",
     "publishedAt": "2026-11-06T16:07:45Z",
+    "createdAt": "2026-11-06T16:07:42Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "82fed5167986fa16022cd822484cdd56d46aa6bc"
   },
   {
     "tagName": "v4.2.0",
     "publishedAt": "2026-11-06T09:44:05Z",
+    "createdAt": "2026-11-06T09:44:02Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "5250baccc7758980f15cd14485be9e16b34fdeea"
   },
   {
     "tagName": "v4.1.8",
     "publishedAt": "2026-10-31T16:48:30Z",
+    "createdAt": "2026-10-31T16:48:28Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "1ef86651211e845def158892212822417aaeddc9"
   },
   {
     "tagName": "v4.1.7",
     "publishedAt": "2026-10-29T14:58:39Z",
+    "createdAt": "2026-10-29T14:58:37Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "682178ca1bdae221f15aa55090237c11670c48b9"
   },
   {
     "tagName": "v4.1.6",
     "publishedAt": "2026-10-29T12:16:18Z",
+    "createdAt": "2026-10-29T12:16:16Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "b7571caf7b7f506cda3a26af9cd89c1905a8a674"
   },
   {
     "tagName": "v4.1.4",
     "publishedAt": "2026-10-29T07:59:10Z",
+    "createdAt": "2026-10-29T07:59:06Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "8e42e2d0f190f3dd3c7b63fd67f15c2241f85e33"
   },
   {
     "tagName": "v4.1.2.1",
     "publishedAt": "2026-10-28T20:18:49Z",
+    "createdAt": "2026-10-28T20:18:46Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "3d1e2a3120b103b069545e46d1fd2abd99863b17"
   },
   {
     "tagName": "v4.1.2",
     "publishedAt": "2026-10-28T19:21:28Z",
+    "createdAt": "2026-10-28T19:21:26Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "66a1d989e295ad9e5f5baec9fa9f54f0e1a1bd30"
   },
   {
     "tagName": "v2.0.08",
     "publishedAt": "2026-10-24T09:34:44Z",
+    "createdAt": "2026-10-24T09:34:42Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "66a2cfdea3ad8308170c8a222196520f386f8124"
   },
   {
     "tagName": "v2.0.07",
     "publishedAt": "2026-10-23T21:56:14Z",
+    "createdAt": "2026-10-23T21:56:12Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "2f881a7b3221c8c6a451f190c42e35ca2f6582b2"
   },
   {
     "tagName": "v2.0.06",
     "publishedAt": "2026-10-23T20:51:03Z",
+    "createdAt": "2026-10-23T20:51:01Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "47ee3116417cd1fe6ff12d9e87d8c5426a58ca7d"
   },
   {
     "tagName": "v4.12.1",
     "publishedAt": "2026-10-23T19:37:17Z",
+    "createdAt": "2026-10-23T19:37:14Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "d0107c95c1d07b21064ecf5a8165e523851c1341"
   },
   {
     "tagName": "v4.12.0",
     "publishedAt": "2026-10-23T18:21:13Z",
+    "createdAt": "2026-10-23T18:21:10Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "d379805055d7949a1c09fc3e5dd8927bdb5b5aa9"
   },
   {
     "tagName": "v4.11.0",
     "publishedAt": "2026-10-23T09:39:46Z",
+    "createdAt": "2026-10-23T09:39:42Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "babb305f48792c35e170494b36693c9a08631e02"
   },
   {
     "tagName": "v4.10.2",
     "publishedAt": "2026-09-19T17:41:01Z",
+    "createdAt": "2026-09-19T17:40:57Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "e883e5dd9a50d641e6da1f192e36a545378e24aa"
   },
   {
     "tagName": "v4.10.0",
     "publishedAt": "2026-09-19T11:52:59Z",
+    "createdAt": "2026-09-19T11:52:57Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "5f428a6f448e05965a6f42f96258a1346aa222e2"
   },
   {
     "tagName": "v4.9.1",
     "publishedAt": "2026-09-18T21:45:19Z",
+    "createdAt": "2026-09-18T21:45:17Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "1a3c9e8176378a524ecb493fbb646ba0c97dd35f"
   },
   {
     "tagName": "v4.9.0",
     "publishedAt": "2026-09-18T19:24:23Z",
+    "createdAt": "2026-09-18T19:24:20Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "d2975e0051d1f76301199b5c9af46698068dd21e"
   },
   {
     "tagName": "v4.8.1",
     "publishedAt": "2026-09-14T16:47:43Z",
+    "createdAt": "2026-09-14T16:47:39Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "4edda6f36b41ee9d26d684672b2e22ab3aa325f1"
   },
   {
     "tagName": "v4.8",
     "publishedAt": "2026-09-14T09:33:53Z",
+    "createdAt": "2026-09-14T09:33:51Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "68bf12082f2e2ed67370300370de41c3e47d1e7c"
   },
   {
     "tagName": "v33",
     "publishedAt": "2026-08-12T16:32:58Z",
+    "createdAt": "2026-08-12T16:32:55Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "476cb82141097ebfbca2a9801681467817591cf0"
   },
   {
     "tagName": "vytu",
     "publishedAt": "2026-08-10T17:52:38Z",
+    "createdAt": "2026-08-10T17:52:35Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "aaf630d8767ef3e6d3d339f05041f910a6c4743c"
   },
   {
     "tagName": "vvgg",
     "publishedAt": "2026-08-10T17:35:53Z",
+    "createdAt": "2026-08-10T17:35:51Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "fe62107ca306907205b4d18c17b7c219edab79cc"
   },
   {
     "tagName": "v4.7.0",
     "publishedAt": "2026-08-07T22:31:22Z",
+    "createdAt": "2026-12-08T20:48:00Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "503f83bb3bb6dcdb46ed41e1bf242efb256896da"
   },
   {
     "tagName": "vtesyuuu",
     "publishedAt": "2026-08-07T20:41:20Z",
+    "createdAt": "2026-08-07T20:41:18Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "25a36e1f1dd2a6bd0e0b2dad0de10827888fab57"
   },
   {
     "tagName": "v4.6.0",
     "publishedAt": "2026-08-07T17:29:25Z",
+    "createdAt": "2026-08-07T17:29:21Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "226d2604d79e1d2f51a65d3798082dc79e9c20a6"
   },
   {
     "tagName": "vjf",
     "publishedAt": "2026-08-06T17:29:14Z",
+    "createdAt": "2026-08-06T17:29:11Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "2487aaa652f79cb1423e407bf4777391bcc5a419"
   },
   {
     "tagName": "v4.5.6",
     "publishedAt": "2026-08-05T11:56:21Z",
+    "createdAt": "2026-08-05T11:56:19Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "76786ce323c4ac558c11b601890518db3260081d"
   },
   {
     "tagName": "v4.5.4",
     "publishedAt": "2026-08-04T01:40:17Z",
+    "createdAt": "2026-08-04T01:40:15Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "dac7c7d5db54088b7a0321642d1cd7bc2da7899b"
   },
   {
     "tagName": "vtwyhs",
     "publishedAt": "2026-08-03T23:44:14Z",
+    "createdAt": "2026-08-03T23:44:11Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "4c8491815bf205bff37674636be049c635071815"
   },
   {
     "tagName": "v4.5.1",
     "publishedAt": "2026-08-02T03:55:19Z",
+    "createdAt": "2026-08-02T03:55:15Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "d22ea98eec667db7f836d428f46529997089db16"
   },
   {
     "tagName": "v4.5.0",
     "publishedAt": "2026-08-01T20:36:25Z",
+    "createdAt": "2026-08-01T20:36:21Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "9105714a967175e5a978e24be1d43fc5ca484204"
   },
   {
     "tagName": "v4.4.0",
     "publishedAt": "2026-07-28T23:43:29Z",
+    "createdAt": "2026-07-28T23:43:25Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "3e996f541f2d9438b230e1dc0e3ecfcec79effbc"
   },
   {
     "tagName": "vytg",
     "publishedAt": "2026-07-28T23:23:16Z",
+    "createdAt": "2026-07-28T23:23:14Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "96a8145ace9ac3c1089a1bf036c51e874e0dd64d"
   },
   {
     "tagName": "vuywgsc",
     "publishedAt": "2026-07-28T19:22:19Z",
+    "createdAt": "2026-07-28T19:22:14Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "8a18b5f6214c45fbc6976aa842777ebc82079f1b"
   },
   {
     "tagName": "v4.3.1",
     "publishedAt": "2026-07-28T18:25:56Z",
+    "createdAt": "2026-07-28T18:25:53Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "d1eb62474556fa59f2493f1b1cbdb3c75cb4de5f"
   },
   {
     "tagName": "v4.3.0",
     "publishedAt": "2026-07-27T13:29:08Z",
+    "createdAt": "2026-07-27T13:29:06Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "f9c08804d0e278b744f2fd24411fdc13400ecb9d"
   },
   {
     "tagName": "v4.2.6",
     "publishedAt": "2026-07-27T09:52:19Z",
+    "createdAt": "2026-07-27T09:52:17Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "1f6591e2820473ecfc95d570789eaebb3ba98152"
   },
   {
     "tagName": "v4.2.5",
     "publishedAt": "2026-07-26T16:27:43Z",
+    "createdAt": "2026-07-26T16:27:41Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "8440fbc74d10d758cf565e35a986dd50c44cebc2"
   },
   {
     "tagName": "v4.2.3",
     "publishedAt": "2026-07-25T18:56:30Z",
+    "createdAt": "2026-07-25T18:56:28Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "8d5a65af505e96372f186c120ac9679aac2cbe2a"
   },
   {
     "tagName": "v4.1.5",
     "publishedAt": "2026-07-24T10:10:14Z",
+    "createdAt": "2026-07-24T10:10:12Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "c394ecca478c2202192aca5f5c71d5935b21c41a"
   },
   {
     "tagName": "v4.1.3",
     "publishedAt": "2026-07-22T17:18:46Z",
+    "createdAt": "2026-07-22T17:18:44Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "ed7e5fd968b417aa0ff845624203dc305a862b59"
   },
   {
     "tagName": "v4.1.1",
     "publishedAt": "2026-07-21T19:09:25Z",
+    "createdAt": "2026-07-21T19:09:22Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "93c0a555cfef4df979ce4109ff66011212a049d2"
   },
   {
     "tagName": "v4.1.0",
     "publishedAt": "2026-07-21T07:07:56Z",
+    "createdAt": "2026-07-21T07:07:53Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "1bab80a90812aef5a061bc13a881396ddf59b2b5"
   },
   {
     "tagName": "v4.0.0",
     "publishedAt": "2026-07-20T21:26:52Z",
+    "createdAt": "2026-07-20T21:26:50Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "1638bb5688966b7708b804b7d2087ca9b75df0b1"
   },
   {
     "tagName": "v3.10.0",
     "publishedAt": "2026-07-19T16:47:30Z",
+    "createdAt": "2026-07-19T16:47:29Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "ee399a97f75eea4d475ae51f9a3a03a731a895f2"
   },
   {
     "tagName": "v3.9.6",
     "publishedAt": "2026-07-18T18:04:18Z",
+    "createdAt": "2026-07-18T18:04:14Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "a734b1e3e058cdd3cdea0b9455c02c1a46ca43de"
   },
   {
     "tagName": "v3.9.5",
     "publishedAt": "2026-07-18T02:37:56Z",
+    "createdAt": "2026-07-18T02:37:53Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "d3f88668c796ddea14e8c2404280a60f38542941"
   },
   {
     "tagName": "v3.9.3",
     "publishedAt": "2026-07-17T17:41:27Z",
+    "createdAt": "2026-07-17T17:41:25Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "f06dae11afad75052bbcec3c6ee40013afd0eae7"
   },
   {
     "tagName": "v3.9.1",
     "publishedAt": "2026-07-17T16:06:34Z",
+    "createdAt": "2026-07-17T16:06:32Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "6cc4548a64c40b667db515b76c1e3fb03f0207dd"
   },
   {
     "tagName": "vrtu",
     "publishedAt": "2026-07-17T12:26:19Z",
+    "createdAt": "2026-07-17T12:26:17Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "7a1a8f5b5567ce7d2097b5107176c4ff0e5df1ef"
   },
   {
     "tagName": "vghytff",
     "publishedAt": "2026-07-17T10:04:25Z",
+    "createdAt": "2026-07-17T10:04:23Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "3064efb1b1fb9b74727d3039ae02cb2d0fabf92b"
   },
   {
     "tagName": "v3.8.0",
     "publishedAt": "2026-07-17T07:22:04Z",
+    "createdAt": "2026-07-17T07:22:02Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "133d5db0f9834c065c9d8888fc68310da6cb92fc"
   },
   {
     "tagName": "v3.7.0",
     "publishedAt": "2026-07-16T22:47:37Z",
+    "createdAt": "2026-07-16T22:47:35Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "60faf3bae1fdbff09bf47951055d62dd488f554b"
   },
   {
     "tagName": "v3.6.0",
     "publishedAt": "2026-07-16T20:28:16Z",
+    "createdAt": "2026-07-16T20:28:14Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "c0ddf0da3c76bc82da5087f75127120661ab988e"
   },
   {
     "tagName": "v3.5.0",
     "publishedAt": "2026-07-15T19:58:13Z",
+    "createdAt": "2026-07-15T19:58:11Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "74cbce440676443f4b988d37c3543dc074d474f5"
   },
   {
     "tagName": "v3.4.0",
     "publishedAt": "2026-07-14T05:30:03Z",
+    "createdAt": "2026-07-14T05:30:01Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "261596a6da505389cc02eb148f7c9d24992cfdbb"
   },
   {
     "tagName": "v3.4.0i",
     "publishedAt": "2026-07-14T05:06:04Z",
+    "createdAt": "2026-07-14T05:06:02Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "33c6d91537d6ec56953cb76333d987833135f2b5"
   },
   {
     "tagName": "vnew",
     "publishedAt": "2026-07-14T03:17:36Z",
+    "createdAt": "2026-07-14T03:17:34Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "9222f0d64edd81eb129571e16c265aa3b55d9fae"
   },
   {
     "tagName": "vxap",
     "publishedAt": "2026-07-13T18:21:01Z",
+    "createdAt": "2026-07-13T18:20:59Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "3b674ddae29ea14677e6f494c5cf6a32329b5a76"
   },
   {
     "tagName": "v3.3.2",
     "publishedAt": "2026-07-13T07:31:29Z",
+    "createdAt": "2026-07-13T07:31:25Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "d0053f2ebeb8aaa3a2d893784463727b380e2b36"
   },
   {
     "tagName": "v3.3.1",
     "publishedAt": "2026-07-12T21:21:29Z",
+    "createdAt": "2026-07-12T21:21:26Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "97062f1eab79c238d7b9428e8d7ae72a11e4f18a"
   },
   {
     "tagName": "v3.3.0",
     "publishedAt": "2026-07-12T16:38:37Z",
+    "createdAt": "2026-07-12T16:38:35Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "43dc47b5078895e94b2e8d23bf7287d46c223979"
   },
   {
     "tagName": "vt56",
     "publishedAt": "2026-07-12T15:40:53Z",
+    "createdAt": "2026-07-12T15:40:51Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "1cf0b21fc77702c18a51204082e092299e262bd7"
   },
   {
     "tagName": "v3.2.0",
     "publishedAt": "2026-07-12T10:20:19Z",
+    "createdAt": "2026-07-12T10:20:17Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "d922c6b07e20fe872b259218ff789f170c565167"
   },
   {
     "tagName": "vghara",
     "publishedAt": "2026-07-12T09:34:36Z",
+    "createdAt": "2026-07-12T09:34:34Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "ea5311b7bcb37f8054755b2bdcc2a48fead052e6"
   },
   {
     "tagName": "vgft",
     "publishedAt": "2026-07-12T09:19:53Z",
+    "createdAt": "2026-07-12T09:19:51Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "1d4b3ecc2ff6d6bd751ab3f5b2bf21cd4d573d2a"
   },
   {
     "tagName": "vyut",
     "publishedAt": "2026-07-12T04:07:54Z",
+    "createdAt": "2026-07-12T04:07:52Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "e8187a1f30a29051086639d6a79325734b7b1cb2"
   },
   {
     "tagName": "v3.1.0",
     "publishedAt": "2026-07-11T02:30:59Z",
+    "createdAt": "2026-07-11T02:30:57Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "44cd80acd5c85530c3f3e3057d3e50b4195b468b"
   },
   {
     "tagName": "v3.0.1",
     "publishedAt": "2026-07-11T01:38:05Z",
+    "createdAt": "2026-07-11T01:38:01Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "c74f6469c69a3fd3795662fc61db6106efd4469f"
   },
   {
     "tagName": "v3.0.0",
     "publishedAt": "2026-07-10T22:10:12Z",
+    "createdAt": "2026-07-10T22:10:10Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "e366da4fc8fc21e61121b13c8f4ef43726893a4e"
   },
   {
     "tagName": "v2.11.r",
     "publishedAt": "2026-07-10T19:00:12Z",
+    "createdAt": "2026-07-10T19:00:10Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "a4abbc120cd4534b14123f47cafc275fe909bb70"
   },
   {
     "tagName": "vtest3",
     "publishedAt": "2026-07-10T18:14:19Z",
+    "createdAt": "2026-07-10T18:14:17Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "565de99ec7833f53625a5bdcd0206dd2e257ce10"
   },
   {
     "tagName": "v2.10.0",
     "publishedAt": "2026-07-10T11:54:37Z",
+    "createdAt": "2026-07-10T11:54:35Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "2c80b881f0efed3b218e0efa5f85cd04d927a111"
   },
   {
     "tagName": "v2.9.3",
     "publishedAt": "2026-07-08T23:41:45Z",
+    "createdAt": "2026-07-08T23:41:44Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "82b0ea73e499fd20690ae3a40670984708f4fd30"
   },
   {
     "tagName": "v1",
     "publishedAt": "2026-07-08T22:59:25Z",
+    "createdAt": "2026-07-08T22:59:23Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "60c269d780c12b395a4508f3e6ea9669d1950289"
   },
   {
     "tagName": "v2.9.0",
     "publishedAt": "2026-07-08T15:37:18Z",
+    "createdAt": "2026-07-08T15:37:15Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "9de890430189aebec3c19e89ce9d38285d0a681e"
   },
   {
     "tagName": "vty",
     "publishedAt": "2026-07-08T11:06:33Z",
+    "createdAt": "2026-07-08T11:06:31Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "c634851411a806059f54230dad57cb26211deebe"
   },
   {
     "tagName": "v2.8.3",
     "publishedAt": "2026-07-08T07:57:22Z",
+    "createdAt": "2026-07-08T07:57:20Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "cd1fdcb75ddb95b0ed5f6b2d01184281354389af"
   },
   {
     "tagName": "v2.8.1",
     "publishedAt": "2026-07-07T13:00:57Z",
+    "createdAt": "2026-07-07T13:00:55Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "e2de90f46b5b291111291781ed49fbdbd1ec65cb"
   },
   {
     "tagName": "v2.8.0",
     "publishedAt": "2026-07-05T22:55:33Z",
+    "createdAt": "2026-07-05T22:55:32Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "3606525590e80806b1e6e937399f16c1d103cb08"
   },
   {
     "tagName": "v2.7.0",
     "publishedAt": "2026-07-05T10:38:18Z",
+    "createdAt": "2026-07-05T10:38:17Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "c2cbe5e8e05fceaf95520bb8ad6d87234b4f0fcb"
   },
   {
     "tagName": "v2.6.0",
     "publishedAt": "2026-07-04T11:33:49Z",
+    "createdAt": "2026-07-04T11:33:47Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "3ef6d08f3d47012bf345cf9d095f6f7846ffc315"
   },
   {
     "tagName": "vasd",
     "publishedAt": "2026-07-04T10:59:15Z",
+    "createdAt": "2026-07-04T10:59:14Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "bd15c7fd5038395b64f9cb8c18761f9bbdffd550"
   },
   {
     "tagName": "v2.4.0",
     "publishedAt": "2026-07-03T22:22:04Z",
+    "createdAt": "2026-07-03T22:22:02Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "6c3039ac40ee8c163535f756e1bec6c0a599e764"
   },
   {
     "tagName": "v2.3.0",
     "publishedAt": "2026-07-03T09:29:37Z",
+    "createdAt": "2026-07-03T09:29:35Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "b9852af72cc92d881b7868ff033c90140e13eb8e"
   },
   {
     "tagName": "v2.2.0",
     "publishedAt": "2026-07-02T00:02:11Z",
+    "createdAt": "2026-07-02T00:02:06Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "11dade199e751564dc2ea9cb8d1df72ed9f86aee"
   },
   {
     "tagName": "v2.0.1",
     "publishedAt": "2026-07-01T08:33:24Z",
+    "createdAt": "2026-07-01T08:33:23Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "565fe2bb85cc4ebfb11fc8a6d7915311678c18eb"
   },
   {
     "tagName": "v2.0.0",
     "publishedAt": "2026-07-01T02:25:06Z",
+    "createdAt": "2026-07-01T02:25:03Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "b5ff0c45d324d3757f29121be66aae3640938be0"
   },
   {
     "tagName": "vytt",
     "publishedAt": "2026-06-28T20:57:17Z",
+    "createdAt": "2026-06-28T20:57:14Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "f174632978e4fa23d02341dbe92c9825135c09dd"
   },
   {
     "tagName": "v1.6.2",
     "publishedAt": "2026-06-28T18:30:20Z",
+    "createdAt": "2026-06-28T18:30:18Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "6d8ff79912a52ac1add8384c16d5a33ef1501644"
   },
   {
     "tagName": "vuyyt",
     "publishedAt": "2026-06-27T19:34:03Z",
+    "createdAt": "2026-06-27T19:34:01Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "d8653a21a9f432e1843edb9c3f486daa8bc3291e"
   },
   {
     "tagName": "v2121",
     "publishedAt": "2026-06-27T00:47:59Z",
+    "createdAt": "2026-06-27T00:47:56Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "99c17a09c94f309d75c745611e39a687791b9d47"
   },
   {
     "tagName": "vugf",
     "publishedAt": "2026-06-26T19:56:03Z",
+    "createdAt": "2026-06-26T19:56:01Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "a452ce2eca02e23a3d95de7ede9a704449fc5607"
   },
   {
     "tagName": "vapp",
     "publishedAt": "2026-06-26T18:16:15Z",
+    "createdAt": "2026-06-26T18:16:13Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "f185e57f38fbdd9b6e1d530ffce8b2b59502f99a"
   },
   {
     "tagName": "v1.6.1",
     "publishedAt": "2026-06-26T09:15:41Z",
+    "createdAt": "2026-06-26T09:15:39Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "69620beace5207f1ecb1a07487033d1c6db57eec"
   },
   {
     "tagName": "vb.m.k",
     "publishedAt": "2026-06-25T22:51:53Z",
+    "createdAt": "2026-06-25T22:51:51Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "9f2cae5926801d2eab2cf7d1978c85c6ca0bd301"
   },
   {
     "tagName": "v1.5.5",
     "publishedAt": "2026-06-22T11:33:35Z",
+    "createdAt": "2026-06-22T11:33:33Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "ca2dd1f7274ad2baa01c09a7625883ed82b86e41"
   },
   {
     "tagName": "v1.5.4",
     "publishedAt": "2026-06-05T08:52:55Z",
+    "createdAt": "2026-06-05T08:52:53Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "bd765593f6c1ae6fd89f8dc046bd2383b2db41ef"
   },
   {
     "tagName": "v1.5.3",
     "publishedAt": "2026-06-04T16:02:10Z",
+    "createdAt": "2026-06-04T16:02:08Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "83e6511884c18a45e1c86eb9a618811e1536ae3c"
   },
   {
     "tagName": "v1.5.2",
     "publishedAt": "2026-06-03T03:36:04Z",
+    "createdAt": "2026-06-03T03:36:02Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "2618333e93857c2776a225772bcdbe6a6a470e2c"
   },
   {
     "tagName": "ved.mdjsj",
     "publishedAt": "2026-06-03T02:50:48Z",
+    "createdAt": "2026-06-03T02:50:46Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "ba47015b8ef6453c5d9f10d2de7fd4c7d2c31369"
   },
   {
     "tagName": "v1.4.2.1",
     "publishedAt": "2026-06-01T19:22:43Z",
+    "createdAt": "2026-06-01T19:22:41Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "50862fa0d569578685f64005322f09941695176f"
   },
   {
     "tagName": "v1.4.1",
     "publishedAt": "2026-05-30T03:29:16Z",
+    "createdAt": "2026-05-30T03:29:14Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "300e38e5eac18144b8a2cfafae1a032858f99199"
   },
   {
     "tagName": "v1.3.6",
     "publishedAt": "2026-05-27T16:43:04Z",
+    "createdAt": "2026-05-27T16:43:02Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "3a5fb5e1e74a13185c087f7adf4143835d9b0212"
   },
   {
     "tagName": "v1.3.1",
     "publishedAt": "2026-05-26T10:19:30Z",
+    "createdAt": "2026-05-26T10:19:28Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "548611eda5a9f71ffd9d96acb9c3eea43456c7b8"
   },
   {
     "tagName": "v1.2.23",
     "publishedAt": "2026-05-25T17:02:55Z",
+    "createdAt": "2026-05-25T17:02:53Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "6c54764e338e9d2c7c63aea0e30f5ac4efafd4b4"
   },
   {
     "tagName": "v1.21.0",
     "publishedAt": "2026-05-25T10:12:49Z",
+    "createdAt": "2026-05-25T10:12:47Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "e7a6e5cc0a02e60c25a300475785f387d8f9a137"
   },
   {
     "tagName": "v1.20.0",
     "publishedAt": "2026-05-25T04:01:08Z",
+    "createdAt": "2026-05-25T04:01:04Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "142b1061e5b9a30b613b5a14fe4e1f835ef16181"
   },
   {
     "tagName": "v1.19.0",
     "publishedAt": "2026-05-24T16:39:17Z",
+    "createdAt": "2026-05-24T16:39:15Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "86d2036be4fd14ba8981ada82979ec6c3905554b"
   },
   {
     "tagName": "v1.18.1.1",
     "publishedAt": "2026-05-24T14:58:27Z",
+    "createdAt": "2026-05-24T14:58:25Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "f73a5be8b973409275556989cd2c83dc27b5f2c3"
   },
   {
     "tagName": "v1.17.0",
     "publishedAt": "2026-05-24T09:01:31Z",
+    "createdAt": "2026-05-24T09:01:29Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "f181615e7c085d81968ad8e790b43e2f80a0dbac"
   },
   {
     "tagName": "v1.16.0",
     "publishedAt": "2026-05-23T21:47:52Z",
+    "createdAt": "2026-05-23T21:47:51Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "dae865af98deac198a917177285662289f763048"
   },
   {
     "tagName": "v1.16.1.1",
     "publishedAt": "2026-05-23T20:18:38Z",
+    "createdAt": "2026-05-23T20:18:37Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "b63d3c11b81cc285cbcc689d69ddba98c22b425b"
   },
   {
     "tagName": "v1.15.0",
     "publishedAt": "2026-05-22T12:51:34Z",
+    "createdAt": "2026-05-22T12:51:32Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "886479b9a1c33d4cc648030d44aadf0c2cc10425"
   },
   {
     "tagName": "v1.14.0",
     "publishedAt": "2026-05-21T21:22:19Z",
+    "createdAt": "2026-05-21T21:22:17Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "026a0d9700ff1183be06ee90a6a952a9398ee5db"
   },
   {
     "tagName": "v1.13.0",
     "publishedAt": "2026-05-21T12:00:38Z",
+    "createdAt": "2026-05-21T12:00:34Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "b1eeffb58709eaf00949252402d384427e5c0f92"
   },
   {
     "tagName": "v1.12.0",
     "publishedAt": "2026-05-21T00:02:47Z",
+    "createdAt": "2026-05-21T00:02:45Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "3a27b716da2dea2503692e420646da40ebda1f86"
   },
   {
     "tagName": "v1.11.0",
     "publishedAt": "2026-05-20T17:24:43Z",
+    "createdAt": "2026-05-20T17:24:41Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "692f009d7679609f86b7359433df1ba7e6f454fd"
   },
   {
     "tagName": "v1.10.0",
     "publishedAt": "2026-05-19T07:19:00Z",
+    "createdAt": "2026-05-19T07:18:58Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "ee5fc89d95f8ed4ddf079e6f5af42ad1ed4dfb4d"
   },
   {
     "tagName": "v1.20.1i",
     "publishedAt": "2026-05-19T06:53:28Z",
+    "createdAt": "2026-05-19T06:53:26Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "5a21769310772d8eb5b12c4a55497528b73ca69d"
   },
   {
     "tagName": "v1.2.0-i",
     "publishedAt": "2026-05-19T05:18:30Z",
+    "createdAt": "2026-05-19T05:18:28Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "2c56622724dde8dd64eb415facad7cc4171fa747"
   },
   {
     "tagName": "v1.9.0",
     "publishedAt": "2026-05-19T04:16:57Z",
+    "createdAt": "2026-05-19T04:16:55Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "361847530a44d1a6e6f5ce76440069d9a972eadb"
   },
   {
     "tagName": "v1.8.0",
     "publishedAt": "2026-05-18T11:08:13Z",
+    "createdAt": "2026-05-18T11:08:11Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "a4cfea148806e88abfbbd3b325ad66a19a0b57fe"
   },
   {
     "tagName": "v1.3.3.3",
     "publishedAt": "2026-05-18T02:56:00Z",
+    "createdAt": "2026-05-18T02:55:58Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "d23cc66ee8498d4161725282f16120fdf87036ad"
   },
   {
     "tagName": "v1.7.0",
     "publishedAt": "2026-05-18T02:48:35Z",
+    "createdAt": "2026-05-18T02:48:31Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "5487272a1d9e9f55aeb7f202ad0f4824e2208402"
   },
   {
     "tagName": "v1.6.0",
     "publishedAt": "2026-05-18T00:08:30Z",
+    "createdAt": "2026-05-18T00:08:28Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "f9ecffb82ea1d3e73d90491cdb191df14c03b0ce"
   },
   {
     "tagName": "v1.5.0-internal",
     "publishedAt": "2026-05-17T23:52:43Z",
+    "createdAt": "2026-05-17T23:52:41Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "29bd50f893f322531030be6de01481c31615910b"
   },
   {
     "tagName": "v1.5.0",
     "publishedAt": "2026-05-16T07:21:06Z",
+    "createdAt": "2026-05-16T07:21:04Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "d2a4b2ee111cc94ad4230f41afd03f6b9ce62d54"
   },
   {
     "tagName": "v1.4.2",
     "publishedAt": "2026-05-14T20:37:49Z",
+    "createdAt": "2026-05-14T20:37:47Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "126419c63495aa5688b580df2941c516fa28ae5a"
   },
   {
     "tagName": "v1.4.0",
     "publishedAt": "2026-05-11T23:36:21Z",
+    "createdAt": "2026-05-11T23:36:19Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "f9ba26a38028a5fb316afa22a72cf5b17d52ab7f"
   },
   {
     "tagName": "v1.3.9",
     "publishedAt": "2026-05-11T09:01:05Z",
+    "createdAt": "2026-05-11T09:01:03Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "893ae65e45a9211e7d0c8be14315035c2faefba8"
   },
   {
     "tagName": "v1.3.8",
     "publishedAt": "2026-05-10T19:39:30Z",
+    "createdAt": "2026-05-10T19:39:28Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "a8bd1585575a319e0e74fafc626118a6c87f69bc"
   },
   {
     "tagName": "v1.3.7",
     "publishedAt": "2026-05-10T04:44:52Z",
+    "createdAt": "2026-05-10T04:44:50Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "33ced95aa5f400976f4662c3a7097f6770513e19"
   },
   {
     "tagName": "v1.3.5",
     "publishedAt": "2026-05-09T08:08:48Z",
+    "createdAt": "2026-05-09T08:08:46Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "de843e79791303db099efb137d72d1d0edaeba0f"
   },
   {
     "tagName": "v1.3.4",
     "publishedAt": "2026-05-08T22:29:20Z",
+    "createdAt": "2026-05-08T22:29:19Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "1815f639814da50d6933ae90f9489c4927fef631"
   },
   {
     "tagName": "v1.3.3",
     "publishedAt": "2026-05-08T16:56:43Z",
+    "createdAt": "2026-05-08T16:56:41Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "c93edba580434add2f674eb0105b7043a503c2ec"
   },
   {
     "tagName": "v1.3.0",
     "publishedAt": "2026-05-08T08:49:47Z",
+    "createdAt": "2026-05-08T08:49:45Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "e36757229cf8707d73391430c13117154397d765"
   },
   {
     "tagName": "v1.2.2",
     "publishedAt": "2026-05-06T15:14:05Z",
+    "createdAt": "2026-05-06T15:14:03Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "d1d1aa5e897c8254fe4019d3552b6bea9d255284"
   },
   {
     "tagName": "v1.0.1",
     "publishedAt": "2026-05-05T05:07:03Z",
+    "createdAt": "2026-05-05T05:07:01Z",
     "isDraft": false,
-    "production": true
+    "production": true,
+    "commitSha": "e1898ae9e33605090a75e4190bb3b53a3f81d043"
   },
   {
     "tagName": "v1.2.1",
     "publishedAt": "2026-05-04T20:07:52Z",
+    "createdAt": "2026-05-04T20:07:50Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "5cb32350cea61b3e57273510e8091b4607b19a5b"
   },
   {
     "tagName": "v1.2.0",
     "publishedAt": "2026-05-04T08:39:11Z",
+    "createdAt": "2026-05-04T08:39:09Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "dc17bd1a867fb17b7401aa1dff9fa59d1de3c637"
   },
   {
     "tagName": "v1.1.2",
     "publishedAt": "2026-05-03T23:31:57Z",
+    "createdAt": "2026-05-03T23:31:55Z",
     "isDraft": false,
-    "production": false
+    "production": false,
+    "commitSha": "4c1f46fd98932f734895ffe8991e224dbabda436"
   }
 ]

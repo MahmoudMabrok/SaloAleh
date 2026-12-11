@@ -1,23 +1,20 @@
 // Builds the GitHub Release body for the deploy workflow.
 //
-// The previous release is the highest semver tag strictly below this version
-// that already has a published, non-draft GitHub Release. A tag counts when it
-// is vMAJOR.MINOR, vMAJOR.MINOR.PATCH, or those plus a fourth numeric part
-// (v4.6.5.1). Two numeric parts are included because this repo shipped v4.8.
-// Anything else (vtesyuuu, vtest3, v333, vr.t.y) is ignored.
+// The previous release is the most recent non-draft production release whose
+// tag commit is a strict ancestor of the commit being released
+// (`git merge-base --is-ancestor`). "Most recent" is the tagged commit's
+// committer date, then the release's published_at (or created_at). Version
+// numbers are not the order: v4.10.2 is numerically above v4.7.1 and is an
+// ancestor of v5.0.0, but it was committed in September, so v5.0.0's base is
+// v4.7.1. published_at alone is also wrong for v4.7.0: that release object
+// still says August 2026 after the tag was moved onto the December bump, so
+// the commit date is what puts it ahead of v4.6.1 for v4.7.1.
 //
-// On a production deploy, candidates whose body says the build was published
-// to the production Play track win, when at least one such release is
-// eligible. That keeps an internal tag such as v4.6.5.1 from becoming the
-// base of production v4.7.0. Publish time is only a tie-break.
-//
-// The old rule sorted by publish time and, when the tag already existed,
-// ignored every release published later than that tag. A leftover August
-// v4.7.0 therefore hid v4.6.1 (published 2026-12-07) and selected vtesyuuu,
-// the newest junk release from earlier that same day. Version numbers here
-// are not monotonic (v4.12.1 shipped before the v4.2 line), so a version name
-// above 4.12 treats v4.10.2, not the later v4.6.1, as the previous production
-// release. That follows from the semver rule above.
+// A tag counts when it is vMAJOR.MINOR, vMAJOR.MINOR.PATCH, or those plus a
+// fourth numeric part. Two numeric parts are included because this repo
+// shipped v4.8. Anything else (vtesyuuu, vtest3, v333, vr.t.y) is ignored.
+// Production means the body says the build was published to the production
+// Play track.
 //
 // If a tag for this version already exists and points at a different commit
 // than the one being released, the step fails. The tag is not moved or
@@ -78,58 +75,78 @@ function parseVersionTag(tag) {
   return match[1].split('.').map((part) => Number(part));
 }
 
-function compareVersion(left, right) {
-  const width = Math.max(left.length, right.length);
-  for (let i = 0; i < width; i += 1) {
-    const diff = (left[i] || 0) - (right[i] || 0);
-    if (diff !== 0) return diff;
-  }
-  return 0;
-}
-
 function isProductionRelease(release) {
   if (!release) return false;
   if (release.production === true) return true;
   return PRODUCTION_BODY.test(String(release.body || ''));
 }
 
+function releaseTime(release) {
+  const published = Date.parse(release && release.publishedAt);
+  if (Number.isFinite(published)) return published;
+  const created = Date.parse(release && release.createdAt);
+  return Number.isFinite(created) ? created : NaN;
+}
+
+function releaseCommitSha(release) {
+  if (!release) return '';
+  const sha = release.commitSha || release.sha || '';
+  return String(sha).trim().toLowerCase();
+}
+
+// Previous release = latest production ancestor of targetCommit.
+// isAncestor(ancestorSha, descendantSha) is git merge-base --is-ancestor.
+// commitDate(sha) is that commit's committer time. Without either, callers
+// that only have publish times (older unit tests) rank by published_at.
 function selectPreviousRelease(releases, currentTag, options) {
-  const current = parseVersionTag(currentTag);
-  if (!current) return null;
-  const track = options && options.track != null ? String(options.track).trim() : '';
+  const opts = options || {};
+  const targetCommit = opts.targetCommit ? String(opts.targetCommit).trim().toLowerCase() : '';
+  const isAncestor = typeof opts.isAncestor === 'function' ? opts.isAncestor : null;
+  const commitDate = typeof opts.commitDate === 'function' ? opts.commitDate : null;
 
   const candidates = (releases || []).filter((release) => {
     if (!release || release.isDraft) return false;
     if (release.tagName === currentTag) return false;
-    const version = parseVersionTag(release.tagName);
-    if (!version) return false;
-    return compareVersion(version, current) < 0;
+    if (!parseVersionTag(release.tagName)) return false;
+    if (!isProductionRelease(release)) return false;
+    const sha = releaseCommitSha(release);
+    if (isAncestor) {
+      if (!targetCommit || !sha) return false;
+      if (sameCommit(sha, targetCommit)) return false;
+      if (!isAncestor(sha, targetCommit)) return false;
+    }
+    return true;
   });
 
-  let pool = candidates;
-  if (track === 'production') {
-    const production = candidates.filter(isProductionRelease);
-    if (production.length > 0) pool = production;
-  }
-
-  pool.sort((a, b) => {
-    const byVersion = compareVersion(parseVersionTag(b.tagName), parseVersionTag(a.tagName));
-    if (byVersion !== 0) return byVersion;
-    const aDate = Date.parse(a.publishedAt);
-    const bDate = Date.parse(b.publishedAt);
-    const aOk = Number.isFinite(aDate);
-    const bOk = Number.isFinite(bDate);
-    if (aOk && bOk && aDate !== bDate) return bDate - aDate;
+  const ranked = candidates.map((release) => {
+    const sha = releaseCommitSha(release);
+    let rank = NaN;
+    if (commitDate && sha) {
+      const at = commitDate(sha);
+      if (Number.isFinite(at)) rank = at;
+    }
+    if (!Number.isFinite(rank)) rank = releaseTime(release);
+    return { release, rank };
+  });
+  ranked.sort((a, b) => {
+    const aOk = Number.isFinite(a.rank);
+    const bOk = Number.isFinite(b.rank);
+    if (aOk && bOk && a.rank !== b.rank) return b.rank - a.rank;
     if (aOk !== bOk) return aOk ? -1 : 1;
-    if (a.tagName === b.tagName) return 0;
-    return a.tagName < b.tagName ? 1 : -1;
+    const aTime = releaseTime(a.release);
+    const bTime = releaseTime(b.release);
+    if (Number.isFinite(aTime) && Number.isFinite(bTime) && aTime !== bTime) return bTime - aTime;
+    if (a.release.tagName === b.release.tagName) return 0;
+    return a.release.tagName < b.release.tagName ? 1 : -1;
   });
-  return pool.length > 0 ? pool[0].tagName : null;
+  return ranked.length > 0 ? ranked[0].release.tagName : null;
 }
 
 function sameCommit(left, right) {
   const a = String(left || '').trim().toLowerCase();
   const b = String(right || '').trim().toLowerCase();
+  if (!a || !b) return false;
+  if (a === b) return true;
   if (!/^[0-9a-f]{7,40}$/.test(a) || !/^[0-9a-f]{7,40}$/.test(b)) return false;
   const [shorter, longer] = a.length <= b.length ? [a, b] : [b, a];
   return longer.startsWith(shorter);
@@ -140,7 +157,9 @@ function sameCommit(left, right) {
 // already exists must pass both shas from main(); a missing sha then refuses.
 function releaseCommitConflict({ exists, tag, tagCommit, targetCommit }) {
   if (!exists) return null;
-  if (tagCommit == null && targetCommit == null) return null;
+  // targetCommit is also the ancestry head. Only compare when the caller
+  // resolved the existing tag; a missing tag sha ('' ) still refuses.
+  if (tagCommit == null) return null;
   if (sameCommit(tagCommit, targetCommit)) return null;
   const at = tagCommit || 'unknown';
   const want = targetCommit || 'unknown';
@@ -315,10 +334,17 @@ function planRelease({
   compareError,
   tagCommit,
   targetCommit,
+  isAncestor,
+  commitDate,
 }) {
   assertRepo(repo);
   const tag = releaseTag(version);
-  const previous = selectPreviousRelease(releases, tag, { track });
+  const previous = selectPreviousRelease(releases, tag, {
+    track,
+    targetCommit,
+    isAncestor,
+    commitDate,
+  });
   const exists = Boolean(existing && existing.exists);
   const conflict = releaseCommitConflict({ exists, tag, tagCommit, targetCommit });
   if (conflict) {
@@ -461,6 +487,72 @@ function gitOutput(args) {
 // runs, on the branch named by RELEASE_TARGET. That local HEAD is the commit
 // being released. A branch name that is not the checkout falls back to the
 // GitHub commit API (a dry-run from another branch).
+function gitIsAncestor(ancestor, descendant) {
+  const older = String(ancestor || '').trim();
+  const newer = String(descendant || '').trim();
+  if (!/^[0-9a-f]{7,40}$/i.test(older) || !/^[0-9a-f]{7,40}$/i.test(newer)) return false;
+  try {
+    execFileSync('git', ['merge-base', '--is-ancestor', older, newer], {
+      stdio: 'ignore',
+    });
+    return true;
+  } catch (err) {
+    // exit 1: not an ancestor. exit 128: the object is not in this clone.
+    return false;
+  }
+}
+
+function gitCommitDate(sha) {
+  const id = String(sha || '').trim();
+  if (!/^[0-9a-f]{7,40}$/i.test(id)) return NaN;
+  try {
+    const raw = execFileSync('git', ['log', '-1', '--format=%cI', id], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    const at = Date.parse(raw);
+    return Number.isFinite(at) ? at : NaN;
+  } catch (err) {
+    return NaN;
+  }
+}
+
+function ensureAncestorHistory() {
+  const shallow = gitOutput(['rev-parse', '--is-shallow-repository']);
+  if (shallow !== 'true') return;
+  execFileSync('git', ['fetch', '--no-tags', '--unshallow', 'origin'], {
+    stdio: 'inherit',
+  });
+}
+
+// Remote tag SHAs, not the local refs. A local tag can still point at an old
+// commit after the remote tag was moved (v4.7.0).
+function fetchRemoteTagCommits() {
+  let raw = '';
+  try {
+    raw = execFileSync('git', ['ls-remote', 'origin', 'refs/tags/*'], {
+      encoding: 'utf8',
+      maxBuffer: 8 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (err) {
+    console.error(err && err.message ? err.message : err);
+    return new Map();
+  }
+  const commits = new Map();
+  const peeled = new Map();
+  for (const line of raw.split(/\r?\n/)) {
+    const match = /^([0-9a-f]{40})\s+refs\/tags\/(.+)$/i.exec(line.trim());
+    if (!match) continue;
+    const sha = match[1].toLowerCase();
+    const name = match[2];
+    if (name.endsWith('^{}')) peeled.set(name.slice(0, -3), sha);
+    else commits.set(name, sha);
+  }
+  for (const [name, sha] of peeled) commits.set(name, sha);
+  return commits;
+}
+
 function resolveReleaseCommit(repo, target) {
   const requested = String(target || '').trim();
   if (/^[0-9a-f]{7,40}$/i.test(requested)) return requested.toLowerCase();
@@ -507,23 +599,38 @@ function main() {
   const tag = releaseTag(version);
   const track = process.env.RELEASE_TRACK || '';
   const releases = fetchReleaseList(repo);
+  const tagCommits = fetchRemoteTagCommits();
+  for (const release of releases) {
+    const sha = tagCommits.get(release.tagName);
+    if (sha) release.commitSha = sha;
+  }
+  try {
+    ensureAncestorHistory();
+  } catch (err) {
+    console.error(err && err.message ? err.message : err);
+  }
   const existing = readExistingRelease(tag);
-  const previous = selectPreviousRelease(releases, tag, { track });
+  const target = process.env.RELEASE_TARGET || process.env.GITHUB_REF_NAME || 'HEAD';
+  let targetCommit = null;
+  try {
+    targetCommit = resolveReleaseCommit(repo, target);
+  } catch (err) {
+    console.error(err && err.message ? err.message : err);
+    targetCommit = '';
+  }
+  const previous = selectPreviousRelease(releases, tag, {
+    track,
+    targetCommit,
+    isAncestor: gitIsAncestor,
+    commitDate: gitCommitDate,
+  });
   console.log(previous
     ? `Previous release tag: ${previous}`
     : 'No previous release tag (first release).');
 
   let tagCommit = null;
-  let targetCommit = null;
   if (existing.exists) {
-    const target = process.env.RELEASE_TARGET || process.env.GITHUB_REF_NAME || 'HEAD';
-    tagCommit = readCommitSha(repo, tag);
-    try {
-      targetCommit = resolveReleaseCommit(repo, target);
-    } catch (err) {
-      console.error(err && err.message ? err.message : err);
-      targetCommit = '';
-    }
+    tagCommit = tagCommits.get(tag) || readCommitSha(repo, tag);
     console.log(`Existing tag ${tag} points at ${tagCommit || 'unknown'}; release commit is ${targetCommit || 'unknown'}.`);
   }
   const conflict = releaseCommitConflict({
@@ -563,6 +670,8 @@ function main() {
     compareError,
     tagCommit,
     targetCommit,
+    isAncestor: gitIsAncestor,
+    commitDate: gitCommitDate,
   });
 
   if (plan.action === 'refuse') {
@@ -591,6 +700,8 @@ module.exports = {
   AUTO_MARKER_LINE,
   releaseTag,
   selectPreviousRelease,
+  gitIsAncestor,
+  gitCommitDate,
   releaseCommitConflict,
   isReplaceableNotes,
   buildStatusSection,
