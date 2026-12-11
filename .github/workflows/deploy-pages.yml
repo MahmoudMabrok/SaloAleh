@@ -14,6 +14,8 @@ name: Deploy GitHub Pages
 #     instead of the nickname and countryCode is missing, so no flag renders.
 #   * workflow_run after "Ahl Al-Fadl Snapshot" / "Update Referral Stats" — same
 #     token caveat for ahl-alfadl/latest.json (أهل الفضل referral board).
+#   * workflow_run after "Leagues Update" — same token caveat for leagues/
+#     latest.json and divisions/*.json (المستوى board in the app).
 #   * workflow_dispatch for manual redeploys.
 on:
   push:
@@ -26,7 +28,7 @@ on:
       # Community review page, served at /experiences-review.html.
       - 'community/review.html'
   workflow_run:
-    workflows: ["Update Landing Page Stats", "Ahl Adhikr Snapshot", "Ahl Al-Fadl Snapshot", "Update Referral Stats"]
+    workflows: ["Update Landing Page Stats", "Ahl Adhikr Snapshot", "Ahl Al-Fadl Snapshot", "Update Referral Stats", "Leagues Update"]
     types: [completed]
   workflow_dispatch:
 
@@ -64,6 +66,10 @@ jobs:
           if [ -d ahl-adhikr ]; then cp -r ahl-adhikr _site/ahl-adhikr; fi
           # أهل الفضل referral leaderboard snapshot.
           if [ -d ahl-alfadl ]; then cp -r ahl-alfadl _site/ahl-alfadl; fi
+          # Weekly leagues (المستوى), written by "Leagues Update" / round close.
+          if [ -d leagues ]; then cp -r leagues _site/leagues; fi
+          # Closed-round summaries for the post-week overlay.
+          if [ -d round-results ]; then cp -r round-results _site/round-results; fi
 
       # Recording needs a top-level page: the Apps Script web app is always
       # rendered inside a sandbox iframe that withholds the microphone
