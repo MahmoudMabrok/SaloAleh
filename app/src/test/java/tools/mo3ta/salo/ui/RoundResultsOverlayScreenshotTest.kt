@@ -102,7 +102,7 @@ class RoundResultsOverlayScreenshotTest {
         }
         waitForIdle()
         onNodeWithText("أحمد", substring = true).assertExists()
-        onNodeWithText("٥٢,٤٠٠", substring = false).assertExists()
+        onNodeWithText("٥٢٬٤٠٠", substring = false).assertExists()
         onNodeWithText("جولة ٢٧ نوفمبر – ٤ ديسمبر ٢٠٢٦", substring = false).assertExists()
         onNodeWithText("قائمة أفضل ١٠", substring = true).assertDoesNotExist()
         capture(activity, "round-end-results-overlay")
