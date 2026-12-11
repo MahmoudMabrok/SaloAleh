@@ -18,6 +18,10 @@ enum class GroupLeaderboardPeriod(val wire: String) {
     }
 }
 
+/** Day and week group totals belong to the current competition round (masked pre-close). */
+fun GroupLeaderboardPeriod.masksDuringRoundScoreHide(): Boolean =
+    this == GroupLeaderboardPeriod.TODAY || this == GroupLeaderboardPeriod.WEEK
+
 @Serializable
 data class GroupTotals(
     val today: Int = 0,

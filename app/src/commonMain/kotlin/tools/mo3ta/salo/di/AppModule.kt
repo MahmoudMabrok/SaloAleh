@@ -70,7 +70,9 @@ import tools.mo3ta.salo.data.community.ExperiencesRemoteDataSource
 import tools.mo3ta.salo.data.community.ExperiencesRepository
 import tools.mo3ta.salo.data.groups.FriendGroups
 import tools.mo3ta.salo.data.groups.FriendGroupsFirebaseClient
+import tools.mo3ta.salo.data.groups.FriendGroupsSessionCache
 import tools.mo3ta.salo.data.groups.GroupsRepository
+import tools.mo3ta.salo.data.groups.SessionCachedFriendGroups
 import tools.mo3ta.salo.data.community.FirebaseExperiencesApiOrigin
 import tools.mo3ta.salo.data.community.GitLiveExperiencesRemoteConfigReader
 import tools.mo3ta.salo.data.community.experiencesApiLocalConfig
@@ -231,7 +233,9 @@ val appModule = module {
     }
     single<CommunityExperiences> { ExperiencesRepository(get(), get()) }
     single { FriendGroupsFirebaseClient(get()) }
-    single<FriendGroups> { GroupsRepository(get()) }
+    single { FriendGroupsSessionCache() }
+    single { GroupsRepository(get()) }
+    single<FriendGroups> { SessionCachedFriendGroups(get(), get()) }
     single { HadithListRepository(get()) }
     single { AhlAdhikrStore(get()) }
     single<AhlAdhikrRemote> { AhlAdhikrRemoteDataSource(get()) }

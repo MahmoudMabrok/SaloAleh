@@ -14,7 +14,11 @@ interface FriendGroups {
     suspend fun loadMyGroups(): Result<List<FriendGroupSummary>>
     suspend fun create(name: String): Result<FriendGroupSummary>
     suspend fun join(code: String): Result<FriendGroupSummary>
-    suspend fun loadGroup(groupId: String, period: GroupLeaderboardPeriod): Result<FriendGroupDetail>
+    suspend fun loadGroup(
+        groupId: String,
+        period: GroupLeaderboardPeriod,
+        weekRankAmong: Int? = null,
+    ): Result<FriendGroupDetail>
     suspend fun rename(groupId: String, name: String): Result<Unit>
     suspend fun leave(groupId: String): Result<Unit>
     suspend fun removeMember(groupId: String, targetUid: String): Result<Unit>
@@ -45,10 +49,9 @@ class GroupsRepository(
     override suspend fun loadGroup(
         groupId: String,
         period: GroupLeaderboardPeriod,
+        weekRankAmong: Int?,
     ): Result<FriendGroupDetail> = guard {
-        val detail = firebase.loadGroup(groupId, period)
-        val among = runCatching { firebase.loadGroupsLeaderboard().rankedGroupCount }.getOrDefault(0)
-        detail.copy(weekRankAmong = among.takeIf { it > 0 })
+        firebase.loadGroup(groupId, period, weekRankAmong)
     }
 
     override suspend fun rename(groupId: String, name: String): Result<Unit> {

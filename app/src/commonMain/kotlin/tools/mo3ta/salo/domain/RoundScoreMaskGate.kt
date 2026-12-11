@@ -29,8 +29,23 @@ class RoundScoreMaskGate(
     }
 }
 
-/** Whether a weekly (current-round) score should be hidden for this viewer row. */
+/** Whether another viewer's current-round score should be hidden (week total or within-round daily). */
 fun maskCurrentRoundWeekScore(
     maskActive: Boolean,
     revealScore: Boolean,
 ): Boolean = maskActive && !revealScore
+
+fun maskRoundCompetitionScore(
+    maskActive: Boolean,
+    period: GroupLeaderboardPeriod,
+    revealScore: Boolean,
+): Boolean = maskCurrentRoundWeekScore(
+    maskActive && period.masksDuringRoundScoreHide(),
+    revealScore,
+)
+
+/** Group aggregate total (هذا الأسبوع / اليوم) — hidden for every viewer when the gate is active. */
+fun maskRoundCompetitionAggregateTotal(
+    maskActive: Boolean,
+    period: GroupLeaderboardPeriod,
+): Boolean = maskActive && period.masksDuringRoundScoreHide()

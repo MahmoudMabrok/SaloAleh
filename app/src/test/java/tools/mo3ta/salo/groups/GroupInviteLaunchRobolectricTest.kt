@@ -132,8 +132,11 @@ class GroupInviteLaunchRobolectricTest {
             )
         }
 
-        override suspend fun loadGroup(groupId: String, period: GroupLeaderboardPeriod): Result<FriendGroupDetail> =
-            Result.failure(IllegalStateException("unused"))
+        override suspend fun loadGroup(
+            groupId: String,
+            period: GroupLeaderboardPeriod,
+            weekRankAmong: Int?,
+        ): Result<FriendGroupDetail> = Result.failure(IllegalStateException("unused"))
 
         override suspend fun rename(groupId: String, name: String): Result<Unit> =
             Result.failure(IllegalStateException("unused"))
