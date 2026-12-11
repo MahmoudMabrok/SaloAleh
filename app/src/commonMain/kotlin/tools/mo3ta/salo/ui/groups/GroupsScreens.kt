@@ -443,9 +443,10 @@ fun GroupDetailScreen(
     onBack: () -> Unit,
     onDeleted: () -> Unit,
 ) {
-  // New ViewModel instance per group — Koin otherwise reuses the first cached detail VM.
     key(groupId) {
-        val viewModel: GroupDetailViewModel = koinViewModel { parametersOf(groupId) }
+        // Koin keys ViewModels by class in one ViewModelStoreOwner; without `key` the first opened
+        // group id wins even when navigation passes a different groupId (Compose `key` is not enough).
+        val viewModel: GroupDetailViewModel = koinViewModel(key = groupId) { parametersOf(groupId) }
         GroupDetailScreenContent(
             groupId = groupId,
             onBack = onBack,
