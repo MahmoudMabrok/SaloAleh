@@ -20,6 +20,7 @@ import tools.mo3ta.salo.domain.GroupLimits
 import tools.mo3ta.salo.domain.GroupTotals
 import tools.mo3ta.salo.domain.GroupsException
 import tools.mo3ta.salo.domain.GroupsFailure
+import tools.mo3ta.salo.domain.rankGroupMembers
 import tools.mo3ta.salo.domain.validateGroupNameInput
 
 private const val GROUPS_ROOT = "groups"
@@ -127,7 +128,11 @@ class FriendGroupsFirebaseClient(
         return loadGroupSummary(groupId, member) ?: throw GroupsException(GroupsFailure.NotFound)
     }
 
-    suspend fun loadGroup(groupId: String, period: GroupLeaderboardPeriod): FriendGroupDetail {
+    suspend fun loadGroup(
+        groupId: String,
+        period: GroupLeaderboardPeriod,
+        weekRankAmong: Int? = null,
+    ): FriendGroupDetail {
         val viewer = uid()
         val groupSnap = root().child(GROUPS_ROOT).child(groupId).valueEvents.first()
         if (!groupSnap.exists) throw GroupsException(GroupsFailure.NotFound)
@@ -163,9 +168,7 @@ class FriendGroupsFirebaseClient(
             )
         }
 
-        val ranked = rankMembers(rows, period)
-        val leaderboard = loadGroupsLeaderboard()
-        val weekRankAmong = leaderboard.rankedGroupCount.takeIf { it > 0 }
+        val ranked = rankGroupMembers(rows, period)
         return FriendGroupDetail(
             id = groupId,
             name = name,
@@ -350,18 +353,6 @@ class FriendGroupsFirebaseClient(
             week = (totals?.get("week") as? Number)?.toInt() ?: 0,
             allTime = (totals?.get("allTime") as? Number)?.toInt() ?: 0,
         )
-    }
-
-    private fun rankMembers(
-        rows: List<FriendGroupMemberRow>,
-        period: GroupLeaderboardPeriod,
-    ): List<FriendGroupMemberRow> {
-        return rows
-            .sortedWith(
-                compareByDescending<FriendGroupMemberRow> { it.score(period) }
-                    .thenBy { it.displayName },
-            )
-            .mapIndexed { index, row -> row.copy(rank = index + 1) }
     }
 
     private fun inviteShareUrl(code: String): String =

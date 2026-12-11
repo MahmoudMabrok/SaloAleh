@@ -17,8 +17,11 @@ internal object NoOpFriendGroups : FriendGroups {
     override suspend fun join(code: String): Result<FriendGroupSummary> =
         Result.failure(IllegalStateException("unused"))
 
-    override suspend fun loadGroup(groupId: String, period: GroupLeaderboardPeriod): Result<FriendGroupDetail> =
-        Result.failure(IllegalStateException("unused"))
+    override suspend fun loadGroup(
+        groupId: String,
+        period: GroupLeaderboardPeriod,
+        weekRankAmong: Int?,
+    ): Result<FriendGroupDetail> = Result.failure(IllegalStateException("unused"))
 
     override suspend fun rename(groupId: String, name: String): Result<Unit> =
         Result.failure(IllegalStateException("unused"))
