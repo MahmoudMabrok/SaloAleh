@@ -341,10 +341,11 @@ fun App(
             }
             onOpenChallengeHandled()
         }
+        // Open the groups hub when an invite is pending. Do not clear [openGroupId] here: a late
+        // install-referrer or deep-link update would pop the user off group detail back to the list.
         LaunchedEffect(groupInviteCode) {
             if (!groupInviteCode.isNullOrBlank()) {
                 showMyGroups = true
-                openGroupId = null
             }
         }
         LaunchedEffect(referralCode) {

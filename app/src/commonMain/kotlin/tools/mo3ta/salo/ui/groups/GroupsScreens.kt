@@ -478,11 +478,15 @@ fun GroupDetailScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun GroupDetailPreviewBody(state: GroupDetailUiState) {
+internal fun GroupDetailPreviewBody(
+    state: GroupDetailUiState,
+    onBack: () -> Unit = {},
+) {
     val detail = state.detail ?: return
     Scaffold(
+        modifier = Modifier.testTag("group_detail_screen"),
         containerColor = GroupsNavy,
-        topBar = { GroupDetailTopBar(detail = detail, onBack = {}) },
+        topBar = { GroupDetailTopBar(detail = detail, onBack = onBack) },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -529,7 +533,10 @@ private fun GroupDetailTopBar(
             }
         },
         navigationIcon = {
-            IconButton(onClick = onBack) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.testTag("group_detail_back"),
+            ) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(Res.string.mohamed_lovers_back_cd),
@@ -1116,6 +1123,7 @@ private fun GroupGlobalRankingRow(
     }
     Surface(
         onClick = onClick,
+        modifier = Modifier.testTag("groups_hub_row_${entry.groupId}"),
         shape = rowShape,
         color = if (isMine) Color.Transparent else GroupsCard,
     ) {
