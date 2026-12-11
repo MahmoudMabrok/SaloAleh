@@ -135,7 +135,7 @@ class GroupsHubTapFixScreenshotTest {
     }
 
     @Test
-    fun captureHubAndOtherGroupDetail() = runAndroidComposeUiTest<ComponentActivity> {
+    fun captureHubAllTab() = runAndroidComposeUiTest<ComponentActivity> {
         val outDir = screenshotOutputDir()
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -165,7 +165,11 @@ class GroupsHubTapFixScreenshotTest {
         }
         waitForIdle()
         saveScreenshot(activity, outDir, "groups-hub-all-tab.png")
+    }
 
+    @Test
+    fun captureOtherGroupDetail() = runAndroidComposeUiTest<ComponentActivity> {
+        val outDir = screenshotOutputDir()
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Box(Modifier.width(411.dp).height(900.dp).fillMaxSize()) {
