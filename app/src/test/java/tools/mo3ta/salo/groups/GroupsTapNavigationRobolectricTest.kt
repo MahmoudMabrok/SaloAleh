@@ -126,14 +126,14 @@ class GroupsTapNavigationRobolectricTest {
         }
 
     @Test
-    fun maskActive_hidesOtherGroupHubScore_showsOwn() = runAndroidComposeUiTest<ComponentActivity> {
+    fun maskActive_hidesAllGroupHubScoresIncludingOwn() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 GroupsNavHarness(initialInviteCode = null, roundScoreMaskActive = true)
             }
         }
         waitForIdle()
-        onNodeWithTag("groups_hub_row_score_g-mine", useUnmergedTree = true).assertTextEquals("4,845")
+        onNodeWithTag("groups_hub_row_score_g-mine", useUnmergedTree = true).assertTextEquals("•••")
         onNodeWithTag("groups_hub_row_score_g-target", useUnmergedTree = true).assertTextEquals("•••")
     }
 
@@ -174,8 +174,8 @@ class GroupsTapNavigationRobolectricTest {
                 }
             }
             waitForIdle()
-            onNodeWithTag("group_detail_total", useUnmergedTree = true).assertTextEquals("375")
-            onAllNodesWithText("•••", useUnmergedTree = true).assertCountEquals(1)
+            onNodeWithTag("group_detail_total", useUnmergedTree = true).assertTextEquals("•••")
+            onAllNodesWithText("•••", useUnmergedTree = true).assertCountEquals(2)
             onNodeWithTag("group_detail_members_list").performScrollToNode(hasText("335"))
             onNodeWithText("335", useUnmergedTree = true).assertIsDisplayed()
         }

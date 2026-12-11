@@ -14,6 +14,14 @@ class GroupLeaderboardPeriodMaskTest {
     }
 
     @Test
+    fun maskRoundCompetitionAggregateTotal_masksRegardlessOfViewer() {
+        assertTrue(maskRoundCompetitionAggregateTotal(true, GroupLeaderboardPeriod.WEEK))
+        assertTrue(maskRoundCompetitionAggregateTotal(true, GroupLeaderboardPeriod.TODAY))
+        assertFalse(maskRoundCompetitionAggregateTotal(true, GroupLeaderboardPeriod.ALL_TIME))
+        assertFalse(maskRoundCompetitionAggregateTotal(false, GroupLeaderboardPeriod.WEEK))
+    }
+
+    @Test
     fun maskRoundCompetitionScore_respectsPeriod() {
         assertTrue(
             maskRoundCompetitionScore(

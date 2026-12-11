@@ -43,3 +43,9 @@ fun maskRoundCompetitionScore(
     maskActive && period.masksDuringRoundScoreHide(),
     revealScore,
 )
+
+/** Group aggregate total (هذا الأسبوع / اليوم) — hidden for every viewer when the gate is active. */
+fun maskRoundCompetitionAggregateTotal(
+    maskActive: Boolean,
+    period: GroupLeaderboardPeriod,
+): Boolean = maskActive && period.masksDuringRoundScoreHide()

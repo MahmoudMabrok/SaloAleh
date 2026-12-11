@@ -78,7 +78,7 @@ import tools.mo3ta.salo.presentation.GroupsListViewModel
 import tools.mo3ta.salo.presentation.GroupsRankingUiState
 import tools.mo3ta.salo.presentation.GroupsRankingViewModel
 import tools.mo3ta.salo.domain.GroupInviteLink
-import tools.mo3ta.salo.domain.maskCurrentRoundWeekScore
+import tools.mo3ta.salo.domain.maskRoundCompetitionAggregateTotal
 import tools.mo3ta.salo.domain.maskRoundCompetitionScore
 import tools.mo3ta.salo.domain.masksDuringRoundScoreHide
 import tools.mo3ta.salo.ui.components.MohamedLoversFonts
@@ -212,7 +212,10 @@ internal fun GroupsListContent(
                 Spacer(Modifier.height(10.dp))
             }
             state.weeklyChampion?.let { champion ->
-                GroupsWeeklyChampionCard(champion = champion)
+                GroupsWeeklyChampionCard(
+                    champion = champion,
+                    roundScoreMaskActive = state.roundScoreMaskActive,
+                )
                 Spacer(Modifier.height(12.dp))
             }
             Text(
@@ -702,11 +705,7 @@ private fun GroupTotalsRow(
         GroupLeaderboardPeriod.WEEK -> detail.totals.week
         GroupLeaderboardPeriod.ALL_TIME -> detail.totals.allTime
     }
-    val maskTotal = maskRoundCompetitionScore(
-        roundScoreMaskActive,
-        period,
-        detail.viewerIsMember,
-    )
+    val maskTotal = maskRoundCompetitionAggregateTotal(roundScoreMaskActive, period)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
@@ -1118,7 +1117,10 @@ internal fun GroupsRankingContent(
                 .padding(horizontal = 16.dp),
         ) {
             state.weeklyChampion?.let { champion ->
-                GroupsWeeklyChampionCard(champion = champion)
+                GroupsWeeklyChampionCard(
+                    champion = champion,
+                    roundScoreMaskActive = state.roundScoreMaskActive,
+                )
                 Spacer(Modifier.height(10.dp))
             }
             state.snapshot.updatedAtMillis?.let { GroupStatsUpdatedLine(it) }
@@ -1159,7 +1161,10 @@ internal fun GroupsRankingPreviewBody(state: GroupsRankingUiState) {
 }
 
 @Composable
-private fun GroupsWeeklyChampionCard(champion: GroupWeeklyChampion) {
+private fun GroupsWeeklyChampionCard(
+    champion: GroupWeeklyChampion,
+    roundScoreMaskActive: Boolean = false,
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
@@ -1179,11 +1184,16 @@ private fun GroupsWeeklyChampionCard(champion: GroupWeeklyChampion) {
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
                 )
+                val totalLabel = if (roundScoreMaskActive) {
+                    stringResource(Res.string.mohamed_lovers_round_score_hidden)
+                } else {
+                    formatDisplayScoreGrouped(champion.total.toLong())
+                }
                 Text(
                     stringResource(
                         Res.string.groups_week_champion_body,
                         champion.winnerName,
-                        formatDisplayScoreGrouped(champion.total.toLong()),
+                        totalLabel,
                         formatDisplayScoreGrouped(champion.memberCount.toLong()),
                     ),
                     color = Color.White,
@@ -1201,7 +1211,7 @@ private fun GroupGlobalRankingRow(
     roundScoreMaskActive: Boolean = false,
     onClick: () -> Unit = {},
 ) {
-    val maskScore = maskCurrentRoundWeekScore(roundScoreMaskActive, isMine)
+    val maskScore = roundScoreMaskActive
     val rowShape = RoundedCornerShape(12.dp)
     val rankColor = when (entry.rank) {
         1 -> MohamedLoversPalette.GoldHighlight
