@@ -22,6 +22,7 @@ actual fun QuranMushafReader(
     onClose: () -> Unit,
     modifier: Modifier,
     persistLastPage: Boolean,
+    fullScreen: Boolean,
 ) {
     LaunchedEffect(Unit) { onClose() }
 }

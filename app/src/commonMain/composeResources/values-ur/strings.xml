@@ -334,6 +334,7 @@
     <string name="albaqara_complete_lifetime">کل مرتبہ</string>
     <string name="albaqara_complete_close">چیلنج پر واپس</string>
     <string name="mushaf_reader_settings_cd">مصحف کی ترتیبات</string>
+    <string name="quran_mushaf_settings_entry">مصحف کی ترتیبات</string>
 
     <string name="quran_back_cd">واپس</string>
     <string name="quran_phrase">میری قوم نے اس قرآن کو چھوڑ دیا ہے</string>

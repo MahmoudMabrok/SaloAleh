@@ -342,6 +342,7 @@ class ChallengesRedesignScreenshotTest {
                         onLayoutModeChange = { layoutMode = it },
                         onDismissLayoutHint = { hintVisible = false },
                         onQuranPrimaryAction = {},
+                        onQuranCardClick = {},
                         onQuranEditAction = {},
                         quranStreak = 42,
                         header = {

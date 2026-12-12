@@ -40,8 +40,8 @@ import tools.mo3ta.salo.ui.quran.MushafReaderBody
 import tools.mo3ta.salo.ui.quran.MushafReaderScrollRequest
 
 /**
- * Captures the pinned top-center settings control at default and large font sizes.
- * Output: docs/screenshots/mushaf-settings-placement/ (copied to screenshots branch for PRs).
+ * Captures mushaf reader layout at default and large font sizes (no in-reader settings chrome).
+ * Output: docs/screenshots/mushaf-settings-placement/
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h780dp-xhdpi")
@@ -111,7 +111,7 @@ class MushafReaderSettingsPlacementScreenshotTest {
                 ) {
                     MushafReaderBody(
                         startPage = samplePage,
-                        showSettingsChrome = true,
+                        showSettingsChrome = false,
                         textSize = textSize,
                         lineSpacing = lineSpacing,
                         pagerBeyondViewport = 0,
@@ -121,7 +121,6 @@ class MushafReaderSettingsPlacementScreenshotTest {
             }
         }
         waitForMushafPainted()
-        onNodeWithContentDescription("إعدادات المصحف").assertIsDisplayed()
     }
 
     private fun AndroidComposeUiTest<ComponentActivity>.scrollPageToFraction(fraction: Float) {

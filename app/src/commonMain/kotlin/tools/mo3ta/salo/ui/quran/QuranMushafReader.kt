@@ -21,4 +21,6 @@ expect fun QuranMushafReader(
     modifier: Modifier = Modifier,
     /** When false, the reader does not persist the last-opened page (khatma resume stays put). */
     persistLastPage: Boolean = true,
+    /** When true, full-screen (not dialog) with status/navigation bar insets — Quran khatma flow. */
+    fullScreen: Boolean = false,
 )

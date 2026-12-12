@@ -218,6 +218,13 @@ fun ChallengesScreen(
             analyticsManager.logAction(AppAnalytics.OPEN_QURAN_CHALLENGE, mapOf(AppAnalytics.PARAM_SOURCE to "challenges"))
             onOpenQuranChallenge()
         },
+        onQuranCardClick = {
+            analyticsManager.logAction(
+                AppAnalytics.OPEN_QURAN_CHALLENGE,
+                mapOf(AppAnalytics.PARAM_SOURCE to "challenges_card"),
+            )
+            onOpenQuranChallenge()
+        },
         onQuranEditAction = {
             if (quranHero.hasFinishGoal) {
                 showKhatmaWirdEdit = true

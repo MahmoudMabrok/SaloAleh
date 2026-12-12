@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
@@ -95,6 +97,7 @@ actual fun QuranMushafReader(
     onClose: () -> Unit,
     modifier: Modifier,
     persistLastPage: Boolean,
+    fullScreen: Boolean,
 ) {
     val context = LocalContext.current
     val prefs: MushafReaderPreferences = koinInject()
@@ -124,7 +127,6 @@ actual fun QuranMushafReader(
     val credit by rememberUpdatedState(onPageQualified)
     // The frame draws the surah/juz running head when division marks are on.
     val frameOwnsChrome = decoration.pageFrame && decoration.divisionMarks
-
     // A page counts after it has been on screen for a while (PageDwellCounter).
     LaunchedEffect(state, counter, persistLastPage) {
         snapshotFlow { state.currentPage + 1 }.collect { page ->
@@ -144,28 +146,41 @@ actual fun QuranMushafReader(
         onDispose { counter.flush(SystemClock.elapsedRealtime())?.let(credit) }
     }
 
-    // Closes with the system back button; no on-screen close button. The dialog
-    // window already sits between the status and navigation bars, so no extra insets.
-    Dialog(
-        onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        // The next page comes in from the left, like a printed Mushaf, whatever the app language.
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            MushafReaderBody(
-                startPage = startPage,
-                state = state,
-                colors = colors,
-                decoration = decoration,
-                pageTurn = pageTurn,
-                spread = spread,
-                maxFontSize = maxFontSize,
-                textSize = textSize,
-                lineSpacing = lineSpacing,
-                frameOwnsChrome = frameOwnsChrome,
-                showSettingsChrome = true,
-                modifier = modifier,
+    val readerBody: @Composable (Modifier) -> Unit = { bodyModifier ->
+        MushafReaderBody(
+            startPage = startPage,
+            state = state,
+            colors = colors,
+            decoration = decoration,
+            pageTurn = pageTurn,
+            spread = spread,
+            maxFontSize = maxFontSize,
+            textSize = textSize,
+            lineSpacing = lineSpacing,
+            frameOwnsChrome = frameOwnsChrome,
+            showSettingsChrome = false,
+            fillViewport = fullScreen,
+            modifier = bodyModifier,
+        )
+    }
+
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        if (fullScreen) {
+            BackHandler(onBack = onClose)
+            readerBody(
+                modifier
+                    .fillMaxSize()
+                    .background(colors.paper)
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
             )
+        } else {
+            Dialog(
+                onDismissRequest = onClose,
+                properties = DialogProperties(usePlatformDefaultWidth = false),
+            ) {
+                readerBody(modifier.fillMaxSize())
+            }
         }
     }
 }
@@ -186,7 +201,9 @@ internal fun MushafReaderBody(
     lineSpacing: MushafLineSpacing? = null,
     frameOwnsChrome: Boolean? = null,
     showSettingsChrome: Boolean = false,
+    pagePaddingBottom: androidx.compose.ui.unit.Dp = 2.dp,
     pagerBeyondViewport: Int = 1,
+    fillViewport: Boolean = false,
 ) {
     val prefsRevision by prefs.revisionFlow.collectAsState()
     val pageCurl by prefs.pageCurlFlow.collectAsState()
@@ -229,20 +246,29 @@ internal fun MushafReaderBody(
             if (!ownsChrome) {
                 ReaderRunningHeader(page = state.currentPage + 1, colors = resolvedColors)
             }
-            MushafReaderPager(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                state = state,
-                colors = resolvedColors,
-                decoration = resolvedDecoration,
-                showHeaders = false,
-                pageTurn = resolvedPageTurn,
-                spread = resolvedSpread,
-                maxFontSize = resolvedMaxFontSize,
-                textSize = resolvedTextSize,
-                lineSpacing = resolvedLineSpacing,
-                pagePadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
-                pagerBeyondViewport = pagerBeyondViewport,
-            )
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                MushafReaderPager(
+                    modifier = Modifier.fillMaxSize(),
+                    state = state,
+                    colors = resolvedColors,
+                    decoration = resolvedDecoration,
+                    showHeaders = false,
+                    pageTurn = resolvedPageTurn,
+                    spread = resolvedSpread,
+                    maxFontSize = resolvedMaxFontSize,
+                    textSize = resolvedTextSize,
+                    lineSpacing = resolvedLineSpacing,
+                    pagePadding = PaddingValues(
+                        start = 4.dp,
+                        end = 4.dp,
+                        top = 2.dp,
+                        bottom = pagePaddingBottom,
+                    ),
+                    pagerBeyondViewport = pagerBeyondViewport,
+                    fillViewport = fillViewport,
+                )
+                MushafTapTurnOverlay(pagerState = state, modifier = Modifier.fillMaxSize())
+            }
         }
         if (showSettingsChrome) {
             MushafReaderSettingsButton(
