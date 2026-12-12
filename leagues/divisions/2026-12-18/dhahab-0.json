@@ -7,11 +7,19 @@
   "relegateCount": 4,
   "members": [
     {
+      "uid": "64e85794876b1e8aba43a2a0c0558031a141f6004ff2f20cab748290d7ee3255",
+      "name": "اميره",
+      "flag": "SO",
+      "score": 263,
+      "rank": 1,
+      "zone": "promotion"
+    },
+    {
       "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
       "name": "الصاوى",
       "flag": "EG",
       "score": 196,
-      "rank": 1,
+      "rank": 2,
       "zone": "promotion"
     },
     {
@@ -19,7 +27,7 @@
       "name": "انجي",
       "flag": "EG",
       "score": 175,
-      "rank": 2,
+      "rank": 3,
       "zone": "promotion"
     },
     {
@@ -27,7 +35,7 @@
       "name": "حبيبي يا رسول الله",
       "flag": "EG",
       "score": 111,
-      "rank": 3,
+      "rank": 4,
       "zone": "promotion"
     },
     {
@@ -35,47 +43,40 @@
       "name": "248703",
       "flag": "MA",
       "score": 36,
-      "rank": 4,
-      "zone": "promotion"
+      "rank": 5,
+      "zone": "safe"
     },
     {
       "uid": "13c1d43f906acb514240c424319420403e289a8dce3132213c907f47352f22f8",
       "name": "2F22F8",
       "score": 0,
-      "rank": 5,
+      "rank": 6,
       "zone": "safe"
     },
     {
       "uid": "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64",
       "name": "81FB64",
       "score": 0,
-      "rank": 6,
+      "rank": 7,
       "zone": "safe"
     },
     {
       "uid": "291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0",
       "name": "1C9BE0",
       "score": 0,
-      "rank": 7,
+      "rank": 8,
       "zone": "safe"
     },
     {
       "uid": "4417e6bba6510459a1ef4dfdd372e7c1ac277f9da00de1d1f56ceef9fdeade24",
       "name": "EADE24",
       "score": 0,
-      "rank": 8,
+      "rank": 9,
       "zone": "safe"
     },
     {
       "uid": "597d34b959d8e0d29664d50c10c0b49980c947637d13c80463b512bbd12adcc1",
       "name": "2ADCC1",
-      "score": 0,
-      "rank": 9,
-      "zone": "safe"
-    },
-    {
-      "uid": "64e85794876b1e8aba43a2a0c0558031a141f6004ff2f20cab748290d7ee3255",
-      "name": "EE3255",
       "score": 0,
       "rank": 10,
       "zone": "safe"
