@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -188,17 +187,17 @@ class QuranMushafPr342ScreenshotTest {
                             .height(820.dp)
                             .background(colors.paper),
                     ) {
-                        Column(
+                        Box(
                             Modifier
                                 .weight(1f)
                                 .fillMaxWidth()
-                                .statusBarsPadding()
-                                .navigationBarsPadding(),
+                                .statusBarsPadding(),
                         ) {
                             val state = rememberMushafPagerState(initialPage = samplePage)
                             MushafReaderBody(
                                 startPage = samplePage,
                                 state = state,
+                                fillViewport = true,
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }

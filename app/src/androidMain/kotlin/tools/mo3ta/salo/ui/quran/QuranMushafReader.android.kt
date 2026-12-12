@@ -159,6 +159,7 @@ actual fun QuranMushafReader(
             lineSpacing = lineSpacing,
             frameOwnsChrome = frameOwnsChrome,
             showSettingsChrome = false,
+            fillViewport = fullScreen,
             modifier = bodyModifier,
         )
     }
@@ -166,19 +167,13 @@ actual fun QuranMushafReader(
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         if (fullScreen) {
             BackHandler(onBack = onClose)
-            Column(
+            readerBody(
                 modifier
                     .fillMaxSize()
                     .background(colors.paper)
-                    .statusBarsPadding(),
-            ) {
-                readerBody(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .navigationBarsPadding(),
-                )
-            }
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
+            )
         } else {
             Dialog(
                 onDismissRequest = onClose,
@@ -208,6 +203,7 @@ internal fun MushafReaderBody(
     showSettingsChrome: Boolean = false,
     pagePaddingBottom: androidx.compose.ui.unit.Dp = 2.dp,
     pagerBeyondViewport: Int = 1,
+    fillViewport: Boolean = false,
 ) {
     val prefsRevision by prefs.revisionFlow.collectAsState()
     val pageCurl by prefs.pageCurlFlow.collectAsState()
@@ -269,6 +265,7 @@ internal fun MushafReaderBody(
                         bottom = pagePaddingBottom,
                     ),
                     pagerBeyondViewport = pagerBeyondViewport,
+                    fillViewport = fillViewport,
                 )
                 MushafTapTurnOverlay(pagerState = state, modifier = Modifier.fillMaxSize())
             }

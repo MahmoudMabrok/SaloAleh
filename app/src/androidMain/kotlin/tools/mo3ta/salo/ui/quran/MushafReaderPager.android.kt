@@ -82,8 +82,10 @@ internal fun MushafReaderPager(
     pagePadding: PaddingValues,
     showHeaders: Boolean,
     pagerBeyondViewport: Int = 1,
+    /** When true, use the library pager so the page canvas fills the viewport (khatma full-screen). */
+    fillViewport: Boolean = false,
 ) {
-    if (mushafUsesFittedPageHeight(lineSpacing, textSize)) {
+    if (mushafUsesFittedPageHeight(lineSpacing, textSize) && !fillViewport) {
         MushafReaderFittedPager(
             modifier = modifier,
             state = state,
@@ -199,8 +201,9 @@ private fun FittedPageSlot(
                     .weight(1f)
                     .fillMaxWidth(),
             ) {
-                val pageHeight = mushafPageCanvasHeight(maxWidth, textSize, lineSpacing)
-                val scrollable = pageHeight > maxHeight
+                val nominalHeight = mushafPageCanvasHeight(maxWidth, textSize, lineSpacing)
+                val scrollable = nominalHeight > maxHeight
+                val pageHeight = if (scrollable) nominalHeight else maxHeight
                 val requestedFraction = MushafReaderScrollRequest.pendingFraction.value
                 LaunchedEffect(requestedFraction, scrollable, scroll.maxValue, isCurrentPage) {
                     val fraction = requestedFraction ?: return@LaunchedEffect
