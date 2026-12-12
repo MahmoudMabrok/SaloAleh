@@ -7,19 +7,27 @@
   "relegateCount": 4,
   "members": [
     {
-      "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
-      "name": "انجي",
+      "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
+      "name": "الصاوى",
       "flag": "EG",
-      "score": 175,
+      "score": 196,
       "rank": 1,
       "zone": "promotion"
     },
     {
-      "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
-      "name": "الصاوى",
+      "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
+      "name": "انجي",
       "flag": "EG",
-      "score": 74,
+      "score": 175,
       "rank": 2,
+      "zone": "promotion"
+    },
+    {
+      "uid": "c61ab182bc794cc572bc447fba13410b63f1d075e7731f49bd1fc5b06a07660e",
+      "name": "حبيبي يا رسول الله",
+      "flag": "EG",
+      "score": 111,
+      "rank": 3,
       "zone": "promotion"
     },
     {
@@ -27,110 +35,103 @@
       "name": "248703",
       "flag": "MA",
       "score": 36,
-      "rank": 3,
+      "rank": 4,
       "zone": "promotion"
     },
     {
       "uid": "13c1d43f906acb514240c424319420403e289a8dce3132213c907f47352f22f8",
       "name": "2F22F8",
       "score": 0,
-      "rank": 4,
-      "zone": "promotion"
+      "rank": 5,
+      "zone": "safe"
     },
     {
       "uid": "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64",
       "name": "81FB64",
       "score": 0,
-      "rank": 5,
+      "rank": 6,
       "zone": "safe"
     },
     {
       "uid": "291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0",
       "name": "1C9BE0",
       "score": 0,
-      "rank": 6,
+      "rank": 7,
       "zone": "safe"
     },
     {
       "uid": "4417e6bba6510459a1ef4dfdd372e7c1ac277f9da00de1d1f56ceef9fdeade24",
       "name": "EADE24",
       "score": 0,
-      "rank": 7,
+      "rank": 8,
       "zone": "safe"
     },
     {
       "uid": "597d34b959d8e0d29664d50c10c0b49980c947637d13c80463b512bbd12adcc1",
       "name": "2ADCC1",
       "score": 0,
-      "rank": 8,
+      "rank": 9,
       "zone": "safe"
     },
     {
       "uid": "64e85794876b1e8aba43a2a0c0558031a141f6004ff2f20cab748290d7ee3255",
       "name": "EE3255",
       "score": 0,
-      "rank": 9,
+      "rank": 10,
       "zone": "safe"
     },
     {
       "uid": "6983584c3923761b43517b657e56a25d8064199be5677e94d8b676f7e91f72ff",
       "name": "1F72FF",
       "score": 0,
-      "rank": 10,
+      "rank": 11,
       "zone": "safe"
     },
     {
       "uid": "6b4a83c051ba8e34f813ee2c75c916320c59fb165425366d28136f0bf1b146c9",
       "name": "B146C9",
       "score": 0,
-      "rank": 11,
+      "rank": 12,
       "zone": "safe"
     },
     {
       "uid": "6c724568060aeb96c0f0af4c79180bd5cceb373df09e4e5134cb7b1041d2ef84",
       "name": "D2EF84",
       "score": 0,
-      "rank": 12,
+      "rank": 13,
       "zone": "safe"
     },
     {
       "uid": "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a",
       "name": "B65F2A",
       "score": 0,
-      "rank": 13,
+      "rank": 14,
       "zone": "safe"
     },
     {
       "uid": "85fef473d51cf8a279c8c020a11710801cc74787d2aa2ff60496697ef11f5316",
       "name": "1F5316",
       "score": 0,
-      "rank": 14,
+      "rank": 15,
       "zone": "safe"
     },
     {
       "uid": "8958396e236b6314547f73a6ab3988a2d8bb539760dea77d5af86bfa8e252167",
       "name": "252167",
       "score": 0,
-      "rank": 15,
+      "rank": 16,
       "zone": "safe"
     },
     {
       "uid": "9116451108bb1c79a8ab38df6ac4e289dbd2be33d797bec73549f600eb68e32e",
       "name": "68E32E",
       "score": 0,
-      "rank": 16,
+      "rank": 17,
       "zone": "safe"
     },
     {
       "uid": "c1f262089fed8952b9515ea221b4ff8417abaf0d329966358b39a53b72135496",
       "name": "135496",
-      "score": 0,
-      "rank": 17,
-      "zone": "safe"
-    },
-    {
-      "uid": "c61ab182bc794cc572bc447fba13410b63f1d075e7731f49bd1fc5b06a07660e",
-      "name": "07660E",
       "score": 0,
       "rank": 18,
       "zone": "safe"
