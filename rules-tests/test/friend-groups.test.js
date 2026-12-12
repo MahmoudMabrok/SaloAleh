@@ -114,4 +114,57 @@ describe('friend groups RTDB rules', () => {
       db().ref('groupsLeaderboard/current').set({ roundId: 'x', entries: [] }),
     );
   });
+
+  it('allows join request create and cancel for requester index', async () => {
+    await seedGroup();
+    const requester = 'c'.repeat(64);
+    const payload = { displayName: 'زائر', countryCode: 'EG', requestedAt: Date.now() };
+    await assertSucceeds(
+      db().ref(`groups/${GROUP_ID}/joinRequests/${requester}`).set(payload),
+    );
+    await assertSucceeds(
+      db().ref(`userJoinRequests/${requester}/groupId`).set(GROUP_ID),
+    );
+    await assertFails(
+      db().ref(`groups/${GROUP_ID}/joinRequests/${requester}`).set({
+        displayName: 'آخر',
+        countryCode: 'EG',
+        requestedAt: Date.now(),
+      }),
+    );
+    await assertSucceeds(
+      db().ref(`groups/${GROUP_ID}/joinRequests/${requester}`).remove(),
+    );
+    await assertSucceeds(db().ref(`userJoinRequests/${requester}/groupId`).remove());
+  });
+
+  it('rejects join request when user already in a group', async () => {
+    await seedGroup();
+    const requester = 'd'.repeat(64);
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.database().ref(`userGroups/${requester}/groupCount`).set(1);
+    });
+    await assertFails(
+      db().ref(`groups/${GROUP_ID}/joinRequests/${requester}`).set({
+        displayName: 'زائر',
+        countryCode: 'EG',
+        requestedAt: Date.now(),
+      }),
+    );
+  });
+
+  it('rejects second pending join request for same user to another group', async () => {
+    const otherGroup = 'grp-other-99';
+    await seedGroup();
+    const requester = 'e'.repeat(64);
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.database().ref(`groups/${otherGroup}/name`).set('أخرى');
+    });
+    await assertSucceeds(
+      db().ref(`userJoinRequests/${requester}/groupId`).set(GROUP_ID),
+    );
+    await assertFails(
+      db().ref(`userJoinRequests/${requester}/groupId`).set(otherGroup),
+    );
+  });
 });

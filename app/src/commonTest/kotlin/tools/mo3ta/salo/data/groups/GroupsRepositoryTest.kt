@@ -2,6 +2,7 @@ package tools.mo3ta.salo.data.groups
 
 import kotlinx.coroutines.test.runTest
 import com.russhwolf.settings.MapSettings
+import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.GroupLimits
 import tools.mo3ta.salo.domain.GroupsException
@@ -27,7 +28,7 @@ class GroupsRepositoryTest {
 
     @Test
     fun create_rejects_blank_name_before_firebase() = runTest {
-        val repo = GroupsRepository(FriendGroupsFirebaseClient(session()))
+        val repo = GroupsRepository(FriendGroupsFirebaseClient(session(), countryCodeProvider("EG")))
         val result = repo.create("   ")
         assertTrue(result.isFailure)
         assertEquals(GroupsFailure.Rejected, (result.exceptionOrNull() as GroupsException).failure)
@@ -46,4 +47,9 @@ class GroupsRepositoryTest {
         store.adoptRestoredUid("11111111-1111-1111-1111-111111111111")
         return store
     }
+
+    private fun countryCodeProvider(code: String = "EG"): CountryCodeProvider =
+        object : CountryCodeProvider {
+            override fun get() = code
+        }
 }

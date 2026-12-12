@@ -2,6 +2,7 @@ package tools.mo3ta.salo.data.groups
 
 import kotlinx.coroutines.test.runTest
 import tools.mo3ta.salo.domain.FriendGroupDetail
+import tools.mo3ta.salo.domain.GroupJoinRequestContext
 import tools.mo3ta.salo.domain.FriendGroupMemberRow
 import tools.mo3ta.salo.domain.FriendGroupSummary
 import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
@@ -132,6 +133,24 @@ class SessionCachedFriendGroupsTest {
         }
 
         override suspend fun deleteGroup(groupId: String): Result<Unit> =
+            Result.success(Unit)
+
+        override suspend fun loadMyPendingJoinRequestGroupId(): Result<String?> =
+            Result.success(null)
+
+        override suspend fun loadJoinRequestContext(groupId: String): Result<GroupJoinRequestContext> =
+            Result.success(GroupJoinRequestContext())
+
+        override suspend fun submitJoinRequest(groupId: String): Result<Unit> =
+            Result.success(Unit)
+
+        override suspend fun cancelJoinRequest(groupId: String): Result<Unit> =
+            Result.success(Unit)
+
+        override suspend fun acceptJoinRequest(groupId: String, requesterUid: String): Result<Unit> =
+            Result.success(Unit)
+
+        override suspend fun rejectJoinRequest(groupId: String, requesterUid: String): Result<Unit> =
             Result.success(Unit)
     }
 }

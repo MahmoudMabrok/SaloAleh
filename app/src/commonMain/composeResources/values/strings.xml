@@ -1323,6 +1323,19 @@
     <string name="groups_champion_mark">🏆</string>
     <string name="groups_champion_wins">بطل %1$s مرات</string>
     <string name="groups_ranking_members">%1$s عضو</string>
+    <string name="groups_request_join">اطلب الانضمام</string>
+    <string name="groups_request_join_sent">تم إرسال الطلب</string>
+    <string name="groups_request_join_pending_hint">في انتظار موافقة منشئ المجموعة.</string>
+    <string name="groups_request_join_cancel">إلغاء الطلب</string>
+    <string name="groups_join_requests_title">طلبات الانضمام</string>
+    <string name="groups_join_requests_accept">قبول</string>
+    <string name="groups_join_requests_reject">رفض</string>
+    <string name="groups_join_requests_empty">لا طلبات معلّقة.</string>
+    <string name="groups_join_request_accepted_toast">وافق المنشئ على طلبك — أنت الآن في المجموعة.</string>
+    <string name="groups_join_request_cancelled_toast">أُلغي طلب الانضمام.</string>
+    <string name="groups_error_join_request_stale">العضو انضم لمجموعة أخرى — لا يمكن القبول.</string>
+    <string name="groups_error_pending_join_elsewhere">لديك طلب انضمام معلّق لمجموعة أخرى. ألغِه أولًا.</string>
+    <string name="groups_hub_join_pending_badge">طلب مرسل</string>
 
     <string name="heroes_sheet_title">بطل الأمس 🌟</string>
     <string name="heroes_sheet_subtitle">المتصدرون في تحدياتنا أمس</string>

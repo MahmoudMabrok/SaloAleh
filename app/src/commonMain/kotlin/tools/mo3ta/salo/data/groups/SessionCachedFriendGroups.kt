@@ -2,6 +2,7 @@ package tools.mo3ta.salo.data.groups
 
 import tools.mo3ta.salo.domain.FriendGroupDetail
 import tools.mo3ta.salo.domain.FriendGroupSummary
+import tools.mo3ta.salo.domain.GroupJoinRequestContext
 import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
 import tools.mo3ta.salo.domain.GroupWeeklyChampion
 import tools.mo3ta.salo.domain.GroupsLeaderboardSnapshot
@@ -89,6 +90,33 @@ class SessionCachedFriendGroups(
         delegate.deleteGroup(groupId).onSuccess {
             cache.invalidateGroup(groupId)
             cache.invalidateHub()
+        }
+
+    override suspend fun loadMyPendingJoinRequestGroupId(): Result<String?> =
+        delegate.loadMyPendingJoinRequestGroupId()
+
+    override suspend fun loadJoinRequestContext(groupId: String): Result<GroupJoinRequestContext> =
+        delegate.loadJoinRequestContext(groupId)
+
+    override suspend fun submitJoinRequest(groupId: String): Result<Unit> =
+        delegate.submitJoinRequest(groupId).onSuccess {
+            cache.invalidateGroup(groupId)
+        }
+
+    override suspend fun cancelJoinRequest(groupId: String): Result<Unit> =
+        delegate.cancelJoinRequest(groupId).onSuccess {
+            cache.invalidateGroup(groupId)
+        }
+
+    override suspend fun acceptJoinRequest(groupId: String, requesterUid: String): Result<Unit> =
+        delegate.acceptJoinRequest(groupId, requesterUid).onSuccess {
+            cache.invalidateGroup(groupId)
+            cache.invalidateHub()
+        }
+
+    override suspend fun rejectJoinRequest(groupId: String, requesterUid: String): Result<Unit> =
+        delegate.rejectJoinRequest(groupId, requesterUid).onSuccess {
+            cache.invalidateGroup(groupId)
         }
 
 }
