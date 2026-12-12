@@ -42,7 +42,10 @@ import tools.mo3ta.salo.ui.quran.mushafColors
 @OptIn(ExperimentalTestApi::class)
 class MushafKhatmaBottomBarScreenshotTest {
 
-    private fun repoRoot(): File = File(System.getProperty("user.dir")!!).parentFile!!
+    private fun repoRoot(): File {
+        var dir = File(System.getProperty("user.dir")!!)
+        return if (File(dir, "settings.gradle.kts").exists()) dir else checkNotNull(dir.parentFile)
+    }
 
     private fun outDir(): File = File(repoRoot(), "docs/screenshots/mushaf-khatma-bar").apply { mkdirs() }
 

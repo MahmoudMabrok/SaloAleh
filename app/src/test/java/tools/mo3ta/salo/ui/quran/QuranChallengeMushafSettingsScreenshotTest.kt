@@ -9,13 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.runAndroidComposeUiTest
-import android.graphics.Bitmap
-import java.io.File
 import androidx.compose.ui.unit.dp
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,8 +25,12 @@ import tools.mo3ta.salo.TestApplication
 @OptIn(ExperimentalTestApi::class)
 class QuranChallengeMushafSettingsScreenshotTest {
 
-    private fun outDir(): File =
-        File(File(System.getProperty("user.dir")!!).parentFile!!, "docs/screenshots/quran-mushaf-ui").apply { mkdirs() }
+    private fun repoRoot(): File {
+        var dir = File(System.getProperty("user.dir")!!)
+        return if (File(dir, "settings.gradle.kts").exists()) dir else checkNotNull(dir.parentFile)
+    }
+
+    private fun outDir(): File = File(repoRoot(), "docs/screenshots/quran-mushaf-ui").apply { mkdirs() }
 
     @Test
     fun challengeMushafSettingsRowVisible() = runAndroidComposeUiTest<ComponentActivity> {
