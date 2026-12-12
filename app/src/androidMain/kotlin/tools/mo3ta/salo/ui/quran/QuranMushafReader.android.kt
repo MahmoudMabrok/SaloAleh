@@ -302,25 +302,28 @@ internal fun MushafReaderBody(
             if (!ownsChrome) {
                 ReaderRunningHeader(page = state.currentPage + 1, colors = resolvedColors)
             }
-            MushafReaderPager(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                state = state,
-                colors = resolvedColors,
-                decoration = resolvedDecoration,
-                showHeaders = false,
-                pageTurn = resolvedPageTurn,
-                spread = resolvedSpread,
-                maxFontSize = resolvedMaxFontSize,
-                textSize = resolvedTextSize,
-                lineSpacing = resolvedLineSpacing,
-                pagePadding = PaddingValues(
-                    start = 4.dp,
-                    end = 4.dp,
-                    top = 2.dp,
-                    bottom = pagePaddingBottom,
-                ),
-                pagerBeyondViewport = pagerBeyondViewport,
-            )
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                MushafReaderPager(
+                    modifier = Modifier.fillMaxSize(),
+                    state = state,
+                    colors = resolvedColors,
+                    decoration = resolvedDecoration,
+                    showHeaders = false,
+                    pageTurn = resolvedPageTurn,
+                    spread = resolvedSpread,
+                    maxFontSize = resolvedMaxFontSize,
+                    textSize = resolvedTextSize,
+                    lineSpacing = resolvedLineSpacing,
+                    pagePadding = PaddingValues(
+                        start = 4.dp,
+                        end = 4.dp,
+                        top = 2.dp,
+                        bottom = pagePaddingBottom,
+                    ),
+                    pagerBeyondViewport = pagerBeyondViewport,
+                )
+                MushafTapTurnOverlay(pagerState = state, modifier = Modifier.fillMaxSize())
+            }
         }
         if (showSettingsChrome) {
             MushafReaderSettingsButton(
