@@ -3,6 +3,7 @@ package tools.mo3ta.salo.data.groups
 import kotlinx.coroutines.CancellationException
 import tools.mo3ta.salo.domain.FriendGroupDetail
 import tools.mo3ta.salo.domain.FriendGroupSummary
+import tools.mo3ta.salo.domain.GroupJoinRequestContext
 import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
 import tools.mo3ta.salo.domain.GroupWeeklyChampion
 import tools.mo3ta.salo.domain.GroupsLeaderboardSnapshot
@@ -25,6 +26,12 @@ interface FriendGroups {
     suspend fun deleteGroup(groupId: String): Result<Unit>
     suspend fun loadGroupsLeaderboard(): Result<GroupsLeaderboardSnapshot>
     suspend fun loadWeeklyGroupChampion(): Result<GroupWeeklyChampion?>
+    suspend fun loadMyPendingJoinRequestGroupId(): Result<String?>
+    suspend fun loadJoinRequestContext(groupId: String): Result<GroupJoinRequestContext>
+    suspend fun submitJoinRequest(groupId: String): Result<Unit>
+    suspend fun cancelJoinRequest(groupId: String): Result<Unit>
+    suspend fun acceptJoinRequest(groupId: String, requesterUid: String): Result<Unit>
+    suspend fun rejectJoinRequest(groupId: String, requesterUid: String): Result<Unit>
 }
 
 class GroupsRepository(
@@ -79,6 +86,30 @@ class GroupsRepository(
 
     override suspend fun loadWeeklyGroupChampion(): Result<GroupWeeklyChampion?> = guard {
         firebase.loadWeeklyGroupChampion()
+    }
+
+    override suspend fun loadMyPendingJoinRequestGroupId(): Result<String?> = guard {
+        firebase.loadMyPendingJoinRequestGroupId()
+    }
+
+    override suspend fun loadJoinRequestContext(groupId: String): Result<GroupJoinRequestContext> = guard {
+        firebase.loadJoinRequestContext(groupId)
+    }
+
+    override suspend fun submitJoinRequest(groupId: String): Result<Unit> = guard {
+        firebase.submitJoinRequest(groupId)
+    }
+
+    override suspend fun cancelJoinRequest(groupId: String): Result<Unit> = guard {
+        firebase.cancelJoinRequest(groupId)
+    }
+
+    override suspend fun acceptJoinRequest(groupId: String, requesterUid: String): Result<Unit> = guard {
+        firebase.acceptJoinRequest(groupId, requesterUid)
+    }
+
+    override suspend fun rejectJoinRequest(groupId: String, requesterUid: String): Result<Unit> = guard {
+        firebase.rejectJoinRequest(groupId, requesterUid)
     }
 
     private suspend fun <T> guard(block: suspend () -> T): Result<T> = try {

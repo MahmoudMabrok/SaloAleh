@@ -115,6 +115,24 @@ class GroupsHubTapFixScreenshotTest {
 
         override suspend fun deleteGroup(groupId: String): Result<Unit> =
             Result.failure(UnsupportedOperationException())
+
+        override suspend fun loadMyPendingJoinRequestGroupId(): Result<String?> =
+            Result.success(null)
+
+        override suspend fun loadJoinRequestContext(groupId: String) =
+            Result.success(tools.mo3ta.salo.domain.GroupJoinRequestContext())
+
+        override suspend fun submitJoinRequest(groupId: String): Result<Unit> =
+            Result.failure(UnsupportedOperationException())
+
+        override suspend fun cancelJoinRequest(groupId: String): Result<Unit> =
+            Result.failure(UnsupportedOperationException())
+
+        override suspend fun acceptJoinRequest(groupId: String, requesterUid: String): Result<Unit> =
+            Result.failure(UnsupportedOperationException())
+
+        override suspend fun rejectJoinRequest(groupId: String, requesterUid: String): Result<Unit> =
+            Result.failure(UnsupportedOperationException())
     }
 
     @Before

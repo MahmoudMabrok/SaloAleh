@@ -232,7 +232,7 @@ val appModule = module {
         )
     }
     single<CommunityExperiences> { ExperiencesRepository(get(), get()) }
-    single { FriendGroupsFirebaseClient(get()) }
+    single { FriendGroupsFirebaseClient(get(), get()) }
     single { FriendGroupsSessionCache() }
     single { GroupsRepository(get()) }
     single<FriendGroups> { SessionCachedFriendGroups(get<GroupsRepository>(), get()) }

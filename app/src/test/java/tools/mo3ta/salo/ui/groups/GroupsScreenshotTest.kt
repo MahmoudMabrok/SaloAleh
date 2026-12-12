@@ -23,6 +23,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.domain.FriendGroupDetail
+import tools.mo3ta.salo.domain.GroupJoinRequest
+import tools.mo3ta.salo.domain.GroupJoinRequestContext
+import tools.mo3ta.salo.domain.GroupJoinRequestViewerState
 import tools.mo3ta.salo.domain.FriendGroupMemberRow
 import tools.mo3ta.salo.domain.FriendGroupSummary
 import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
@@ -318,6 +321,73 @@ class GroupsScreenshotTest {
         }
         waitForIdle()
         capture(this.activity, "group_detail_leaderboard")
+    }
+
+    @Test
+    fun groupDetailJoinRequestPendingScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        val otherGroup = sampleDetail.copy(
+            id = "g-other",
+            name = "صل على رسول الله",
+            isOwner = false,
+            viewerIsMember = false,
+            inviteCode = "",
+            inviteUrl = "",
+            totals = GroupTotals(today = 120, week = 919, allTime = 8_000),
+        )
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = otherGroup,
+                            period = GroupLeaderboardPeriod.WEEK,
+                            joinRequests = GroupJoinRequestContext(
+                                viewerState = GroupJoinRequestViewerState.Pending,
+                            ),
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "group_detail_join_request_pending")
+    }
+
+    @Test
+    fun groupDetailJoinRequestsOwnerScreenshot() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.fillMaxSize().background(GroupsNavyForTest)) {
+                    GroupDetailPreviewBody(
+                        state = GroupDetailUiState(
+                            loading = false,
+                            detail = sampleDetail,
+                            period = GroupLeaderboardPeriod.WEEK,
+                            joinRequests = GroupJoinRequestContext(
+                                viewerState = GroupJoinRequestViewerState.Hidden,
+                                pendingRequests = listOf(
+                                    GroupJoinRequest(
+                                        uid = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                                        displayName = "خالد",
+                                        countryCode = "EG",
+                                        requestedAtMillis = 1_732_000_000_000L,
+                                    ),
+                                    GroupJoinRequest(
+                                        uid = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                                        displayName = "مريم",
+                                        countryCode = "SA",
+                                        requestedAtMillis = 1_732_000_100_000L,
+                                    ),
+                                ),
+                            ),
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        capture(this.activity, "group_detail_join_requests_owner")
     }
 
     @Test

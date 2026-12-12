@@ -29,7 +29,34 @@
             ".validate": "newData.val() === true",
             ".write": "(!data.exists() && newData.val() === true && (!root.child('userGroups').child($memberUid).exists() || root.child('userGroups').child($memberUid).child($groupId).val() === true)) || !newData.exists()"
           }
+        },
+        "joinRequests": {
+          "$requesterUid": {
+            ".read": true,
+            ".write": "((!data.exists() && newData.exists() && !root.child('groups').child($groupId).child('members').child($requesterUid).exists() && (!root.child('userGroups').child($requesterUid).child('groupCount').exists() || root.child('userGroups').child($requesterUid).child('groupCount').val() < 1) && (!root.child('userJoinRequests').child($requesterUid).exists() || root.child('userJoinRequests').child($requesterUid).child('groupId').val() === $groupId)) || (!newData.exists() && (root.child('groups').child($groupId).child('joinRequests').child($requesterUid).exists())))",
+            "displayName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 32"
+            },
+            "countryCode": {
+              ".validate": "newData.isString() && newData.val().length === 2"
+            },
+            "requestedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": { ".validate": false }
+          }
         }
+      }
+    },
+
+    "userJoinRequests": {
+      "$uid": {
+        ".read": true,
+        "groupId": {
+          ".write": "((!data.exists() && newData.exists() && (!root.child('userGroups').child($uid).child('groupCount').exists() || root.child('userGroups').child($uid).child('groupCount').val() < 1) && (!root.child('userJoinRequests').child($uid).exists() || root.child('userJoinRequests').child($uid).child('groupId').val() === newData.val())) || !newData.exists())",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 64"
+        },
+        "$other": { ".validate": false }
       }
     },
 

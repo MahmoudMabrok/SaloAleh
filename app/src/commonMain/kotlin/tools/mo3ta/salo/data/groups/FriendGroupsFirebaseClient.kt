@@ -7,7 +7,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
+import tools.mo3ta.salo.domain.GroupJoinRequest
+import tools.mo3ta.salo.domain.GroupJoinRequestContext
+import tools.mo3ta.salo.domain.GroupJoinRequestViewerState
 import tools.mo3ta.salo.domain.FriendGroupDetail
 import tools.mo3ta.salo.domain.FriendGroupMemberRow
 import tools.mo3ta.salo.domain.FriendGroupSummary
@@ -26,6 +30,7 @@ import tools.mo3ta.salo.domain.validateGroupNameInput
 private const val GROUPS_ROOT = "groups"
 private const val GROUP_CODES_ROOT = "groupCodes"
 private const val USER_GROUPS_ROOT = "userGroups"
+private const val USER_JOIN_REQUESTS_ROOT = "userJoinRequests"
 private const val USER_GROUP_COUNT_KEY = "groupCount"
 private const val GROUPS_LEADERBOARD_CURRENT = "groupsLeaderboard/current"
 private const val GROUP_ROUNDS_LATEST = "groupRounds/latest"
@@ -35,6 +40,7 @@ private const val PLAY_STORE_URL =
 
 class FriendGroupsFirebaseClient(
     private val sessionStore: MohamedLoversSessionStore,
+    private val countryCodeProvider: CountryCodeProvider,
 ) {
 
   private fun uid(): String = sessionStore.getOrCreateUid()
@@ -275,6 +281,146 @@ class FriendGroupsFirebaseClient(
         root().updateChildren(updates)
     }
 
+    suspend fun loadMyPendingJoinRequestGroupId(): String? {
+        val viewer = uid()
+        val snap = root().child(USER_JOIN_REQUESTS_ROOT).child(viewer).valueEvents.first()
+        if (!snap.exists) return null
+        return (snap.value as? Map<*, *>)?.get("groupId") as? String
+    }
+
+    suspend fun loadJoinRequestContext(groupId: String): GroupJoinRequestContext {
+        val viewer = uid()
+        val groupSnap = root().child(GROUPS_ROOT).child(groupId).valueEvents.first()
+        if (!groupSnap.exists) throw GroupsException(GroupsFailure.NotFound)
+
+        val ownerUid = (groupSnap.value as? Map<*, *>)?.get("ownerUid") as? String ?: ""
+        val viewerIsMember = isMember(groupSnap, viewer)
+        val inAnyGroup = countUserGroups(viewer) >= GroupLimits.MAX_GROUPS_PER_USER
+
+        val pendingIndexSnap = root().child(USER_JOIN_REQUESTS_ROOT).child(viewer).valueEvents.first()
+        val pendingGroupId = if (pendingIndexSnap.exists) {
+            (pendingIndexSnap.value as? Map<*, *>)?.get("groupId") as? String
+        } else {
+            null
+        }
+
+        val viewerState = when {
+            viewerIsMember || inAnyGroup -> GroupJoinRequestViewerState.Hidden
+            pendingGroupId == groupId -> GroupJoinRequestViewerState.Pending
+            pendingGroupId != null -> GroupJoinRequestViewerState.Hidden
+            else -> GroupJoinRequestViewerState.CanRequest
+        }
+
+        val pendingRequests = if (viewerIsMember && ownerUid == viewer) {
+            loadPendingJoinRequests(groupId)
+        } else {
+            emptyList()
+        }
+
+        return GroupJoinRequestContext(viewerState = viewerState, pendingRequests = pendingRequests)
+    }
+
+    suspend fun submitJoinRequest(groupId: String) {
+        val requester = uid()
+        val groupSnap = root().child(GROUPS_ROOT).child(groupId).valueEvents.first()
+        if (!groupSnap.exists) throw GroupsException(GroupsFailure.NotFound)
+        if (isMember(groupSnap, requester)) throw GroupsException(GroupsFailure.Rejected)
+        ensureSingleGroupSlot(requester)
+
+        val pendingSnap = root().child(USER_JOIN_REQUESTS_ROOT).child(requester).valueEvents.first()
+        if (pendingSnap.exists) {
+            val existingGroup = (pendingSnap.value as? Map<*, *>)?.get("groupId") as? String
+            if (existingGroup != null && existingGroup != groupId) {
+                throw GroupsException(GroupsFailure.PendingJoinElsewhere)
+            }
+            if (existingGroup == groupId) return
+        }
+
+        val memberCount = memberUids(groupSnap).size
+        if (memberCount >= GroupLimits.MAX_MEMBERS_PER_GROUP) {
+            throw GroupsException(GroupsFailure.MemberLimit)
+        }
+
+        val code = countryCodeProvider.get().trim().uppercase().takeIf { it.length >= 2 }?.take(2) ?: "XX"
+        val payload = mapOf(
+            "displayName" to sessionStore.getPublishedName().take(32),
+            "countryCode" to code,
+            "requestedAt" to ServerValue.TIMESTAMP,
+        )
+        val updates = mapOf(
+            "$GROUPS_ROOT/$groupId/joinRequests/$requester" to payload,
+            "$USER_JOIN_REQUESTS_ROOT/$requester/groupId" to groupId,
+        )
+        root().updateChildren(updates)
+    }
+
+    suspend fun cancelJoinRequest(groupId: String) {
+        val requester = uid()
+        val updates = mapOf(
+            "$GROUPS_ROOT/$groupId/joinRequests/$requester" to null,
+            "$USER_JOIN_REQUESTS_ROOT/$requester/groupId" to null,
+        )
+        root().updateChildren(updates)
+    }
+
+    suspend fun rejectJoinRequest(groupId: String, requesterUid: String) {
+        val viewer = uid()
+        val groupSnap = root().child(GROUPS_ROOT).child(groupId).valueEvents.first()
+        if (!groupSnap.exists) throw GroupsException(GroupsFailure.NotFound)
+        val ownerUid = (groupSnap.value as? Map<*, *>)?.get("ownerUid") as? String
+        if (ownerUid != viewer) throw GroupsException(GroupsFailure.Forbidden)
+
+        val updates = mapOf(
+            "$GROUPS_ROOT/$groupId/joinRequests/$requesterUid" to null,
+            "$USER_JOIN_REQUESTS_ROOT/$requesterUid/groupId" to null,
+        )
+        root().updateChildren(updates)
+    }
+
+    suspend fun acceptJoinRequest(groupId: String, requesterUid: String) {
+        val viewer = uid()
+        val groupSnap = root().child(GROUPS_ROOT).child(groupId).valueEvents.first()
+        if (!groupSnap.exists) throw GroupsException(GroupsFailure.NotFound)
+        val ownerUid = (groupSnap.value as? Map<*, *>)?.get("ownerUid") as? String
+        if (ownerUid != viewer) throw GroupsException(GroupsFailure.Forbidden)
+        if (requesterUid == ownerUid) throw GroupsException(GroupsFailure.Rejected)
+
+        val requestSnap = root().child(GROUPS_ROOT).child(groupId).child("joinRequests").child(requesterUid).valueEvents.first()
+        if (!requestSnap.exists) throw GroupsException(GroupsFailure.NotFound)
+
+        if (isMember(groupSnap, requesterUid)) {
+            clearJoinRequest(groupId, requesterUid)
+            return
+        }
+
+        if (countUserGroups(requesterUid) >= GroupLimits.MAX_GROUPS_PER_USER) {
+            clearJoinRequest(groupId, requesterUid)
+            throw GroupsException(GroupsFailure.JoinRequestStale)
+        }
+
+        val memberCount = memberUids(groupSnap).size
+        if (memberCount >= GroupLimits.MAX_MEMBERS_PER_GROUP) {
+            throw GroupsException(GroupsFailure.MemberLimit)
+        }
+
+        val updates = mapOf(
+            "$GROUPS_ROOT/$groupId/members/$requesterUid" to true,
+            "$USER_GROUPS_ROOT/$requesterUid/$groupId" to true,
+            "$USER_GROUPS_ROOT/$requesterUid/$USER_GROUP_COUNT_KEY" to ServerValue.increment(1.0),
+            "$GROUPS_ROOT/$groupId/joinRequests/$requesterUid" to null,
+            "$USER_JOIN_REQUESTS_ROOT/$requesterUid/groupId" to null,
+        )
+        try {
+            root().updateChildren(updates)
+        } catch (_: Throwable) {
+            if (countUserGroups(requesterUid) >= GroupLimits.MAX_GROUPS_PER_USER) {
+                clearJoinRequest(groupId, requesterUid)
+                throw GroupsException(GroupsFailure.JoinRequestStale)
+            }
+            throw GroupsException(GroupsFailure.Unavailable)
+        }
+    }
+
     suspend fun deleteGroup(groupId: String) {
         val viewer = uid()
         val groupSnap = root().child(GROUPS_ROOT).child(groupId).valueEvents.first()
@@ -291,6 +437,35 @@ class FriendGroupsFirebaseClient(
             updates["$USER_GROUPS_ROOT/$memberUid/$groupId"] = null
             updates["$USER_GROUPS_ROOT/$memberUid/$USER_GROUP_COUNT_KEY"] = ServerValue.increment(-1.0)
         }
+        val joinRequests = (groupMap["joinRequests"] as? Map<*, *>) ?: emptyMap<Any, Any>()
+        for (requesterUid in joinRequests.keys.mapNotNull { it as? String }) {
+            updates["$USER_JOIN_REQUESTS_ROOT/$requesterUid/groupId"] = null
+        }
+        root().updateChildren(updates)
+    }
+
+    private suspend fun loadPendingJoinRequests(groupId: String): List<GroupJoinRequest> {
+        val snap = root().child(GROUPS_ROOT).child(groupId).child("joinRequests").valueEvents.first()
+        if (!snap.exists) return emptyList()
+        val map = snap.value as? Map<*, *> ?: return emptyList()
+        return map.mapNotNull { (key, value) ->
+            val requesterUid = key as? String ?: return@mapNotNull null
+            val node = value as? Map<*, *> ?: return@mapNotNull null
+            GroupJoinRequest(
+                uid = requesterUid,
+                displayName = (node["displayName"] as? String)?.takeIf { it.isNotBlank() }
+                    ?: requesterUid.takeLast(6),
+                countryCode = node["countryCode"] as? String ?: "",
+                requestedAtMillis = (node["requestedAt"] as? Number)?.toLong() ?: 0L,
+            )
+        }.sortedBy { it.requestedAtMillis }
+    }
+
+    private suspend fun clearJoinRequest(groupId: String, requesterUid: String) {
+        val updates = mapOf(
+            "$GROUPS_ROOT/$groupId/joinRequests/$requesterUid" to null,
+            "$USER_JOIN_REQUESTS_ROOT/$requesterUid/groupId" to null,
+        )
         root().updateChildren(updates)
     }
 

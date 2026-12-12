@@ -29,6 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -65,8 +67,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import tools.mo3ta.salo.domain.GroupJoinRequest
+import tools.mo3ta.salo.domain.GroupJoinRequestViewerState
 import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
 import tools.mo3ta.salo.domain.GroupsFailure
+import tools.mo3ta.salo.presentation.GroupsJoinRequestNotice
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.*
 import tools.mo3ta.salo.domain.GroupWeeklyChampion
@@ -286,6 +291,7 @@ internal fun GroupsListContent(
                                 entry = entry,
                                 isMine = entry.groupId in state.myGroupIds,
                                 roundScoreMaskActive = state.roundScoreMaskActive,
+                                joinPendingForThisGroup = state.pendingJoinRequestGroupId == entry.groupId,
                                 onClick = { onOpenGroup(entry.groupId) },
                             )
                         }
@@ -493,7 +499,31 @@ private fun GroupDetailScreenContent(
                 onRename = viewModel::openRename,
                 onLeave = { viewModel.leaveGroup(onDeleted) },
                 onDelete = { viewModel.deleteGroup(onDeleted) },
+                onRequestJoin = viewModel::submitJoinRequest,
+                onCancelJoinRequest = viewModel::cancelJoinRequest,
+                onAcceptJoinRequest = viewModel::acceptJoinRequest,
+                onRejectJoinRequest = viewModel::rejectJoinRequest,
             )
+            state.joinRequestNotice?.let { notice ->
+                val message = when (notice) {
+                    GroupsJoinRequestNotice.Sent ->
+                        stringResource(Res.string.groups_request_join_sent)
+                    GroupsJoinRequestNotice.Cancelled ->
+                        stringResource(Res.string.groups_join_request_cancelled_toast)
+                    GroupsJoinRequestNotice.AcceptedMemberJoined ->
+                        stringResource(Res.string.groups_join_request_accepted_toast)
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(message, color = GroupsGold, fontSize = 12.sp)
+            }
+            state.toast?.let { failure ->
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = groupsErrorMessage(failure),
+                    color = Color(0xFFFF8A80),
+                    fontSize = 12.sp,
+                )
+            }
         }
     }
 
@@ -541,6 +571,10 @@ internal fun GroupDetailPreviewBody(
                 onRename = {},
                 onLeave = {},
                 onDelete = {},
+                onRequestJoin = {},
+                onCancelJoinRequest = {},
+                onAcceptJoinRequest = {},
+                onRejectJoinRequest = {},
             )
         }
     }
@@ -598,8 +632,48 @@ private fun GroupDetailBody(
     onRename: () -> Unit,
     onLeave: () -> Unit,
     onDelete: () -> Unit,
+    onRequestJoin: () -> Unit,
+    onCancelJoinRequest: () -> Unit,
+    onAcceptJoinRequest: (String) -> Unit,
+    onRejectJoinRequest: (String) -> Unit,
 ) {
     val detail = state.detail ?: return
+    when (state.joinRequests.viewerState) {
+        GroupJoinRequestViewerState.CanRequest -> {
+            Spacer(Modifier.height(4.dp))
+            Button(
+                onClick = onRequestJoin,
+                enabled = !state.busy,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("group_request_join_button"),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = GroupsGold,
+                    contentColor = GroupsNavy,
+                ),
+            ) {
+                Text(stringResource(Res.string.groups_request_join), fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+        GroupJoinRequestViewerState.Pending -> {
+            GroupJoinPendingCard(
+                busy = state.busy,
+                onCancel = onCancelJoinRequest,
+            )
+            Spacer(Modifier.height(8.dp))
+        }
+        GroupJoinRequestViewerState.Hidden -> Unit
+    }
+    if (detail.isOwner) {
+        JoinRequestsOwnerSection(
+            requests = state.joinRequests.pendingRequests,
+            busy = state.busy,
+            onAccept = onAcceptJoinRequest,
+            onReject = onRejectJoinRequest,
+        )
+        Spacer(Modifier.height(8.dp))
+    }
     PeriodChips(period = state.period, onSelect = onPeriod)
     if (state.roundScoreMaskActive && state.period.masksDuringRoundScoreHide()) {
         RoundScoreMaskBanner()
@@ -648,6 +722,128 @@ private fun GroupDetailBody(
             onLeave = onLeave,
             onDelete = onDelete,
         )
+    }
+}
+
+@Composable
+private fun GroupJoinPendingCard(busy: Boolean, onCancel: () -> Unit) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("group_join_pending_card"),
+        shape = RoundedCornerShape(14.dp),
+        color = GroupsCard,
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            Text(
+                stringResource(Res.string.groups_request_join_sent),
+                color = GroupsGold,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(Res.string.groups_request_join_pending_hint),
+                color = GroupsMuted,
+                fontSize = 12.sp,
+            )
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(
+                onClick = onCancel,
+                enabled = !busy,
+                modifier = Modifier.testTag("group_cancel_join_request"),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = GroupsGold),
+            ) {
+                Text(stringResource(Res.string.groups_request_join_cancel))
+            }
+        }
+    }
+}
+
+@Composable
+private fun JoinRequestsOwnerSection(
+    requests: List<GroupJoinRequest>,
+    busy: Boolean,
+    onAccept: (String) -> Unit,
+    onReject: (String) -> Unit,
+) {
+  val count = requests.size
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("group_join_requests_section"),
+        shape = RoundedCornerShape(14.dp),
+        color = GroupsCard,
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            BadgedBox(
+                badge = {
+                    if (count > 0) {
+                        Badge(containerColor = Color(0xFFE53935)) {
+                            Text(formatDisplayScoreGrouped(count.toLong()), fontSize = 10.sp)
+                        }
+                    }
+                },
+            ) {
+                Text(
+                    stringResource(Res.string.groups_join_requests_title),
+                    color = GroupsGold,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(end = if (count > 0) 12.dp else 0.dp),
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            if (requests.isEmpty()) {
+                Text(
+                    stringResource(Res.string.groups_join_requests_empty),
+                    color = GroupsMuted,
+                    fontSize = 12.sp,
+                )
+            } else {
+                requests.forEach { request ->
+                    JoinRequestRow(
+                        request = request,
+                        busy = busy,
+                        onAccept = { onAccept(request.uid) },
+                        onReject = { onReject(request.uid) },
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun JoinRequestRow(
+    request: GroupJoinRequest,
+    busy: Boolean,
+    onAccept: () -> Unit,
+    onReject: () -> Unit,
+) {
+    val flag = request.countryCode.takeIf { it.length == 2 }?.let { " ${it.uppercase()}" }.orEmpty()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("group_join_request_${request.uid.takeLast(6)}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("${request.displayName}$flag", color = Color.White, fontWeight = FontWeight.Medium)
+        }
+        TextButton(onClick = onReject, enabled = !busy) {
+            Text(stringResource(Res.string.groups_join_requests_reject), color = GroupsMuted)
+        }
+        Button(
+            onClick = onAccept,
+            enabled = !busy,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = GroupsGold,
+                contentColor = GroupsNavy,
+            ),
+        ) {
+            Text(stringResource(Res.string.groups_join_requests_accept))
+        }
     }
 }
 
@@ -1210,6 +1406,7 @@ private fun GroupGlobalRankingRow(
     entry: GroupsLeaderboardEntry,
     isMine: Boolean,
     roundScoreMaskActive: Boolean = false,
+    joinPendingForThisGroup: Boolean = false,
     onClick: () -> Unit = {},
 ) {
     val maskScore = roundScoreMaskActive
@@ -1254,6 +1451,14 @@ private fun GroupGlobalRankingRow(
                 color = GroupsMuted,
                 fontSize = 11.sp,
             )
+            if (joinPendingForThisGroup) {
+                Text(
+                    stringResource(Res.string.groups_hub_join_pending_badge),
+                    color = GroupsGold,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
         }
         Column(horizontalAlignment = Alignment.End) {
             RoundWeekScoreText(
@@ -1293,4 +1498,6 @@ private fun groupsErrorMessage(failure: GroupsFailure): String = when (failure) 
     GroupsFailure.MemberLimit -> stringResource(Res.string.groups_error_member_limit)
     GroupsFailure.OwnerMustDelete -> stringResource(Res.string.groups_error_owner_leave)
     GroupsFailure.RateLimited -> stringResource(Res.string.groups_error_rate_limited)
+    GroupsFailure.JoinRequestStale -> stringResource(Res.string.groups_error_join_request_stale)
+    GroupsFailure.PendingJoinElsewhere -> stringResource(Res.string.groups_error_pending_join_elsewhere)
 }

@@ -115,6 +115,10 @@ sealed class GroupsFailure {
     data object MemberLimit : GroupsFailure()
     data object OwnerMustDelete : GroupsFailure()
     data object RateLimited : GroupsFailure()
+    /** Requester already belongs to another group — accept cannot complete. */
+    data object JoinRequestStale : GroupsFailure()
+    /** User already has a pending request to a different group. */
+    data object PendingJoinElsewhere : GroupsFailure()
 }
 
 class GroupsException(val failure: GroupsFailure) : Exception(failure.toString())

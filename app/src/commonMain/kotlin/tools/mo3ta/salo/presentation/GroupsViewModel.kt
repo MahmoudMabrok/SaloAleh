@@ -13,6 +13,8 @@ import kotlinx.coroutines.launch
 import tools.mo3ta.salo.data.groups.FriendGroups
 import tools.mo3ta.salo.domain.FriendGroupDetail
 import tools.mo3ta.salo.domain.FriendGroupSummary
+import tools.mo3ta.salo.domain.GroupJoinRequestContext
+import tools.mo3ta.salo.domain.GroupJoinRequestViewerState
 import tools.mo3ta.salo.domain.GroupLeaderboardPeriod
 import tools.mo3ta.salo.domain.GroupsException
 import tools.mo3ta.salo.domain.GroupWeeklyChampion
@@ -37,11 +39,13 @@ data class GroupsListUiState(
     val busy: Boolean = false,
     val toast: GroupsFailure? = null,
     val roundScoreMaskActive: Boolean = false,
+    val pendingJoinRequestGroupId: String? = null,
 )
 
 data class GroupDetailUiState(
     val loading: Boolean = true,
     val detail: FriendGroupDetail? = null,
+    val joinRequests: GroupJoinRequestContext = GroupJoinRequestContext(),
     val period: GroupLeaderboardPeriod = GroupLeaderboardPeriod.WEEK,
     val error: GroupsFailure? = null,
     val busy: Boolean = false,
@@ -49,7 +53,14 @@ data class GroupDetailUiState(
     val renameDraft: String = "",
     val toast: GroupsFailure? = null,
     val roundScoreMaskActive: Boolean = false,
+    val joinRequestNotice: GroupsJoinRequestNotice? = null,
 )
+
+enum class GroupsJoinRequestNotice {
+    Sent,
+    Cancelled,
+    AcceptedMemberJoined,
+}
 
 class GroupsListViewModel(
     private val groups: FriendGroups,
@@ -76,6 +87,11 @@ class GroupsListViewModel(
             val champion = championResult.getOrNull()
             val snapshot = leaderboardResult.getOrElse { GroupsLeaderboardSnapshot() }
             val maskActive = roundScoreMaskGate.isActive()
+            val pendingJoinGroupId = if (mine.isEmpty()) {
+                groups.loadMyPendingJoinRequestGroupId().getOrNull()
+            } else {
+                null
+            }
             listResult
                 .onSuccess { list ->
                     _state.update {
@@ -86,6 +102,7 @@ class GroupsListViewModel(
                             leaderboard = snapshot,
                             weeklyChampion = champion,
                             roundScoreMaskActive = maskActive,
+                            pendingJoinRequestGroupId = pendingJoinGroupId,
                             error = null,
                         )
                     }
@@ -98,6 +115,7 @@ class GroupsListViewModel(
                             leaderboard = snapshot,
                             weeklyChampion = champion,
                             roundScoreMaskActive = maskActive,
+                            pendingJoinRequestGroupId = pendingJoinGroupId,
                             error = err.toFailure(),
                         )
                     }
@@ -219,12 +237,23 @@ class GroupDetailViewModel(
         val maskActive = roundScoreMaskGate.isActive()
         _state.update { it.copy(loading = true, period = period, error = null, roundScoreMaskActive = maskActive) }
         viewModelScope.launch {
-            groups.loadGroup(groupId, period)
+            val detailResult = groups.loadGroup(groupId, period)
+            val joinResult = groups.loadJoinRequestContext(groupId)
+            detailResult
                 .onSuccess { detail ->
+                    val joinCtx = joinResult.getOrElse { GroupJoinRequestContext() }
+                    val wasPending = _state.value.joinRequests.viewerState == GroupJoinRequestViewerState.Pending
+                    val notice = when {
+                        detail.viewerIsMember && wasPending ->
+                            GroupsJoinRequestNotice.AcceptedMemberJoined
+                        else -> _state.value.joinRequestNotice
+                    }
                     _state.update {
                         it.copy(
                             loading = false,
                             detail = detail,
+                            joinRequests = joinCtx,
+                            joinRequestNotice = notice,
                             error = null,
                             roundScoreMaskActive = roundScoreMaskGate.isActive(),
                         )
@@ -234,6 +263,92 @@ class GroupDetailViewModel(
                     _state.update { it.copy(loading = false, error = err.toFailure()) }
                 }
         }
+    }
+
+    fun refreshJoinRequests() {
+        viewModelScope.launch {
+            groups.loadJoinRequestContext(groupId)
+                .onSuccess { ctx ->
+                    _state.update { it.copy(joinRequests = ctx) }
+                }
+        }
+    }
+
+    fun submitJoinRequest() {
+        _state.update { it.copy(busy = true, toast = null) }
+        viewModelScope.launch {
+            groups.submitJoinRequest(groupId)
+                .onSuccess {
+                    groups.loadJoinRequestContext(groupId)
+                        .onSuccess { ctx ->
+                            _state.update {
+                                it.copy(
+                                    busy = false,
+                                    joinRequests = ctx,
+                                    joinRequestNotice = GroupsJoinRequestNotice.Sent,
+                                )
+                            }
+                        }
+                }
+                .onFailure { err ->
+                    _state.update { it.copy(busy = false, toast = err.toFailure()) }
+                }
+        }
+    }
+
+    fun cancelJoinRequest() {
+        _state.update { it.copy(busy = true, toast = null) }
+        viewModelScope.launch {
+            groups.cancelJoinRequest(groupId)
+                .onSuccess {
+                    groups.loadJoinRequestContext(groupId)
+                        .onSuccess { ctx ->
+                            _state.update {
+                                it.copy(
+                                    busy = false,
+                                    joinRequests = ctx,
+                                    joinRequestNotice = GroupsJoinRequestNotice.Cancelled,
+                                )
+                            }
+                        }
+                }
+                .onFailure { err ->
+                    _state.update { it.copy(busy = false, toast = err.toFailure()) }
+                }
+        }
+    }
+
+    fun acceptJoinRequest(requesterUid: String) {
+        _state.update { it.copy(busy = true, toast = null) }
+        viewModelScope.launch {
+            groups.acceptJoinRequest(groupId, requesterUid)
+                .onSuccess {
+                    _state.update { it.copy(busy = false) }
+                    load(_state.value.period)
+                }
+                .onFailure { err ->
+                    _state.update { it.copy(busy = false, toast = err.toFailure()) }
+                    refreshJoinRequests()
+                }
+        }
+    }
+
+    fun rejectJoinRequest(requesterUid: String) {
+        _state.update { it.copy(busy = true, toast = null) }
+        viewModelScope.launch {
+            groups.rejectJoinRequest(groupId, requesterUid)
+                .onSuccess {
+                    _state.update { it.copy(busy = false) }
+                    refreshJoinRequests()
+                }
+                .onFailure { err ->
+                    _state.update { it.copy(busy = false, toast = err.toFailure()) }
+                }
+        }
+    }
+
+    fun dismissJoinRequestNotice() {
+        _state.update { it.copy(joinRequestNotice = null) }
     }
 
     fun setPeriod(period: GroupLeaderboardPeriod) {
