@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -31,8 +32,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
@@ -167,7 +168,7 @@ class QuranMushafPr342ScreenshotTest {
     }
 
     @Test
-    fun khatmaReader_darkTheme_pageFrameAndBottomBar() = runAndroidComposeUiTest<ComponentActivity> {
+    fun khatmaReader_darkTheme_fullScreenMushafOnly() = runAndroidComposeUiTest<ComponentActivity> {
         val samplePage = 269
         runBlocking(Dispatchers.Default) {
             val prefs = GlobalContext.get().get<MushafReaderPreferences>()
@@ -191,24 +192,14 @@ class QuranMushafPr342ScreenshotTest {
                             Modifier
                                 .weight(1f)
                                 .fillMaxWidth()
-                                .statusBarsPadding(),
+                                .statusBarsPadding()
+                                .navigationBarsPadding(),
                         ) {
                             val state = rememberMushafPagerState(initialPage = samplePage)
-                            Box(Modifier.weight(1f).fillMaxWidth()) {
-                                MushafReaderBody(
-                                    startPage = samplePage,
-                                    state = state,
-                                    pagePaddingBottom = 10.dp,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            }
-                            MushafKhatmaReaderBottomBar(
-                                actions = MushafKhatmaBarActions(
-                                    lastPage = samplePage,
-                                    onContinueLast = {},
-                                    onLogPages = {},
-                                ),
-                                paperColor = colors.paper,
+                            MushafReaderBody(
+                                startPage = samplePage,
+                                state = state,
+                                modifier = Modifier.fillMaxSize(),
                             )
                         }
                         Box(
@@ -222,8 +213,8 @@ class QuranMushafPr342ScreenshotTest {
             }
         }
         waitForMushafPainted()
-        onNodeWithTag(MUSHAF_KHATMA_BOTTOM_BAR_TAG).assertIsDisplayed()
         assert(onAllNodesWithContentDescription("إعدادات المصحف").fetchSemanticsNodes().isEmpty())
-        captureDecor("quran-reader-bottom-bar.png")
+        onNodeWithText("سجل صفحات", substring = true).assertDoesNotExist()
+        captureDecor("quran-reader-full.png")
     }
 }

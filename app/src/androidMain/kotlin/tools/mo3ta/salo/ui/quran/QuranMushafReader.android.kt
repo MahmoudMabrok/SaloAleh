@@ -61,8 +61,6 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import tools.mo3ta.salo.generated.resources.Res
-import tools.mo3ta.salo.generated.resources.khatma_continue_last_page
-import tools.mo3ta.salo.generated.resources.khatma_log
 import tools.mo3ta.salo.generated.resources.mushaf_reader_settings_cd
 import tools.mo3ta.salo.data.quran.MushafLastPagePrefs
 import tools.mo3ta.salo.data.quran.MushafLineSpacing
@@ -77,11 +75,6 @@ internal val MUSHAF_READER_SETTINGS_TOUCH_SIZE = 48.dp
 
 /** Gap between the bottom of the settings button and the page frame. */
 private val MUSHAF_READER_SETTINGS_BELOW_BUTTON_GAP = 8.dp
-
-/** Extra mushaf page padding above the khatma bottom bar so the frame badge stays visible. */
-private val MUSHAF_KHATMA_BAR_PAGE_BOTTOM_PADDING = 10.dp
-
-internal const val MUSHAF_KHATMA_BOTTOM_BAR_TAG = "mushaf_khatma_bottom_bar"
 
 /** Space reserved above page content so pinned settings never sit over mushaf text. */
 @Composable
@@ -104,7 +97,7 @@ actual fun QuranMushafReader(
     onClose: () -> Unit,
     modifier: Modifier,
     persistLastPage: Boolean,
-    khatmaBar: MushafKhatmaBarActions?,
+    fullScreen: Boolean,
 ) {
     val context = LocalContext.current
     val prefs: MushafReaderPreferences = koinInject()
@@ -134,8 +127,6 @@ actual fun QuranMushafReader(
     val credit by rememberUpdatedState(onPageQualified)
     // The frame draws the surah/juz running head when division marks are on.
     val frameOwnsChrome = decoration.pageFrame && decoration.divisionMarks
-    val pageBottomPadding = if (khatmaBar != null) MUSHAF_KHATMA_BAR_PAGE_BOTTOM_PADDING else 2.dp
-
     // A page counts after it has been on screen for a while (PageDwellCounter).
     LaunchedEffect(state, counter, persistLastPage) {
         snapshotFlow { state.currentPage + 1 }.collect { page ->
@@ -168,13 +159,12 @@ actual fun QuranMushafReader(
             lineSpacing = lineSpacing,
             frameOwnsChrome = frameOwnsChrome,
             showSettingsChrome = false,
-            pagePaddingBottom = pageBottomPadding,
             modifier = bodyModifier,
         )
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        if (khatmaBar != null) {
+        if (fullScreen) {
             BackHandler(onBack = onClose)
             Column(
                 modifier
@@ -182,10 +172,11 @@ actual fun QuranMushafReader(
                     .background(colors.paper)
                     .statusBarsPadding(),
             ) {
-                readerBody(Modifier.weight(1f).fillMaxWidth())
-                MushafKhatmaReaderBottomBar(
-                    actions = khatmaBar,
-                    paperColor = colors.paper,
+                readerBody(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .navigationBarsPadding(),
                 )
             }
         } else {
@@ -195,49 +186,6 @@ actual fun QuranMushafReader(
             ) {
                 readerBody(modifier.fillMaxSize())
             }
-        }
-    }
-}
-
-@Composable
-internal fun MushafKhatmaReaderBottomBar(
-    actions: MushafKhatmaBarActions,
-    paperColor: Color,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .testTag(MUSHAF_KHATMA_BOTTOM_BAR_TAG),
-        color = paperColor,
-        shadowElevation = 6.dp,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (actions.lastPage != null) {
-                KhatmaPrimaryButton(
-                    label = stringResource(
-                        Res.string.khatma_continue_last_page,
-                        actions.lastPage,
-                    ),
-                    onClick = actions.onContinueLast,
-                    modifier = Modifier.weight(1f),
-                    gold = false,
-                    multiline = true,
-                )
-            }
-            KhatmaPrimaryButton(
-                label = stringResource(Res.string.khatma_log),
-                onClick = actions.onLogPages,
-                modifier = Modifier.weight(1f),
-                gold = false,
-            )
         }
     }
 }

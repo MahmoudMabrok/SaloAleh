@@ -87,7 +87,6 @@ import tools.mo3ta.salo.ui.quran.ManualQuranSheet
 import tools.mo3ta.salo.ui.quran.MushafStatus
 import tools.mo3ta.salo.ui.quran.MushafChallengeSettingsIcon
 import tools.mo3ta.salo.ui.quran.MushafChallengeSettingsRow
-import tools.mo3ta.salo.ui.quran.MushafKhatmaBarActions
 import tools.mo3ta.salo.ui.quran.QuranMushafReader
 import tools.mo3ta.salo.ui.quran.mushafReaderAvailable
 import tools.mo3ta.salo.ui.quran.rememberMushafAccess
@@ -283,22 +282,6 @@ fun QuranChallengeScreen(
         }
 
         if (showMushaf) {
-            val khatmaBar = if (manualEntryEnabled) {
-                MushafKhatmaBarActions(
-                    lastPage = state.khatma.lastPage,
-                    onContinueLast = {
-                        val page = state.khatma.lastPage?.let { (it + 1).coerceAtMost(604) } ?: 1
-                        initialPage = page
-                    },
-                    onLogPages = {
-                        showMushaf = false
-                        analyticsManager.logAction(AppAnalytics.OPEN_MANUAL_QURAN)
-                        viewModel.showManualQuranSheet()
-                    },
-                )
-            } else {
-                null
-            }
             key(initialPage) {
                 QuranMushafReader(
                     initialPage = initialPage,
@@ -315,7 +298,7 @@ fun QuranChallengeScreen(
                         viewModel.onScreenLeft()
                     },
                     modifier = Modifier.fillMaxSize(),
-                    khatmaBar = khatmaBar,
+                    fullScreen = true,
                 )
             }
         }
