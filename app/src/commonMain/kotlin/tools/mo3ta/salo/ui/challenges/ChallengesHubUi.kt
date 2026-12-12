@@ -215,6 +215,7 @@ fun ChallengesHubContent(
     onLayoutModeChange: (ChallengesLayoutMode) -> Unit,
     onDismissLayoutHint: () -> Unit,
     onQuranPrimaryAction: () -> Unit,
+    onQuranCardClick: () -> Unit,
     onQuranEditAction: () -> Unit,
     quranStreak: Int,
     header: @Composable () -> Unit,
@@ -272,6 +273,7 @@ fun ChallengesHubContent(
                             QuranHeroCard(
                                 hero = quranHero,
                                 quranStreak = quranStreak,
+                                onCardClick = onQuranCardClick,
                                 onPrimaryAction = onQuranPrimaryAction,
                                 onEditAction = onQuranEditAction,
                                 modifier = Modifier.testTagChallenges("challenges_quran_hero"),
@@ -330,6 +332,7 @@ fun ChallengesHubContent(
                             QuranHeroGridCard(
                                 hero = quranHero,
                                 quranStreak = quranStreak,
+                                onCardClick = onQuranCardClick,
                                 onPrimaryAction = onQuranPrimaryAction,
                                 modifier = Modifier.testTagChallenges("challenges_quran_hero"),
                             )
@@ -739,6 +742,7 @@ internal fun quranSectionProgress(
 private fun QuranHeroCard(
     hero: ChallengesQuranHeroState,
     quranStreak: Int,
+    onCardClick: () -> Unit,
     onPrimaryAction: () -> Unit,
     onEditAction: () -> Unit,
     modifier: Modifier = Modifier,
@@ -764,6 +768,13 @@ private fun QuranHeroCard(
                 .background(heroBrush)
                 .padding(14.dp),
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable(onClick = onCardClick)
+                    .testTagChallenges("challenges_quran_hero_body"),
+            ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(
                     modifier = Modifier
@@ -864,6 +875,7 @@ private fun QuranHeroCard(
                 }
             }
             KhatmaProgressBar(hero = hero, modifier = Modifier.padding(top = 8.dp))
+            }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 val page = hero.continuePage.toArabicIndicDigits()
@@ -913,6 +925,7 @@ private fun QuranHeroCard(
 private fun QuranHeroGridCard(
     hero: ChallengesQuranHeroState,
     quranStreak: Int,
+    onCardClick: () -> Unit,
     onPrimaryAction: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -927,70 +940,78 @@ private fun QuranHeroGridCard(
         color = Color.Transparent,
         border = BorderStroke(1.5.dp, HubGold.copy(alpha = 0.55f)),
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .background(heroBrush)
                 .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (hero.hasFinishGoal && wirdTarget > 0) {
-                HubProgressRing(
-                    size = 70.dp,
-                    strokeWidth = 8.dp,
-                    progress = wirdProgress,
-                    trackColor = Color.Black.copy(alpha = 0.28f),
-                    progressColor = HubGoldTop,
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable(onClick = onCardClick)
+                    .testTagChallenges("challenges_quran_hero_body"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (hero.hasFinishGoal && wirdTarget > 0) {
+                    HubProgressRing(
+                        size = 70.dp,
+                        strokeWidth = 8.dp,
+                        progress = wirdProgress,
+                        trackColor = Color.Black.copy(alpha = 0.28f),
+                        progressColor = HubGoldTop,
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = wirdDone.toArabicIndicDigits(),
+                                color = Color.White,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Black,
+                            )
+                            Text(
+                                text = stringResource(Res.string.challenges_ring_of_total, wirdTarget.toArabicIndicDigits()),
+                                color = HubGlow.copy(alpha = 0.8f),
+                                fontSize = 9.5.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = wirdDone.toArabicIndicDigits(),
+                            text = stringResource(Res.string.challenges_quran_hero_title),
                             color = Color.White,
-                            fontSize = 20.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Black,
                         )
-                        Text(
-                            text = stringResource(Res.string.challenges_ring_of_total, wirdTarget.toArabicIndicDigits()),
-                            color = HubGlow.copy(alpha = 0.8f),
-                            fontSize = 9.5.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
+                        if (quranStreak > 0) {
+                            HubGoldStreakPill(streak = quranStreak, compact = true)
+                        }
                     }
+                    KhatmaProgressBar(hero = hero, compact = true, modifier = Modifier.padding(top = 6.dp))
                 }
             }
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val page = hero.continuePage.toArabicIndicDigits()
+            Box(
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .fillMaxWidth()
+                    .height(36.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(HubGoldButtonBrush)
+                    .clickable(onClick = onPrimaryAction),
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.PlayArrow, null, tint = Color(0xFF3B2A06), modifier = Modifier.size(15.dp))
                     Text(
-                        text = stringResource(Res.string.challenges_quran_hero_title),
-                        color = Color.White,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Black,
+                        stringResource(Res.string.challenges_quran_continue_short, page),
+                        color = Color(0xFF3B2A06),
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 13.sp,
                     )
-                    if (quranStreak > 0) {
-                        HubGoldStreakPill(streak = quranStreak, compact = true)
-                    }
-                }
-                KhatmaProgressBar(hero = hero, compact = true, modifier = Modifier.padding(top = 6.dp))
-                val page = hero.continuePage.toArabicIndicDigits()
-                Box(
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .fillMaxWidth()
-                        .height(36.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(HubGoldButtonBrush)
-                        .clickable(onClick = onPrimaryAction),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.PlayArrow, null, tint = Color(0xFF3B2A06), modifier = Modifier.size(15.dp))
-                        Text(
-                            stringResource(Res.string.challenges_quran_continue_short, page),
-                            color = Color(0xFF3B2A06),
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 13.sp,
-                        )
-                    }
                 }
             }
         }

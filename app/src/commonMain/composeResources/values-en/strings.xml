@@ -359,6 +359,7 @@
     <string name="albaqara_complete_lifetime">Total times</string>
     <string name="albaqara_complete_close">Back to challenge</string>
     <string name="mushaf_reader_settings_cd">Mushaf settings</string>
+    <string name="quran_mushaf_settings_entry">Mushaf settings</string>
 
     <string name="quran_back_cd">Back</string>
     <string name="quran_phrase">My people have abandoned this Quran</string>

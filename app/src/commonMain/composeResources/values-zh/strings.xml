@@ -334,6 +334,7 @@
     <string name="albaqara_complete_lifetime">累计次数</string>
     <string name="albaqara_complete_close">返回挑战</string>
     <string name="mushaf_reader_settings_cd">古兰经页设置</string>
+    <string name="quran_mushaf_settings_entry">古兰经页设置</string>
 
     <string name="quran_back_cd">返回</string>
     <string name="quran_phrase">我的族人已经抛弃了这部古兰经</string>

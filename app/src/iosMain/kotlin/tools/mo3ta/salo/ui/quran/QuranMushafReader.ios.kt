@@ -22,6 +22,7 @@ actual fun QuranMushafReader(
     onClose: () -> Unit,
     modifier: Modifier,
     persistLastPage: Boolean,
+    khatmaBar: MushafKhatmaBarActions?,
 ) {
     LaunchedEffect(Unit) { onClose() }
 }

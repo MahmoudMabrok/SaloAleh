@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
@@ -59,6 +61,8 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.generated.resources.khatma_continue_last_page
+import tools.mo3ta.salo.generated.resources.khatma_log
 import tools.mo3ta.salo.generated.resources.mushaf_reader_settings_cd
 import tools.mo3ta.salo.data.quran.MushafLastPagePrefs
 import tools.mo3ta.salo.data.quran.MushafLineSpacing
@@ -73,6 +77,11 @@ internal val MUSHAF_READER_SETTINGS_TOUCH_SIZE = 48.dp
 
 /** Gap between the bottom of the settings button and the page frame. */
 private val MUSHAF_READER_SETTINGS_BELOW_BUTTON_GAP = 8.dp
+
+/** Extra mushaf page padding above the khatma bottom bar so the frame badge stays visible. */
+private val MUSHAF_KHATMA_BAR_PAGE_BOTTOM_PADDING = 10.dp
+
+internal const val MUSHAF_KHATMA_BOTTOM_BAR_TAG = "mushaf_khatma_bottom_bar"
 
 /** Space reserved above page content so pinned settings never sit over mushaf text. */
 @Composable
@@ -95,6 +104,7 @@ actual fun QuranMushafReader(
     onClose: () -> Unit,
     modifier: Modifier,
     persistLastPage: Boolean,
+    khatmaBar: MushafKhatmaBarActions?,
 ) {
     val context = LocalContext.current
     val prefs: MushafReaderPreferences = koinInject()
@@ -124,6 +134,7 @@ actual fun QuranMushafReader(
     val credit by rememberUpdatedState(onPageQualified)
     // The frame draws the surah/juz running head when division marks are on.
     val frameOwnsChrome = decoration.pageFrame && decoration.divisionMarks
+    val pageBottomPadding = if (khatmaBar != null) MUSHAF_KHATMA_BAR_PAGE_BOTTOM_PADDING else 2.dp
 
     // A page counts after it has been on screen for a while (PageDwellCounter).
     LaunchedEffect(state, counter, persistLastPage) {
@@ -144,27 +155,88 @@ actual fun QuranMushafReader(
         onDispose { counter.flush(SystemClock.elapsedRealtime())?.let(credit) }
     }
 
-    // Closes with the system back button; no on-screen close button. The dialog
-    // window already sits between the status and navigation bars, so no extra insets.
-    Dialog(
-        onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+    val readerBody: @Composable (Modifier) -> Unit = { bodyModifier ->
+        MushafReaderBody(
+            startPage = startPage,
+            state = state,
+            colors = colors,
+            decoration = decoration,
+            pageTurn = pageTurn,
+            spread = spread,
+            maxFontSize = maxFontSize,
+            textSize = textSize,
+            lineSpacing = lineSpacing,
+            frameOwnsChrome = frameOwnsChrome,
+            showSettingsChrome = false,
+            pagePaddingBottom = pageBottomPadding,
+            modifier = bodyModifier,
+        )
+    }
+
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        if (khatmaBar != null) {
+            BackHandler(onBack = onClose)
+            Column(
+                modifier
+                    .fillMaxSize()
+                    .background(colors.paper)
+                    .statusBarsPadding(),
+            ) {
+                readerBody(Modifier.weight(1f).fillMaxWidth())
+                MushafKhatmaReaderBottomBar(
+                    actions = khatmaBar,
+                    paperColor = colors.paper,
+                )
+            }
+        } else {
+            Dialog(
+                onDismissRequest = onClose,
+                properties = DialogProperties(usePlatformDefaultWidth = false),
+            ) {
+                readerBody(modifier.fillMaxSize())
+            }
+        }
+    }
+}
+
+@Composable
+internal fun MushafKhatmaReaderBottomBar(
+    actions: MushafKhatmaBarActions,
+    paperColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .testTag(MUSHAF_KHATMA_BOTTOM_BAR_TAG),
+        color = paperColor,
+        shadowElevation = 6.dp,
     ) {
-        // The next page comes in from the left, like a printed Mushaf, whatever the app language.
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            MushafReaderBody(
-                startPage = startPage,
-                state = state,
-                colors = colors,
-                decoration = decoration,
-                pageTurn = pageTurn,
-                spread = spread,
-                maxFontSize = maxFontSize,
-                textSize = textSize,
-                lineSpacing = lineSpacing,
-                frameOwnsChrome = frameOwnsChrome,
-                showSettingsChrome = true,
-                modifier = modifier,
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (actions.lastPage != null) {
+                KhatmaPrimaryButton(
+                    label = stringResource(
+                        Res.string.khatma_continue_last_page,
+                        actions.lastPage,
+                    ),
+                    onClick = actions.onContinueLast,
+                    modifier = Modifier.weight(1f),
+                    gold = false,
+                    multiline = true,
+                )
+            }
+            KhatmaPrimaryButton(
+                label = stringResource(Res.string.khatma_log),
+                onClick = actions.onLogPages,
+                modifier = Modifier.weight(1f),
+                gold = false,
             )
         }
     }
@@ -186,6 +258,7 @@ internal fun MushafReaderBody(
     lineSpacing: MushafLineSpacing? = null,
     frameOwnsChrome: Boolean? = null,
     showSettingsChrome: Boolean = false,
+    pagePaddingBottom: androidx.compose.ui.unit.Dp = 2.dp,
     pagerBeyondViewport: Int = 1,
 ) {
     val prefsRevision by prefs.revisionFlow.collectAsState()
@@ -240,7 +313,12 @@ internal fun MushafReaderBody(
                 maxFontSize = resolvedMaxFontSize,
                 textSize = resolvedTextSize,
                 lineSpacing = resolvedLineSpacing,
-                pagePadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+                pagePadding = PaddingValues(
+                    start = 4.dp,
+                    end = 4.dp,
+                    top = 2.dp,
+                    bottom = pagePaddingBottom,
+                ),
                 pagerBeyondViewport = pagerBeyondViewport,
             )
         }

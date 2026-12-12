@@ -85,8 +85,13 @@ import tools.mo3ta.salo.ui.quran.KhatmaReadFromPositionSheet
 import tools.mo3ta.salo.ui.quran.KhatmaPageMap
 import tools.mo3ta.salo.ui.quran.ManualQuranSheet
 import tools.mo3ta.salo.ui.quran.MushafStatus
+import tools.mo3ta.salo.ui.quran.MushafChallengeSettingsIcon
+import tools.mo3ta.salo.ui.quran.MushafChallengeSettingsRow
+import tools.mo3ta.salo.ui.quran.MushafKhatmaBarActions
 import tools.mo3ta.salo.ui.quran.QuranMushafReader
+import tools.mo3ta.salo.ui.quran.mushafReaderAvailable
 import tools.mo3ta.salo.ui.quran.rememberMushafAccess
+import androidx.compose.runtime.key
 import tools.mo3ta.salo.ui.areNotificationsEnabled
 import tools.mo3ta.salo.ui.openNotificationSettings
 import kotlinx.datetime.Clock
@@ -171,7 +176,6 @@ fun QuranChallengeScreen(
                     .height(56.dp)
                     .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 IconButton(onClick = onBack) {
                     Icon(
@@ -180,18 +184,24 @@ fun QuranChallengeScreen(
                         tint = QuranColors.Ink,
                     )
                 }
-                Surface(
-                    onClick = { viewModel.onLeaderboardOpened() },
-                    shape = CircleShape,
-                    color = QuranColors.Card,
-                    border = BorderStroke(1.dp, QuranColors.Stroke),
-                ) {
-                    Text(
-                        text = rankChip,
-                        color = QuranColors.Muted,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                    )
+                Spacer(Modifier.weight(1f))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (mushafReaderAvailable) {
+                        MushafChallengeSettingsIcon()
+                    }
+                    Surface(
+                        onClick = { viewModel.onLeaderboardOpened() },
+                        shape = CircleShape,
+                        color = QuranColors.Card,
+                        border = BorderStroke(1.dp, QuranColors.Stroke),
+                    ) {
+                        Text(
+                            text = rankChip,
+                            color = QuranColors.Muted,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                        )
+                    }
                 }
             }
             Column(
@@ -201,6 +211,12 @@ fun QuranChallengeScreen(
                     .navigationBarsPadding()
                     .padding(bottom = 28.dp),
             ) {
+                if (mushafReaderAvailable) {
+                    MushafChallengeSettingsRow(
+                        modifier = Modifier
+                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                    )
+                }
                 KhatmaHomeCard(
                     khatma = state.khatma,
                     mushafReady = mushafReady,
@@ -267,24 +283,41 @@ fun QuranChallengeScreen(
         }
 
         if (showMushaf) {
-            QuranMushafReader(
-                initialPage = initialPage,
-                alreadyCounted = viewModel.countedPagesToday(),
-                onPageQualified = { page ->
-                    viewModel.onMushafPageQualified(page)
-                    analyticsManager.logAction(
-                        AppAnalytics.QURAN_PAGE_COUNTED,
-                        mapOf(AppAnalytics.PARAM_COUNT to page.toString()),
-                    )
-                },
-                onClose = {
-                    showMushaf = false
-                    // The reader is a dialog now, so the screen does not stop and resume
-                    // around it. Sync the counted pages and refresh, as leaving the screen did.
-                    viewModel.onScreenLeft()
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
+            val khatmaBar = if (manualEntryEnabled) {
+                MushafKhatmaBarActions(
+                    lastPage = state.khatma.lastPage,
+                    onContinueLast = {
+                        val page = state.khatma.lastPage?.let { (it + 1).coerceAtMost(604) } ?: 1
+                        initialPage = page
+                    },
+                    onLogPages = {
+                        showMushaf = false
+                        analyticsManager.logAction(AppAnalytics.OPEN_MANUAL_QURAN)
+                        viewModel.showManualQuranSheet()
+                    },
+                )
+            } else {
+                null
+            }
+            key(initialPage) {
+                QuranMushafReader(
+                    initialPage = initialPage,
+                    alreadyCounted = viewModel.countedPagesToday(),
+                    onPageQualified = { page ->
+                        viewModel.onMushafPageQualified(page)
+                        analyticsManager.logAction(
+                            AppAnalytics.QURAN_PAGE_COUNTED,
+                            mapOf(AppAnalytics.PARAM_COUNT to page.toString()),
+                        )
+                    },
+                    onClose = {
+                        showMushaf = false
+                        viewModel.onScreenLeft()
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                    khatmaBar = khatmaBar,
+                )
+            }
         }
 
         if (mushaf.status == MushafStatus.Downloading) {

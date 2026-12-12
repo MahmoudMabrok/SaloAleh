@@ -359,6 +359,7 @@
     <string name="albaqara_complete_lifetime">إجمالي المرات</string>
     <string name="albaqara_complete_close">العودة للتحدي</string>
     <string name="mushaf_reader_settings_cd">إعدادات المصحف</string>
+    <string name="quran_mushaf_settings_entry">إعدادات المصحف</string>
 
     <string name="quran_back_cd">رجوع</string>
     <string name="quran_phrase">إِنَّ قَوْمِي اتَّخَذُوا هَٰذَا الْقُرْآنَ مَهْجُورًا</string>

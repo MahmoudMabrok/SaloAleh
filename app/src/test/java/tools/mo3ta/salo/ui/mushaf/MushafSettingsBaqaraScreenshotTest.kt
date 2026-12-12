@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.test.onNodeWithText
@@ -108,7 +109,7 @@ class MushafSettingsBaqaraScreenshotTest {
     }
 
     @Test
-    fun readerShowsSettingsButton() = runAndroidComposeUiTest<ComponentActivity> {
+    fun readerDoesNotShowInReaderSettingsButton() = runAndroidComposeUiTest<ComponentActivity> {
         runBlocking(Dispatchers.Default) { GlobalContext.get().get<MushafReaderPreferences>().pageCurl = false }
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -117,7 +118,7 @@ class MushafSettingsBaqaraScreenshotTest {
                 ) {
                     MushafReaderBody(
                         startPage = ALBAQARA_MUSHAF_START_PAGE,
-                        showSettingsChrome = true,
+                        showSettingsChrome = false,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -134,8 +135,8 @@ class MushafSettingsBaqaraScreenshotTest {
                 if (attempt == 39) throw AssertionError("mushaf did not paint")
             }
         }
-        onNodeWithContentDescription("إعدادات المصحف").assertIsDisplayed()
-        captureDecor("reader-settings-button")
+        assert(onAllNodesWithContentDescription("إعدادات المصحف").fetchSemanticsNodes().isEmpty())
+        captureDecor("reader-no-settings-button")
     }
 
     @Test
