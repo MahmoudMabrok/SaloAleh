@@ -56,7 +56,11 @@ import tools.mo3ta.salo.data.rajab.RajabAdhkarCatalog
 import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
 import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
+import tools.mo3ta.salo.domain.rajab.firstDayOfShabanGregorian
+import tools.mo3ta.salo.domain.rajab.formatFirstShabanHijriLine
+import tools.mo3ta.salo.domain.rajab.formatGregorianDateLine
 import tools.mo3ta.salo.domain.rajab.formatRajabWirdDateLine
+import tools.mo3ta.salo.domain.rajab.shabanHijriYearForPrep
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_screen_title
@@ -85,6 +89,13 @@ class RajabScreenshotTest {
 
     private val rajabToday = LocalDate(2026, 12, 13)
 
+    private val shabanOpensForDemo: Pair<String, String> by lazy {
+        val year = checkNotNull(shabanHijriYearForPrep(rajabToday)) {
+            "Rajab screenshot fixture must be in Rajab/Shaʿbān prep season"
+        }
+        formatFirstShabanHijriLine(year) to formatGregorianDateLine(firstDayOfShabanGregorian(year))
+    }
+
     private fun demoRajabState(
         shabanUnlocked: Boolean = false,
     ) = RajabWorksUiState(
@@ -93,8 +104,8 @@ class RajabScreenshotTest {
         showRajabSection = true,
         showShabanSection = true,
         shabanUnlocked = shabanUnlocked,
-        shabanOpensOnHijriLine = "١ شعبان ١٤٤٨ هـ",
-        shabanOpensOnGregorianLine = "٢٨ ديسمبر ٢٠٢٦",
+        shabanOpensOnHijriLine = shabanOpensForDemo.first,
+        shabanOpensOnGregorianLine = shabanOpensForDemo.second,
         today = rajabToday,
         khatmaReadCount = 88,
         khatmaTodayNew = 6,

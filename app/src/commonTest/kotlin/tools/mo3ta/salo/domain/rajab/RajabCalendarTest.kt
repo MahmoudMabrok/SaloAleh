@@ -1,7 +1,10 @@
 package tools.mo3ta.salo.domain.rajab
 
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 import tools.mo3ta.salo.domain.ramadan.HIJRI_MONTH_RAMADAN
+import tools.mo3ta.salo.domain.ramadan.HijriParts
 import tools.mo3ta.salo.platform.HijriCalendarPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,6 +40,21 @@ class RajabCalendarTest {
         assertEquals(1448, hijri.year)
         assertEquals(HIJRI_MONTH_SHABAN, hijri.month)
         assertEquals(1, hijri.day)
+        // Same chronology as «٤ رجب ١٤٤٨» on 2026-12-13 (see dec132026IsFourthRajab1448).
+        assertEquals(LocalDate(2027, 1, 9), start)
+        assertEquals(
+            start,
+            HijriCalendarPlatform.hijriToGregorian(HijriParts(1448, HIJRI_MONTH_SHABAN, 1)),
+        )
+    }
+
+    @Test
+    fun shabanUnlockExactlyOnFirstGregorianDay1448() {
+        val unlockDay = firstDayOfShabanGregorian(1448)
+        assertFalse(isShabanMonthOn(unlockDay.minus(DatePeriod(days = 1))))
+        assertTrue(isShabanMonthOn(unlockDay))
+        assertEquals(1448, shabanHijriYearForPrep(unlockDay))
+        assertFalse(isShabanMonthOn(LocalDate(2026, 12, 13)))
     }
 
     @Test
