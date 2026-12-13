@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">محبانِ محمد</string>
+    <string name="rajab_share_app_label">محبانِ محمد</string>
 
     <!-- Counter -->
     <string name="mohamed_lovers_counter_tag">نبی ﷺ پر درود</string>

@@ -23,7 +23,7 @@ import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.formatRajabWirdDateLine
 import tools.mo3ta.salo.domain.rajab.hijriWeekdayLabelArabic
 import tools.mo3ta.salo.generated.resources.Res
-import tools.mo3ta.salo.generated.resources.app_name
+import tools.mo3ta.salo.generated.resources.rajab_share_app_label
 import tools.mo3ta.salo.generated.resources.play_store_link
 import tools.mo3ta.salo.generated.resources.rajab_wird_badge_adhkar_evening
 import tools.mo3ta.salo.generated.resources.rajab_wird_badge_adhkar_morning
@@ -75,7 +75,7 @@ fun rajabWirdTitle(wirdId: RajabWirdId, today: LocalDate): String {
 
 @Composable
 fun rajabWirdShareMessage(badge: String, storeUrl: String, sharerName: String?): String {
-    val appLabel = stringResource(Res.string.app_name)
+    val appLabel = stringResource(Res.string.rajab_share_app_label)
     if (sharerName.isNullOrBlank()) {
         return stringResource(Res.string.rajab_wird_share_text, badge, appLabel, storeUrl)
     }

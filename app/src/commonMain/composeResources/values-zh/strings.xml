@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">爱穆罕默德</string>
+    <string name="rajab_share_app_label">爱穆罕默德</string>
 
     <!-- Counter -->
     <string name="mohamed_lovers_counter_tag">为先知 ﷺ 祝福</string>

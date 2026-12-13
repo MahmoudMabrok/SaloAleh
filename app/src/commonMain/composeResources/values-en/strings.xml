@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Lovers of Muhammad</string>
+    <string name="rajab_share_app_label">Lovers of Muhammad</string>
 
     <!-- Counter -->
     <string name="mohamed_lovers_counter_tag">Prayers upon the Prophet &#xFDFA;</string>

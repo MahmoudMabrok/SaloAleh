@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.daily_wird_attested_body
-import tools.mo3ta.salo.generated.resources.app_name
+import tools.mo3ta.salo.generated.resources.rajab_share_app_label
 import tools.mo3ta.salo.generated.resources.daily_wird_share_app_footer
 import tools.mo3ta.salo.generated.resources.rajab_wird_share_card_byline
 import tools.mo3ta.salo.ui.rajab.RajabUiTheme
@@ -144,7 +144,7 @@ fun DailyWirdShareCard(
             Text(
                 text = stringResource(
                     Res.string.daily_wird_share_app_footer,
-                    stringResource(Res.string.app_name),
+                    stringResource(Res.string.rajab_share_app_label),
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = RajabUiTheme.mutedText(),
