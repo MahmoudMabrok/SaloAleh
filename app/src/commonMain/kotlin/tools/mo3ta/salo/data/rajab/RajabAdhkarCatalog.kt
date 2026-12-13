@@ -19,6 +19,18 @@ data class RajabAdhkarItem(
         .replace(" ۚ ", "، ")
         .replace(" ۗ ", "، ")
         .replace(" ۖ ", "، ")
+
+    /** Short title when the card is collapsed after completion — never truncate full dhikr with an ellipsis. */
+    fun collapsedLabel(): String = when {
+        id.endsWith("_kursi") -> "آية الكرسي"
+        id.endsWith("_ikhlas") -> "سورة الإخلاص"
+        id.endsWith("_falaq") -> "سورة الفلق"
+        id.endsWith("_nas") -> "سورة الناس"
+        id.endsWith("_asbahna") -> "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ"
+        id.endsWith("_amsayna") -> "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ"
+        id.endsWith("_sayyid_istighfar") -> "سَيِّدُ الِاسْتِغْفَار"
+        else -> textForUi().lineSequence().first()
+    }
 }
 
 object RajabAdhkarCatalog {

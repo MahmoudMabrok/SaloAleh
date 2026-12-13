@@ -444,6 +444,7 @@ class RajabScreenshotTest {
         rajabScreenshot("rajab-adhkar-morning", dark = false, afterIdle = {
             onNodeWithText("قُلْ هُوَ اللَّهُ أَحَدٌ", substring = true).assertIsDisplayed()
             onNodeWithText("ورد أذكار الصباح", substring = true).assertIsDisplayed()
+            onNodeWithText("آية الكرسي", substring = true).assertIsDisplayed()
         }) { AdhkarScreenPreview(RajabAdhkarPeriod.Morning) }
 
     @Test fun adhkarMorningScreen_dark() = rajabScreenshot("rajab-adhkar-morning", dark = true) { AdhkarScreenPreview(RajabAdhkarPeriod.Morning) }

@@ -200,12 +200,11 @@ internal fun RajabAdhkarDhikrCard(
                                 tint = RajabUiTheme.accent(),
                             )
                             Text(
-                                text = item.textForUi(),
+                                text = item.collapsedLabel(),
                                 style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
                                 lineHeight = 26.sp,
                                 color = RajabUiTheme.bodyText(),
-                                maxLines = 3,
-                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
