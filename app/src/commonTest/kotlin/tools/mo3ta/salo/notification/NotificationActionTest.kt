@@ -14,6 +14,14 @@ class NotificationActionTest {
     }
 
     @Test
+    fun rajabPrepWireValue_roundTrips() {
+        assertEquals(
+            NotificationAction.OPEN_RAMADAN_PREP_RAJAB,
+            NotificationAction.from(NotificationAction.OPEN_RAMADAN_PREP_RAJAB.wireValue()),
+        )
+    }
+
+    @Test
     fun missingAction_defaultsToLeaderboard() {
         assertEquals(NotificationAction.OPEN_LEADERBOARD, NotificationAction.from(null))
     }

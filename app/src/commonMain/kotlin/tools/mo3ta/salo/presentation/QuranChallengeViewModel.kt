@@ -29,6 +29,10 @@ import tools.mo3ta.salo.domain.QURAN_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.planKhatmaLog
 import tools.mo3ta.salo.notification.KhatmaReminderScheduler
 import tools.mo3ta.salo.notification.QuranAbandonmentReminderScheduler
+import tools.mo3ta.salo.data.community.ExperiencesApiOrigin
+import tools.mo3ta.salo.data.rajab.RajabKhatmaCompletionRemote
+import tools.mo3ta.salo.data.rajab.RajabKhatmaReportStore
+import tools.mo3ta.salo.domain.rajab.RajabKhatmaCompletionReporter
 
 class QuranChallengeViewModel(
     private val store: QuranChallengeStore,
@@ -39,7 +43,20 @@ class QuranChallengeViewModel(
     private val khatmaStore: KhatmaStore,
     private val mushafLastPage: MushafLastPageReader,
     private val quranReadActivityStore: QuranReadActivityStore,
+    private val rajabKhatmaReportStore: RajabKhatmaReportStore,
+    private val rajabKhatmaCompletionRemote: RajabKhatmaCompletionRemote,
+    private val experiencesApiOrigin: ExperiencesApiOrigin,
 ) : ViewModel() {
+
+    private val rajabKhatmaReporter = RajabKhatmaCompletionReporter(
+        scope = viewModelScope,
+        khatmaStore = khatmaStore,
+        sessionStore = sessionStore,
+        reportStore = rajabKhatmaReportStore,
+        remote = rajabKhatmaCompletionRemote,
+        apiOrigin = experiencesApiOrigin,
+        countryCode = { countryCodeProvider.get() },
+    )
 
     // Property initializers run in source order, and init blocks run as they
     // are reached. today() and refreshKhatma() need the zone and the state
@@ -412,6 +429,9 @@ class QuranChallengeViewModel(
                 showKhatmaCelebration = it.showKhatmaCelebration || celebrate,
                 khatmaSeedPage = offerKhatmaSeed(today),
             )
+        }
+        if (celebrate) {
+            rajabKhatmaReporter.onKhatmaNewlyCompleted(today)
         }
     }
 

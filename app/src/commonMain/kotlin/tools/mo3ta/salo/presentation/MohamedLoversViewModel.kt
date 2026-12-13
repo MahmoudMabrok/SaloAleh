@@ -62,6 +62,7 @@ import tools.mo3ta.salo.domain.buildMohamedLoversDisplayTag
 import tools.mo3ta.salo.ui.getAppVersion
 import tools.mo3ta.salo.ui.getAppVersionCode
 import tools.mo3ta.salo.ui.setLeaderboardTopicSubscription
+import tools.mo3ta.salo.ui.setRajabKhatmaCelebrationTopicSubscription
 
 class MohamedLoversViewModel(
     private val repository: MohamedLoversRepository,
@@ -943,6 +944,11 @@ class MohamedLoversViewModel(
         settingsStore.leaderboardNotifsEnabled = enabled
         setLeaderboardTopicSubscription(enabled)
         syncNotificationPrefs()
+    }
+
+    fun setRajabKhatmaCelebrationsEnabled(enabled: Boolean) {
+        settingsStore.rajabKhatmaCelebrationsEnabled = enabled
+        setRajabKhatmaCelebrationTopicSubscription(enabled)
     }
 
     private fun syncNotificationPrefs() {

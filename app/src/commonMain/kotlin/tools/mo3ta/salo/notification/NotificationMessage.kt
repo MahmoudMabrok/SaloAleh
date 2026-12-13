@@ -22,6 +22,8 @@ enum class NotificationAction {
     OPEN_ALF_HASANA_CHALLENGE,
     OPEN_KALIMAT_CHALLENGE,
     OPEN_HAWQALA_CHALLENGE,
+    /** Rajab prep «أعمال رجب» / khatma (from celebration broadcast). */
+    OPEN_RAMADAN_PREP_RAJAB,
     NONE;
 
     fun wireValue(): String = when (this) {
@@ -37,6 +39,7 @@ enum class NotificationAction {
         OPEN_ALF_HASANA_CHALLENGE -> "open_alf_hasana_challenge"
         OPEN_KALIMAT_CHALLENGE -> "open_kalimat_challenge"
         OPEN_HAWQALA_CHALLENGE -> "open_hawqala_challenge"
+        OPEN_RAMADAN_PREP_RAJAB -> "open_ramadan_prep_rajab"
         NONE -> "none"
     }
 
@@ -54,6 +57,7 @@ enum class NotificationAction {
             "open_alf_hasana_challenge" -> OPEN_ALF_HASANA_CHALLENGE
             "open_kalimat_challenge" -> OPEN_KALIMAT_CHALLENGE
             "open_hawqala_challenge" -> OPEN_HAWQALA_CHALLENGE
+            "open_ramadan_prep_rajab" -> OPEN_RAMADAN_PREP_RAJAB
             "none" -> NONE
             else -> OPEN_LEADERBOARD
         }

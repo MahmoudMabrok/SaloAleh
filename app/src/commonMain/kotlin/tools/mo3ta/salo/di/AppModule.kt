@@ -132,6 +132,16 @@ import tools.mo3ta.salo.data.ramadan.RamadanDiaryRepository
 import tools.mo3ta.salo.data.ramadan.RamadanDiaryStore
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
 import tools.mo3ta.salo.presentation.RamadanPrepViewModel
+import tools.mo3ta.salo.presentation.RajabPrepViewModel
+import tools.mo3ta.salo.presentation.RajabAdhkarViewModel
+import tools.mo3ta.salo.data.rajab.RajabAdhkarStore
+import tools.mo3ta.salo.data.rajab.RajabCommunityRemote
+import tools.mo3ta.salo.data.rajab.RajabCommunityRemoteDataSource
+import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
+import tools.mo3ta.salo.data.rajab.RajabKhatmaCompletionRemote
+import tools.mo3ta.salo.data.rajab.RajabKhatmaCompletionRemoteDataSource
+import tools.mo3ta.salo.data.rajab.RajabKhatmaReportStore
+import tools.mo3ta.salo.rajab.RajabNavigator
 import tools.mo3ta.salo.ramadanprep.RamadanPrepNavigator
 import tools.mo3ta.salo.ramadanprep.RamadanPrepRemoteDataSource
 import tools.mo3ta.salo.ramadanprep.RamadanPrepRepository
@@ -252,7 +262,13 @@ val appModule = module {
     viewModel { AlBaqaraChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { ZabadChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { GharsChallengeViewModel(get(), get(), get(), get(), get()) }
-    viewModel { QuranChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { RajabKhatmaReportStore(get()) }
+    single<RajabKhatmaCompletionRemote> { RajabKhatmaCompletionRemoteDataSource(get()) }
+    viewModel {
+        QuranChallengeViewModel(
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+        )
+    }
     viewModel { AlfHasanaChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { KalimatChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { HawqalaChallengeViewModel(get(), get(), get(), get(), get()) }
@@ -282,6 +298,12 @@ val appModule = module {
     single { RamadanPrepRemoteDataSource(get()) }
     single { RamadanPrepRepository(get(), get()) }
     viewModel { RamadanPrepViewModel(get(), get()) }
+    single { RajabAdhkarStore(get()) }
+    single { RajabWirdAttestationStore(get()) }
+    single<RajabCommunityRemote> { RajabCommunityRemoteDataSource(get()) }
+    single { RajabNavigator() }
+    viewModel { RajabPrepViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { RajabAdhkarViewModel(get(), get()) }
     single { FeaturedAppsStore(get()) }
     single { FeaturedAppsRemoteDataSource(get()) }
     single { FeaturedAppsRepository(get(), get()) }

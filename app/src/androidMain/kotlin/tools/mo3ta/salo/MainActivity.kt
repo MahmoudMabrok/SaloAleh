@@ -103,6 +103,10 @@ class MainActivity : ComponentActivity() {
                 FirebaseMessaging.getInstance().subscribeToTopic("leaderboard_notifs")
             else
                 FirebaseMessaging.getInstance().unsubscribeFromTopic("leaderboard_notifs")
+            if (notificationSettingsStore.rajabKhatmaCelebrationsEnabled)
+                FirebaseMessaging.getInstance().subscribeToTopic("rajab_khatma_celebrations")
+            else
+                FirebaseMessaging.getInstance().unsubscribeFromTopic("rajab_khatma_celebrations")
         } else {
             engagementStore.saveFcmPermDenied(today)
         }
@@ -243,6 +247,10 @@ class MainActivity : ComponentActivity() {
                 FirebaseMessaging.getInstance().subscribeToTopic("leaderboard_notifs")
             else
                 FirebaseMessaging.getInstance().unsubscribeFromTopic("leaderboard_notifs")
+            if (notificationSettingsStore.rajabKhatmaCelebrationsEnabled)
+                FirebaseMessaging.getInstance().subscribeToTopic("rajab_khatma_celebrations")
+            else
+                FirebaseMessaging.getInstance().unsubscribeFromTopic("rajab_khatma_celebrations")
         }
         ensureFcmTokenSynced()
     }

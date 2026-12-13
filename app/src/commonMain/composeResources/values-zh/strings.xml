@@ -204,6 +204,43 @@
     <string name="ramadan_prep_type_course">课程</string>
     <string name="ramadan_prep_type_webpage">网页</string>
 
+    <string name="rajab_works_section_title">赖哲卜功课</string>
+    <string name="rajab_works_section_subtitle">赖哲卜和舍尔邦中四项每日功课，为斋月作准备</string>
+    <string name="rajab_khatma_title">赖哲卜内完读古兰经</string>
+    <string name="rajab_khatma_progress">今日 %1$d / %2$d 页</string>
+    <string name="rajab_khatma_rajab_goal_cta">赖哲卜末日前完读（每日 %1$d 页）</string>
+    <string name="rajab_albaqara_title">每日黄牛章</string>
+    <string name="rajab_albaqara_done">今日已读黄牛章</string>
+    <string name="rajab_albaqara_not_done">今日尚未完成</string>
+    <string name="rajab_salawat_title">每日一千赞圣</string>
+    <string name="rajab_salawat_progress">%1$d / %2$d</string>
+    <string name="rajab_adhkar_title">早晚记念词</string>
+    <string name="rajab_adhkar_morning_short">早晨 ✓</string>
+    <string name="rajab_adhkar_evening_short">傍晚 —</string>
+    <string name="rajab_challenges_teaser_title">赖哲卜功课</string>
+    <string name="rajab_challenges_teaser_body">每日功课备战斋月 — 打开斋月准备</string>
+    <string name="rajab_adhkar_screen_title">早晚记念词</string>
+    <string name="rajab_adhkar_tab_morning">早晨</string>
+    <string name="rajab_adhkar_tab_evening">傍晚</string>
+    <string name="rajab_wird_title_khatma">古兰经完读功课 — %1$s</string>
+    <string name="rajab_wird_title_albaqara">黄牛章功课 — %1$s</string>
+    <string name="rajab_wird_title_salawat">赞圣功课 — %1$s</string>
+    <string name="rajab_wird_title_adhkar_morning">晨间记念功课 — %1$s</string>
+    <string name="rajab_wird_title_adhkar_evening">傍晚记念功课 — %1$s</string>
+    <string name="rajab_wird_badge_khatma">古兰经完读</string>
+    <string name="rajab_wird_badge_albaqara">黄牛章</string>
+    <string name="rajab_wird_badge_salawat">赞圣</string>
+    <string name="rajab_wird_badge_adhkar_morning">晨间记念</string>
+    <string name="rajab_wird_badge_adhkar_evening">傍晚记念</string>
+    <string name="rajab_wird_share_text">我今日完成了%1$s功课（Muhammad Lovers 应用）。\n%2$s</string>
+    <string name="daily_wird_badge_in_day">每日</string>
+    <string name="daily_wird_community_line">%1$d 人已完成</string>
+    <string name="daily_wird_attest_cta">我已完成功课</string>
+    <string name="daily_wird_attested_body">你已确认完成 — 愿真主接受</string>
+    <string name="daily_wird_saved_account">已保存在你的账户</string>
+    <string name="daily_wird_share">分享功课</string>
+    <string name="play_store_link">https://play.google.com/store/apps/details?id=tools.mo3ta.salo</string>
+
     <string name="challenges_cairo_time_note">所有时间均以开罗时间为准</string>
     <string name="challenges_meta_joiner">\u0020·\u0020</string>
     <string name="challenges_day_countdown_label">今日结束还剩\u00A0</string>
@@ -851,6 +888,8 @@
     <string name="settings_server_reminders_subtitle">在本轮结束前提醒你回来诵读</string>
     <string name="settings_leaderboard_notifs">排行榜通知</string>
     <string name="settings_leaderboard_notifs_subtitle">当你在榜单中的排名变化时提醒</string>
+    <string name="settings_rajab_khatma_celebrations">赖哲卜盖经庆祝</string>
+    <string name="settings_rajab_khatma_celebrations_subtitle">每日提醒：谁在赖哲卜完成了古兰经盖经</string>
     <string name="settings_content_header">内容</string>
     <string name="settings_hadith_on_open">打开时显示圣训</string>
     <string name="settings_hadith_on_open_subtitle">显示关于祝福先知 ﷺ 的美德的圣训</string>

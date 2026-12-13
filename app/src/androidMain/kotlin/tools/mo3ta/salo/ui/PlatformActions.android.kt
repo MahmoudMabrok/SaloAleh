@@ -189,6 +189,12 @@ actual fun setLeaderboardTopicSubscription(enabled: Boolean) {
     else messaging.unsubscribeFromTopic("leaderboard_notifs")
 }
 
+actual fun setRajabKhatmaCelebrationTopicSubscription(enabled: Boolean) {
+    val messaging = com.google.firebase.messaging.FirebaseMessaging.getInstance()
+    if (enabled) messaging.subscribeToTopic("rajab_khatma_celebrations")
+    else messaging.unsubscribeFromTopic("rajab_khatma_celebrations")
+}
+
 actual fun setAppLocale(languageTag: String) {
     val ctx = AndroidAppContext.get()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

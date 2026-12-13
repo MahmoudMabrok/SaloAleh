@@ -204,6 +204,43 @@
     <string name="ramadan_prep_type_course">کورس</string>
     <string name="ramadan_prep_type_webpage">صفحہ</string>
 
+    <string name="rajab_works_section_title">اعمال رجب</string>
+    <string name="rajab_works_section_subtitle">رمضان کی تیاری کے لیے رجب و شعبان میں چار یومیہ اوراد</string>
+    <string name="rajab_khatma_title">رجب میں قرآن ختم</string>
+    <string name="rajab_khatma_progress">آج %1$d / %2$d صفحات</string>
+    <string name="rajab_khatma_rajab_goal_cta">رجب کے آخر تک ختم (%1$d صفحہ/دن)</string>
+    <string name="rajab_albaqara_title">روزانہ سورہ بقرہ</string>
+    <string name="rajab_albaqara_done">آج بقرہ مکمل</string>
+    <string name="rajab_albaqara_not_done">آج ابھی مکمل نہیں</string>
+    <string name="rajab_salawat_title">روزانہ ١٠٠٠ درود</string>
+    <string name="rajab_salawat_progress">%1$d / %2$d</string>
+    <string name="rajab_adhkar_title">صبح و شام کے اذکار</string>
+    <string name="rajab_adhkar_morning_short">صبح ✓</string>
+    <string name="rajab_adhkar_evening_short">شام —</string>
+    <string name="rajab_challenges_teaser_title">اعمال رجب</string>
+    <string name="rajab_challenges_teaser_body">رمضان کی تیاری — رمضان کی تیاری کھولیں</string>
+    <string name="rajab_adhkar_screen_title">صبح و شام کے اذکار</string>
+    <string name="rajab_adhkar_tab_morning">صبح</string>
+    <string name="rajab_adhkar_tab_evening">شام</string>
+    <string name="rajab_wird_title_khatma">ورد ختم قرآن — %1$s</string>
+    <string name="rajab_wird_title_albaqara">ورد سورہ بقرہ — %1$s</string>
+    <string name="rajab_wird_title_salawat">ورد درود — %1$s</string>
+    <string name="rajab_wird_title_adhkar_morning">ورد اذکار صبح — %1$s</string>
+    <string name="rajab_wird_title_adhkar_evening">ورد اذکار شام — %1$s</string>
+    <string name="rajab_wird_badge_khatma">ختم قرآن</string>
+    <string name="rajab_wird_badge_albaqara">سورہ بقرہ</string>
+    <string name="rajab_wird_badge_salawat">درود</string>
+    <string name="rajab_wird_badge_adhkar_morning">اذکار صبح</string>
+    <string name="rajab_wird_badge_adhkar_evening">اذکار شام</string>
+    <string name="rajab_wird_share_text">میں نے آج کا %1$s ورد مکمل کیا — صلوا على محمد ﷺ.\n%2$s</string>
+    <string name="daily_wird_badge_in_day">في يوم</string>
+    <string name="daily_wird_community_line">%1$d لوگوں نے مکمل کیا</string>
+    <string name="daily_wird_attest_cta">میں نے ورد مکمل کیا</string>
+    <string name="daily_wird_attested_body">آپ نے مکمل ہونے کی گواہی دی — قبول فرمائے</string>
+    <string name="daily_wird_saved_account">آپ کے اکاؤنٹ میں محفوظ</string>
+    <string name="daily_wird_share">ورد شیئر کریں</string>
+    <string name="play_store_link">https://play.google.com/store/apps/details?id=tools.mo3ta.salo</string>
+
     <string name="challenges_cairo_time_note">تمام اوقات قاہرہ ٹائم کے مطابق ہیں</string>
     <string name="challenges_meta_joiner">\u0020·\u0020</string>
     <string name="challenges_day_countdown_label">آج ختم ہونے میں\u00A0</string>
@@ -851,6 +888,8 @@
     <string name="settings_server_reminders_subtitle">راؤنڈ ختم ہونے سے پہلے واپس آ کر درود پڑھنے کی یاد دہانی</string>
     <string name="settings_leaderboard_notifs">درجہ بندی کی اطلاعات</string>
     <string name="settings_leaderboard_notifs_subtitle">سرفہرست میں آپ کی درجہ بندی بدلنے پر اطلاعات</string>
+    <string name="settings_rajab_khatma_celebrations">رجب کی ختمہ کی خوشیاں</string>
+    <string name="settings_rajab_khatma_celebrations_subtitle">رجب میں قرآن کی ختمہ مکمل کرنے والوں کی روزانہ اطلاع</string>
     <string name="settings_content_header">مواد</string>
     <string name="settings_hadith_on_open">کھولنے پر حدیث</string>
     <string name="settings_hadith_on_open_subtitle">نبی ﷺ پر درود بھیجنے کی فضیلت کے بارے میں حدیث دکھائیں</string>

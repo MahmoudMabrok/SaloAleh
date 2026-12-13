@@ -27,6 +27,8 @@
  *   GITHUB_TOKEN — a fine-grained PAT with the repository's "Actions"
  *   permission set to Read and write (or a classic PAT with the `workflow`
  *   scope); env vars persist across deploys.
+ *   COMMUNITY_API_ORIGIN — production community-api base URL (e.g. saloaleh.deno.net).
+ *   COMMUNITY_CRON_SECRET — same bearer as community-api uses for cron POSTs.
  *   Note: the repo's other Deno Deploy app "saloaleh" serves the community
  *   API (community-api/main.ts, deployed by community-api-deploy.yml) — it
  *   never deploys the scheduler, so the app above is the scheduler's only
@@ -164,6 +166,8 @@ export const SLOTS = {
     "Friday 09,11,13,15,17 Cairo (every 2h until the 17:00 round close)",
     [FRIDAY],
   ),
+  // Daily 20:00 Cairo — batched FCM for Rajab khatma completions (community-api).
+  "rajab-khatma-announce": slot(0, [20], "daily 20:00 Cairo (Rajab khatma celebration broadcast)"),
 } satisfies Record<string, CairoSlot>;
 
 // ---------------------------------------------------------------------------
@@ -182,6 +186,7 @@ const cronStatus: Record<string, { lastRunAt: string | null; lastResult: string 
   "notify-morning": { lastRunAt: null, lastResult: null },
   "notify-evening": { lastRunAt: null, lastResult: null },
   "notify-friday": { lastRunAt: null, lastResult: null },
+  "rajab-khatma-announce": { lastRunAt: null, lastResult: null },
 };
 
 async function dispatchWorkflow(workflowFile: string, key: string): Promise<void> {
@@ -211,6 +216,31 @@ async function dispatchWorkflow(workflowFile: string, key: string): Promise<void
 
   cronStatus[key].lastResult = "OK";
   console.log(`[${cronStatus[key].lastRunAt}] Dispatched ${workflowFile} on ${REF}`);
+}
+
+async function postRajabKhatmaAnnounce(key: string): Promise<void> {
+  const origin = Deno.env.get("COMMUNITY_API_ORIGIN")?.replace(/\/$/, "");
+  const secret = Deno.env.get("COMMUNITY_CRON_SECRET");
+  if (!origin) throw new Error("COMMUNITY_API_ORIGIN env var is not set");
+  if (!secret) throw new Error("COMMUNITY_CRON_SECRET env var is not set");
+
+  const res = await fetch(`${origin}/rajab/khatma/announce`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${secret}`,
+      "Content-Type": "application/json",
+    },
+    body: "{}",
+  });
+
+  cronStatus[key].lastRunAt = new Date().toISOString();
+  const text = await res.text();
+  if (!res.ok) {
+    cronStatus[key].lastResult = `FAILED ${res.status} ${res.statusText}: ${text}`;
+    throw new Error(cronStatus[key].lastResult!);
+  }
+  cronStatus[key].lastResult = `OK ${text}`;
+  console.log(`[${cronStatus[key].lastRunAt}] POST /rajab/khatma/announce → ${res.status}`);
 }
 
 // Dispatches only on the firing whose Africa/Cairo wall clock matches the slot.
@@ -280,6 +310,22 @@ Deno.cron(
   () => dispatchIfDueInCairo(SLOTS["notify-friday"], "notify-users.yml", "notify-friday"),
 );
 
+Deno.cron(
+  "rajab-khatma-announce",
+  SLOTS["rajab-khatma-announce"].cron,
+  BACKOFF,
+  async () => {
+    const slot = SLOTS["rajab-khatma-announce"];
+    const now = new Date();
+    if (!isDueInCairo(slot, now)) {
+      const c = cairoClock(now);
+      console.log(`[${now.toISOString()}] rajab-khatma-announce: Cairo ${c.hour}:${String(c.minute).padStart(2, "0")} not in ${slot.cairoHours} — skip`);
+      return;
+    }
+    await postRajabKhatmaAnnounce("rajab-khatma-announce");
+  },
+);
+
 Deno.serve(async (req) => {
   const { pathname } = new URL(req.url);
 
@@ -305,6 +351,11 @@ Deno.serve(async (req) => {
         "notify-morning": entry("notify-morning", "notify-users.yml"),
         "notify-evening": entry("notify-evening", "notify-users.yml"),
         "notify-friday": entry("notify-friday", "notify-users.yml"),
+        "rajab-khatma-announce": {
+          schedule: `${SLOTS["rajab-khatma-announce"].cron} (UTC, both DST offsets) — ${SLOTS["rajab-khatma-announce"].description}`,
+          endpoint: "POST {COMMUNITY_API_ORIGIN}/rajab/khatma/announce",
+          ...cronStatus["rajab-khatma-announce"],
+        },
       },
     });
   }

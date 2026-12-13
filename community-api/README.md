@@ -52,6 +52,8 @@ In the Deno Deploy project, set environment variables (not in this repo):
 | `GITHUB_TOKEN` | yes | the fine-grained PAT |
 | `GITHUB_REPO` | no | `MahmoudMabrok/SaloAleh` |
 | `GITHUB_BRANCH` | no | `main` |
+| `COMMUNITY_CRON_SECRET` | for Rajab khatma announce | shared bearer secret for `POST /rajab/khatma/announce` (Deno scheduler) |
+| `FIREBASE_SERVICE_ACCOUNT` | for Rajab khatma FCM | JSON service account with FCM send; omit locally to skip broadcast while testing KV logic |
 
 The process reads the token from the environment and sends it only as a GitHub
 `Authorization` header. It does not print the token or the request headers.

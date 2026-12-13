@@ -119,6 +119,8 @@ actual fun startProtectionNotificationService() = Unit
 
 actual fun setLeaderboardTopicSubscription(enabled: Boolean) = Unit
 
+actual fun setRajabKhatmaCelebrationTopicSubscription(enabled: Boolean) = Unit
+
 actual fun setAppLocale(languageTag: String) {
     platform.Foundation.NSUserDefaults.standardUserDefaults.setObject(listOf(languageTag), forKey = "AppleLanguages")
     platform.Foundation.NSUserDefaults.standardUserDefaults.synchronize()

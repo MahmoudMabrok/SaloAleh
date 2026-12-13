@@ -29,6 +29,7 @@ Deno.test("cron expressions", () => {
   assertEquals(SLOTS["notify-morning"].cron, "0 6,7 * * *");
   assertEquals(SLOTS["notify-evening"].cron, "0 16,17 * * *");
   assertEquals(SLOTS["notify-friday"].cron, "0 6,7,8,9,10,11,12,13,14,15 * * *");
+  assertEquals(SLOTS["rajab-khatma-announce"].cron, "0 17,18 * * *");
   assertEquals(utcCandidateHours([1]), [22, 23]);
   for (const slot of Object.values(SLOTS)) {
     assertEquals(slot.cron.endsWith("* * *"), true, slot.cron);

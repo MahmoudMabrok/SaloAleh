@@ -8,6 +8,16 @@ import {
   readRamadanConfig,
 } from "./ramadan.ts";
 import {
+  incrementRajabWirdCompletionCount,
+  parseRajabWirdId,
+  readRajabWirdCompletionCount,
+} from "./rajab.ts";
+import {
+  insertRajabKhatmaCompletion,
+  parseRajabKhatmaCompletionBody,
+} from "./rajab_khatma.ts";
+import { announceRajabKhatmaCompletions } from "./rajab_khatma_announce.ts";
+import {
   appendPending,
   EXPERIENCES_PATH,
   PENDING_PATH,
@@ -57,6 +67,19 @@ export async function handleCommunityRequest(
     return postRamadanCommunityToday(req, deps);
   }
   if (path.startsWith("/ramadan/")) return json(405, { error: "method_not_allowed" });
+  if (path === "/rajab/wird/completion" && req.method === "GET") {
+    return getRajabWirdCompletion(req, deps);
+  }
+  if (path === "/rajab/wird/completion" && req.method === "POST") {
+    return postRajabWirdCompletion(req, deps);
+  }
+  if (path === "/rajab/khatma/completion" && req.method === "POST") {
+    return postRajabKhatmaCompletion(req, deps);
+  }
+  if (path === "/rajab/khatma/announce" && req.method === "POST") {
+    return postRajabKhatmaAnnounce(req, deps);
+  }
+  if (path.startsWith("/rajab/")) return json(405, { error: "method_not_allowed" });
   if (path === "/competition/window" && req.method === "GET") {
     return getCompetitionWindow(deps);
   }
@@ -207,6 +230,118 @@ async function postRamadanCommunityToday(
 async function openKv(deps: CommunityDeps): Promise<Deno.Kv> {
   const factory = deps.openKv ?? (() => Deno.openKv());
   return await factory();
+}
+
+async function getRajabWirdCompletion(
+  req: Request,
+  deps: CommunityDeps,
+): Promise<Response> {
+  const url = new URL(req.url);
+  const dayKey = parseDayKey(url.searchParams.get("dayKey"));
+  const wirdId = parseRajabWirdId(url.searchParams.get("wirdId"));
+  if (!dayKey || !wirdId) return json(400, { error: "invalid" });
+  try {
+    const kv = await openKv(deps);
+    const count = await readRajabWirdCompletionCount(kv, dayKey, wirdId);
+    return json(200, { enabled: true, count, dayKey, wirdId });
+  } catch (error) {
+    console.error(`rajab wird read failed: ${errorName(error)}`);
+    return json(503, { error: "unavailable" });
+  }
+}
+
+async function postRajabKhatmaCompletion(
+  req: Request,
+  deps: CommunityDeps,
+): Promise<Response> {
+  const raw = await readLimited(req);
+  if (raw == null) return json(400, { error: "invalid", reason: "too_large" });
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return json(400, { error: "invalid", reason: "bad_json" });
+  }
+  const body = parseRajabKhatmaCompletionBody(parsed);
+  if (!body.ok) return json(400, { error: "invalid" });
+
+  const allow = deps.rateLimit ?? (() => true);
+  if (!allow(clientIp(req))) {
+    return json(429, { error: "rate_limited" }, { "retry-after": "3600" });
+  }
+
+  try {
+    const kv = await openKv(deps);
+    const now = (deps.now ?? (() => new Date()))();
+    const result = await insertRajabKhatmaCompletion(kv, {
+      ...body.body,
+      completedAt: now.toISOString(),
+    });
+    return json(200, { ok: true, status: result });
+  } catch (error) {
+    console.error(`rajab khatma completion failed: ${errorName(error)}`);
+    return json(503, { error: "unavailable" });
+  }
+}
+
+function cronAuthorized(req: Request): boolean {
+  const secret = Deno.env.get("COMMUNITY_CRON_SECRET");
+  if (!secret) return false;
+  const auth = req.headers.get("Authorization") ?? "";
+  return auth === `Bearer ${secret}`;
+}
+
+async function postRajabKhatmaAnnounce(
+  req: Request,
+  deps: CommunityDeps,
+): Promise<Response> {
+  if (!cronAuthorized(req)) return json(401, { error: "unauthorized" });
+  try {
+    const kv = await openKv(deps);
+    const now = (deps.now ?? (() => new Date()))();
+    const result = await announceRajabKhatmaCompletions(kv, { now });
+    return json(200, result);
+  } catch (error) {
+    console.error(`rajab khatma announce failed: ${errorName(error)}`);
+    return json(503, { error: "unavailable" });
+  }
+}
+
+async function postRajabWirdCompletion(
+  req: Request,
+  deps: CommunityDeps,
+): Promise<Response> {
+  const raw = await readLimited(req);
+  if (raw == null) return json(400, { error: "invalid", reason: "too_large" });
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return json(400, { error: "invalid", reason: "bad_json" });
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return json(400, { error: "invalid", reason: "shape" });
+  }
+  const record = parsed as { dayKey?: unknown; wirdId?: unknown };
+  const dayKey = typeof record.dayKey === "string" ? parseDayKey(record.dayKey) : null;
+  const wirdId = typeof record.wirdId === "string" ? parseRajabWirdId(record.wirdId) : null;
+  if (!dayKey || !wirdId) return json(400, { error: "invalid" });
+
+  const allow = deps.rateLimit ?? (() => true);
+  if (!allow(clientIp(req))) {
+    return json(429, { error: "rate_limited" }, { "retry-after": "3600" });
+  }
+
+  try {
+    const kv = await openKv(deps);
+    const count = await incrementRajabWirdCompletionCount(kv, dayKey, wirdId);
+    return json(200, { enabled: true, count, dayKey, wirdId });
+  } catch (error) {
+    console.error(`rajab wird write failed: ${errorName(error)}`);
+    return json(503, { error: "unavailable" });
+  }
 }
 
 async function getPublished(deps: CommunityDeps): Promise<Response> {
