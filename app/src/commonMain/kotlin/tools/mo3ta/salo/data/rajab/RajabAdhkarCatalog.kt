@@ -2,7 +2,7 @@ package tools.mo3ta.salo.data.rajab
 
 /**
  * Morning and evening adhkar from «حصن المسلم» (Saʿīd al-Qaḥṭānī).
- * Wording and references follow the printed book; uncertain items are omitted.
+ * Wording follows the printed book; items are omitted when wording cannot be verified.
  */
 enum class RajabAdhkarPeriod { Morning, Evening }
 
@@ -15,6 +15,10 @@ data class RajabAdhkarItem(
 )
 
 object RajabAdhkarCatalog {
+
+    private const val MUAWWIDHAT_SOURCE =
+        "أخرجه أبو داود ٥٠٨٢ والترمذي ٣٥٧٥، وحسّنه الترمذي"
+
     val items: List<RajabAdhkarItem> = listOf(
         RajabAdhkarItem(
             id = "morning_kursi",
@@ -24,10 +28,24 @@ object RajabAdhkarCatalog {
             targetCount = 1,
         ),
         RajabAdhkarItem(
-            id = "morning_three_quls",
+            id = "morning_ikhlas",
             period = RajabAdhkarPeriod.Morning,
-            text = "قُلْ هُوَ اللَّهُ أَحَدٌ … قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ … قُلْ أَعُوذُ بِرَبِّ النَّاسِ",
-            source = "أخرجه مسلم ٨١١",
+            text = "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
+            source = MUAWWIDHAT_SOURCE,
+            targetCount = 3,
+        ),
+        RajabAdhkarItem(
+            id = "morning_falaq",
+            period = RajabAdhkarPeriod.Morning,
+            text = "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+            source = MUAWWIDHAT_SOURCE,
+            targetCount = 3,
+        ),
+        RajabAdhkarItem(
+            id = "morning_nas",
+            period = RajabAdhkarPeriod.Morning,
+            text = "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+            source = MUAWWIDHAT_SOURCE,
             targetCount = 3,
         ),
         RajabAdhkarItem(
@@ -52,10 +70,24 @@ object RajabAdhkarCatalog {
             targetCount = 1,
         ),
         RajabAdhkarItem(
-            id = "evening_three_quls",
+            id = "evening_ikhlas",
             period = RajabAdhkarPeriod.Evening,
-            text = "قُلْ هُوَ اللَّهُ أَحَدٌ … قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ … قُلْ أَعُوذُ بِرَبِّ النَّاسِ",
-            source = "أخرجه مسلم ٨١١",
+            text = "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
+            source = MUAWWIDHAT_SOURCE,
+            targetCount = 3,
+        ),
+        RajabAdhkarItem(
+            id = "evening_falaq",
+            period = RajabAdhkarPeriod.Evening,
+            text = "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+            source = MUAWWIDHAT_SOURCE,
+            targetCount = 3,
+        ),
+        RajabAdhkarItem(
+            id = "evening_nas",
+            period = RajabAdhkarPeriod.Evening,
+            text = "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+            source = MUAWWIDHAT_SOURCE,
             targetCount = 3,
         ),
         RajabAdhkarItem(

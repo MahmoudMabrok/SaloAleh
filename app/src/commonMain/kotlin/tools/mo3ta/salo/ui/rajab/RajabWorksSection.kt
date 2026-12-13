@@ -1,22 +1,28 @@
 package tools.mo3ta.salo.ui.rajab
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,6 +30,8 @@ import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.generated.resources.rajab_adhkar_evening_short
+import tools.mo3ta.salo.generated.resources.rajab_adhkar_morning_short
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_done
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_not_done
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
@@ -60,7 +68,7 @@ fun RajabWorksSection(
             .testTag(RajabWorksTags.SECTION),
         shape = RoundedCornerShape(16.dp),
         color = RamadanPrepPalette.CreamTag,
-        border = androidx.compose.foundation.BorderStroke(1.dp, QuranColors.LightTeal.copy(alpha = 0.35f)),
+        border = BorderStroke(1.dp, QuranColors.LightTeal.copy(alpha = 0.35f)),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
@@ -95,14 +103,20 @@ fun RajabWorksSection(
                 onClick = onOpenKhatma,
             )
             if (showRajabKhatmaCta && state.khatmaRajabPagesPreview != null && !state.khatmaGoalIsRajabEnd) {
-                TextButton(onClick = onApplyRajabKhatmaGoal) {
+                OutlinedButton(
+                    onClick = onApplyRajabKhatmaGoal,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, QuranColors.LightTeal),
+                ) {
                     Text(
-                        stringResource(
+                        text = stringResource(
                             Res.string.rajab_khatma_rajab_goal_cta,
                             state.khatmaRajabPagesPreview.toArabicDigits(),
                         ),
                         color = QuranColors.LightTeal,
-                        fontSize = 13.sp,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
                     )
                 }
             }
@@ -128,12 +142,14 @@ fun RajabWorksSection(
                 progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
                 onClick = onOpenSalawat,
             )
+            val morningShort = stringResource(Res.string.rajab_adhkar_morning_short)
+            val eveningShort = stringResource(Res.string.rajab_adhkar_evening_short)
             RajabWorkRow(
                 title = stringResource(Res.string.rajab_adhkar_title),
                 subtitle = buildString {
-                    append(if (state.adhkarMorningDone) "الصباح ✓" else "الصباح —")
+                    append(if (state.adhkarMorningDone) "$morningShort ✓" else "$morningShort —")
                     append(" · ")
-                    append(if (state.adhkarEveningDone) "المساء ✓" else "المساء —")
+                    append(if (state.adhkarEveningDone) "$eveningShort ✓" else "$eveningShort —")
                 },
                 done = state.adhkarMorningDone && state.adhkarEveningDone,
                 progress = (
@@ -166,21 +182,45 @@ private fun RajabWorkRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color(0xFF1F3D34))
-                Text(subtitle, fontSize = 12.sp, color = Color(0xFF4A6358))
+                Text(
+                    text = title,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 15.sp,
+                    color = Color(0xFF1F3D34),
+                    textAlign = TextAlign.Start,
+                    maxLines = 2,
+                    overflow = TextOverflow.Clip,
+                )
+                Text(subtitle, fontSize = 12.sp, color = Color(0xFF4A6358), textAlign = TextAlign.Start)
             }
             if (done) {
                 Text("✓", color = QuranColors.LightTeal, fontWeight = FontWeight.Bold, fontSize = 16.sp)
             }
         }
-        LinearProgressIndicator(
-            progress = { progress.coerceIn(0f, 1f) },
+        RajabWorkProgressBar(
+            progress = progress.coerceIn(0f, 1f),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 6.dp)
-                .height(4.dp),
-            color = QuranColors.LightTeal,
-            trackColor = Color(0xFFD8E8E0),
+                .padding(top = 8.dp)
+                .height(5.dp),
+        )
+    }
+}
+
+@Composable
+private fun RajabWorkProgressBar(progress: Float, modifier: Modifier = Modifier) {
+    val track = Color(0xFFD8E8E0)
+    val fill = QuranColors.LightTeal
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(50)),
+    ) {
+        Box(Modifier.matchParentSize().background(track))
+        Box(
+            Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(progress)
+                .background(fill),
         )
     }
 }
