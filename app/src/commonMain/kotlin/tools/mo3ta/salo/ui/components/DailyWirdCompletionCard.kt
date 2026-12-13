@@ -93,7 +93,7 @@ fun DailyWirdCompletionCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            WirdHexagonBadge(label = badgeLabel, bandLabel = hexBandLabel)
+            WirdMedallionBadge(label = badgeLabel, bandLabel = hexBandLabel)
 
             sharerDisplayName?.let { rawName ->
                 Text(

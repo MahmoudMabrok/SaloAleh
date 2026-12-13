@@ -1,10 +1,21 @@
 package tools.mo3ta.salo.data.engagement
 
 import com.russhwolf.settings.Settings
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
 class DailyGoalStore(private val settings: Settings) {
+
+    private val _progressEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+    /** Emits when today's tap progress changes (main salawat counter and anything else using this store). */
+    val progressEvents: SharedFlow<Unit> = _progressEvents.asSharedFlow()
+
+    private fun notifyProgressChanged() {
+        _progressEvents.tryEmit(Unit)
+    }
 
     private val targets = mapOf(
         DayOfWeek.MONDAY to 33,
@@ -25,6 +36,7 @@ class DailyGoalStore(private val settings: Settings) {
             settings.putInt(KEY_PROGRESS, 0)
         }
         settings.putInt(KEY_PROGRESS, settings.getInt(KEY_PROGRESS, 0) + delta)
+        notifyProgressChanged()
     }
 
     fun todayProgress(today: LocalDate): Int {
@@ -42,6 +54,7 @@ class DailyGoalStore(private val settings: Settings) {
     fun setTodayProgress(today: LocalDate, value: Int) {
         settings.putString(KEY_DATE, today.toString())
         settings.putInt(KEY_PROGRESS, value.coerceAtLeast(0))
+        notifyProgressChanged()
     }
 
     /** Lowers today's progress to at most [max]. Returns the resulting progress. */

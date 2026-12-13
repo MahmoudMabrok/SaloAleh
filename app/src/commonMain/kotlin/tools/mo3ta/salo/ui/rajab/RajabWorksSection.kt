@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
@@ -46,7 +45,6 @@ import tools.mo3ta.salo.generated.resources.rajab_adhkar_title
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_done
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_not_done
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
-import tools.mo3ta.salo.generated.resources.rajab_deed_action_open
 import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_rajab_goal_cta
 import tools.mo3ta.salo.generated.resources.rajab_khatma_title
@@ -160,7 +158,6 @@ private fun PrepWorksSection(
     onApplyKhatmaGoal: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val openLabel = stringResource(Res.string.rajab_deed_action_open)
     val khatmaTitle = when (prepMonth) {
         RajabPrepMonth.Rajab -> stringResource(Res.string.rajab_khatma_title)
         RajabPrepMonth.Shaban -> stringResource(Res.string.shaban_khatma_title)
@@ -247,7 +244,6 @@ private fun PrepWorksSection(
                         } else {
                             state.khatmaReadCount.toFloat() / tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
                         },
-                        actionLabel = openLabel,
                         enabled = true,
                         onClick = onOpenKhatma,
                     )
@@ -260,7 +256,6 @@ private fun PrepWorksSection(
                         },
                         done = state.alBaqaraDone,
                         progress = if (state.alBaqaraDone) 1f else 0f,
-                        actionLabel = openLabel,
                         enabled = true,
                         onClick = onOpenAlBaqara,
                     )
@@ -273,7 +268,6 @@ private fun PrepWorksSection(
                         ),
                         done = state.salawatDone,
                         progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
-                        actionLabel = openLabel,
                         enabled = true,
                         onClick = onOpenSalawat,
                     )
@@ -292,7 +286,6 @@ private fun PrepWorksSection(
                             (if (state.adhkarMorningDone) 1 else 0) +
                                 (if (state.adhkarEveningDone) 1 else 0)
                             ) / 2f,
-                        actionLabel = openLabel,
                         enabled = true,
                         onClick = onOpenAdhkar,
                     )
@@ -369,7 +362,6 @@ private fun RajabWorkDeedCard(
     subtitle: String,
     done: Boolean,
     progress: Float,
-    actionLabel: String,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
@@ -432,21 +424,6 @@ private fun RajabWorkDeedCard(
                             contentDescription = null,
                             tint = RajabUiTheme.accent(),
                             modifier = Modifier.size(18.dp),
-                        )
-                    }
-                } else if (enabled) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = actionLabel,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = RajabUiTheme.accent(),
-                        )
-                        Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = null,
-                            tint = RajabUiTheme.accent(),
-                            modifier = Modifier.size(22.dp),
                         )
                     }
                 }

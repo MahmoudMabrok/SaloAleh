@@ -22,8 +22,8 @@ import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
 import tools.mo3ta.salo.domain.ALBAQARA_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.dailyWirdTarget
 import tools.mo3ta.salo.domain.isWirdDone
-import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
+import tools.mo3ta.salo.domain.rajab.rajabSalawatDayProgress
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.firstDayOfShabanGregorian
 import tools.mo3ta.salo.domain.rajab.formatFirstShabanHijriLine
@@ -88,6 +88,9 @@ class RajabPrepViewModel(
 
     init {
         refresh()
+        viewModelScope.launch {
+            dailyGoalStore.progressEvents.collect { refresh() }
+        }
     }
 
     fun setActivePrepMonth(month: RajabPrepMonth) {
@@ -131,7 +134,7 @@ class RajabPrepViewModel(
         val shabanOpensGregorianLine =
             shabanStartGregorian?.let { formatGregorianDateLine(it) }.orEmpty()
         val alBaqara = alBaqaraStore.todayCount(today)
-        val salawat = dailyGoalStore.todayProgress(today)
+        val salawatProgress = rajabSalawatDayProgress(dailyGoalStore.todayProgress(today))
         _state.update {
             it.copy(
                 visible = true,
@@ -152,8 +155,8 @@ class RajabPrepViewModel(
                 khatmaGoalIsShabanEnd = goalIsShaban,
                 alBaqaraToday = alBaqara,
                 alBaqaraDone = alBaqara >= ALBAQARA_CHALLENGE_DAILY_GOAL,
-                salawatToday = salawat,
-                salawatDone = salawat >= RAJAB_SALAWAT_DAILY_TARGET,
+                salawatToday = salawatProgress.count,
+                salawatDone = salawatProgress.objectiveMet,
                 adhkarMorningDone = adhkarStore.isPeriodComplete(today, RajabAdhkarPeriod.Morning),
                 adhkarEveningDone = adhkarStore.isPeriodComplete(today, RajabAdhkarPeriod.Evening),
             )
