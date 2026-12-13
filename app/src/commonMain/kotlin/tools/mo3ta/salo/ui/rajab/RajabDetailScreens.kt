@@ -100,7 +100,7 @@ fun RajabKhatmaDetailScreen(
                     Text(
                         stringResource(
                             Res.string.rajab_khatma_rajab_goal_cta,
-                            rajabPagesPreview,
+                            rajabPagesPreview.toArabicDigits(),
                         ),
                         color = RajabUiTheme.accent(),
                         fontWeight = FontWeight.SemiBold,
@@ -117,7 +117,7 @@ fun RajabKhatmaDetailScreen(
                     Text(
                         stringResource(
                             Res.string.shaban_khatma_shaban_goal_cta,
-                            shabanPagesPreview,
+                            shabanPagesPreview.toArabicDigits(),
                         ),
                         color = RajabUiTheme.accent(),
                         fontWeight = FontWeight.SemiBold,

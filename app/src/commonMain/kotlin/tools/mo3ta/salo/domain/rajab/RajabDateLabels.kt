@@ -47,6 +47,17 @@ private val WEEKDAY_AR = mapOf(
 fun hijriWeekdayLabelArabic(today: LocalDate): String =
     WEEKDAY_AR[today.dayOfWeek].orEmpty()
 
+fun formatGregorianDateLine(date: LocalDate): String {
+    val gregMonth = GREG_MONTH_AR[date.monthNumber].orEmpty()
+    return buildString {
+        append(date.dayOfMonth.toArabicDigits())
+        append(' ')
+        append(gregMonth)
+        append(' ')
+        append(date.year.toArabicDigits())
+    }
+}
+
 /** e.g. «١ شعبان ١٤٤٨ هـ» for the locked Shaʿbān section. */
 fun formatFirstShabanHijriLine(hijriYear: Int): String {
     val month = HIJRI_MONTH_AR[8].orEmpty()

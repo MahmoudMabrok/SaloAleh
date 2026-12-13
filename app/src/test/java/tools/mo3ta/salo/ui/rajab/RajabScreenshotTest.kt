@@ -94,6 +94,7 @@ class RajabScreenshotTest {
         showShabanSection = true,
         shabanUnlocked = shabanUnlocked,
         shabanOpensOnHijriLine = "١ شعبان ١٤٤٨ هـ",
+        shabanOpensOnGregorianLine = "٢٨ ديسمبر ٢٠٢٦",
         today = rajabToday,
         khatmaReadCount = 88,
         khatmaTodayNew = 6,

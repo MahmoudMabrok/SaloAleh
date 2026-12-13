@@ -56,7 +56,7 @@ import tools.mo3ta.salo.generated.resources.rajab_works_section_subtitle
 import tools.mo3ta.salo.generated.resources.rajab_works_section_title
 import tools.mo3ta.salo.generated.resources.shaban_khatma_shaban_goal_cta
 import tools.mo3ta.salo.generated.resources.shaban_khatma_title
-import tools.mo3ta.salo.generated.resources.shaban_works_locked_message
+import tools.mo3ta.salo.generated.resources.shaban_works_locked_opens_hijri
 import tools.mo3ta.salo.generated.resources.shaban_works_section_subtitle
 import tools.mo3ta.salo.generated.resources.shaban_works_section_title
 import tools.mo3ta.salo.presentation.RajabWorksUiState
@@ -112,7 +112,12 @@ fun ShabanWorksSection(
 ) {
     val locked = !state.shabanUnlocked
     val lockedMessage = if (locked && state.shabanOpensOnHijriLine.isNotBlank()) {
-        stringResource(Res.string.shaban_works_locked_message, state.shabanOpensOnHijriLine)
+        val hijri = stringResource(
+            Res.string.shaban_works_locked_opens_hijri,
+            state.shabanOpensOnHijriLine,
+        )
+        val greg = state.shabanOpensOnGregorianLine
+        if (greg.isNotBlank()) "$hijri\n$greg" else hijri
     } else {
         null
     }
@@ -219,72 +224,79 @@ private fun PrepWorksSection(
                 modifier = Modifier.alpha(contentAlpha),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                RajabWorkDeedCard(
-                    title = khatmaTitle,
-                    subtitle = if (state.khatmaWirdTarget > 0) {
-                        stringResource(
-                            Res.string.rajab_khatma_progress,
-                            state.khatmaTodayNew.toArabicDigits(),
-                            state.khatmaWirdTarget.toArabicDigits(),
-                        )
-                    } else {
-                        "${state.khatmaReadCount.toArabicDigits()} / ${tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT.toArabicDigits()}"
-                    },
-                    done = state.khatmaWirdDone,
-                    progress = if (state.khatmaWirdTarget > 0) {
-                        state.khatmaTodayNew.toFloat() / state.khatmaWirdTarget
-                    } else {
-                        state.khatmaReadCount.toFloat() / tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
-                    },
-                    actionLabel = openLabel,
-                    enabled = !locked,
-                    onClick = onOpenKhatma,
-                )
-                RajabWorkDeedCard(
-                    title = stringResource(Res.string.rajab_albaqara_title),
-                    subtitle = if (state.alBaqaraDone) {
-                        stringResource(Res.string.rajab_albaqara_done)
-                    } else {
-                        stringResource(Res.string.rajab_albaqara_not_done)
-                    },
-                    done = state.alBaqaraDone,
-                    progress = if (state.alBaqaraDone) 1f else 0f,
-                    actionLabel = openLabel,
-                    enabled = !locked,
-                    onClick = onOpenAlBaqara,
-                )
-                RajabWorkDeedCard(
-                    title = stringResource(Res.string.rajab_salawat_title),
-                    subtitle = stringResource(
-                        Res.string.rajab_salawat_progress,
-                        state.salawatToday.toArabicDigits(),
-                        RAJAB_SALAWAT_DAILY_TARGET.toArabicDigits(),
-                    ),
-                    done = state.salawatDone,
-                    progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
-                    actionLabel = openLabel,
-                    enabled = !locked,
-                    onClick = onOpenSalawat,
-                )
-                val morningShort = stringResource(Res.string.rajab_adhkar_morning_short)
-                val eveningShort = stringResource(Res.string.rajab_adhkar_evening_short)
-                RajabWorkDeedCard(
-                    title = stringResource(Res.string.rajab_adhkar_title),
-                    subtitle = adhkarPeriodSubtitle(
-                        morningShort,
-                        eveningShort,
-                        state.adhkarMorningDone,
-                        state.adhkarEveningDone,
-                    ),
-                    done = state.adhkarMorningDone && state.adhkarEveningDone,
-                    progress = (
-                        (if (state.adhkarMorningDone) 1 else 0) +
-                            (if (state.adhkarEveningDone) 1 else 0)
-                        ) / 2f,
-                    actionLabel = openLabel,
-                    enabled = !locked,
-                    onClick = onOpenAdhkar,
-                )
+                if (locked) {
+                    LockedRajabDeedRow(title = khatmaTitle)
+                    LockedRajabDeedRow(title = stringResource(Res.string.rajab_albaqara_title))
+                    LockedRajabDeedRow(title = stringResource(Res.string.rajab_salawat_title))
+                    LockedRajabDeedRow(title = stringResource(Res.string.rajab_adhkar_title))
+                } else {
+                    RajabWorkDeedCard(
+                        title = khatmaTitle,
+                        subtitle = if (state.khatmaWirdTarget > 0) {
+                            stringResource(
+                                Res.string.rajab_khatma_progress,
+                                state.khatmaTodayNew.toArabicDigits(),
+                                state.khatmaWirdTarget.toArabicDigits(),
+                            )
+                        } else {
+                            "${state.khatmaReadCount.toArabicDigits()} / ${tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT.toArabicDigits()}"
+                        },
+                        done = state.khatmaWirdDone,
+                        progress = if (state.khatmaWirdTarget > 0) {
+                            state.khatmaTodayNew.toFloat() / state.khatmaWirdTarget
+                        } else {
+                            state.khatmaReadCount.toFloat() / tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
+                        },
+                        actionLabel = openLabel,
+                        enabled = true,
+                        onClick = onOpenKhatma,
+                    )
+                    RajabWorkDeedCard(
+                        title = stringResource(Res.string.rajab_albaqara_title),
+                        subtitle = if (state.alBaqaraDone) {
+                            stringResource(Res.string.rajab_albaqara_done)
+                        } else {
+                            stringResource(Res.string.rajab_albaqara_not_done)
+                        },
+                        done = state.alBaqaraDone,
+                        progress = if (state.alBaqaraDone) 1f else 0f,
+                        actionLabel = openLabel,
+                        enabled = true,
+                        onClick = onOpenAlBaqara,
+                    )
+                    RajabWorkDeedCard(
+                        title = stringResource(Res.string.rajab_salawat_title),
+                        subtitle = stringResource(
+                            Res.string.rajab_salawat_progress,
+                            state.salawatToday.toArabicDigits(),
+                            RAJAB_SALAWAT_DAILY_TARGET.toArabicDigits(),
+                        ),
+                        done = state.salawatDone,
+                        progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
+                        actionLabel = openLabel,
+                        enabled = true,
+                        onClick = onOpenSalawat,
+                    )
+                    val morningShort = stringResource(Res.string.rajab_adhkar_morning_short)
+                    val eveningShort = stringResource(Res.string.rajab_adhkar_evening_short)
+                    RajabWorkDeedCard(
+                        title = stringResource(Res.string.rajab_adhkar_title),
+                        subtitle = adhkarPeriodSubtitle(
+                            morningShort,
+                            eveningShort,
+                            state.adhkarMorningDone,
+                            state.adhkarEveningDone,
+                        ),
+                        done = state.adhkarMorningDone && state.adhkarEveningDone,
+                        progress = (
+                            (if (state.adhkarMorningDone) 1 else 0) +
+                                (if (state.adhkarEveningDone) 1 else 0)
+                            ) / 2f,
+                        actionLabel = openLabel,
+                        enabled = true,
+                        onClick = onOpenAdhkar,
+                    )
+                }
             }
             if (!locked && showKhatmaCta && khatmaPagesPreview != null && !khatmaGoalIsSeasonEnd) {
                 val ctaRes = when (prepMonth) {
@@ -300,13 +312,39 @@ private fun PrepWorksSection(
                     border = BorderStroke(1.dp, RajabUiTheme.accent()),
                 ) {
                     Text(
-                        text = stringResource(ctaRes, khatmaPagesPreview),
+                        text = stringResource(
+                            ctaRes,
+                            khatmaPagesPreview.toArabicDigits(),
+                        ),
                         color = RajabUiTheme.accent(),
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LockedRajabDeedRow(title: String) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = RajabUiTheme.cardSurface(),
+        border = BorderStroke(1.dp, RajabUiTheme.border()),
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 16.sp,
+            color = RajabUiTheme.titleText(),
+            lineHeight = 22.sp,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

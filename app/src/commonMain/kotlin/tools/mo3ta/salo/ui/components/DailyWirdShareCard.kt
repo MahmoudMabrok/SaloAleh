@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.daily_wird_attested_body
+import tools.mo3ta.salo.generated.resources.app_name
 import tools.mo3ta.salo.generated.resources.daily_wird_share_app_footer
 import tools.mo3ta.salo.generated.resources.rajab_wird_share_card_byline
 import tools.mo3ta.salo.ui.rajab.RajabUiTheme
@@ -111,8 +112,8 @@ fun DailyWirdShareCard(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFFE8F5EE),
-                    border = BorderStroke(1.dp, Color(0xFF3D9B76).copy(alpha = 0.35f)),
+                    color = RajabUiTheme.doneFill(),
+                    border = BorderStroke(1.dp, RajabUiTheme.border()),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -122,14 +123,14 @@ fun DailyWirdShareCard(
                         Icon(
                             Icons.Default.CheckCircle,
                             contentDescription = null,
-                            tint = Color(0xFF2E8B63),
+                            tint = RajabUiTheme.accent(),
                             modifier = Modifier.size(22.dp),
                         )
                         Text(
                             text = stringResource(Res.string.daily_wird_attested_body),
                             modifier = Modifier.weight(1f),
                             fontSize = 14.sp,
-                            color = RajabUiTheme.bodyText(),
+                            color = RajabUiTheme.doneText(),
                             lineHeight = 22.sp,
                             textAlign = TextAlign.Start,
                             style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Rtl),
@@ -141,7 +142,10 @@ fun DailyWirdShareCard(
             Spacer(Modifier.height(4.dp))
 
             Text(
-                text = stringResource(Res.string.daily_wird_share_app_footer),
+                text = stringResource(
+                    Res.string.daily_wird_share_app_footer,
+                    stringResource(Res.string.app_name),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = RajabUiTheme.mutedText(),
                 textAlign = TextAlign.Center,

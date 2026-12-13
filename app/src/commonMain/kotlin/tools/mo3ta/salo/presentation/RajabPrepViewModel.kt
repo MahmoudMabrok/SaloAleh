@@ -25,7 +25,9 @@ import tools.mo3ta.salo.domain.isWirdDone
 import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
+import tools.mo3ta.salo.domain.rajab.firstDayOfShabanGregorian
 import tools.mo3ta.salo.domain.rajab.formatFirstShabanHijriLine
+import tools.mo3ta.salo.domain.rajab.formatGregorianDateLine
 import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
 import tools.mo3ta.salo.domain.rajab.isRajabPrepSeasonOn
 import tools.mo3ta.salo.domain.rajab.isShabanMonthOn
@@ -45,6 +47,7 @@ data class RajabWorksUiState(
     val showShabanSection: Boolean = false,
     val shabanUnlocked: Boolean = false,
     val shabanOpensOnHijriLine: String = "",
+    val shabanOpensOnGregorianLine: String = "",
     val today: LocalDate = LocalDate.fromEpochDays(0),
     val khatmaReadCount: Int = 0,
     val khatmaTodayNew: Int = 0,
@@ -123,7 +126,10 @@ class RajabPrepViewModel(
         val shabanPreview = shabanHijriYear?.let {
             if (inShaban) previewShabanKhatmaPagesPerDay(today, it, readCount) else null
         }
+        val shabanStartGregorian = shabanHijriYear?.let { firstDayOfShabanGregorian(it) }
         val shabanOpensLine = shabanHijriYear?.let { formatFirstShabanHijriLine(it) }.orEmpty()
+        val shabanOpensGregorianLine =
+            shabanStartGregorian?.let { formatGregorianDateLine(it) }.orEmpty()
         val alBaqara = alBaqaraStore.todayCount(today)
         val salawat = dailyGoalStore.todayProgress(today)
         _state.update {
@@ -134,6 +140,7 @@ class RajabPrepViewModel(
                 showShabanSection = true,
                 shabanUnlocked = inShaban,
                 shabanOpensOnHijriLine = shabanOpensLine,
+                shabanOpensOnGregorianLine = shabanOpensGregorianLine,
                 today = today,
                 khatmaReadCount = readCount,
                 khatmaTodayNew = todayNew,
