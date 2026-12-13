@@ -384,33 +384,56 @@ class RajabScreenshotTest {
     @Test fun rajabAlBaqaraDetail_dark() = rajabScreenshot("rajab-detail-albaqara", dark = true) { RajabAlBaqaraDetailPreview() }
 
     @Composable
-    private fun AdhkarMorningPreview() {
+    private fun AdhkarScreenPreview(period: RajabAdhkarPeriod) {
         val today = rajabToday
-        val items = RajabAdhkarCatalog.forPeriod(RajabAdhkarPeriod.Morning)
+        val wirdId = if (period == RajabAdhkarPeriod.Morning) RajabWirdId.AdhkarMorning else RajabWirdId.AdhkarEvening
+        val items = RajabAdhkarCatalog.forPeriod(period)
+        val demoCounts = mapOf(
+            items[0].id to items[0].targetCount,
+            items[1].id to 1,
+            items[2].id to 0,
+        )
         Column(
             Modifier.testTag("rajab_adhkar_screen"),
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             RowTopBar(title = stringResource(Res.string.rajab_adhkar_screen_title))
-            TabRow(selectedTabIndex = 0, containerColor = RajabUiTheme.cardSurface()) {
-                Tab(selected = true, onClick = {}, text = { Text(stringResource(Res.string.rajab_adhkar_tab_morning)) })
-                Tab(selected = false, onClick = {}, text = { Text(stringResource(Res.string.rajab_adhkar_tab_evening)) })
+            TabRow(
+                selectedTabIndex = if (period == RajabAdhkarPeriod.Morning) 0 else 1,
+                containerColor = RajabUiTheme.cardSurface(),
+            ) {
+                Tab(
+                    selected = period == RajabAdhkarPeriod.Morning,
+                    onClick = {},
+                    text = { Text(stringResource(Res.string.rajab_adhkar_tab_morning)) },
+                )
+                Tab(
+                    selected = period == RajabAdhkarPeriod.Evening,
+                    onClick = {},
+                    text = { Text(stringResource(Res.string.rajab_adhkar_tab_evening)) },
+                )
             }
-            Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.padding(top = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 DailyWirdCompletionCard(
-                    badgeLabel = rajabWirdBadgeLabel(RajabWirdId.AdhkarMorning),
-                    title = rajabWirdTitle(RajabWirdId.AdhkarMorning, today),
+                    badgeLabel = rajabWirdBadgeLabel(wirdId),
+                    title = rajabWirdTitle(wirdId, today),
                     dateLine = formatRajabWirdDateLine(today),
                     communityCount = 84,
                     objectiveDone = false,
                     attested = false,
                     onAttest = {},
                     onShare = {},
-                    hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.AdhkarMorning),
+                    hexBandLabel = rajabWirdHexBandLabel(wirdId),
                 )
-                items.take(3).forEachIndexed { index, item ->
-                    val count = if (index == 0) item.targetCount else if (index == 1) 1 else 0
-                    RajabAdhkarDhikrScreenshotCard(item.textForUi(), item.source, count, item.targetCount)
+                items.take(3).forEach { item ->
+                    RajabAdhkarDhikrCard(
+                        item = item,
+                        count = demoCounts[item.id] ?: 0,
+                        onTap = {},
+                    )
                 }
             }
         }
@@ -420,9 +443,18 @@ class RajabScreenshotTest {
     fun adhkarMorningScreen_light() =
         rajabScreenshot("rajab-adhkar-morning", dark = false, afterIdle = {
             onNodeWithText("قُلْ هُوَ اللَّهُ أَحَدٌ", substring = true).assertIsDisplayed()
-        }) { AdhkarMorningPreview() }
+            onNodeWithText("ورد أذكار الصباح", substring = true).assertIsDisplayed()
+        }) { AdhkarScreenPreview(RajabAdhkarPeriod.Morning) }
 
-    @Test fun adhkarMorningScreen_dark() = rajabScreenshot("rajab-adhkar-morning", dark = true) { AdhkarMorningPreview() }
+    @Test fun adhkarMorningScreen_dark() = rajabScreenshot("rajab-adhkar-morning", dark = true) { AdhkarScreenPreview(RajabAdhkarPeriod.Morning) }
+
+    @Test
+    fun adhkarEveningScreen_light() =
+        rajabScreenshot("rajab-adhkar-evening", dark = false, afterIdle = {
+            onNodeWithText("ورد أذكار المساء", substring = true).assertIsDisplayed()
+        }) { AdhkarScreenPreview(RajabAdhkarPeriod.Evening) }
+
+    @Test fun adhkarEveningScreen_dark() = rajabScreenshot("rajab-adhkar-evening", dark = true) { AdhkarScreenPreview(RajabAdhkarPeriod.Evening) }
 
     @Composable
     private fun RowTopBar(title: String) {
@@ -474,37 +506,4 @@ class RajabScreenshotTest {
         }
     }
 
-    @Composable
-    private fun RajabAdhkarDhikrScreenshotCard(text: String, source: String, count: Int, target: Int) {
-        val done = count >= target
-        val progress = (count.toFloat() / target).coerceIn(0f, 1f)
-        Surface(
-            shape = RoundedCornerShape(14.dp),
-            color = RajabUiTheme.cardSurface(),
-            border = androidx.compose.foundation.BorderStroke(1.dp, RajabUiTheme.border()),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = text,
-                    fontSize = if (done) 15.sp else 17.sp,
-                    lineHeight = if (done) 26.sp else 30.sp,
-                    color = if (done) RajabUiTheme.bodyText() else RajabUiTheme.titleText(),
-                    maxLines = if (done) 3 else Int.MAX_VALUE,
-                )
-                Text(text = source, fontSize = 12.sp, lineHeight = 18.sp, color = RajabUiTheme.mutedText())
-                Text(
-                    text = "${count.toArabicDigits()} / ${target.toArabicDigits()}",
-                    fontWeight = FontWeight.Bold,
-                    color = if (done) RajabUiTheme.accent() else RajabUiTheme.bodyText(),
-                )
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.fillMaxWidth(),
-                    color = RajabUiTheme.accent(),
-                    trackColor = RajabUiTheme.trackColor(),
-                )
-            }
-        }
-    }
 }

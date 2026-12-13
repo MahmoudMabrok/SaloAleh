@@ -153,7 +153,7 @@ fun RajabAdhkarScreen(
 }
 
 @Composable
-private fun RajabAdhkarDhikrCard(
+internal fun RajabAdhkarDhikrCard(
     item: RajabAdhkarItem,
     count: Int,
     onTap: () -> Unit,
