@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +58,7 @@ fun RajabKhatmaDetailScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val prepMonth by viewModel.activePrepMonth.collectAsState()
+    LaunchedEffect(Unit) { viewModel.onScreenEntered() }
     val today = state.today
     val attestedKhatma = viewModel.isAttested(RajabWirdId.KhatmaWird)
     val shareAction = rememberRajabWirdShareAction(RajabWirdId.KhatmaWird, today, attestedKhatma)
@@ -135,6 +137,7 @@ fun RajabAlBaqaraDetailScreen(
     viewModel: RajabPrepViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.onScreenEntered() }
     val attestedAlBaqara = viewModel.isAttested(RajabWirdId.AlBaqara)
     val shareAction = rememberRajabWirdShareAction(RajabWirdId.AlBaqara, state.today, attestedAlBaqara)
     val sharerName = rememberRajabWirdSharerDisplayName()

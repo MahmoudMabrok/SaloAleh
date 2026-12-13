@@ -104,7 +104,7 @@ fun RamadanPrepScreen(
 
     LaunchedEffect(Unit) {
         analyticsManager.logView("RamadanPrepScreen")
-        rajabViewModel.refresh()
+        rajabViewModel.onScreenEntered()
     }
 
     RamadanPrepScreenContent(

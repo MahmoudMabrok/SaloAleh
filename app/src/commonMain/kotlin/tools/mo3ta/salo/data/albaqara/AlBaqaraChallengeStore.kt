@@ -1,6 +1,9 @@
 package tools.mo3ta.salo.data.albaqara
 
 import com.russhwolf.settings.Settings
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.datetime.LocalDate
 
 /**
@@ -10,6 +13,14 @@ import kotlinx.datetime.LocalDate
  * a later remote fetch cannot silently undo a correction.
  */
 class AlBaqaraChallengeStore(private val settings: Settings) {
+
+    private val _progressEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+    /** Emits when today's Al-Baqarah challenge count changes (Rajab deed shares this store). */
+    val progressEvents: SharedFlow<Unit> = _progressEvents.asSharedFlow()
+
+    private fun notifyProgressChanged() {
+        _progressEvents.tryEmit(Unit)
+    }
 
     /** Total to display = remote baseline + unsynced pending taps. */
     fun todayCount(today: LocalDate): Int {
@@ -35,6 +46,7 @@ class AlBaqaraChallengeStore(private val settings: Settings) {
         val newPending = settings.getInt(KEY_PENDING, 0) + 1
         settings.putInt(KEY_PENDING, newPending)
         addLifetime(1)
+        notifyProgressChanged()
         return settings.getInt(KEY_REMOTE, 0) + newPending
     }
 
@@ -50,6 +62,7 @@ class AlBaqaraChallengeStore(private val settings: Settings) {
         val current = remote + settings.getInt(KEY_PENDING, 0)
         val newTotal = (current - 1).coerceAtLeast(0)
         settings.putInt(KEY_PENDING, newTotal - remote)
+        notifyProgressChanged()
         return settings.getInt(KEY_REMOTE, 0) + settings.getInt(KEY_PENDING, 0)
     }
 

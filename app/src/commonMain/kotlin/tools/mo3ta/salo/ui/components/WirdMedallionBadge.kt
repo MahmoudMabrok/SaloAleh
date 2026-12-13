@@ -5,6 +5,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -33,7 +34,8 @@ import tools.mo3ta.salo.ui.rajab.RajabUiTheme
 private val BadgeWidth = 148.dp
 private val BadgeHeight = 148.dp
 private val KhatamCanvasHeight = 118.dp
-private val RibbonOverlap = 10.dp
+private val RibbonOverlap = 18.dp
+private val InnerLabelBox = 94.dp
 
 @Composable
 internal fun WirdMedallionBadge(label: String, bandLabel: String) {
@@ -96,14 +98,19 @@ internal fun WirdMedallionBadge(label: String, bandLabel: String) {
             }
         }
 
-        MedallionLabelText(
-            text = label,
-            color = labelColor,
+        Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 26.dp)
-                .width(102.dp),
-        )
+                .padding(top = 5.dp)
+                .size(InnerLabelBox),
+            contentAlignment = Alignment.Center,
+        ) {
+            MedallionLabelText(
+                text = label,
+                color = labelColor,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            )
+        }
 
         Surface(
             modifier = Modifier
@@ -129,27 +136,28 @@ private fun MedallionLabelText(text: String, color: Color, modifier: Modifier = 
     var fontSize by remember(text) {
         mutableStateOf(
             when {
-                text.length > 20 -> 10.sp
-                text.length > 15 -> 11.sp
-                else -> 12.sp
+                text.length > 20 -> 11.sp
+                text.length > 15 -> 12.sp
+                else -> 14.sp
             },
         )
     }
-    val minSize = 9.sp
-    Text(
-        text = text,
-        modifier = modifier,
-        fontSize = fontSize,
-        fontWeight = FontWeight.Bold,
-        color = color,
-        textAlign = TextAlign.Center,
-        lineHeight = (fontSize.value * 1.22f).sp,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        onTextLayout = { layout ->
-            if (layout.hasVisualOverflow && fontSize > minSize) {
-                fontSize = (fontSize.value - 0.5f).coerceAtLeast(minSize.value).sp
-            }
-        },
-    )
+    val minSize = 9.5.sp
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Text(
+            text = text,
+            fontSize = fontSize,
+            fontWeight = FontWeight.Bold,
+            color = color,
+            textAlign = TextAlign.Center,
+            lineHeight = (fontSize.value * 1.2f).sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { layout ->
+                if (layout.hasVisualOverflow && fontSize > minSize) {
+                    fontSize = (fontSize.value - 0.5f).coerceAtLeast(minSize.value).sp
+                }
+            },
+        )
+    }
 }
