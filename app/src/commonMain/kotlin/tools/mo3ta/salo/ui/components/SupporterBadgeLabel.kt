@@ -3,6 +3,7 @@ package tools.mo3ta.salo.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,9 +42,10 @@ fun SupporterBadgeLabel(
         softWrap = false,
         overflow = TextOverflow.Clip,
         modifier = modifier
+            .wrapContentWidth()
             .clip(RoundedCornerShape(4.dp))
             .background(highlightColor.copy(alpha = backgroundAlpha))
             .then(clickable)
-            .padding(horizontal = 5.dp, vertical = 2.dp),
+            .padding(horizontal = 4.dp, vertical = 1.dp),
     )
 }

@@ -29,8 +29,8 @@ fun ChallengeLeaderboardNicknameLine(
     if (!showName && !isSupporter) return
     Row(
         modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (showName) {
             Text(
@@ -39,8 +39,9 @@ fun ChallengeLeaderboardNicknameLine(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 fontFamily = fontFamily,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                lineHeight = 16.sp,
                 modifier = Modifier
                     .weight(1f, fill = true)
                     .widthIn(min = 0.dp),

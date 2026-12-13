@@ -49,7 +49,8 @@ import tools.mo3ta.salo.ui.zabad.ZabadColors
 @OptIn(ExperimentalTestApi::class)
 class ChallengeLeaderboardScreenshotsTest {
 
-    private val longName = "اللهم بارك لنا في رجب"
+    /** Long enough to wrap to two lines beside the ⭐ داعم pill at 360dp. */
+    private val longName = "اللهم بارك لنا في رجب وشعبان وشهر رمضان المبارك"
     private val supporterLabel = "⭐ داعم"
 
     private fun repoRoot(): File {
@@ -72,7 +73,7 @@ class ChallengeLeaderboardScreenshotsTest {
 
     private fun runShot(
         background: androidx.compose.ui.graphics.Color,
-        heightDp: Int = 220,
+        heightDp: Int = 248,
         phase: String,
         challengeId: String,
         content: @androidx.compose.runtime.Composable () -> Unit,
@@ -170,7 +171,7 @@ class ChallengeLeaderboardScreenshotsTest {
     @Test fun albaqara_after() = albaqaraShot("after", legacy = false)
 
     private fun albaqaraShot(phase: String, legacy: Boolean) {
-        runShot(AlBaqaraColors.Cream, heightDp = 260, phase = phase, challengeId = "albaqara") {
+        runShot(AlBaqaraColors.Cream, heightDp = 280, phase = phase, challengeId = "albaqara") {
             if (legacy) {
                 LegacyChallengeLeaderboardRow(
                     rank = 1,
