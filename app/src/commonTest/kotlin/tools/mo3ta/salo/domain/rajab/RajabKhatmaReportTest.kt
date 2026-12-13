@@ -37,7 +37,7 @@ class RajabKhatmaReportTest {
         val rajabEnd = lastDayOfRajabGregorian(1448)!!
         assertFalse(
             qualifiesRajabKhatmaCompletion(
-                completionDay = rajabEnd.plus(60, kotlinx.datetime.DateTimeUnit.DAY),
+                completionDay = LocalDate.fromEpochDays(rajabEnd.toEpochDays() + 60),
                 end = rajabEnd,
                 goalDate = rajabEnd,
             ),
