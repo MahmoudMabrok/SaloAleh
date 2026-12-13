@@ -93,7 +93,7 @@ fun DailyWirdShareCard(
                 fontWeight = FontWeight.Bold,
                 color = RajabUiTheme.titleText(),
                 lineHeight = 32.sp,
-                textAlign = TextAlign.End,
+                textAlign = TextAlign.Center,
             )
 
             ShareInfoRow(

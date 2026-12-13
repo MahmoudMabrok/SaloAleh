@@ -115,11 +115,11 @@ fun DailyWirdCompletionCard(
             Text(
                 text = title,
                 modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Rtl),
                 fontWeight = FontWeight.Bold,
                 color = RajabUiTheme.titleText(),
                 lineHeight = 32.sp,
-                textAlign = TextAlign.End,
+                textAlign = TextAlign.Center,
             )
 
             InfoRow(
