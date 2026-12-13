@@ -235,6 +235,8 @@
     <string name="rajab_wird_share_text">میں نے آج کا %1$s ورد مکمل کیا — صلوا على محمد ﷺ.\n%2$s</string>
     <string name="daily_wird_badge_in_day">في يوم</string>
     <string name="daily_wird_community_line">%1$s لوگوں نے مکمل کیا</string>
+    <string name="daily_wird_community_loading">آج کا شمار لوڈ ہو رہا ہے…</string>
+    <string name="rajab_deed_action_open">کھولیں</string>
     <string name="daily_wird_attest_cta">میں نے ورد مکمل کیا</string>
     <string name="daily_wird_attested_body">آپ نے مکمل ہونے کی گواہی دی — قبول فرمائے</string>
     <string name="daily_wird_saved_account">آپ کے اکاؤنٹ میں محفوظ</string>

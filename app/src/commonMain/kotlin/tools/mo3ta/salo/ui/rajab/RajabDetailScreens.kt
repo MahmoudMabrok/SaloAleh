@@ -1,25 +1,31 @@
 package tools.mo3ta.salo.ui.rajab
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
@@ -31,13 +37,13 @@ import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
+import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_rajab_goal_cta
 import tools.mo3ta.salo.generated.resources.rajab_khatma_title
 import tools.mo3ta.salo.generated.resources.rajab_salawat_progress
 import tools.mo3ta.salo.generated.resources.rajab_salawat_title
 import tools.mo3ta.salo.presentation.RajabPrepViewModel
 import tools.mo3ta.salo.ui.components.DailyWirdCompletionCard
-import tools.mo3ta.salo.ui.quran.QuranColors
 
 @Composable
 fun RajabKhatmaDetailScreen(
@@ -54,22 +60,39 @@ fun RajabKhatmaDetailScreen(
             title = rajabWirdTitle(RajabWirdId.KhatmaWird, today),
             dateLine = formatRajabWirdDateLine(today),
             communityCount = state.communityCounts[RajabWirdId.KhatmaWird],
+            communityLoading = state.communityCountsLoading,
             objectiveDone = state.khatmaWirdDone,
             attested = viewModel.isAttested(RajabWirdId.KhatmaWird),
             onAttest = { viewModel.attestWird(RajabWirdId.KhatmaWird, state.khatmaWirdDone) },
             onShare = shareAction,
             openChallenge = if (!state.khatmaWirdDone) onOpenQuran else null,
         )
+        if (state.khatmaWirdTarget > 0) {
+            Spacer(Modifier.height(14.dp))
+            RajabDetailProgressPanel(
+                label = stringResource(
+                    Res.string.rajab_khatma_progress,
+                    state.khatmaTodayNew.toArabicDigits(),
+                    state.khatmaWirdTarget.toArabicDigits(),
+                ),
+                progress = state.khatmaTodayNew.toFloat() / state.khatmaWirdTarget,
+            )
+        }
         val rajabPagesPreview = state.khatmaRajabPagesPreview
         if (isRajabMonthOn(today) && rajabPagesPreview != null && !state.khatmaGoalIsRajabEnd) {
             Spacer(Modifier.height(12.dp))
-            TextButton(onClick = viewModel::applyRajabKhatmaGoal) {
+            OutlinedButton(
+                onClick = viewModel::applyRajabKhatmaGoal,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+            ) {
                 Text(
                     stringResource(
                         Res.string.rajab_khatma_rajab_goal_cta,
                         rajabPagesPreview.toArabicDigits(),
                     ),
-                    color = QuranColors.LightTeal,
+                    color = RajabUiTheme.accent(),
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
         }
@@ -90,6 +113,7 @@ fun RajabAlBaqaraDetailScreen(
             title = rajabWirdTitle(RajabWirdId.AlBaqara, state.today),
             dateLine = formatRajabWirdDateLine(state.today),
             communityCount = state.communityCounts[RajabWirdId.AlBaqara],
+            communityLoading = state.communityCountsLoading,
             objectiveDone = state.alBaqaraDone,
             attested = viewModel.isAttested(RajabWirdId.AlBaqara),
             onAttest = { viewModel.attestWird(RajabWirdId.AlBaqara, state.alBaqaraDone) },
@@ -113,46 +137,84 @@ fun RajabSalawatDetailScreen(
             title = rajabWirdTitle(RajabWirdId.Salawat1000, state.today),
             dateLine = formatRajabWirdDateLine(state.today),
             communityCount = state.communityCounts[RajabWirdId.Salawat1000],
+            communityLoading = state.communityCountsLoading,
             objectiveDone = state.salawatDone,
             attested = viewModel.isAttested(RajabWirdId.Salawat1000),
             onAttest = { viewModel.attestWird(RajabWirdId.Salawat1000, state.salawatDone) },
             onShare = shareAction,
             openChallenge = if (!state.salawatDone) onOpenMainSalawat else null,
         )
-        Spacer(Modifier.height(16.dp))
-        Text(
-            stringResource(
+        Spacer(Modifier.height(14.dp))
+        RajabDetailProgressPanel(
+            label = stringResource(
                 Res.string.rajab_salawat_progress,
                 state.salawatToday.toArabicDigits(),
                 RAJAB_SALAWAT_DAILY_TARGET.toArabicDigits(),
             ),
-        )
-        LinearProgressIndicator(
-            progress = { (state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET).coerceIn(0f, 1f) },
-            modifier = Modifier.padding(top = 8.dp),
-            color = QuranColors.LightTeal,
+            progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
         )
     }
 }
 
+@Composable
+private fun RajabDetailProgressPanel(label: String, progress: Float) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = RajabUiTheme.cardSurface(),
+        border = androidx.compose.foundation.BorderStroke(1.dp, RajabUiTheme.border()),
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = RajabUiTheme.bodyText(),
+            )
+            LinearProgressIndicator(
+                progress = { progress.coerceIn(0f, 1f) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp),
+                color = RajabUiTheme.accent(),
+                trackColor = RajabUiTheme.trackColor(),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RajabDetailScaffold(
     title: String,
     onBack: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(Color(0xFFF4F8F6))
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-    ) {
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = RajabUiTheme.pageBackground(),
+        topBar = {
+            TopAppBar(
+                title = { Text(title, fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = RajabUiTheme.pageBackground(),
+                    titleContentColor = RajabUiTheme.titleText(),
+                ),
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+        ) {
+            content()
         }
-        Text(text = title, modifier = Modifier.padding(bottom = 12.dp))
-        content()
     }
 }

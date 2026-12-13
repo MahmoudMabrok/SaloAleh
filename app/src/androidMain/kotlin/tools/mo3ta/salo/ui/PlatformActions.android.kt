@@ -101,6 +101,11 @@ actual fun shareText(text: String) {
     })
 }
 
+actual fun performSuccessHaptic() {
+    val activity = AndroidAppContext.get() as? Activity ?: return
+    activity.window?.decorView?.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+}
+
 actual fun getStoreUrl(): String {
     val packageName = AndroidAppContext.get().packageName
     return "https://play.google.com/store/apps/details?id=$packageName"

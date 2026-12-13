@@ -82,6 +82,10 @@ actual fun shareText(text: String) {
     UIApplication.sharedApplication.keyWindow?.rootViewController?.presentViewController(vc, true, null)
 }
 
+actual fun performSuccessHaptic() {
+    // UIImpactFeedbackGenerator — optional polish on iOS; skip when UIKit path unavailable.
+}
+
 actual fun getStoreUrl(): String =
     "https://apps.apple.com/us/app/%D8%B5%D9%84%D9%88%D8%A7-%D8%B9%D9%84%D9%8A%D9%87/id6749495873"
 

@@ -237,6 +237,8 @@
     <string name="rajab_wird_share_text">I completed today\'s %1$s wird in Salawāt on Muhammad ﷺ.\n%2$s</string>
     <string name="daily_wird_badge_in_day">per day</string>
     <string name="daily_wird_community_line">%1$s people completed it</string>
+    <string name="daily_wird_community_loading">Loading today's count…</string>
+    <string name="rajab_deed_action_open">Open</string>
     <string name="daily_wird_attest_cta">I completed the wird</string>
     <string name="daily_wird_attested_body">You attested completion — may Allah accept it</string>
     <string name="daily_wird_saved_account">Saved to your account</string>

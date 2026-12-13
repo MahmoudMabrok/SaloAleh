@@ -237,6 +237,8 @@
     <string name="rajab_wird_share_text">أتممت ورد %1$s اليوم عبر تطبيق صلوا على محمد ﷺ lovers.\n%2$s</string>
     <string name="daily_wird_badge_in_day">في يوم</string>
     <string name="daily_wird_community_line">أتمه %1$s شخصًا</string>
+    <string name="daily_wird_community_loading">جاري تحميل عدد المتمّين اليوم…</string>
+    <string name="rajab_deed_action_open">افتح</string>
     <string name="daily_wird_attest_cta">أتممت الورد</string>
     <string name="daily_wird_attested_body">شهدتَ بإتمام هذا الورد، تقبّل الله منك</string>
     <string name="daily_wird_saved_account">محفوظ في حسابك</string>

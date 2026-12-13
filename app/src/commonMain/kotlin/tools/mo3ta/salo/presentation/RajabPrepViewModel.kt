@@ -47,6 +47,7 @@ data class RajabWorksUiState(
     val adhkarMorningDone: Boolean = false,
     val adhkarEveningDone: Boolean = false,
     val communityCounts: Map<RajabWirdId, Int> = emptyMap(),
+    val communityCountsLoading: Boolean = false,
 )
 
 class RajabPrepViewModel(
@@ -156,7 +157,14 @@ class RajabPrepViewModel(
     }
 
     private fun loadCommunityCounts(today: LocalDate) {
-        viewModelScope.launch { refreshCommunityCounts(today) }
+        viewModelScope.launch {
+            _state.update { it.copy(communityCountsLoading = true) }
+            try {
+                refreshCommunityCounts(today)
+            } finally {
+                _state.update { it.copy(communityCountsLoading = false) }
+            }
+        }
     }
 
     private suspend fun refreshCommunityCounts(today: LocalDate) {
@@ -167,8 +175,6 @@ class RajabPrepViewModel(
             val n = snapshot.countFor(id)
             if (n > 0) id to n else null
         }.toMap()
-        if (counts.isNotEmpty()) {
-            _state.update { it.copy(communityCounts = counts) }
-        }
+        _state.update { it.copy(communityCounts = counts) }
     }
 }

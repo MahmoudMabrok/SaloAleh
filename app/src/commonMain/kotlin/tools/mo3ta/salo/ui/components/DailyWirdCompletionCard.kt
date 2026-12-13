@@ -1,7 +1,11 @@
 package tools.mo3ta.salo.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +26,9 @@ import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +45,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
@@ -48,14 +55,17 @@ import tools.mo3ta.salo.generated.resources.daily_wird_attest_cta
 import tools.mo3ta.salo.generated.resources.daily_wird_attested_body
 import tools.mo3ta.salo.generated.resources.daily_wird_badge_in_day
 import tools.mo3ta.salo.generated.resources.daily_wird_community_line
+import tools.mo3ta.salo.generated.resources.daily_wird_community_loading
 import tools.mo3ta.salo.generated.resources.daily_wird_saved_account
 import tools.mo3ta.salo.generated.resources.daily_wird_share
-import tools.mo3ta.salo.ui.quran.QuranColors
+import tools.mo3ta.salo.ui.performSuccessHaptic
+import tools.mo3ta.salo.ui.rajab.RajabUiTheme
 
 object DailyWirdCardTags {
     const val CARD = "daily_wird_card"
     const val DONE_BOX = "daily_wird_done_box"
     const val ATTEST_BUTTON = "daily_wird_attest_button"
+    const val COMMUNITY_LOADING = "daily_wird_community_loading"
 }
 
 @Composable
@@ -64,6 +74,7 @@ fun DailyWirdCompletionCard(
     title: String,
     dateLine: String,
     communityCount: Int?,
+    communityLoading: Boolean = false,
     objectiveDone: Boolean,
     attested: Boolean,
     onAttest: () -> Unit,
@@ -76,13 +87,14 @@ fun DailyWirdCompletionCard(
             .fillMaxWidth()
             .testTag(DailyWirdCardTags.CARD),
         shape = RoundedCornerShape(20.dp),
-        color = Color.White,
+        color = RajabUiTheme.cardSurface(),
+        border = androidx.compose.foundation.BorderStroke(1.dp, RajabUiTheme.border()),
         shadowElevation = 2.dp,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             val inDay = stringResource(Res.string.daily_wird_badge_in_day)
             WirdHexagonBadge(label = badgeLabel, inDayLabel = inDay)
@@ -90,106 +102,184 @@ fun DailyWirdCompletionCard(
             Text(
                 text = title,
                 modifier = Modifier.fillMaxWidth(),
-                fontSize = 25.sp,
+                style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF1A2E28),
+                color = RajabUiTheme.titleText(),
                 lineHeight = 32.sp,
                 textAlign = TextAlign.End,
             )
 
             InfoRow(
-                icon = { Icon(Icons.Default.CalendarMonth, null, tint = Color(0xFF6B7C76), modifier = Modifier.size(20.dp)) },
+                icon = {
+                    Icon(
+                        Icons.Default.CalendarMonth,
+                        contentDescription = null,
+                        tint = RajabUiTheme.mutedText(),
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
                 text = dateLine,
             )
 
-            if (communityCount != null && communityCount > 0) {
-                InfoRow(
-                    icon = { Icon(Icons.Default.Groups, null, tint = Color(0xFF6B7C76), modifier = Modifier.size(20.dp)) },
-                    text = stringResource(Res.string.daily_wird_community_line, communityCount.toArabicDigits()),
-                )
+            when {
+                communityLoading -> {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(DailyWirdCardTags.COMMUNITY_LOADING),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = RajabUiTheme.accent(),
+                        )
+                        Text(
+                            text = stringResource(Res.string.daily_wird_community_loading),
+                            fontSize = 14.sp,
+                            color = RajabUiTheme.mutedText(),
+                        )
+                    }
+                }
+                communityCount != null && communityCount > 0 -> {
+                    InfoRow(
+                        icon = {
+                            Icon(
+                                Icons.Default.Groups,
+                                contentDescription = null,
+                                tint = RajabUiTheme.mutedText(),
+                                modifier = Modifier.size(20.dp),
+                            )
+                        },
+                        text = stringResource(
+                            Res.string.daily_wird_community_line,
+                            communityCount.toArabicDigits(),
+                        ),
+                    )
+                }
             }
 
-            when {
-                attested -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFFE8F5EE))
-                            .padding(horizontal = 16.dp, vertical = 14.dp)
-                            .testTag(DailyWirdCardTags.DONE_BOX),
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Icon(
-                                Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = Color(0xFF2E8B57),
-                                modifier = Modifier.size(24.dp),
-                            )
-                            Text(
-                                text = stringResource(Res.string.daily_wird_attested_body),
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color(0xFF1F4D3A),
-                                lineHeight = 22.sp,
-                            )
-                        }
-                    }
-                }
-                objectiveDone -> {
-                    Button(
-                        onClick = onAttest,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag(DailyWirdCardTags.ATTEST_BUTTON),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = QuranColors.LightTeal,
-                            contentColor = Color.White,
-                        ),
-                        shape = RoundedCornerShape(14.dp),
-                    ) {
-                        Text(stringResource(Res.string.daily_wird_attest_cta), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                    }
-                }
-                openChallenge != null -> {
-                    Button(
-                        onClick = openChallenge,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = QuranColors.LightTeal,
-                            contentColor = Color.White,
-                        ),
-                        shape = RoundedCornerShape(14.dp),
-                    ) {
-                        Text(stringResource(Res.string.daily_wird_attest_cta), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                    }
-                }
-            }
+            AttestationBlock(
+                attested = attested,
+                objectiveDone = objectiveDone,
+                openChallenge = openChallenge,
+                onAttest = {
+                    performSuccessHaptic()
+                    onAttest()
+                },
+            )
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp),
+                    .padding(top = 2.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(Res.string.daily_wird_saved_account),
-                    fontSize = 13.sp,
-                    color = Color(0xFF9AA8A3),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RajabUiTheme.mutedText(),
                 )
                 TextButton(onClick = onShare) {
                     Text(
                         stringResource(Res.string.daily_wird_share),
-                        color = Color(0xFF1976D2),
-                        fontSize = 13.sp,
+                        color = RajabUiTheme.accent(),
                         fontWeight = FontWeight.Medium,
                     )
                     Spacer(Modifier.width(6.dp))
-                    Icon(Icons.Default.Share, contentDescription = null, tint = Color(0xFF1976D2), modifier = Modifier.size(18.dp))
+                    Icon(
+                        Icons.Default.Share,
+                        contentDescription = null,
+                        tint = RajabUiTheme.accent(),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AttestationBlock(
+    attested: Boolean,
+    objectiveDone: Boolean,
+    openChallenge: (() -> Unit)?,
+    onAttest: () -> Unit,
+) {
+    AnimatedVisibility(
+        visible = attested,
+        enter = fadeIn() + scaleIn(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(DailyWirdCardTags.DONE_BOX),
+            color = RajabUiTheme.doneFill(),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(
+                    Icons.Default.CheckCircle,
+                    contentDescription = null,
+                    tint = RajabUiTheme.accent(),
+                    modifier = Modifier.size(24.dp),
+                )
+                Text(
+                    text = stringResource(Res.string.daily_wird_attested_body),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = RajabUiTheme.doneText(),
+                    lineHeight = 24.sp,
+                )
+            }
+        }
+    }
+
+    if (!attested) {
+        when {
+            objectiveDone -> {
+                Button(
+                    onClick = onAttest,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag(DailyWirdCardTags.ATTEST_BUTTON),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = RajabUiTheme.accent(),
+                        contentColor = Color.White,
+                    ),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(
+                        stringResource(Res.string.daily_wird_attest_cta),
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp,
+                    )
+                }
+            }
+            openChallenge != null -> {
+                Button(
+                    onClick = openChallenge,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = RajabUiTheme.accent(),
+                        contentColor = Color.White,
+                    ),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(
+                        stringResource(Res.string.daily_wird_attest_cta),
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp,
+                    )
                 }
             }
         }
@@ -200,24 +290,31 @@ fun DailyWirdCompletionCard(
 private fun InfoRow(icon: @Composable () -> Unit, text: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         icon()
-        Text(text = text, fontSize = 14.sp, color = Color(0xFF4A5C56), lineHeight = 20.sp, modifier = Modifier.weight(1f))
+        Text(
+            text = text,
+            modifier = Modifier.weight(1f),
+            fontSize = 14.sp,
+            color = RajabUiTheme.bodyText(),
+            lineHeight = 22.sp,
+            textAlign = TextAlign.Start,
+            style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Rtl),
+        )
     }
 }
 
-/** Pointy-top hexagon: upper mint body + lower «في يوم» band, single outline. */
 @Composable
 private fun WirdHexagonBadge(label: String, inDayLabel: String) {
-    val topColor = Color(0xFFB8E4D8)
-    val bandColor = Color(0xFF2A8F72)
+    val topColor = RajabUiTheme.hexTop()
+    val bandColor = RajabUiTheme.hexBand()
     val bandFraction = 0.24f
     Box(
         modifier = Modifier
-            .width(124.dp)
-            .height(118.dp),
+            .width(132.dp)
+            .height(124.dp),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
@@ -229,12 +326,12 @@ private fun WirdHexagonBadge(label: String, inDayLabel: String) {
             clipPath(path) {
                 drawRect(bandColor, topLeft = Offset(0f, bandTop), size = Size(w, h - bandTop))
             }
-            drawPath(path, Color(0xFF1F6B56).copy(alpha = 0.12f), style = Stroke(width = 1.5f))
+            drawPath(path, Color(0xFF1F6B56).copy(alpha = 0.15f), style = Stroke(width = 1.5f))
         }
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 10.dp),
+                .padding(horizontal = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -248,17 +345,16 @@ private fun WirdHexagonBadge(label: String, inDayLabel: String) {
                     text = label,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1A4D40),
+                    color = RajabUiTheme.hexLabel(),
                     textAlign = TextAlign.Center,
-                    lineHeight = 17.sp,
-                    maxLines = 4,
+                    lineHeight = 18.sp,
                 )
             }
             Text(
                 text = inDayLabel,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 6.dp),
+                    .padding(bottom = 8.dp),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Color.White,
