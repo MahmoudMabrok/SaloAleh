@@ -29,8 +29,7 @@ import tools.mo3ta.salo.domain.QURAN_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.planKhatmaLog
 import tools.mo3ta.salo.notification.KhatmaReminderScheduler
 import tools.mo3ta.salo.notification.QuranAbandonmentReminderScheduler
-import tools.mo3ta.salo.data.community.ExperiencesApiOrigin
-import tools.mo3ta.salo.data.rajab.RajabKhatmaCompletionRemote
+import tools.mo3ta.salo.data.rajab.RajabCompletionsFirebaseClient
 import tools.mo3ta.salo.data.rajab.RajabKhatmaReportStore
 import tools.mo3ta.salo.domain.rajab.RajabKhatmaCompletionReporter
 
@@ -44,18 +43,14 @@ class QuranChallengeViewModel(
     private val mushafLastPage: MushafLastPageReader,
     private val quranReadActivityStore: QuranReadActivityStore,
     private val rajabKhatmaReportStore: RajabKhatmaReportStore,
-    private val rajabKhatmaCompletionRemote: RajabKhatmaCompletionRemote,
-    private val experiencesApiOrigin: ExperiencesApiOrigin,
+    private val rajabCompletionsClient: RajabCompletionsFirebaseClient,
 ) : ViewModel() {
 
     private val rajabKhatmaReporter = RajabKhatmaCompletionReporter(
         scope = viewModelScope,
         khatmaStore = khatmaStore,
-        sessionStore = sessionStore,
         reportStore = rajabKhatmaReportStore,
-        remote = rajabKhatmaCompletionRemote,
-        apiOrigin = experiencesApiOrigin,
-        countryCode = { countryCodeProvider.get() },
+        completions = rajabCompletionsClient,
     )
 
     // Property initializers run in source order, and init blocks run as they

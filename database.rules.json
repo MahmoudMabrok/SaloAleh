@@ -86,6 +86,30 @@
       }
     },
 
+    "rajab": {
+      "completions": {
+        "$type": {
+          "$periodKey": {
+            "$uid": {
+              ".read": false,
+              ".write": "!data.exists()",
+              ".validate": "newData.hasChildren(['name', 'country', 'at'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+              },
+              "country": {
+                ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z]{2}$/)"
+              },
+              "at": {
+                ".validate": "newData.val() === now"
+              },
+              "$other": { ".validate": false }
+            }
+          }
+        }
+      }
+    },
+
     "userGroups": {
       "$uid": {
         ".read": true,

@@ -12,12 +12,12 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeStore
-import tools.mo3ta.salo.data.community.ExperiencesApiOrigin
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
 import tools.mo3ta.salo.data.rajab.RajabAdhkarStore
-import tools.mo3ta.salo.data.rajab.RajabCommunityRemote
+import tools.mo3ta.salo.data.rajab.RajabCompletionsFirebaseClient
+import tools.mo3ta.salo.data.rajab.RajabLatestRepository
 import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
 import tools.mo3ta.salo.domain.ALBAQARA_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.dailyWirdTarget
@@ -55,8 +55,8 @@ class RajabPrepViewModel(
     private val dailyGoalStore: DailyGoalStore,
     private val adhkarStore: RajabAdhkarStore,
     private val attestationStore: RajabWirdAttestationStore,
-    private val communityRemote: RajabCommunityRemote,
-    private val apiOrigin: ExperiencesApiOrigin,
+    private val completionsClient: RajabCompletionsFirebaseClient,
+    private val latestRepository: RajabLatestRepository,
 ) : ViewModel() {
 
     private val cairoToday: LocalDate
@@ -148,29 +148,27 @@ class RajabPrepViewModel(
 
     private suspend fun publishCommunityOnce(today: LocalDate, wirdId: RajabWirdId) {
         if (attestationStore.communityPosted(today, wirdId)) return
-        val origin = apiOrigin.current() ?: return
-        val result = communityRemote.incrementCompletion(origin, today.toString(), wirdId) ?: return
-        if (result.enabled) {
+        val dayKey = today.toString()
+        if (completionsClient.recordWirdCompletion(dayKey, wirdId)) {
             attestationStore.markCommunityPosted(today, wirdId)
-            _state.update { s ->
-                s.copy(communityCounts = s.communityCounts + (wirdId to result.count))
-            }
+            refreshCommunityCounts(today)
         }
     }
 
     private fun loadCommunityCounts(today: LocalDate) {
-        viewModelScope.launch {
-            val origin = apiOrigin.current() ?: return@launch
-            val dayKey = today.toString()
-            val ids = RajabWirdId.entries
-            val counts = mutableMapOf<RajabWirdId, Int>()
-            for (id in ids) {
-                val row = communityRemote.fetchCompletionCount(origin, dayKey, id) ?: continue
-                if (row.enabled && row.count > 0) counts[id] = row.count
-            }
-            if (counts.isNotEmpty()) {
-                _state.update { it.copy(communityCounts = it.communityCounts + counts) }
-            }
+        viewModelScope.launch { refreshCommunityCounts(today) }
+    }
+
+    private suspend fun refreshCommunityCounts(today: LocalDate) {
+        val dayKey = today.toString()
+        val snapshot = latestRepository.load().snapshot ?: return
+        if (snapshot.cairoDate != dayKey) return
+        val counts = RajabWirdId.entries.mapNotNull { id ->
+            val n = snapshot.countFor(id)
+            if (n > 0) id to n else null
+        }.toMap()
+        if (counts.isNotEmpty()) {
+            _state.update { it.copy(communityCounts = counts) }
         }
     }
 }

@@ -1,0 +1,72 @@
+name: Rajab hourly snapshot and celebrations
+
+# Reads RTDB rajab/completions, publishes rajab/latest.json for the app,
+# and sends at most one batched FCM per Cairo hour when new khatma / Baqara
+# finishers appear (topic rajab_khatma_celebrations).
+on:
+  schedule:
+    # Minute 5 of every UTC hour (~5 past each Cairo hour across DST).
+    - cron: '5 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build JSON only — no commit, no FCM'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rajab-hourly
+  cancel-in-progress: false
+
+jobs:
+  hourly:
+    name: RTDB → JSON → FCM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install firebase-admin
+        run: npm install firebase-admin
+        working-directory: scripts
+
+      - name: Process Rajab completions
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          ARGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          node scripts/process-rajab-hourly.js $ARGS | tee "$RUNNER_TEMP/rajab-hourly.log"
+
+      - name: Commit rajab JSON to main
+        if: inputs.dry_run != true
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- rajab
+          if git diff --cached --quiet; then
+            echo "No rajab snapshot changes."
+            exit 0
+          fi
+          git commit -m "chore: rajab hourly snapshot $(date -u +%Y-%m-%dT%H)"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin main
+            if git push origin HEAD:main; then
+              echo "Pushed rajab snapshot (attempt $attempt)."
+              exit 0
+            fi
+            echo "Push failed (attempt $attempt/3); retrying."
+            sleep $((attempt * 5))
+          done
+          echo "Failed to push rajab snapshot after 3 attempts." >&2
+          exit 1

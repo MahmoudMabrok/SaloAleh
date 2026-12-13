@@ -10,8 +10,7 @@ import tools.mo3ta.salo.data.quran.MushafLastPageReader
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
 import tools.mo3ta.salo.data.quran.QuranReadActivityStore
-import tools.mo3ta.salo.data.community.ExperiencesApiOrigin
-import tools.mo3ta.salo.data.rajab.RajabKhatmaCompletionRemote
+import tools.mo3ta.salo.data.rajab.RajabCompletionsFirebaseClient
 import tools.mo3ta.salo.data.rajab.RajabKhatmaReportStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import kotlin.test.Test
@@ -41,12 +40,12 @@ class QuranChallengeViewModelKhatmaTest {
             mushafLastPage = MushafLastPageReader { null },
             quranReadActivityStore = QuranReadActivityStore(settings),
             rajabKhatmaReportStore = RajabKhatmaReportStore(settings),
-            rajabKhatmaCompletionRemote = object : RajabKhatmaCompletionRemote {
-                override suspend fun reportCompletion(baseUrl: String, payload: tools.mo3ta.salo.data.rajab.RajabKhatmaCompletionPayload) = false
-            },
-            experiencesApiOrigin = object : ExperiencesApiOrigin {
-                override suspend fun current() = ""
-            },
+            rajabCompletionsClient = RajabCompletionsFirebaseClient(
+                MohamedLoversSessionStore(settings),
+                object : CountryCodeProvider {
+                    override fun get(): String = "EG"
+                },
+            ),
         )
 
         val khatma = viewModel.state.value.khatma

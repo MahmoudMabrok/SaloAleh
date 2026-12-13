@@ -135,11 +135,12 @@ import tools.mo3ta.salo.presentation.RamadanPrepViewModel
 import tools.mo3ta.salo.presentation.RajabPrepViewModel
 import tools.mo3ta.salo.presentation.RajabAdhkarViewModel
 import tools.mo3ta.salo.data.rajab.RajabAdhkarStore
-import tools.mo3ta.salo.data.rajab.RajabCommunityRemote
-import tools.mo3ta.salo.data.rajab.RajabCommunityRemoteDataSource
+import tools.mo3ta.salo.data.rajab.RajabCompletionsFirebaseClient
+import tools.mo3ta.salo.data.rajab.RajabLatestRemote
+import tools.mo3ta.salo.data.rajab.RajabLatestRemoteDataSource
+import tools.mo3ta.salo.data.rajab.RajabLatestRepository
+import tools.mo3ta.salo.data.rajab.RajabLatestStore
 import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
-import tools.mo3ta.salo.data.rajab.RajabKhatmaCompletionRemote
-import tools.mo3ta.salo.data.rajab.RajabKhatmaCompletionRemoteDataSource
 import tools.mo3ta.salo.data.rajab.RajabKhatmaReportStore
 import tools.mo3ta.salo.rajab.RajabNavigator
 import tools.mo3ta.salo.ramadanprep.RamadanPrepNavigator
@@ -263,10 +264,10 @@ val appModule = module {
     viewModel { ZabadChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { GharsChallengeViewModel(get(), get(), get(), get(), get()) }
     single { RajabKhatmaReportStore(get()) }
-    single<RajabKhatmaCompletionRemote> { RajabKhatmaCompletionRemoteDataSource(get()) }
+    single { RajabCompletionsFirebaseClient(get(), get()) }
     viewModel {
         QuranChallengeViewModel(
-            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
         )
     }
     viewModel { AlfHasanaChallengeViewModel(get(), get(), get(), get(), get()) }
@@ -300,7 +301,9 @@ val appModule = module {
     viewModel { RamadanPrepViewModel(get(), get()) }
     single { RajabAdhkarStore(get()) }
     single { RajabWirdAttestationStore(get()) }
-    single<RajabCommunityRemote> { RajabCommunityRemoteDataSource(get()) }
+    single { RajabLatestStore(get()) }
+    single<RajabLatestRemote> { RajabLatestRemoteDataSource(get()) }
+    single { RajabLatestRepository(get(), get()) }
     single { RajabNavigator() }
     viewModel { RajabPrepViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { RajabAdhkarViewModel(get(), get()) }

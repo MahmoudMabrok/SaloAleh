@@ -1,16 +1,17 @@
 package tools.mo3ta.salo.domain.rajab
 
-/** Stable ids for community-api `/rajab/wird/completion`. */
-enum class RajabWirdId(val wire: String) {
-    KhatmaWird("khatma_wird"),
-    AlBaqara("albaqara"),
-    Salawat1000("salawat_1000"),
-    AdhkarMorning("adhkar_morning"),
-    AdhkarEvening("adhkar_evening"),
+/** Local keys + mapping to RTDB `rajab/completions/{type}/{periodKey}/{uid}`. */
+enum class RajabWirdId(val wire: String, val rtdbType: String) {
+    KhatmaWird("khatma_wird", "khatmaWird"),
+    AlBaqara("albaqara", "baqara"),
+    Salawat1000("salawat_1000", "salawat1000"),
+    AdhkarMorning("adhkar_morning", "adhkarSabah"),
+    AdhkarEvening("adhkar_evening", "adhkarMasa"),
     ;
 
     companion object {
         fun fromWire(raw: String): RajabWirdId? = entries.firstOrNull { it.wire == raw }
+        fun fromRtdbType(type: String): RajabWirdId? = entries.firstOrNull { it.rtdbType == type }
     }
 }
 
