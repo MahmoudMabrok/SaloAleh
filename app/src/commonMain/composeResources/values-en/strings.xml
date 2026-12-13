@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Lovers of Muhammad</string>
+    <string name="rajab_share_app_label">Lovers of Muhammad</string>
 
     <!-- Counter -->
     <string name="mohamed_lovers_counter_tag">Prayers upon the Prophet &#xFDFA;</string>
@@ -205,6 +206,55 @@
     <string name="ramadan_prep_type_series">Series</string>
     <string name="ramadan_prep_type_course">Course</string>
     <string name="ramadan_prep_type_webpage">Page</string>
+
+    <string name="rajab_works_section_title">Rajab deeds</string>
+    <string name="rajab_works_section_subtitle">Four daily wirds to prepare for Ramadan during Rajab</string>
+    <string name="shaban_works_section_title">Shaʿbān deeds</string>
+    <string name="shaban_works_section_subtitle">The same four daily wirds continue through Shaʿbān until Ramadan</string>
+    <string name="shaban_works_locked_opens_hijri">Opens on %1$s</string>
+    <string name="shaban_khatma_title">Qurʾān khatma in Shaʿbān</string>
+    <string name="shaban_khatma_shaban_goal_cta">Finish the khatma by the end of Shaʿbān (%1$s pages/day)</string>
+    <string name="rajab_khatma_title">Complete the Qurʾān in Rajab</string>
+    <string name="rajab_khatma_progress">%1$s / %2$s pages today</string>
+    <string name="rajab_khatma_rajab_goal_cta">Finish by end of Rajab (%1$s pages/day)</string>
+    <string name="rajab_albaqara_title">Al-Baqara every day</string>
+    <string name="rajab_albaqara_done">Al-Baqara completed today</string>
+    <string name="rajab_albaqara_not_done">Not completed today yet</string>
+    <string name="rajab_salawat_title">1,000 ṣalawāt daily</string>
+    <string name="rajab_salawat_progress">%1$s / %2$s</string>
+    <string name="rajab_adhkar_title">Morning &amp; evening adhkār</string>
+    <string name="rajab_adhkar_morning_short">Morning</string>
+    <string name="rajab_adhkar_evening_short">Evening</string>
+    <string name="rajab_challenges_teaser_title">Rajab deeds</string>
+    <string name="rajab_challenges_teaser_body">Daily wirds for Ramadan prep — open Preparing for Ramadan</string>
+    <string name="rajab_adhkar_screen_title">Morning &amp; evening adhkār</string>
+    <string name="rajab_adhkar_tab_morning">Morning</string>
+    <string name="rajab_adhkar_tab_evening">Evening</string>
+    <string name="rajab_wird_title_khatma">Khatma wird, %1$s</string>
+    <string name="rajab_wird_title_albaqara">Al-Baqara wird, %1$s</string>
+    <string name="rajab_wird_title_salawat">Ṣalawāt wird, %1$s</string>
+    <string name="rajab_wird_title_adhkar_morning">Morning adhkār, %1$s</string>
+    <string name="rajab_wird_title_adhkar_evening">Evening adhkār, %1$s</string>
+    <string name="rajab_wird_badge_khatma">Qurʾān khatma</string>
+    <string name="rajab_wird_badge_albaqara">Al-Baqara</string>
+    <string name="rajab_wird_badge_salawat">Ṣalawāt</string>
+    <string name="rajab_wird_badge_adhkar_morning">Morning adhkār</string>
+    <string name="rajab_wird_badge_adhkar_evening">Evening adhkār</string>
+    <string name="rajab_wird_share_text">I completed today\'s %1$s wird in %2$s.\n%3$s</string>
+    <string name="rajab_wird_share_text_named">%1$s completed today\'s %2$s wird in %3$s.\n%4$s</string>
+    <string name="rajab_wird_share_card_byline">Completed by %1$s</string>
+    <string name="daily_wird_share_app_footer">%1$s</string>
+    <string name="daily_wird_badge_in_day">today</string>
+    <string name="rajab_wird_hexband_khatma">Rajab</string>
+    <string name="rajab_wird_hexband_today">today</string>
+    <string name="daily_wird_community_line">%1$s people completed it</string>
+    <string name="daily_wird_community_loading">Loading today's count…</string>
+    <string name="rajab_deed_action_open">Open</string>
+    <string name="daily_wird_attest_cta">I completed the wird</string>
+    <string name="daily_wird_attested_body">You attested completion — may Allah accept it</string>
+    <string name="daily_wird_saved_account">Saved to your account</string>
+    <string name="daily_wird_share">Share wird</string>
+    <string name="play_store_link">https://play.google.com/store/apps/details?id=tools.mo3ta.salo</string>
 
     <string name="challenges_cairo_time_note">All timings are based on Cairo time</string>
     <string name="challenges_meta_joiner">\u0020·\u0020</string>
@@ -880,6 +930,8 @@
     <string name="settings_server_reminders_subtitle">Nudges to come back and pray before the round ends</string>
     <string name="settings_leaderboard_notifs">Leaderboard notifications</string>
     <string name="settings_leaderboard_notifs_subtitle">Alerts when your rank among the top changes</string>
+    <string name="settings_rajab_khatma_celebrations">Rajab khatma celebrations</string>
+    <string name="settings_rajab_khatma_celebrations_subtitle">Daily notice when someone completes the Rajab Qurʾān khatma</string>
     <string name="settings_content_header">Content</string>
     <string name="settings_hadith_on_open">Hadith on open</string>
     <string name="settings_hadith_on_open_subtitle">Show a hadith about the virtue of sending blessings upon the Prophet ﷺ</string>

@@ -1,0 +1,30 @@
+package tools.mo3ta.salo.domain.rajab
+
+data class RajabLatestCounts(
+    val khatmaWird: Int = 0,
+    val baqara: Int = 0,
+    val salawat1000: Int = 0,
+    val adhkarSabah: Int = 0,
+    val adhkarMasa: Int = 0,
+)
+
+/** Published `rajab/latest.json` (GitHub Pages / raw). */
+data class RajabLatestSnapshot(
+    val generatedAt: String = "",
+    val cairoDate: String = "",
+    val counts: RajabLatestCounts = RajabLatestCounts(),
+) {
+    fun countFor(wirdId: RajabWirdId): Int = when (wirdId) {
+        RajabWirdId.KhatmaWird -> counts.khatmaWird
+        RajabWirdId.AlBaqara -> counts.baqara
+        RajabWirdId.Salawat1000 -> counts.salawat1000
+        RajabWirdId.AdhkarMorning -> counts.adhkarSabah
+        RajabWirdId.AdhkarEvening -> counts.adhkarMasa
+    }
+}
+
+enum class RajabLatestSource {
+    REMOTE,
+    CACHE,
+    EMPTY,
+}

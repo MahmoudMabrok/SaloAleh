@@ -82,6 +82,10 @@ actual fun shareText(text: String) {
     UIApplication.sharedApplication.keyWindow?.rootViewController?.presentViewController(vc, true, null)
 }
 
+actual fun performSuccessHaptic() {
+    // UIImpactFeedbackGenerator — optional polish on iOS; skip when UIKit path unavailable.
+}
+
 actual fun getStoreUrl(): String =
     "https://apps.apple.com/us/app/%D8%B5%D9%84%D9%88%D8%A7-%D8%B9%D9%84%D9%8A%D9%87/id6749495873"
 
@@ -119,6 +123,8 @@ actual fun startProtectionNotificationService() = Unit
 
 actual fun setLeaderboardTopicSubscription(enabled: Boolean) = Unit
 
+actual fun setRajabKhatmaCelebrationTopicSubscription(enabled: Boolean) = Unit
+
 actual fun setAppLocale(languageTag: String) {
     platform.Foundation.NSUserDefaults.standardUserDefaults.setObject(listOf(languageTag), forKey = "AppleLanguages")
     platform.Foundation.NSUserDefaults.standardUserDefaults.synchronize()
@@ -136,7 +142,7 @@ actual fun openStorePage() {
 }
 
 @OptIn(ExperimentalForeignApi::class)
-actual fun shareBitmap(imageBitmap: ImageBitmap) {
+actual fun shareBitmap(imageBitmap: ImageBitmap, text: String?) {
     val pixelMap = imageBitmap.toPixelMap()
     val width = pixelMap.width
     val height = pixelMap.height
@@ -178,8 +184,12 @@ actual fun shareBitmap(imageBitmap: ImageBitmap) {
         UIImage.imageWithCGImage(cgImage)
     } ?: return
 
+    val items = buildList {
+        add(uiImage)
+        if (!text.isNullOrBlank()) add(text)
+    }
     val activityVC = UIActivityViewController(
-        activityItems = listOf(uiImage),
+        activityItems = items,
         applicationActivities = null,
     )
     UIApplication.sharedApplication.keyWindow

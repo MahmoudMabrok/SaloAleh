@@ -1,0 +1,637 @@
+package tools.mo3ta.salo.ui.rajab
+
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.AndroidComposeUiTest
+import androidx.compose.ui.test.runAndroidComposeUiTest
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.io.File
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import tools.mo3ta.salo.TestApplication
+import tools.mo3ta.salo.data.rajab.RajabAdhkarCatalog
+import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
+import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
+import tools.mo3ta.salo.domain.rajab.RajabWirdId
+import tools.mo3ta.salo.domain.rajab.firstDayOfShabanGregorian
+import tools.mo3ta.salo.domain.rajab.formatFirstShabanHijriLine
+import tools.mo3ta.salo.domain.rajab.formatGregorianDateLine
+import tools.mo3ta.salo.domain.rajab.formatRajabWirdDateLine
+import tools.mo3ta.salo.domain.rajab.shabanHijriYearForPrep
+import tools.mo3ta.salo.domain.rajab.toArabicDigits
+import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.generated.resources.rajab_adhkar_screen_title
+import tools.mo3ta.salo.generated.resources.rajab_adhkar_tab_evening
+import tools.mo3ta.salo.generated.resources.rajab_adhkar_tab_morning
+import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
+import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
+import tools.mo3ta.salo.generated.resources.rajab_khatma_title
+import tools.mo3ta.salo.generated.resources.rajab_salawat_progress
+import tools.mo3ta.salo.generated.resources.rajab_salawat_title
+import tools.mo3ta.salo.presentation.RajabWorksUiState
+import tools.mo3ta.salo.ui.PrMediaScreenshotPaths
+import tools.mo3ta.salo.ui.components.DailyWirdCardTags
+import tools.mo3ta.salo.ui.components.DailyWirdCompletionCard
+import tools.mo3ta.salo.ui.components.DailyWirdShareCard
+import tools.mo3ta.salo.ui.components.DailyWirdShareCardTags
+import androidx.compose.ui.test.onNodeWithTag
+import tools.mo3ta.salo.ui.rajab.RajabWorksTags
+import tools.mo3ta.salo.ui.rajab.ShabanWorksSection
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h900dp-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@OptIn(ExperimentalTestApi::class)
+class RajabScreenshotTest {
+
+    private val rajabToday = LocalDate(2026, 12, 13)
+
+    private val shabanOpensForDemo: Pair<String, String> by lazy {
+        val year = checkNotNull(shabanHijriYearForPrep(rajabToday)) {
+            "Rajab screenshot fixture must be in Rajab/Shaʿbān prep season"
+        }
+        formatFirstShabanHijriLine(year) to formatGregorianDateLine(firstDayOfShabanGregorian(year))
+    }
+
+    private fun demoRajabState(
+        shabanUnlocked: Boolean = false,
+    ) = RajabWorksUiState(
+        visible = true,
+        teaserOnChallenges = true,
+        showRajabSection = true,
+        showShabanSection = true,
+        shabanUnlocked = shabanUnlocked,
+        shabanOpensOnHijriLine = shabanOpensForDemo.first,
+        shabanOpensOnGregorianLine = shabanOpensForDemo.second,
+        today = rajabToday,
+        khatmaReadCount = 88,
+        khatmaTodayNew = 6,
+        khatmaWirdTarget = 10,
+        khatmaWirdDone = false,
+        khatmaRajabPagesPreview = 5,
+        khatmaGoalIsRajabEnd = false,
+        alBaqaraToday = 1,
+        alBaqaraDone = true,
+        salawatToday = 620,
+        salawatDone = false,
+        adhkarMorningDone = true,
+        adhkarEveningDone = false,
+        communityCounts = mapOf(
+            RajabWirdId.KhatmaWird to 37,
+            RajabWirdId.AlBaqara to 52,
+            RajabWirdId.Salawat1000 to 128,
+            RajabWirdId.AdhkarMorning to 84,
+        ),
+    )
+
+    private fun ComponentActivity.applyNightMode(night: Boolean) {
+        val res = resources
+        val config = Configuration(res.configuration)
+        config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+            if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+        @Suppress("DEPRECATION")
+        res.updateConfiguration(config, res.displayMetrics)
+    }
+
+    @Composable
+    private fun RajabScreenshotTheme(dark: Boolean, content: @Composable () -> Unit) {
+        val scheme = if (dark) darkColorScheme() else lightColorScheme()
+        MaterialTheme(colorScheme = scheme) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .background(RajabUiTheme.pageBackground())
+                        .padding(16.dp),
+                ) {
+                    content()
+                }
+            }
+        }
+    }
+
+    private fun ComponentActivity.captureContentPng(baseName: String, dark: Boolean) {
+        val suffix = if (dark) "dark" else "light"
+        val filename = if (baseName.endsWith(".png")) {
+            baseName.removeSuffix(".png") + "-$suffix.png"
+        } else {
+            "$baseName-$suffix.png"
+        }
+        val content: View = window.decorView.findViewById(android.R.id.content)
+        assertTrue(content.width > 0)
+        assertTrue(content.height > 0)
+        val bitmap = Bitmap.createBitmap(content.width, content.height, Bitmap.Config.ARGB_8888)
+        content.draw(Canvas(bitmap))
+        val out = File(PrMediaScreenshotPaths.outputDir(), filename)
+        out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue("PNG too small: ${out.absolutePath}", out.length() > 4_000)
+    }
+
+    private fun rajabScreenshot(
+        baseName: String,
+        dark: Boolean,
+        afterIdle: AndroidComposeUiTest<ComponentActivity>.() -> Unit = {},
+        content: @Composable () -> Unit,
+    ) = runAndroidComposeUiTest<ComponentActivity> {
+        activity!!.applyNightMode(dark)
+        setContent { RajabScreenshotTheme(dark = dark, content = content) }
+        waitForIdle()
+        afterIdle()
+        activity!!.captureContentPng(baseName, dark = dark)
+    }
+
+    @Composable
+    private fun RamadanPrepRajabWorksPreview() {
+        val rajab = demoRajabState()
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(
+                "الاستعداد لرمضان",
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                color = RajabUiTheme.titleText(),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+            )
+            RajabWorksSection(
+                state = rajab,
+                onOpenKhatma = {},
+                onOpenAlBaqara = {},
+                onOpenSalawat = {},
+                onOpenAdhkar = {},
+                onApplyRajabKhatmaGoal = {},
+                showRajabKhatmaCta = true,
+            )
+            ShabanWorksSection(
+                state = rajab,
+                onOpenKhatma = {},
+                onOpenAlBaqara = {},
+                onOpenSalawat = {},
+                onOpenAdhkar = {},
+                onApplyShabanKhatmaGoal = {},
+                showShabanKhatmaCta = false,
+            )
+        }
+    }
+
+    @Composable
+    private fun ShabanWorksLockedPreview() {
+        ShabanWorksSection(
+            state = demoRajabState(shabanUnlocked = false),
+            onOpenKhatma = {},
+            onOpenAlBaqara = {},
+            onOpenSalawat = {},
+            onOpenAdhkar = {},
+            onApplyShabanKhatmaGoal = {},
+            showShabanKhatmaCta = false,
+        )
+    }
+
+    @Composable
+    private fun ShabanWorksUnlockedPreview() {
+        val unlocked = demoRajabState(shabanUnlocked = true).copy(
+            khatmaShabanPagesPreview = 6,
+            khatmaGoalIsShabanEnd = false,
+        )
+        ShabanWorksSection(
+            state = unlocked,
+            onOpenKhatma = {},
+            onOpenAlBaqara = {},
+            onOpenSalawat = {},
+            onOpenAdhkar = {},
+            onApplyShabanKhatmaGoal = {},
+            showShabanKhatmaCta = true,
+        )
+    }
+
+    @Test
+    fun ramadanPrep_rajabWorksSection_light() =
+        rajabScreenshot("ramadan-prep-rajab-works", dark = false, afterIdle = {
+            onNodeWithText("أعمال رجب").assertIsDisplayed()
+        }) { RamadanPrepRajabWorksPreview() }
+
+    @Test
+    fun ramadanPrep_rajabWorksSection_dark() =
+        rajabScreenshot("ramadan-prep-rajab-works", dark = true) { RamadanPrepRajabWorksPreview() }
+
+    @Composable
+    private fun RajabWorksSectionPreview() {
+        RajabWorksSection(
+            state = demoRajabState(),
+            onOpenKhatma = {},
+            onOpenAlBaqara = {},
+            onOpenSalawat = {},
+            onOpenAdhkar = {},
+            onApplyRajabKhatmaGoal = {},
+            showRajabKhatmaCta = true,
+        )
+    }
+
+    @Test fun rajabWorksSection_light() = rajabScreenshot("rajab-works-section", dark = false) { RajabWorksSectionPreview() }
+    @Test fun rajabWorksSection_dark() = rajabScreenshot("rajab-works-section", dark = true) { RajabWorksSectionPreview() }
+
+    @Test
+    fun shabanWorksSection_locked_light() =
+        rajabScreenshot("shaban-works-section-locked", dark = false, afterIdle = {
+            onNodeWithTag(RajabWorksTags.SHABAN_LOCKED).assertIsDisplayed()
+        }) { ShabanWorksLockedPreview() }
+
+    @Test
+    fun shabanWorksSection_locked_dark() =
+        rajabScreenshot("shaban-works-section-locked", dark = true) { ShabanWorksLockedPreview() }
+
+    @Test
+    fun shabanWorksSection_unlocked_light() =
+        rajabScreenshot("shaban-works-section-unlocked", dark = false, afterIdle = {
+            onNodeWithText("أعمال شعبان", substring = true).assertIsDisplayed()
+        }) { ShabanWorksUnlockedPreview() }
+
+    @Test fun shabanWorksSection_unlocked_dark() =
+        rajabScreenshot("shaban-works-section-unlocked", dark = true) { ShabanWorksUnlockedPreview() }
+
+    @Composable
+    private fun DailyWirdSalawatAttestedPreview() {
+        val today = rajabToday
+        DailyWirdCompletionCard(
+            badgeLabel = rajabWirdBadgeLabel(RajabWirdId.Salawat1000),
+            title = rajabWirdTitle(RajabWirdId.Salawat1000, today),
+            dateLine = formatRajabWirdDateLine(today),
+            communityCount = 128,
+            objectiveDone = true,
+            attested = true,
+            onAttest = {},
+            onShare = {},
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.Salawat1000),
+        )
+    }
+
+    @Test
+    fun dailyWirdCard_salawat_attested_light() =
+        rajabScreenshot("daily-wird-card-salawat-attested", dark = false, afterIdle = {
+            onNodeWithTag(DailyWirdCardTags.DONE_BOX).assertIsDisplayed()
+        }) { DailyWirdSalawatAttestedPreview() }
+
+    @Test
+    fun dailyWirdCard_salawat_attested_dark() =
+        rajabScreenshot("daily-wird-card-salawat-attested", dark = true) { DailyWirdSalawatAttestedPreview() }
+
+    @Composable
+    private fun DailyWirdAlBaqaraPreview() {
+        val today = rajabToday
+        DailyWirdCompletionCard(
+            badgeLabel = rajabWirdBadgeLabel(RajabWirdId.AlBaqara),
+            title = rajabWirdTitle(RajabWirdId.AlBaqara, today),
+            dateLine = formatRajabWirdDateLine(today),
+            communityCount = 52,
+            objectiveDone = true,
+            attested = false,
+            onAttest = {},
+            onShare = {},
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.AlBaqara),
+        )
+    }
+
+    @Test
+    fun dailyWirdCard_alBaqara_ready_light() =
+        rajabScreenshot("daily-wird-card-albaqara", dark = false, afterIdle = {
+            onNodeWithTag(DailyWirdCardTags.ATTEST_BUTTON).assertIsDisplayed()
+        }) { DailyWirdAlBaqaraPreview() }
+
+    @Test fun dailyWirdCard_alBaqara_ready_dark() = rajabScreenshot("daily-wird-card-albaqara", dark = true) { DailyWirdAlBaqaraPreview() }
+
+    @Composable
+    private fun DailyWirdLoadingPreview() {
+        val today = rajabToday
+        DailyWirdCompletionCard(
+            badgeLabel = rajabWirdBadgeLabel(RajabWirdId.KhatmaWird),
+            title = rajabWirdTitle(RajabWirdId.KhatmaWird, today),
+            dateLine = formatRajabWirdDateLine(today),
+            communityCount = null,
+            communityLoading = true,
+            objectiveDone = false,
+            attested = false,
+            onAttest = {},
+            onShare = {},
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.KhatmaWird),
+        )
+    }
+
+    @Test fun dailyWirdCard_communityLoading_light() = rajabScreenshot("daily-wird-card-loading", dark = false) { DailyWirdLoadingPreview() }
+    @Test fun dailyWirdCard_communityLoading_dark() = rajabScreenshot("daily-wird-card-loading", dark = true) { DailyWirdLoadingPreview() }
+
+    @Test
+    fun challengesTeaser_light() =
+        rajabScreenshot("challenges-rajab-teaser", dark = false, afterIdle = {
+            onNodeWithTag("rajab_challenges_teaser").assertIsDisplayed()
+        }) { RajabChallengesTeaserCard(onOpenRamadanPrep = {}) }
+
+    @Test fun challengesTeaser_dark() = rajabScreenshot("challenges-rajab-teaser", dark = true) { RajabChallengesTeaserCard(onOpenRamadanPrep = {}) }
+
+    @Composable
+    private fun RajabKhatmaDetailPreview() {
+        val state = demoRajabState()
+        RajabDetailScreenshotColumn(
+            title = stringResource(Res.string.rajab_khatma_title),
+            card = {
+                DailyWirdCompletionCard(
+                    badgeLabel = rajabWirdBadgeLabel(RajabWirdId.KhatmaWird),
+                    title = rajabWirdTitle(RajabWirdId.KhatmaWird, state.today),
+                    dateLine = formatRajabWirdDateLine(state.today),
+                    communityCount = state.communityCounts[RajabWirdId.KhatmaWird],
+                    objectiveDone = state.khatmaWirdDone,
+                    attested = false,
+                    onAttest = {},
+                    onShare = {},
+                    openChallenge = {},
+                    hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.KhatmaWird),
+                )
+            },
+            extra = {
+                Spacer(Modifier.height(14.dp))
+                RajabDetailProgressScreenshot(
+                    label = stringResource(
+                        Res.string.rajab_khatma_progress,
+                        state.khatmaTodayNew.toArabicDigits(),
+                        state.khatmaWirdTarget.toArabicDigits(),
+                    ),
+                    progress = state.khatmaTodayNew.toFloat() / state.khatmaWirdTarget,
+                )
+            },
+        )
+    }
+
+    @Test fun rajabKhatmaDetail_light() = rajabScreenshot("rajab-detail-khatma", dark = false) { RajabKhatmaDetailPreview() }
+    @Test fun rajabKhatmaDetail_dark() = rajabScreenshot("rajab-detail-khatma", dark = true) { RajabKhatmaDetailPreview() }
+
+    @Composable
+    private fun RajabSalawatDetailPreview() {
+        val state = demoRajabState()
+        RajabDetailScreenshotColumn(
+            title = stringResource(Res.string.rajab_salawat_title),
+            card = {
+                DailyWirdCompletionCard(
+                    badgeLabel = rajabWirdBadgeLabel(RajabWirdId.Salawat1000),
+                    title = rajabWirdTitle(RajabWirdId.Salawat1000, state.today),
+                    dateLine = formatRajabWirdDateLine(state.today),
+                    communityCount = state.communityCounts[RajabWirdId.Salawat1000],
+                    objectiveDone = state.salawatDone,
+                    attested = false,
+                    onAttest = {},
+                    onShare = {},
+                    openChallenge = {},
+                    hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.Salawat1000),
+                )
+            },
+            extra = {
+                Spacer(Modifier.height(14.dp))
+                RajabDetailProgressScreenshot(
+                    label = stringResource(
+                        Res.string.rajab_salawat_progress,
+                        state.salawatToday.toArabicDigits(),
+                        RAJAB_SALAWAT_DAILY_TARGET.toArabicDigits(),
+                    ),
+                    progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
+                )
+            },
+        )
+    }
+
+    @Test fun rajabSalawatDetail_light() = rajabScreenshot("rajab-detail-salawat", dark = false) { RajabSalawatDetailPreview() }
+    @Test fun rajabSalawatDetail_dark() = rajabScreenshot("rajab-detail-salawat", dark = true) { RajabSalawatDetailPreview() }
+
+    @Composable
+    private fun RajabAlBaqaraDetailPreview() {
+        val state = demoRajabState()
+        RajabDetailScreenshotColumn(
+            title = stringResource(Res.string.rajab_albaqara_title),
+            card = {
+                DailyWirdCompletionCard(
+                    badgeLabel = rajabWirdBadgeLabel(RajabWirdId.AlBaqara),
+                    title = rajabWirdTitle(RajabWirdId.AlBaqara, state.today),
+                    dateLine = formatRajabWirdDateLine(state.today),
+                    communityCount = state.communityCounts[RajabWirdId.AlBaqara],
+                    objectiveDone = state.alBaqaraDone,
+                    attested = true,
+                    onAttest = {},
+                    onShare = {},
+                    hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.AlBaqara),
+                )
+            },
+        )
+    }
+
+    @Test fun rajabAlBaqaraDetail_light() = rajabScreenshot("rajab-detail-albaqara", dark = false) { RajabAlBaqaraDetailPreview() }
+    @Test fun rajabAlBaqaraDetail_dark() = rajabScreenshot("rajab-detail-albaqara", dark = true) { RajabAlBaqaraDetailPreview() }
+
+    @Composable
+    private fun AdhkarScreenPreview(period: RajabAdhkarPeriod) {
+        val today = rajabToday
+        val wirdId = if (period == RajabAdhkarPeriod.Morning) RajabWirdId.AdhkarMorning else RajabWirdId.AdhkarEvening
+        val items = RajabAdhkarCatalog.forPeriod(period)
+        val demoCounts = mapOf(
+            items[0].id to items[0].targetCount,
+            items[1].id to 1,
+            items[2].id to 0,
+        )
+        Column(
+            Modifier.testTag("rajab_adhkar_screen"),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
+        ) {
+            RowTopBar(title = stringResource(Res.string.rajab_adhkar_screen_title))
+            TabRow(
+                selectedTabIndex = if (period == RajabAdhkarPeriod.Morning) 0 else 1,
+                containerColor = RajabUiTheme.cardSurface(),
+            ) {
+                Tab(
+                    selected = period == RajabAdhkarPeriod.Morning,
+                    onClick = {},
+                    text = { Text(stringResource(Res.string.rajab_adhkar_tab_morning)) },
+                )
+                Tab(
+                    selected = period == RajabAdhkarPeriod.Evening,
+                    onClick = {},
+                    text = { Text(stringResource(Res.string.rajab_adhkar_tab_evening)) },
+                )
+            }
+            Column(
+                Modifier.padding(top = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                DailyWirdCompletionCard(
+                    badgeLabel = rajabWirdBadgeLabel(wirdId),
+                    title = rajabWirdTitle(wirdId, today),
+                    dateLine = formatRajabWirdDateLine(today),
+                    communityCount = 84,
+                    objectiveDone = false,
+                    attested = false,
+                    onAttest = {},
+                    onShare = {},
+                    hexBandLabel = rajabWirdHexBandLabel(wirdId),
+                )
+                items.take(3).forEach { item ->
+                    RajabAdhkarDhikrCard(
+                        item = item,
+                        count = demoCounts[item.id] ?: 0,
+                        onTap = {},
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun adhkarMorningScreen_light() =
+        rajabScreenshot("rajab-adhkar-morning", dark = false, afterIdle = {
+            onNodeWithText("قُلْ هُوَ اللَّهُ أَحَدٌ", substring = true).assertIsDisplayed()
+            onNodeWithText("ورد أذكار الصباح", substring = true).assertIsDisplayed()
+            onNodeWithText("آية الكرسي", substring = true).assertIsDisplayed()
+        }) { AdhkarScreenPreview(RajabAdhkarPeriod.Morning) }
+
+    @Test fun adhkarMorningScreen_dark() = rajabScreenshot("rajab-adhkar-morning", dark = true) { AdhkarScreenPreview(RajabAdhkarPeriod.Morning) }
+
+    @Test
+    fun adhkarEveningScreen_light() =
+        rajabScreenshot("rajab-adhkar-evening", dark = false, afterIdle = {
+            onNodeWithText("ورد أذكار المساء", substring = true).assertIsDisplayed()
+        }) { AdhkarScreenPreview(RajabAdhkarPeriod.Evening) }
+
+    @Test fun adhkarEveningScreen_dark() = rajabScreenshot("rajab-adhkar-evening", dark = true) { AdhkarScreenPreview(RajabAdhkarPeriod.Evening) }
+
+    @Composable
+    private fun RowTopBar(title: String) {
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = {}) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = RajabUiTheme.titleText())
+            }
+            Text(title, fontWeight = FontWeight.Bold, color = RajabUiTheme.titleText(), modifier = Modifier.weight(1f))
+        }
+    }
+
+    @Composable
+    private fun RajabDetailScreenshotColumn(
+        title: String,
+        card: @Composable () -> Unit,
+        extra: @Composable () -> Unit = {},
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+            RowTopBar(title)
+            card()
+            extra()
+        }
+    }
+
+    @Composable
+    private fun DailyWirdShareArabicNamePreview() {
+        val today = rajabToday
+        DailyWirdShareCard(
+            badgeLabel = rajabWirdBadgeLabel(RajabWirdId.Salawat1000),
+            title = rajabWirdTitle(RajabWirdId.Salawat1000, today),
+            dateLine = formatRajabWirdDateLine(today),
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.Salawat1000),
+            attested = true,
+            sharerDisplayName = "محمود مبارك",
+        )
+    }
+
+    @Composable
+    private fun DailyWirdShareLongLatinNamePreview() {
+        val today = rajabToday
+        DailyWirdShareCard(
+            badgeLabel = rajabWirdBadgeLabel(RajabWirdId.Salawat1000),
+            title = rajabWirdTitle(RajabWirdId.Salawat1000, today),
+            dateLine = formatRajabWirdDateLine(today),
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.Salawat1000),
+            attested = true,
+            sharerDisplayName = "Christopher Alexander Montgomery",
+        )
+    }
+
+    @Test
+    fun dailyWirdShareCard_arabicName_light() =
+        rajabScreenshot("daily-wird-share-arabic-name", dark = false, afterIdle = {
+            onNodeWithTag(DailyWirdShareCardTags.SHARER_LINE).assertIsDisplayed()
+        }) { DailyWirdShareArabicNamePreview() }
+
+    @Test
+    fun dailyWirdShareCard_arabicName_dark() =
+        rajabScreenshot("daily-wird-share-arabic-name", dark = true) { DailyWirdShareArabicNamePreview() }
+
+    @Test
+    fun dailyWirdShareCard_longLatinName_light() =
+        rajabScreenshot("daily-wird-share-latin-name", dark = false, afterIdle = {
+            onNodeWithTag(DailyWirdShareCardTags.SHARER_LINE).assertIsDisplayed()
+        }) { DailyWirdShareLongLatinNamePreview() }
+
+    @Test
+    fun dailyWirdShareCard_longLatinName_dark() =
+        rajabScreenshot("daily-wird-share-latin-name", dark = true) { DailyWirdShareLongLatinNamePreview() }
+
+    @Composable
+    private fun RajabDetailProgressScreenshot(label: String, progress: Float) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            color = RajabUiTheme.cardSurface(),
+            border = androidx.compose.foundation.BorderStroke(1.dp, RajabUiTheme.border()),
+        ) {
+            Column(Modifier.padding(14.dp)) {
+                Text(text = label, style = MaterialTheme.typography.bodyMedium, color = RajabUiTheme.bodyText())
+                LinearProgressIndicator(
+                    progress = { progress.coerceIn(0f, 1f) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
+                    color = RajabUiTheme.accent(),
+                    trackColor = RajabUiTheme.trackColor(),
+                )
+            }
+        }
+    }
+
+}

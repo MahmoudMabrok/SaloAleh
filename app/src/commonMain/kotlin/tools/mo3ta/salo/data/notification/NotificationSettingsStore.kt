@@ -38,6 +38,13 @@ class NotificationSettingsStore(private val settings: Settings) {
         get() = settings.getBoolean(KEY_LEADERBOARD_NOTIFS_ENABLED, true)
         set(v) = settings.putBoolean(KEY_LEADERBOARD_NOTIFS_ENABLED, v)
 
+    /**
+     * Broadcast when others complete the Rajab Qurʾān khatma (topic `rajab_khatma_celebrations`).
+     */
+    var rajabKhatmaCelebrationsEnabled: Boolean
+        get() = settings.getBoolean(KEY_RAJAB_KHATMA_CELEBRATIONS, true)
+        set(v) = settings.putBoolean(KEY_RAJAB_KHATMA_CELEBRATIONS, v)
+
     /** Called on first-ever app open to opt new users out of notifications by default. */
     fun initializeToOff() {
         settings.putBoolean(KEY_DAILY_ENABLED, false)
@@ -75,6 +82,7 @@ class NotificationSettingsStore(private val settings: Settings) {
         const val KEY_EVENING_ENABLED = "notif_evening_enabled"
         const val KEY_SERVER_REMINDERS_ENABLED = "notif_server_reminders_enabled"
         const val KEY_LEADERBOARD_NOTIFS_ENABLED = "notif_leaderboard_enabled"
+        const val KEY_RAJAB_KHATMA_CELEBRATIONS = "notif_rajab_khatma_celebrations_enabled"
         const val KEY_SHOW_RANK_CHIP = "show_rank_chip"
         const val KEY_RANK_CHIP_TOOLTIP_SHOWN = "rank_chip_tooltip_shown"
         const val KEY_BUBBLE_TOOLTIP_SHOWN = "bubble_tooltip_shown"

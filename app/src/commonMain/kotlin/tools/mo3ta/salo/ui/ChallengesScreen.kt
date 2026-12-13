@@ -33,6 +33,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.DisposableEffect
 import tools.mo3ta.salo.analytics.AnalyticsManager
 import tools.mo3ta.salo.analytics.AppAnalytics
@@ -65,6 +66,10 @@ import tools.mo3ta.salo.ui.components.RoundStreakInfoDialog
 import tools.mo3ta.salo.ui.components.SetWeeklyGoalSheet
 import tools.mo3ta.salo.ui.components.HeroesSheet
 import tools.mo3ta.salo.ui.ramadan.RamadanChallengesEntryCard
+import tools.mo3ta.salo.presentation.RajabPrepViewModel
+import tools.mo3ta.salo.ui.rajab.RajabChallengesTeaserCard
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -119,6 +124,8 @@ fun ChallengesScreen(
 ) {
     val analyticsManager: AnalyticsManager = koinInject()
     val viewModel: ChallengesViewModel = koinViewModel()
+    val rajabPrepViewModel: RajabPrepViewModel = koinViewModel()
+    val rajabTeaser by rajabPrepViewModel.state.collectAsStateWithLifecycle()
     val heroesBoard by viewModel.heroesBoard.collectAsState()
     val heroesLoading by viewModel.heroesLoading.collectAsState()
     val roundScoreMaskGate: RoundScoreMaskGate = koinInject()
@@ -260,12 +267,18 @@ fun ChallengesScreen(
             }
         },
         ramadanCard = {
-            RamadanChallengesEntryCard(
-                sectionPhase = ramadanSectionPhase,
-                onOpenDiary = onOpenRamadanDiary,
-                onOpenPrep = onOpenRamadanPrep,
-                teaserDaysUntil = ramadanTeaserDaysUntil,
-            )
+            Column {
+                RamadanChallengesEntryCard(
+                    sectionPhase = ramadanSectionPhase,
+                    onOpenDiary = onOpenRamadanDiary,
+                    onOpenPrep = onOpenRamadanPrep,
+                    teaserDaysUntil = ramadanTeaserDaysUntil,
+                )
+                if (rajabTeaser.teaserOnChallenges) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    RajabChallengesTeaserCard(onOpenRamadanPrep = onOpenRamadanPrep)
+                }
+            }
         },
         albaqaraCard = cardLists.albaqara,
         tasbihCards = cardLists.tasbih,

@@ -224,7 +224,7 @@ Scores are read from Firebase player nodes in those same scripts — leagues nev
 
 - Remote Config `leagues_enabled` default false
 - Seeded `LeagueSeedRepository` + UI: `LeagueSummaryCard`, `LeagueDetailScreen` (`LeagueRules`: 5↑ / 5↓)
-- Robolectric screenshots on `screenshots` branch
+- Robolectric screenshots on shared `pr-media` branch (`pr-<PR#>/`, raw.githubusercontent.com links)
 - JSON generation in `scripts/leagues-utils.js` + app remote reader (`LeagueRepository`); flag still off
 
 ---

@@ -124,6 +124,7 @@ fun SettingsScreen(
     var showRankChip by remember { mutableStateOf(store.showRankChip) }
     var serverRemindersEnabled by remember { mutableStateOf(store.serverRemindersEnabled) }
     var leaderboardNotifsEnabled by remember { mutableStateOf(store.leaderboardNotifsEnabled) }
+    var rajabKhatmaCelebrationsEnabled by remember { mutableStateOf(store.rajabKhatmaCelebrationsEnabled) }
     var nicknameText by remember { mutableStateOf(sessionStore.getNickname().orEmpty()) }
     var nicknameEnabled by remember { mutableStateOf(sessionStore.isNicknameEnabled) }
 
@@ -210,6 +211,7 @@ fun SettingsScreen(
                 eveningEnabled = eveningEnabled,
                 serverRemindersEnabled = serverRemindersEnabled,
                 leaderboardNotifsEnabled = leaderboardNotifsEnabled,
+                rajabKhatmaCelebrationsEnabled = rajabKhatmaCelebrationsEnabled,
                 enableNotifToast = enableNotifToast,
                 enableExactAlarmToast = enableExactAlarmToast,
                 store = store,
@@ -219,6 +221,7 @@ fun SettingsScreen(
                 onEveningChange = { eveningEnabled = it },
                 onServerRemindersChange = { serverRemindersEnabled = it },
                 onLeaderboardNotifsChange = { leaderboardNotifsEnabled = it },
+                onRajabKhatmaCelebrationsChange = { rajabKhatmaCelebrationsEnabled = it },
             )
         }
         SettingsSubpage.Content -> SettingsCategoryScaffold(
@@ -685,6 +688,7 @@ private fun SettingsNotificationsContent(
     eveningEnabled: Boolean,
     serverRemindersEnabled: Boolean,
     leaderboardNotifsEnabled: Boolean,
+    rajabKhatmaCelebrationsEnabled: Boolean,
     enableNotifToast: String,
     enableExactAlarmToast: String,
     store: NotificationSettingsStore,
@@ -694,6 +698,7 @@ private fun SettingsNotificationsContent(
     onEveningChange: (Boolean) -> Unit,
     onServerRemindersChange: (Boolean) -> Unit,
     onLeaderboardNotifsChange: (Boolean) -> Unit,
+    onRajabKhatmaCelebrationsChange: (Boolean) -> Unit,
 ) {
     if (!notifPermGranted) {
         SettingLinkRow(
@@ -788,6 +793,16 @@ private fun SettingsNotificationsContent(
         onToggle = { checked ->
             onLeaderboardNotifsChange(checked)
             viewModel.setLeaderboardNotifsEnabled(checked)
+        },
+    )
+
+    SettingToggleRow(
+        label = stringResource(Res.string.settings_rajab_khatma_celebrations),
+        subtitle = stringResource(Res.string.settings_rajab_khatma_celebrations_subtitle),
+        checked = rajabKhatmaCelebrationsEnabled,
+        onToggle = { checked ->
+            onRajabKhatmaCelebrationsChange(checked)
+            viewModel.setRajabKhatmaCelebrationsEnabled(checked)
         },
     )
 }

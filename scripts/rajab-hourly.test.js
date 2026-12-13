@@ -1,0 +1,151 @@
+'use strict';
+
+const { describe, it } = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  RAJAB_NAME_CAP,
+  ledgerKeyKhatma,
+  ledgerKeyBaqara,
+  pruneRajabLedger,
+  formatRajabBatchBody,
+  dedupeNamesInHour,
+  planRajabHourlyRun,
+  flattenRajabCompletions,
+  countCompletionsForDate,
+} = require('./rajab-hourly-utils');
+
+describe('rajab hourly utils', () => {
+  it('flattenRajabCompletions reads nested tree', () => {
+    const rows = flattenRajabCompletions({
+      baqara: {
+        '2026-12-13': {
+          u1: { name: 'أحمد', country: 'EG', at: 1 },
+        },
+      },
+    });
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].type, 'baqara');
+  });
+
+  it('counts today completions per type', () => {
+    const rows = [
+      { type: 'baqara', periodKey: '2026-12-13', uid: 'a', name: 'x', country: 'EG', at: 1 },
+      { type: 'baqara', periodKey: '2026-12-13', uid: 'b', name: 'y', country: 'EG', at: 1 },
+      { type: 'salawat1000', periodKey: '2026-12-12', uid: 'c', name: 'z', country: 'EG', at: 1 },
+    ];
+    const counts = countCompletionsForDate(rows, '2026-12-13');
+    assert.equal(counts.baqara, 2);
+    assert.equal(counts.salawat1000, 0);
+  });
+
+  it('formatRajabBatchBody caps names and adds وN آخرين', () => {
+    const names = ['أ', 'ب', 'ج', 'د', 'ه', 'و'];
+    const { body, omitted } = formatRajabBatchBody(names, RAJAB_NAME_CAP);
+    assert.equal(omitted, 1);
+    assert.match(body, /و1 آخرين/);
+  });
+
+  it('dedupeNamesInHour skips names already sent this hour', () => {
+    const out = dedupeNamesInHour(['أحمد', 'فاطمة', 'أحمد'], ['فاطمة']);
+    assert.deepEqual(out, ['أحمد']);
+  });
+
+  it('plan announces khatma once per uid+khatmaId', () => {
+    const uid = 'a'.repeat(64);
+    const khatmaId = '1:2026-11-01:2026-12-10';
+    const key = ledgerKeyKhatma(uid, khatmaId);
+    const rows = [
+      { type: 'khatma', periodKey: khatmaId, uid, name: 'خالد', country: 'EG', at: 1 },
+    ];
+    const first = planRajabHourlyRun({
+      lastFcmHourKey: null,
+      ledger: {},
+      namesSentThisHour: [],
+      rows,
+      hourKey: '2026-12-13T14',
+      cairoDate: '2026-12-13',
+    });
+    assert.equal(first.sendFcm, true);
+    const second = planRajabHourlyRun({
+      lastFcmHourKey: '2026-12-13T15',
+      ledger: first.ledger,
+      namesSentThisHour: [],
+      rows,
+      hourKey: '2026-12-13T15',
+      cairoDate: '2026-12-13',
+    });
+    assert.equal(second.sendFcm, false);
+    assert.equal(second.ledger[key], first.ledger[key]);
+  });
+
+  it('plan announces baqara at most once per person per day', () => {
+    const uid = 'b'.repeat(64);
+    const date = '2026-12-13';
+    const key = ledgerKeyBaqara(uid, date);
+    const rows = [
+      { type: 'baqara', periodKey: date, uid, name: 'سارة', country: 'EG', at: 1 },
+    ];
+    const first = planRajabHourlyRun({
+      lastFcmHourKey: null,
+      ledger: {},
+      namesSentThisHour: [],
+      rows,
+      hourKey: '2026-12-13T10',
+      cairoDate: date,
+    });
+    assert.equal(first.sendFcm, true);
+    const second = planRajabHourlyRun({
+      lastFcmHourKey: '2026-12-13T11',
+      ledger: first.ledger,
+      namesSentThisHour: [],
+      rows,
+      hourKey: '2026-12-13T11',
+      cairoDate: date,
+    });
+    assert.equal(second.sendFcm, false);
+    assert.ok(second.ledger[key]);
+  });
+
+  it('plan is idempotent within the same hour', () => {
+    const rows = [
+      {
+        type: 'baqara',
+        periodKey: '2026-12-13',
+        uid: 'c'.repeat(64),
+        name: 'نور',
+        country: 'EG',
+        at: 1,
+      },
+    ];
+    const hour = '2026-12-13T09';
+    const first = planRajabHourlyRun({
+      lastFcmHourKey: null,
+      ledger: {},
+      namesSentThisHour: [],
+      rows,
+      hourKey: hour,
+      cairoDate: '2026-12-13',
+    });
+    assert.equal(first.sendFcm, true);
+    const rerun = planRajabHourlyRun({
+      lastFcmHourKey: hour,
+      ledger: first.ledger,
+      namesSentThisHour: first.namesSentThisHour,
+      rows,
+      hourKey: hour,
+      cairoDate: '2026-12-13',
+    });
+    assert.equal(rerun.sendFcm, false);
+    assert.equal(rerun.reason, 'already_sent_this_hour');
+  });
+
+  it('pruneRajabLedger drops old baqara keys', () => {
+    const ledger = {
+      'baqara:u:2026-01-01': 1,
+      'khatma:u:1:2026-11-01:2026-12-20': 1,
+    };
+    const pruned = pruneRajabLedger(ledger, '2026-12-13');
+    assert.equal(pruned['baqara:u:2026-01-01'], undefined);
+    assert.ok(pruned['khatma:u:1:2026-11-01:2026-12-20']);
+  });
+});

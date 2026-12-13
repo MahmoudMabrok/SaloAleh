@@ -217,7 +217,7 @@ class GroupsHubTapFixScreenshotTest {
 private fun screenshotOutputDir(): File {
     val pr = System.getenv("GROUPS_SCREENSHOT_PR")?.trim().orEmpty()
     val repoRoot = File(System.getProperty("user.dir")).let { if (it.name == "app") it.parentFile!! else it }
-    val relative = if (pr.isNotEmpty()) "screenshots/pr-$pr" else "docs/screenshots/groups-tap-fix"
+    val relative = if (pr.isNotEmpty()) "docs/screenshots/pr-$pr" else "docs/screenshots/groups-tap-fix"
     return File(repoRoot, relative).also { it.mkdirs() }
 }
 

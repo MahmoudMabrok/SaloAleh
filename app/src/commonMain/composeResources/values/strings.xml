@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">محبو محمد</string>
+    <string name="rajab_share_app_label">صلوا عليه</string>
 
     <!-- Counter -->
     <string name="mohamed_lovers_counter_tag">صلوات على النبي ﷺ</string>
@@ -205,6 +206,55 @@
     <string name="ramadan_prep_type_series">سلسلة</string>
     <string name="ramadan_prep_type_course">دورة</string>
     <string name="ramadan_prep_type_webpage">صفحة</string>
+
+    <string name="rajab_works_section_title">أعمال رجب</string>
+    <string name="rajab_works_section_subtitle">أربعة أوراد يومية للاستعداد لرمضان خلال شهر رجب</string>
+    <string name="shaban_works_section_title">أعمال شعبان</string>
+    <string name="shaban_works_section_subtitle">نفس الأوراد الأربعة تستمر في شعبان حتى يبدأ رمضان</string>
+    <string name="shaban_works_locked_opens_hijri">يُفتح في %1$s</string>
+    <string name="shaban_khatma_title">ختم القرآن في شعبان</string>
+    <string name="shaban_khatma_shaban_goal_cta">إنهاء الختم آخر شعبان (%1$s صفحة/يوم)</string>
+    <string name="rajab_khatma_title">ختم القرآن في رجب</string>
+    <string name="rajab_khatma_progress">%1$s / %2$s صفحة اليوم</string>
+    <string name="rajab_khatma_rajab_goal_cta">إنهاء الختم آخر رجب (%1$s صفحة/يوم)</string>
+    <string name="rajab_albaqara_title">البقرة كل يوم</string>
+    <string name="rajab_albaqara_done">تمت قراءة البقرة اليوم</string>
+    <string name="rajab_albaqara_not_done">لم تُكمَل بعد اليوم</string>
+    <string name="rajab_salawat_title">١٠٠٠ صلاة على النبي ﷺ يوميًا</string>
+    <string name="rajab_salawat_progress">%1$s / %2$s</string>
+    <string name="rajab_adhkar_title">أذكار الصباح والمساء</string>
+    <string name="rajab_adhkar_morning_short">الصباح</string>
+    <string name="rajab_adhkar_evening_short">المساء</string>
+    <string name="rajab_challenges_teaser_title">أعمال رجب</string>
+    <string name="rajab_challenges_teaser_body">أوراد يومية للاستعداد لرمضان — ابدأ من الاستعداد لرمضان</string>
+    <string name="rajab_adhkar_screen_title">أذكار الصباح والمساء</string>
+    <string name="rajab_adhkar_tab_morning">الصباح</string>
+    <string name="rajab_adhkar_tab_evening">المساء</string>
+    <string name="rajab_wird_title_khatma">ورد ختم القرآن، يوم %1$s</string>
+    <string name="rajab_wird_title_albaqara">ورد سورة البقرة، يوم %1$s</string>
+    <string name="rajab_wird_title_salawat">ورد الصلاة على النبي ﷺ، يوم %1$s</string>
+    <string name="rajab_wird_title_adhkar_morning">ورد أذكار الصباح، يوم %1$s</string>
+    <string name="rajab_wird_title_adhkar_evening">ورد أذكار المساء، يوم %1$s</string>
+    <string name="rajab_wird_badge_khatma">ختم القرآن</string>
+    <string name="rajab_wird_badge_albaqara">سورة البقرة</string>
+    <string name="rajab_wird_badge_salawat">الصلاة على النبي ﷺ</string>
+    <string name="rajab_wird_badge_adhkar_morning">أذكار الصباح</string>
+    <string name="rajab_wird_badge_adhkar_evening">أذكار المساء</string>
+    <string name="rajab_wird_share_text">أتممت ورد %1$s اليوم عبر تطبيق %2$s.\n%3$s</string>
+    <string name="rajab_wird_share_text_named">أتمَّ %1$s ورد %2$s اليوم عبر تطبيق %3$s.\n%4$s</string>
+    <string name="rajab_wird_share_card_byline">أتمَّ %1$s</string>
+    <string name="daily_wird_share_app_footer">تطبيق %1$s</string>
+    <string name="daily_wird_badge_in_day">اليوم</string>
+    <string name="rajab_wird_hexband_khatma">رجب</string>
+    <string name="rajab_wird_hexband_today">اليوم</string>
+    <string name="daily_wird_community_line">أتمه %1$s شخصًا</string>
+    <string name="daily_wird_community_loading">جاري تحميل عدد المتمّين اليوم…</string>
+    <string name="rajab_deed_action_open">افتح</string>
+    <string name="daily_wird_attest_cta">أتممت الورد</string>
+    <string name="daily_wird_attested_body">شهدتَ بإتمام هذا الورد، تقبّل الله منك</string>
+    <string name="daily_wird_saved_account">محفوظ في حسابك</string>
+    <string name="daily_wird_share">شارك الورد</string>
+    <string name="play_store_link">https://play.google.com/store/apps/details?id=tools.mo3ta.salo</string>
 
     <string name="challenges_cairo_time_note">جميع المواعيد بتوقيت القاهرة</string>
     <string name="challenges_meta_joiner">\u0020·\u0020</string>
@@ -886,6 +936,8 @@
     <string name="settings_server_reminders_subtitle">تذكير بالعودة والصلاة قبل انتهاء الجولة</string>
     <string name="settings_leaderboard_notifs">إشعارات الترتيب والمنافسة</string>
     <string name="settings_leaderboard_notifs_subtitle">تنبيهات تغيّر ترتيبك بين الأوائل</string>
+    <string name="settings_rajab_khatma_celebrations">ختام ختمة رجب</string>
+    <string name="settings_rajab_khatma_celebrations_subtitle">إشعار يومي بمن أتمّوا ختمة القرآن في رجب</string>
     <string name="settings_content_header">المحتوى</string>
     <string name="settings_hadith_on_open">حديث عند الفتح</string>
     <string name="settings_hadith_on_open_subtitle">عرض حديث في فضل الصلاة على النبي ﷺ</string>

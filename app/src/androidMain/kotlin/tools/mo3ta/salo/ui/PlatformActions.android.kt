@@ -101,6 +101,11 @@ actual fun shareText(text: String) {
     })
 }
 
+actual fun performSuccessHaptic() {
+    val activity = AndroidAppContext.get() as? Activity ?: return
+    activity.window?.decorView?.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+}
+
 actual fun getStoreUrl(): String {
     val packageName = AndroidAppContext.get().packageName
     return "https://play.google.com/store/apps/details?id=$packageName"
@@ -189,6 +194,12 @@ actual fun setLeaderboardTopicSubscription(enabled: Boolean) {
     else messaging.unsubscribeFromTopic("leaderboard_notifs")
 }
 
+actual fun setRajabKhatmaCelebrationTopicSubscription(enabled: Boolean) {
+    val messaging = com.google.firebase.messaging.FirebaseMessaging.getInstance()
+    if (enabled) messaging.subscribeToTopic("rajab_khatma_celebrations")
+    else messaging.unsubscribeFromTopic("rajab_khatma_celebrations")
+}
+
 actual fun setAppLocale(languageTag: String) {
     val ctx = AndroidAppContext.get()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -199,7 +210,7 @@ actual fun setAppLocale(languageTag: String) {
     }
 }
 
-actual fun shareBitmap(imageBitmap: ImageBitmap) {
+actual fun shareBitmap(imageBitmap: ImageBitmap, text: String?) {
     val context = AndroidAppContext.get()
     val androidBitmap = imageBitmap.asAndroidBitmap()
     GlobalScope.launch(Dispatchers.IO) {
@@ -210,6 +221,7 @@ actual fun shareBitmap(imageBitmap: ImageBitmap) {
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
+            if (!text.isNullOrBlank()) putExtra(Intent.EXTRA_TEXT, text)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(sendIntent, null).apply {

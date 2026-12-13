@@ -55,6 +55,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
+import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
+import tools.mo3ta.salo.domain.rajab.isShabanMonthOn
+import tools.mo3ta.salo.presentation.RajabPrepViewModel
+import tools.mo3ta.salo.rajab.RajabNavigator
+import tools.mo3ta.salo.ui.rajab.RajabWorksSection
+import tools.mo3ta.salo.ui.rajab.ShabanWorksSection
 import tools.mo3ta.salo.analytics.AnalyticsManager
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.ramadan_prep_done
@@ -88,12 +95,16 @@ import tools.mo3ta.salo.ramadanprep.openUrl
 fun RamadanPrepScreen(
     onBack: () -> Unit,
     viewModel: RamadanPrepViewModel = koinViewModel(),
+    rajabViewModel: RajabPrepViewModel = koinViewModel(),
+    rajabNavigator: RajabNavigator = koinInject(),
 ) {
     val analyticsManager: AnalyticsManager = koinInject()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val rajabState by rajabViewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         analyticsManager.logView("RamadanPrepScreen")
+        rajabViewModel.onScreenEntered()
     }
 
     RamadanPrepScreenContent(
@@ -102,6 +113,60 @@ fun RamadanPrepScreen(
         onRetry = viewModel::refresh,
         onItemClick = { item ->
             viewModel.markWatched(item)
+        },
+        rajabSection = if (rajabState.visible) {
+            {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (rajabState.showRajabSection) {
+                        RajabWorksSection(
+                            state = rajabState,
+                            onOpenKhatma = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                rajabNavigator.openKhatmaDetail()
+                            },
+                            onOpenAlBaqara = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                rajabNavigator.openAlBaqaraDetail()
+                            },
+                            onOpenSalawat = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                rajabNavigator.openSalawatDetail()
+                            },
+                            onOpenAdhkar = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                rajabNavigator.openAdhkar()
+                            },
+                            onApplyRajabKhatmaGoal = rajabViewModel::applyRajabKhatmaGoal,
+                            showRajabKhatmaCta = isRajabMonthOn(rajabState.today),
+                        )
+                    }
+                    if (rajabState.showShabanSection) {
+                        ShabanWorksSection(
+                            state = rajabState,
+                            onOpenKhatma = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                rajabNavigator.openKhatmaDetail()
+                            },
+                            onOpenAlBaqara = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                rajabNavigator.openAlBaqaraDetail()
+                            },
+                            onOpenSalawat = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                rajabNavigator.openSalawatDetail()
+                            },
+                            onOpenAdhkar = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                rajabNavigator.openAdhkar()
+                            },
+                            onApplyShabanKhatmaGoal = rajabViewModel::applyShabanKhatmaGoal,
+                            showShabanKhatmaCta = isShabanMonthOn(rajabState.today),
+                        )
+                    }
+                }
+            }
+        } else {
+            null
         },
     )
 }
@@ -114,6 +179,7 @@ fun RamadanPrepScreenContent(
     onItemClick: (RamadanPrepItem) -> Unit,
     initialExpandedSeriesIds: Set<String> = emptySet(),
     initialWeeklyPlanExpanded: Boolean = false,
+    rajabSection: (@Composable () -> Unit)? = null,
 ) {
     val uriHandler = LocalUriHandler.current
     var expandedSeriesIds by remember(initialExpandedSeriesIds) {
@@ -160,6 +226,7 @@ fun RamadanPrepScreenContent(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
+                    rajabSection?.invoke()
                     if (state.offlineNotice) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),

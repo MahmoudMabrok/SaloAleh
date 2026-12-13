@@ -1,0 +1,470 @@
+package tools.mo3ta.salo.ui.rajab
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.stringResource
+import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
+import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
+import tools.mo3ta.salo.domain.rajab.toArabicDigits
+import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.generated.resources.rajab_adhkar_evening_short
+import tools.mo3ta.salo.generated.resources.rajab_adhkar_morning_short
+import tools.mo3ta.salo.generated.resources.rajab_adhkar_title
+import tools.mo3ta.salo.generated.resources.rajab_albaqara_done
+import tools.mo3ta.salo.generated.resources.rajab_albaqara_not_done
+import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
+import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
+import tools.mo3ta.salo.generated.resources.rajab_khatma_rajab_goal_cta
+import tools.mo3ta.salo.generated.resources.rajab_khatma_title
+import tools.mo3ta.salo.generated.resources.rajab_salawat_progress
+import tools.mo3ta.salo.generated.resources.rajab_salawat_title
+import tools.mo3ta.salo.generated.resources.rajab_works_section_subtitle
+import tools.mo3ta.salo.generated.resources.rajab_works_section_title
+import tools.mo3ta.salo.generated.resources.shaban_khatma_shaban_goal_cta
+import tools.mo3ta.salo.generated.resources.shaban_khatma_title
+import tools.mo3ta.salo.generated.resources.shaban_works_locked_opens_hijri
+import tools.mo3ta.salo.generated.resources.shaban_works_section_subtitle
+import tools.mo3ta.salo.generated.resources.shaban_works_section_title
+import tools.mo3ta.salo.presentation.RajabWorksUiState
+import tools.mo3ta.salo.ui.components.rajabRippleClickable
+
+object RajabWorksTags {
+    const val SECTION = "rajab_works_section"
+    const val SHABAN_SECTION = "shaban_works_section"
+    const val SHABAN_LOCKED = "shaban_works_locked"
+}
+
+@Composable
+fun RajabWorksSection(
+    state: RajabWorksUiState,
+    onOpenKhatma: () -> Unit,
+    onOpenAlBaqara: () -> Unit,
+    onOpenSalawat: () -> Unit,
+    onOpenAdhkar: () -> Unit,
+    onApplyRajabKhatmaGoal: () -> Unit,
+    showRajabKhatmaCta: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    PrepWorksSection(
+        prepMonth = RajabPrepMonth.Rajab,
+        title = stringResource(Res.string.rajab_works_section_title),
+        subtitle = stringResource(Res.string.rajab_works_section_subtitle),
+        locked = false,
+        lockedMessage = null,
+        state = state,
+        testTag = RajabWorksTags.SECTION,
+        onOpenKhatma = onOpenKhatma,
+        onOpenAlBaqara = onOpenAlBaqara,
+        onOpenSalawat = onOpenSalawat,
+        onOpenAdhkar = onOpenAdhkar,
+        showKhatmaCta = showRajabKhatmaCta,
+        khatmaPagesPreview = state.khatmaRajabPagesPreview,
+        khatmaGoalIsSeasonEnd = state.khatmaGoalIsRajabEnd,
+        onApplyKhatmaGoal = onApplyRajabKhatmaGoal,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun ShabanWorksSection(
+    state: RajabWorksUiState,
+    onOpenKhatma: () -> Unit,
+    onOpenAlBaqara: () -> Unit,
+    onOpenSalawat: () -> Unit,
+    onOpenAdhkar: () -> Unit,
+    onApplyShabanKhatmaGoal: () -> Unit,
+    showShabanKhatmaCta: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val locked = !state.shabanUnlocked
+    val lockedMessage = if (locked && state.shabanOpensOnHijriLine.isNotBlank()) {
+        val hijri = stringResource(
+            Res.string.shaban_works_locked_opens_hijri,
+            state.shabanOpensOnHijriLine,
+        )
+        val greg = state.shabanOpensOnGregorianLine
+        if (greg.isNotBlank()) "$hijri\n$greg" else hijri
+    } else {
+        null
+    }
+    PrepWorksSection(
+        prepMonth = RajabPrepMonth.Shaban,
+        title = stringResource(Res.string.shaban_works_section_title),
+        subtitle = stringResource(Res.string.shaban_works_section_subtitle),
+        locked = locked,
+        lockedMessage = lockedMessage,
+        state = state,
+        testTag = RajabWorksTags.SHABAN_SECTION,
+        onOpenKhatma = onOpenKhatma,
+        onOpenAlBaqara = onOpenAlBaqara,
+        onOpenSalawat = onOpenSalawat,
+        onOpenAdhkar = onOpenAdhkar,
+        showKhatmaCta = showShabanKhatmaCta,
+        khatmaPagesPreview = state.khatmaShabanPagesPreview,
+        khatmaGoalIsSeasonEnd = state.khatmaGoalIsShabanEnd,
+        onApplyKhatmaGoal = onApplyShabanKhatmaGoal,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun PrepWorksSection(
+    prepMonth: RajabPrepMonth,
+    title: String,
+    subtitle: String,
+    locked: Boolean,
+    lockedMessage: String?,
+    state: RajabWorksUiState,
+    testTag: String,
+    onOpenKhatma: () -> Unit,
+    onOpenAlBaqara: () -> Unit,
+    onOpenSalawat: () -> Unit,
+    onOpenAdhkar: () -> Unit,
+    showKhatmaCta: Boolean,
+    khatmaPagesPreview: Int?,
+    khatmaGoalIsSeasonEnd: Boolean,
+    onApplyKhatmaGoal: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val khatmaTitle = when (prepMonth) {
+        RajabPrepMonth.Rajab -> stringResource(Res.string.rajab_khatma_title)
+        RajabPrepMonth.Shaban -> stringResource(Res.string.shaban_khatma_title)
+    }
+    val contentAlpha = if (locked) 0.42f else 1f
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag(testTag),
+        shape = RoundedCornerShape(18.dp),
+        color = RajabUiTheme.sectionSurface(),
+        border = BorderStroke(1.dp, RajabUiTheme.border()),
+        shadowElevation = 1.dp,
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = title,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = RajabUiTheme.titleText(),
+                )
+                if (locked) {
+                    Icon(
+                        Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = RajabUiTheme.mutedText(),
+                        modifier = Modifier
+                            .size(22.dp)
+                            .testTag(RajabWorksTags.SHABAN_LOCKED),
+                    )
+                }
+            }
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = RajabUiTheme.bodyText(),
+                lineHeight = 22.sp,
+            )
+            if (lockedMessage != null) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = RajabUiTheme.trackColor(),
+                    border = BorderStroke(1.dp, RajabUiTheme.border()),
+                ) {
+                    Text(
+                        text = lockedMessage,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = RajabUiTheme.mutedText(),
+                        lineHeight = 20.sp,
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.alpha(contentAlpha),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (locked) {
+                    LockedRajabDeedRow(title = khatmaTitle)
+                    LockedRajabDeedRow(title = stringResource(Res.string.rajab_albaqara_title))
+                    LockedRajabDeedRow(title = stringResource(Res.string.rajab_salawat_title))
+                    LockedRajabDeedRow(title = stringResource(Res.string.rajab_adhkar_title))
+                } else {
+                    RajabWorkDeedCard(
+                        title = khatmaTitle,
+                        subtitle = if (state.khatmaWirdTarget > 0) {
+                            stringResource(
+                                Res.string.rajab_khatma_progress,
+                                state.khatmaTodayNew.toArabicDigits(),
+                                state.khatmaWirdTarget.toArabicDigits(),
+                            )
+                        } else {
+                            "${state.khatmaReadCount.toArabicDigits()} / ${tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT.toArabicDigits()}"
+                        },
+                        done = state.khatmaWirdDone,
+                        progress = if (state.khatmaWirdTarget > 0) {
+                            state.khatmaTodayNew.toFloat() / state.khatmaWirdTarget
+                        } else {
+                            state.khatmaReadCount.toFloat() / tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
+                        },
+                        enabled = true,
+                        onClick = onOpenKhatma,
+                    )
+                    RajabWorkDeedCard(
+                        title = stringResource(Res.string.rajab_albaqara_title),
+                        subtitle = if (state.alBaqaraDone) {
+                            stringResource(Res.string.rajab_albaqara_done)
+                        } else {
+                            stringResource(Res.string.rajab_albaqara_not_done)
+                        },
+                        done = state.alBaqaraDone,
+                        progress = if (state.alBaqaraDone) 1f else 0f,
+                        enabled = true,
+                        onClick = onOpenAlBaqara,
+                    )
+                    RajabWorkDeedCard(
+                        title = stringResource(Res.string.rajab_salawat_title),
+                        subtitle = stringResource(
+                            Res.string.rajab_salawat_progress,
+                            state.salawatToday.toArabicDigits(),
+                            RAJAB_SALAWAT_DAILY_TARGET.toArabicDigits(),
+                        ),
+                        done = state.salawatDone,
+                        progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
+                        enabled = true,
+                        onClick = onOpenSalawat,
+                    )
+                    val morningShort = stringResource(Res.string.rajab_adhkar_morning_short)
+                    val eveningShort = stringResource(Res.string.rajab_adhkar_evening_short)
+                    RajabWorkDeedCard(
+                        title = stringResource(Res.string.rajab_adhkar_title),
+                        subtitle = adhkarPeriodSubtitle(
+                            morningShort,
+                            eveningShort,
+                            state.adhkarMorningDone,
+                            state.adhkarEveningDone,
+                        ),
+                        done = state.adhkarMorningDone && state.adhkarEveningDone,
+                        progress = (
+                            (if (state.adhkarMorningDone) 1 else 0) +
+                                (if (state.adhkarEveningDone) 1 else 0)
+                            ) / 2f,
+                        enabled = true,
+                        onClick = onOpenAdhkar,
+                    )
+                }
+            }
+            if (!locked && showKhatmaCta && khatmaPagesPreview != null && !khatmaGoalIsSeasonEnd) {
+                val ctaRes = when (prepMonth) {
+                    RajabPrepMonth.Rajab -> Res.string.rajab_khatma_rajab_goal_cta
+                    RajabPrepMonth.Shaban -> Res.string.shaban_khatma_shaban_goal_cta
+                }
+                OutlinedButton(
+                    onClick = onApplyKhatmaGoal,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, RajabUiTheme.accent()),
+                ) {
+                    Text(
+                        text = stringResource(
+                            ctaRes,
+                            khatmaPagesPreview.toArabicDigits(),
+                        ),
+                        color = RajabUiTheme.accent(),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LockedRajabDeedRow(title: String) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = RajabUiTheme.cardSurface(),
+        border = BorderStroke(1.dp, RajabUiTheme.border()),
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 16.sp,
+            color = RajabUiTheme.titleText(),
+            lineHeight = 22.sp,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+private fun adhkarPeriodSubtitle(
+    morning: String,
+    evening: String,
+    morningDone: Boolean,
+    eveningDone: Boolean,
+): String = buildString {
+    append(morning)
+    append(' ')
+    append(if (morningDone) "✓" else "—")
+    append("، ")
+    append(evening)
+    append(' ')
+    append(if (eveningDone) "✓" else "—")
+}
+
+@Composable
+private fun RajabWorkDeedCard(
+    title: String,
+    subtitle: String,
+    done: Boolean,
+    progress: Float,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val clamped = progress.coerceIn(0f, 1f)
+    val percent = remember(clamped) { (clamped * 100f).toInt().coerceIn(0, 100) }
+    val clickModifier = if (enabled) {
+        Modifier.rajabRippleClickable(onClick = onClick)
+    } else {
+        Modifier
+    }
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(clickModifier),
+        shape = RoundedCornerShape(14.dp),
+        color = RajabUiTheme.cardSurface(),
+        border = BorderStroke(1.dp, RajabUiTheme.border()),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 72.dp)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = title,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp,
+                        color = RajabUiTheme.titleText(),
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        lineHeight = 22.sp,
+                    )
+                    Text(
+                        text = subtitle,
+                        fontSize = 13.sp,
+                        color = RajabUiTheme.bodyText(),
+                        lineHeight = 20.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (done) {
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(RajabUiTheme.accent().copy(alpha = 0.18f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Default.Check,
+                            contentDescription = null,
+                            tint = RajabUiTheme.accent(),
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                RajabWorkProgressBar(
+                    progress = clamped,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(6.dp),
+                )
+                Text(
+                    text = "${percent.toArabicDigits()}٪",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = RajabUiTheme.mutedText(),
+                    textAlign = TextAlign.End,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun RajabWorkProgressBar(progress: Float, modifier: Modifier = Modifier) {
+    val track = RajabUiTheme.trackColor()
+    val fill = RajabUiTheme.accent()
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(50)),
+    ) {
+        Box(Modifier.matchParentSize().background(track))
+        Box(
+            Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(progress.coerceIn(0f, 1f))
+                .background(fill),
+        )
+    }
+}

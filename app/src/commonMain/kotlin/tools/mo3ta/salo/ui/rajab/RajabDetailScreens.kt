@@ -1,0 +1,260 @@
+package tools.mo3ta.salo.ui.rajab
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.collectAsState
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
+import tools.mo3ta.salo.domain.rajab.RajabWirdId
+import tools.mo3ta.salo.domain.rajab.formatRajabWirdDateLine
+import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
+import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
+import tools.mo3ta.salo.domain.rajab.isShabanMonthOn
+import tools.mo3ta.salo.domain.rajab.toArabicDigits
+import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
+import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
+import tools.mo3ta.salo.generated.resources.rajab_khatma_rajab_goal_cta
+import tools.mo3ta.salo.generated.resources.shaban_khatma_shaban_goal_cta
+import tools.mo3ta.salo.generated.resources.rajab_khatma_title
+import tools.mo3ta.salo.generated.resources.rajab_salawat_progress
+import tools.mo3ta.salo.generated.resources.rajab_salawat_title
+import tools.mo3ta.salo.presentation.RajabPrepViewModel
+import tools.mo3ta.salo.ui.components.DailyWirdCompletionCard
+
+@Composable
+fun RajabKhatmaDetailScreen(
+    onBack: () -> Unit,
+    onOpenQuran: () -> Unit,
+    viewModel: RajabPrepViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val prepMonth by viewModel.activePrepMonth.collectAsState()
+    LaunchedEffect(Unit) { viewModel.onScreenEntered() }
+    val today = state.today
+    val attestedKhatma = viewModel.isAttested(RajabWirdId.KhatmaWird)
+    val shareAction = rememberRajabWirdShareAction(RajabWirdId.KhatmaWird, today, attestedKhatma)
+    val sharerName = rememberRajabWirdSharerDisplayName()
+    RajabDetailScaffold(title = stringResource(Res.string.rajab_khatma_title), onBack = onBack) {
+        DailyWirdCompletionCard(
+            badgeLabel = rajabWirdBadgeLabel(RajabWirdId.KhatmaWird),
+            title = rajabWirdTitle(RajabWirdId.KhatmaWird, today),
+            dateLine = formatRajabWirdDateLine(today),
+            communityCount = state.communityCounts[RajabWirdId.KhatmaWird],
+            communityLoading = state.communityCountsLoading,
+            objectiveDone = state.khatmaWirdDone,
+            attested = attestedKhatma,
+            onAttest = { viewModel.attestWird(RajabWirdId.KhatmaWird, state.khatmaWirdDone) },
+            onShare = shareAction,
+            openChallenge = if (!state.khatmaWirdDone) onOpenQuran else null,
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.KhatmaWird),
+            sharerDisplayName = sharerName,
+        )
+        if (state.khatmaWirdTarget > 0) {
+            Spacer(Modifier.height(14.dp))
+            RajabDetailProgressPanel(
+                label = stringResource(
+                    Res.string.rajab_khatma_progress,
+                    state.khatmaTodayNew.toArabicDigits(),
+                    state.khatmaWirdTarget.toArabicDigits(),
+                ),
+                progress = state.khatmaTodayNew.toFloat() / state.khatmaWirdTarget,
+            )
+        }
+        val rajabPagesPreview = state.khatmaRajabPagesPreview
+        val shabanPagesPreview = state.khatmaShabanPagesPreview
+        when (prepMonth) {
+            RajabPrepMonth.Rajab -> if (isRajabMonthOn(today) && rajabPagesPreview != null && !state.khatmaGoalIsRajabEnd) {
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(
+                    onClick = viewModel::applyRajabKhatmaGoal,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(
+                        stringResource(
+                            Res.string.rajab_khatma_rajab_goal_cta,
+                            rajabPagesPreview.toArabicDigits(),
+                        ),
+                        color = RajabUiTheme.accent(),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+            RajabPrepMonth.Shaban -> if (isShabanMonthOn(today) && shabanPagesPreview != null && !state.khatmaGoalIsShabanEnd) {
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(
+                    onClick = viewModel::applyShabanKhatmaGoal,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(
+                        stringResource(
+                            Res.string.shaban_khatma_shaban_goal_cta,
+                            shabanPagesPreview.toArabicDigits(),
+                        ),
+                        color = RajabUiTheme.accent(),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun RajabAlBaqaraDetailScreen(
+    onBack: () -> Unit,
+    onOpenAlBaqara: () -> Unit,
+    viewModel: RajabPrepViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.onScreenEntered() }
+    val attestedAlBaqara = viewModel.isAttested(RajabWirdId.AlBaqara)
+    val shareAction = rememberRajabWirdShareAction(RajabWirdId.AlBaqara, state.today, attestedAlBaqara)
+    val sharerName = rememberRajabWirdSharerDisplayName()
+    RajabDetailScaffold(title = stringResource(Res.string.rajab_albaqara_title), onBack = onBack) {
+        DailyWirdCompletionCard(
+            badgeLabel = rajabWirdBadgeLabel(RajabWirdId.AlBaqara),
+            title = rajabWirdTitle(RajabWirdId.AlBaqara, state.today),
+            dateLine = formatRajabWirdDateLine(state.today),
+            communityCount = state.communityCounts[RajabWirdId.AlBaqara],
+            communityLoading = state.communityCountsLoading,
+            objectiveDone = state.alBaqaraDone,
+            attested = attestedAlBaqara,
+            onAttest = { viewModel.attestWird(RajabWirdId.AlBaqara, state.alBaqaraDone) },
+            onShare = shareAction,
+            openChallenge = if (!state.alBaqaraDone) onOpenAlBaqara else null,
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.AlBaqara),
+            sharerDisplayName = sharerName,
+        )
+    }
+}
+
+@Composable
+fun RajabSalawatDetailScreen(
+    onBack: () -> Unit,
+    onOpenMainSalawat: () -> Unit,
+    viewModel: RajabPrepViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val attestedSalawat = viewModel.isAttested(RajabWirdId.Salawat1000)
+    val shareAction = rememberRajabWirdShareAction(RajabWirdId.Salawat1000, state.today, attestedSalawat)
+    val sharerName = rememberRajabWirdSharerDisplayName()
+    RajabDetailScaffold(title = stringResource(Res.string.rajab_salawat_title), onBack = onBack) {
+        DailyWirdCompletionCard(
+            badgeLabel = rajabWirdBadgeLabel(RajabWirdId.Salawat1000),
+            title = rajabWirdTitle(RajabWirdId.Salawat1000, state.today),
+            dateLine = formatRajabWirdDateLine(state.today),
+            communityCount = state.communityCounts[RajabWirdId.Salawat1000],
+            communityLoading = state.communityCountsLoading,
+            objectiveDone = state.salawatDone,
+            attested = attestedSalawat,
+            onAttest = { viewModel.attestWird(RajabWirdId.Salawat1000, state.salawatDone) },
+            onShare = shareAction,
+            openChallenge = if (!state.salawatDone) onOpenMainSalawat else null,
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.Salawat1000),
+            sharerDisplayName = sharerName,
+        )
+        Spacer(Modifier.height(14.dp))
+        RajabDetailProgressPanel(
+            label = stringResource(
+                Res.string.rajab_salawat_progress,
+                state.salawatToday.toArabicDigits(),
+                RAJAB_SALAWAT_DAILY_TARGET.toArabicDigits(),
+            ),
+            progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
+        )
+    }
+}
+
+@Composable
+private fun RajabDetailProgressPanel(label: String, progress: Float) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = RajabUiTheme.cardSurface(),
+        border = androidx.compose.foundation.BorderStroke(1.dp, RajabUiTheme.border()),
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = RajabUiTheme.bodyText(),
+            )
+            LinearProgressIndicator(
+                progress = { progress.coerceIn(0f, 1f) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp),
+                color = RajabUiTheme.accent(),
+                trackColor = RajabUiTheme.trackColor(),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RajabDetailScaffold(
+    title: String,
+    onBack: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = RajabUiTheme.pageBackground(),
+        topBar = {
+            TopAppBar(
+                title = { Text(title, fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = RajabUiTheme.pageBackground(),
+                    titleContentColor = RajabUiTheme.titleText(),
+                ),
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+        ) {
+            content()
+        }
+    }
+}

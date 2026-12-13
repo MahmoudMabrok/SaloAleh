@@ -1,6 +1,9 @@
 package tools.mo3ta.salo.data.quran
 
 import com.russhwolf.settings.Settings
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.datetime.LocalDate
 import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
 import tools.mo3ta.salo.domain.applyUniquePages
@@ -20,6 +23,14 @@ import tools.mo3ta.salo.domain.khatmaDays
  * - `khatma_wird_reminder_*` — optional local daily reminder time + toggle
  */
 class KhatmaStore(private val settings: Settings) {
+
+    private val _progressEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+    /** Emits when today's khatma progress or goal changes (Mushaf / Quran challenge share this store). */
+    val progressEvents: SharedFlow<Unit> = _progressEvents.asSharedFlow()
+
+    private fun notifyProgressChanged() {
+        _progressEvents.tryEmit(Unit)
+    }
 
     fun hasCurrent(): Boolean = settings.getInt(KEY_NUMBER, 0) > 0
 
@@ -66,6 +77,7 @@ class KhatmaStore(private val settings: Settings) {
         if (countAsToday) {
             addReadToday(today, valid.toSet(), fresh)
             if (newUnique > 0) addDailyLog(current.number, today, newUnique)
+            notifyProgressChanged()
         }
         return KhatmaMarkResult(updated, newlyCompleted = completedNow)
     }
@@ -120,10 +132,12 @@ class KhatmaStore(private val settings: Settings) {
     fun setGoal(khatmaNumber: Int, date: LocalDate?) {
         if (date == null) {
             clearGoal()
+            notifyProgressChanged()
             return
         }
         settings.putInt(KEY_GOAL_NUMBER, khatmaNumber)
         settings.putString(KEY_GOAL_DATE, date.toString())
+        notifyProgressChanged()
     }
 
     fun clearGoal() {

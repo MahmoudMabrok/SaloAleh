@@ -58,7 +58,7 @@ import tools.mo3ta.salo.generated.resources.quran_back_cd
 import tools.mo3ta.salo.generated.resources.quran_rank_unranked
 
 /**
- * PR #342 assets → [docs/screenshots/pr-342/] (copied to `screenshots` branch for raw URLs).
+ * PR #342 assets → [docs/screenshots/pr-342/] (copied to `pr-media` branch as pr-342/ for raw URLs).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h820dp-xhdpi")

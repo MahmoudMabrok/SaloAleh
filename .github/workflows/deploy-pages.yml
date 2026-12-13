@@ -70,6 +70,8 @@ jobs:
           if [ -d leagues ]; then cp -r leagues _site/leagues; fi
           # Closed-round summaries for the post-week overlay.
           if [ -d round-results ]; then cp -r round-results _site/round-results; fi
+          # Rajab wird community counts (latest.json only is read by the app).
+          if [ -d rajab ]; then cp -r rajab _site/rajab; fi
 
       # Recording needs a top-level page: the Apps Script web app is always
       # rendered inside a sandbox iframe that withholds the microphone

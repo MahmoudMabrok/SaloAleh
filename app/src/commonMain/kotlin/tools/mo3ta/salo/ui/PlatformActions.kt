@@ -6,6 +6,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 expect fun showPlatformToast(message: String)
 expect fun copyToClipboard(text: String)
 expect fun shareText(text: String)
+
+/** Light success tap — attest, dhikr completion, etc. No-op when unavailable. */
+expect fun performSuccessHaptic()
 expect fun getStoreUrl(): String
 expect fun canScheduleExactAlarms(): Boolean
 expect fun areNotificationsEnabled(): Boolean
@@ -23,12 +26,14 @@ expect fun getAppVersion(): String
  * name, so it drives the force-update floor. Returns `0` when unavailable.
  */
 expect fun getAppVersionCode(): Int
-expect fun shareBitmap(imageBitmap: ImageBitmap)
+expect fun shareBitmap(imageBitmap: ImageBitmap, text: String? = null)
 expect fun startProtectionNotificationService()
 
 expect fun setAppLocale(languageTag: String)
 
 expect fun setLeaderboardTopicSubscription(enabled: Boolean)
+
+expect fun setRajabKhatmaCelebrationTopicSubscription(enabled: Boolean)
 
 expect fun launchQrScanner(onResult: (String?) -> Unit)
 

@@ -10,6 +10,8 @@ import tools.mo3ta.salo.data.quran.MushafLastPageReader
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
 import tools.mo3ta.salo.data.quran.QuranReadActivityStore
+import tools.mo3ta.salo.data.rajab.RajabCompletionsFirebaseClient
+import tools.mo3ta.salo.data.rajab.RajabKhatmaReportStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,6 +39,13 @@ class QuranChallengeViewModelKhatmaTest {
             khatmaStore = KhatmaStore(settings),
             mushafLastPage = MushafLastPageReader { null },
             quranReadActivityStore = QuranReadActivityStore(settings),
+            rajabKhatmaReportStore = RajabKhatmaReportStore(settings),
+            rajabCompletionsClient = RajabCompletionsFirebaseClient(
+                MohamedLoversSessionStore(settings),
+                object : CountryCodeProvider {
+                    override fun get(): String = "EG"
+                },
+            ),
         )
 
         val khatma = viewModel.state.value.khatma
