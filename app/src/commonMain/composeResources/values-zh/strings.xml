@@ -210,7 +210,7 @@
     <string name="shaban_works_section_subtitle">同样的四项功课延续到舍尔邦，直至斋月开始</string>
     <string name="shaban_works_locked_message">舍尔邦开始时开放 · %1$s</string>
     <string name="shaban_khatma_title">舍尔邦月完成古兰经</string>
-    <string name="shaban_khatma_shaban_goal_cta">在舍尔邦结束前完成贺岁 (%1$d 页/天)</string>
+    <string name="shaban_khatma_shaban_goal_cta">在舍尔邦结束前完成克曼 (%1$d 页/天)</string>
     <string name="rajab_khatma_title">赖哲卜内完读古兰经</string>
     <string name="rajab_khatma_progress">今日 %1$s / %2$s 页</string>
     <string name="rajab_khatma_rajab_goal_cta">赖哲卜末日前完读（每日 %1$d 页）</string>
