@@ -47,6 +47,19 @@ private val WEEKDAY_AR = mapOf(
 fun hijriWeekdayLabelArabic(today: LocalDate): String =
     WEEKDAY_AR[today.dayOfWeek].orEmpty()
 
+/** e.g. «١ شعبان ١٤٤٨ هـ» for the locked Shaʿbān section. */
+fun formatFirstShabanHijriLine(hijriYear: Int): String {
+    val month = HIJRI_MONTH_AR[8].orEmpty()
+    return buildString {
+        append(1.toArabicDigits())
+        append(' ')
+        append(month)
+        append(' ')
+        append(hijriYear.toArabicDigits())
+        append(" هـ")
+    }
+}
+
 fun formatRajabWirdDateLine(today: LocalDate): String {
     val hijri = HijriCalendarPlatform.gregorianToHijri(today)
     val weekday = WEEKDAY_AR[today.dayOfWeek].orEmpty()

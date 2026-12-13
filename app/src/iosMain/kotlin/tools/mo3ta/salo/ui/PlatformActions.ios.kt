@@ -142,7 +142,7 @@ actual fun openStorePage() {
 }
 
 @OptIn(ExperimentalForeignApi::class)
-actual fun shareBitmap(imageBitmap: ImageBitmap) {
+actual fun shareBitmap(imageBitmap: ImageBitmap, text: String?) {
     val pixelMap = imageBitmap.toPixelMap()
     val width = pixelMap.width
     val height = pixelMap.height
@@ -184,8 +184,12 @@ actual fun shareBitmap(imageBitmap: ImageBitmap) {
         UIImage.imageWithCGImage(cgImage)
     } ?: return
 
+    val items = buildList {
+        add(uiImage)
+        if (!text.isNullOrBlank()) add(text)
+    }
     val activityVC = UIActivityViewController(
-        activityItems = listOf(uiImage),
+        activityItems = items,
         applicationActivities = null,
     )
     UIApplication.sharedApplication.keyWindow

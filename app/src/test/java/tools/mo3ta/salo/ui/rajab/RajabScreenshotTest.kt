@@ -71,6 +71,11 @@ import tools.mo3ta.salo.presentation.RajabWorksUiState
 import tools.mo3ta.salo.ui.PrMediaScreenshotPaths
 import tools.mo3ta.salo.ui.components.DailyWirdCardTags
 import tools.mo3ta.salo.ui.components.DailyWirdCompletionCard
+import tools.mo3ta.salo.ui.components.DailyWirdShareCard
+import tools.mo3ta.salo.ui.components.DailyWirdShareCardTags
+import androidx.compose.ui.test.onNodeWithTag
+import tools.mo3ta.salo.ui.rajab.RajabWorksTags
+import tools.mo3ta.salo.ui.rajab.ShabanWorksSection
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h900dp-xhdpi")
@@ -80,9 +85,15 @@ class RajabScreenshotTest {
 
     private val rajabToday = LocalDate(2026, 12, 13)
 
-    private fun demoRajabState() = RajabWorksUiState(
+    private fun demoRajabState(
+        shabanUnlocked: Boolean = false,
+    ) = RajabWorksUiState(
         visible = true,
         teaserOnChallenges = true,
+        showRajabSection = true,
+        showShabanSection = true,
+        shabanUnlocked = shabanUnlocked,
+        shabanOpensOnHijriLine = "١ شعبان ١٤٤٨ هـ",
         today = rajabToday,
         khatmaReadCount = 88,
         khatmaTodayNew = 6,
@@ -163,13 +174,13 @@ class RajabScreenshotTest {
     @Composable
     private fun RamadanPrepRajabWorksPreview() {
         val rajab = demoRajabState()
-        Column {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(
                 "الاستعداد لرمضان",
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
                 color = RajabUiTheme.titleText(),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
             )
             RajabWorksSection(
                 state = rajab,
@@ -180,7 +191,46 @@ class RajabScreenshotTest {
                 onApplyRajabKhatmaGoal = {},
                 showRajabKhatmaCta = true,
             )
+            ShabanWorksSection(
+                state = rajab,
+                onOpenKhatma = {},
+                onOpenAlBaqara = {},
+                onOpenSalawat = {},
+                onOpenAdhkar = {},
+                onApplyShabanKhatmaGoal = {},
+                showShabanKhatmaCta = false,
+            )
         }
+    }
+
+    @Composable
+    private fun ShabanWorksLockedPreview() {
+        ShabanWorksSection(
+            state = demoRajabState(shabanUnlocked = false),
+            onOpenKhatma = {},
+            onOpenAlBaqara = {},
+            onOpenSalawat = {},
+            onOpenAdhkar = {},
+            onApplyShabanKhatmaGoal = {},
+            showShabanKhatmaCta = false,
+        )
+    }
+
+    @Composable
+    private fun ShabanWorksUnlockedPreview() {
+        val unlocked = demoRajabState(shabanUnlocked = true).copy(
+            khatmaShabanPagesPreview = 6,
+            khatmaGoalIsShabanEnd = false,
+        )
+        ShabanWorksSection(
+            state = unlocked,
+            onOpenKhatma = {},
+            onOpenAlBaqara = {},
+            onOpenSalawat = {},
+            onOpenAdhkar = {},
+            onApplyShabanKhatmaGoal = {},
+            showShabanKhatmaCta = true,
+        )
     }
 
     @Test
@@ -208,6 +258,25 @@ class RajabScreenshotTest {
 
     @Test fun rajabWorksSection_light() = rajabScreenshot("rajab-works-section", dark = false) { RajabWorksSectionPreview() }
     @Test fun rajabWorksSection_dark() = rajabScreenshot("rajab-works-section", dark = true) { RajabWorksSectionPreview() }
+
+    @Test
+    fun shabanWorksSection_locked_light() =
+        rajabScreenshot("shaban-works-section-locked", dark = false, afterIdle = {
+            onNodeWithTag(RajabWorksTags.SHABAN_LOCKED).assertIsDisplayed()
+        }) { ShabanWorksLockedPreview() }
+
+    @Test
+    fun shabanWorksSection_locked_dark() =
+        rajabScreenshot("shaban-works-section-locked", dark = true) { ShabanWorksLockedPreview() }
+
+    @Test
+    fun shabanWorksSection_unlocked_light() =
+        rajabScreenshot("shaban-works-section-unlocked", dark = false, afterIdle = {
+            onNodeWithText("أعمال شعبان", substring = true).assertIsDisplayed()
+        }) { ShabanWorksUnlockedPreview() }
+
+    @Test fun shabanWorksSection_unlocked_dark() =
+        rajabScreenshot("shaban-works-section-unlocked", dark = true) { ShabanWorksUnlockedPreview() }
 
     @Composable
     private fun DailyWirdSalawatAttestedPreview() {
@@ -484,6 +553,52 @@ class RajabScreenshotTest {
             extra()
         }
     }
+
+    @Composable
+    private fun DailyWirdShareArabicNamePreview() {
+        val today = rajabToday
+        DailyWirdShareCard(
+            badgeLabel = rajabWirdBadgeLabel(RajabWirdId.Salawat1000),
+            title = rajabWirdTitle(RajabWirdId.Salawat1000, today),
+            dateLine = formatRajabWirdDateLine(today),
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.Salawat1000),
+            attested = true,
+            sharerDisplayName = "محمود مبارك",
+        )
+    }
+
+    @Composable
+    private fun DailyWirdShareLongLatinNamePreview() {
+        val today = rajabToday
+        DailyWirdShareCard(
+            badgeLabel = rajabWirdBadgeLabel(RajabWirdId.Salawat1000),
+            title = rajabWirdTitle(RajabWirdId.Salawat1000, today),
+            dateLine = formatRajabWirdDateLine(today),
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.Salawat1000),
+            attested = true,
+            sharerDisplayName = "Christopher Alexander Montgomery",
+        )
+    }
+
+    @Test
+    fun dailyWirdShareCard_arabicName_light() =
+        rajabScreenshot("daily-wird-share-arabic-name", dark = false, afterIdle = {
+            onNodeWithTag(DailyWirdShareCardTags.SHARER_LINE).assertIsDisplayed()
+        }) { DailyWirdShareArabicNamePreview() }
+
+    @Test
+    fun dailyWirdShareCard_arabicName_dark() =
+        rajabScreenshot("daily-wird-share-arabic-name", dark = true) { DailyWirdShareArabicNamePreview() }
+
+    @Test
+    fun dailyWirdShareCard_longLatinName_light() =
+        rajabScreenshot("daily-wird-share-latin-name", dark = false, afterIdle = {
+            onNodeWithTag(DailyWirdShareCardTags.SHARER_LINE).assertIsDisplayed()
+        }) { DailyWirdShareLongLatinNamePreview() }
+
+    @Test
+    fun dailyWirdShareCard_longLatinName_dark() =
+        rajabScreenshot("daily-wird-share-latin-name", dark = true) { DailyWirdShareLongLatinNamePreview() }
 
     @Composable
     private fun RajabDetailProgressScreenshot(label: String, progress: Float) {

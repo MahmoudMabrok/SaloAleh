@@ -28,17 +28,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.collectAsState
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.formatRajabWirdDateLine
+import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
 import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
+import tools.mo3ta.salo.domain.rajab.isShabanMonthOn
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
 import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_rajab_goal_cta
+import tools.mo3ta.salo.generated.resources.shaban_khatma_shaban_goal_cta
 import tools.mo3ta.salo.generated.resources.rajab_khatma_title
 import tools.mo3ta.salo.generated.resources.rajab_salawat_progress
 import tools.mo3ta.salo.generated.resources.rajab_salawat_title
@@ -52,8 +56,11 @@ fun RajabKhatmaDetailScreen(
     viewModel: RajabPrepViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val prepMonth by viewModel.activePrepMonth.collectAsState()
     val today = state.today
-    val shareAction = rememberRajabWirdShareAction(RajabWirdId.KhatmaWird)
+    val attestedKhatma = viewModel.isAttested(RajabWirdId.KhatmaWird)
+    val shareAction = rememberRajabWirdShareAction(RajabWirdId.KhatmaWird, today, attestedKhatma)
+    val sharerName = rememberRajabWirdSharerDisplayName()
     RajabDetailScaffold(title = stringResource(Res.string.rajab_khatma_title), onBack = onBack) {
         DailyWirdCompletionCard(
             badgeLabel = rajabWirdBadgeLabel(RajabWirdId.KhatmaWird),
@@ -62,11 +69,12 @@ fun RajabKhatmaDetailScreen(
             communityCount = state.communityCounts[RajabWirdId.KhatmaWird],
             communityLoading = state.communityCountsLoading,
             objectiveDone = state.khatmaWirdDone,
-            attested = viewModel.isAttested(RajabWirdId.KhatmaWird),
+            attested = attestedKhatma,
             onAttest = { viewModel.attestWird(RajabWirdId.KhatmaWird, state.khatmaWirdDone) },
             onShare = shareAction,
             openChallenge = if (!state.khatmaWirdDone) onOpenQuran else null,
             hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.KhatmaWird),
+            sharerDisplayName = sharerName,
         )
         if (state.khatmaWirdTarget > 0) {
             Spacer(Modifier.height(14.dp))
@@ -80,21 +88,41 @@ fun RajabKhatmaDetailScreen(
             )
         }
         val rajabPagesPreview = state.khatmaRajabPagesPreview
-        if (isRajabMonthOn(today) && rajabPagesPreview != null && !state.khatmaGoalIsRajabEnd) {
-            Spacer(Modifier.height(12.dp))
-            OutlinedButton(
-                onClick = viewModel::applyRajabKhatmaGoal,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-            ) {
-                Text(
-                    stringResource(
-                        Res.string.rajab_khatma_rajab_goal_cta,
-                        rajabPagesPreview.toArabicDigits(),
-                    ),
-                    color = RajabUiTheme.accent(),
-                    fontWeight = FontWeight.SemiBold,
-                )
+        val shabanPagesPreview = state.khatmaShabanPagesPreview
+        when (prepMonth) {
+            RajabPrepMonth.Rajab -> if (isRajabMonthOn(today) && rajabPagesPreview != null && !state.khatmaGoalIsRajabEnd) {
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(
+                    onClick = viewModel::applyRajabKhatmaGoal,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(
+                        stringResource(
+                            Res.string.rajab_khatma_rajab_goal_cta,
+                            rajabPagesPreview,
+                        ),
+                        color = RajabUiTheme.accent(),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+            RajabPrepMonth.Shaban -> if (isShabanMonthOn(today) && shabanPagesPreview != null && !state.khatmaGoalIsShabanEnd) {
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(
+                    onClick = viewModel::applyShabanKhatmaGoal,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(
+                        stringResource(
+                            Res.string.shaban_khatma_shaban_goal_cta,
+                            shabanPagesPreview,
+                        ),
+                        color = RajabUiTheme.accent(),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         }
     }
@@ -107,7 +135,9 @@ fun RajabAlBaqaraDetailScreen(
     viewModel: RajabPrepViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val shareAction = rememberRajabWirdShareAction(RajabWirdId.AlBaqara)
+    val attestedAlBaqara = viewModel.isAttested(RajabWirdId.AlBaqara)
+    val shareAction = rememberRajabWirdShareAction(RajabWirdId.AlBaqara, state.today, attestedAlBaqara)
+    val sharerName = rememberRajabWirdSharerDisplayName()
     RajabDetailScaffold(title = stringResource(Res.string.rajab_albaqara_title), onBack = onBack) {
         DailyWirdCompletionCard(
             badgeLabel = rajabWirdBadgeLabel(RajabWirdId.AlBaqara),
@@ -116,11 +146,12 @@ fun RajabAlBaqaraDetailScreen(
             communityCount = state.communityCounts[RajabWirdId.AlBaqara],
             communityLoading = state.communityCountsLoading,
             objectiveDone = state.alBaqaraDone,
-            attested = viewModel.isAttested(RajabWirdId.AlBaqara),
+            attested = attestedAlBaqara,
             onAttest = { viewModel.attestWird(RajabWirdId.AlBaqara, state.alBaqaraDone) },
             onShare = shareAction,
             openChallenge = if (!state.alBaqaraDone) onOpenAlBaqara else null,
             hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.AlBaqara),
+            sharerDisplayName = sharerName,
         )
     }
 }
@@ -132,7 +163,9 @@ fun RajabSalawatDetailScreen(
     viewModel: RajabPrepViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val shareAction = rememberRajabWirdShareAction(RajabWirdId.Salawat1000)
+    val attestedSalawat = viewModel.isAttested(RajabWirdId.Salawat1000)
+    val shareAction = rememberRajabWirdShareAction(RajabWirdId.Salawat1000, state.today, attestedSalawat)
+    val sharerName = rememberRajabWirdSharerDisplayName()
     RajabDetailScaffold(title = stringResource(Res.string.rajab_salawat_title), onBack = onBack) {
         DailyWirdCompletionCard(
             badgeLabel = rajabWirdBadgeLabel(RajabWirdId.Salawat1000),
@@ -141,11 +174,12 @@ fun RajabSalawatDetailScreen(
             communityCount = state.communityCounts[RajabWirdId.Salawat1000],
             communityLoading = state.communityCountsLoading,
             objectiveDone = state.salawatDone,
-            attested = viewModel.isAttested(RajabWirdId.Salawat1000),
+            attested = attestedSalawat,
             onAttest = { viewModel.attestWird(RajabWirdId.Salawat1000, state.salawatDone) },
             onShare = shareAction,
             openChallenge = if (!state.salawatDone) onOpenMainSalawat else null,
             hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.Salawat1000),
+            sharerDisplayName = sharerName,
         )
         Spacer(Modifier.height(14.dp))
         RajabDetailProgressPanel(

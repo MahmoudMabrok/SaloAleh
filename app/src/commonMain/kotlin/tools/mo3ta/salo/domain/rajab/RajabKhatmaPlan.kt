@@ -48,3 +48,31 @@ fun previewRajabKhatmaPagesPerDay(
     val daysLeft = daysUntilGoalInclusive(today, goalDate)
     return ceilDiv(remaining, daysLeft)
 }
+
+fun khatmaPlanForShabanEnd(
+    today: LocalDate,
+    hijriYear: Int,
+    uniquePagesRead: Int,
+    newUniquePagesToday: Int,
+): RajabKhatmaPlan? {
+    val goalDate = lastDayOfShabanGregorian(hijriYear)
+    if (goalDate < today) return null
+    val remainingAtStart = remainingPagesAtDayStart(uniquePagesRead, newUniquePagesToday)
+    if (remainingAtStart <= 0) return null
+    val pages = dailyWirdTarget(uniquePagesRead, newUniquePagesToday, today, goalDate)
+    if (pages <= 0) return null
+    return RajabKhatmaPlan(goalDate = goalDate, pagesPerDay = pages, hijriYear = hijriYear)
+}
+
+fun previewShabanKhatmaPagesPerDay(
+    today: LocalDate,
+    hijriYear: Int,
+    uniquePagesRead: Int,
+): Int? {
+    val goalDate = lastDayOfShabanGregorian(hijriYear)
+    if (goalDate < today) return null
+    val remaining = (KHATMA_PAGE_COUNT - uniquePagesRead).coerceAtLeast(0)
+    if (remaining <= 0) return null
+    val daysLeft = daysUntilGoalInclusive(today, goalDate)
+    return ceilDiv(remaining, daysLeft)
+}

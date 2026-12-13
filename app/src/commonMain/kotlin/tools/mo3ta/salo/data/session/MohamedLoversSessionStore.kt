@@ -320,6 +320,10 @@ class MohamedLoversSessionStore(private val settings: Settings) {
 
     fun getNickname(): String? = settings.getStringOrNull(KEY_NICKNAME)?.takeIf { it.isNotBlank() }
 
+    /** Leaderboard nickname when enabled; null when only the uid suffix would be shown. */
+    fun shareableDisplayName(): String? =
+        getNickname()?.trim()?.takeIf { it.isNotEmpty() && isNicknameEnabled }
+
     fun getPublishedName(): String =
         getNickname()?.takeIf { isNicknameEnabled } ?: getOrCreateUid().takeLast(6)
     fun setNickname(name: String?) {

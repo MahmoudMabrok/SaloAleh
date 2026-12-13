@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -26,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
+import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_evening_short
@@ -51,11 +54,18 @@ import tools.mo3ta.salo.generated.resources.rajab_salawat_progress
 import tools.mo3ta.salo.generated.resources.rajab_salawat_title
 import tools.mo3ta.salo.generated.resources.rajab_works_section_subtitle
 import tools.mo3ta.salo.generated.resources.rajab_works_section_title
+import tools.mo3ta.salo.generated.resources.shaban_khatma_shaban_goal_cta
+import tools.mo3ta.salo.generated.resources.shaban_khatma_title
+import tools.mo3ta.salo.generated.resources.shaban_works_locked_message
+import tools.mo3ta.salo.generated.resources.shaban_works_section_subtitle
+import tools.mo3ta.salo.generated.resources.shaban_works_section_title
 import tools.mo3ta.salo.presentation.RajabWorksUiState
 import tools.mo3ta.salo.ui.components.rajabRippleClickable
 
 object RajabWorksTags {
     const val SECTION = "rajab_works_section"
+    const val SHABAN_SECTION = "shaban_works_section"
+    const val SHABAN_LOCKED = "shaban_works_locked"
 }
 
 @Composable
@@ -69,32 +79,148 @@ fun RajabWorksSection(
     showRajabKhatmaCta: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    PrepWorksSection(
+        prepMonth = RajabPrepMonth.Rajab,
+        title = stringResource(Res.string.rajab_works_section_title),
+        subtitle = stringResource(Res.string.rajab_works_section_subtitle),
+        locked = false,
+        lockedMessage = null,
+        state = state,
+        testTag = RajabWorksTags.SECTION,
+        onOpenKhatma = onOpenKhatma,
+        onOpenAlBaqara = onOpenAlBaqara,
+        onOpenSalawat = onOpenSalawat,
+        onOpenAdhkar = onOpenAdhkar,
+        showKhatmaCta = showRajabKhatmaCta,
+        khatmaPagesPreview = state.khatmaRajabPagesPreview,
+        khatmaGoalIsSeasonEnd = state.khatmaGoalIsRajabEnd,
+        onApplyKhatmaGoal = onApplyRajabKhatmaGoal,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun ShabanWorksSection(
+    state: RajabWorksUiState,
+    onOpenKhatma: () -> Unit,
+    onOpenAlBaqara: () -> Unit,
+    onOpenSalawat: () -> Unit,
+    onOpenAdhkar: () -> Unit,
+    onApplyShabanKhatmaGoal: () -> Unit,
+    showShabanKhatmaCta: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val locked = !state.shabanUnlocked
+    val lockedMessage = if (locked && state.shabanOpensOnHijriLine.isNotBlank()) {
+        stringResource(Res.string.shaban_works_locked_message, state.shabanOpensOnHijriLine)
+    } else {
+        null
+    }
+    PrepWorksSection(
+        prepMonth = RajabPrepMonth.Shaban,
+        title = stringResource(Res.string.shaban_works_section_title),
+        subtitle = stringResource(Res.string.shaban_works_section_subtitle),
+        locked = locked,
+        lockedMessage = lockedMessage,
+        state = state,
+        testTag = RajabWorksTags.SHABAN_SECTION,
+        onOpenKhatma = onOpenKhatma,
+        onOpenAlBaqara = onOpenAlBaqara,
+        onOpenSalawat = onOpenSalawat,
+        onOpenAdhkar = onOpenAdhkar,
+        showKhatmaCta = showShabanKhatmaCta,
+        khatmaPagesPreview = state.khatmaShabanPagesPreview,
+        khatmaGoalIsSeasonEnd = state.khatmaGoalIsShabanEnd,
+        onApplyKhatmaGoal = onApplyShabanKhatmaGoal,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun PrepWorksSection(
+    prepMonth: RajabPrepMonth,
+    title: String,
+    subtitle: String,
+    locked: Boolean,
+    lockedMessage: String?,
+    state: RajabWorksUiState,
+    testTag: String,
+    onOpenKhatma: () -> Unit,
+    onOpenAlBaqara: () -> Unit,
+    onOpenSalawat: () -> Unit,
+    onOpenAdhkar: () -> Unit,
+    showKhatmaCta: Boolean,
+    khatmaPagesPreview: Int?,
+    khatmaGoalIsSeasonEnd: Boolean,
+    onApplyKhatmaGoal: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val openLabel = stringResource(Res.string.rajab_deed_action_open)
+    val khatmaTitle = when (prepMonth) {
+        RajabPrepMonth.Rajab -> stringResource(Res.string.rajab_khatma_title)
+        RajabPrepMonth.Shaban -> stringResource(Res.string.shaban_khatma_title)
+    }
+    val contentAlpha = if (locked) 0.42f else 1f
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .testTag(RajabWorksTags.SECTION),
+            .testTag(testTag),
         shape = RoundedCornerShape(18.dp),
         color = RajabUiTheme.sectionSurface(),
         border = BorderStroke(1.dp, RajabUiTheme.border()),
         shadowElevation = 1.dp,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = title,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = RajabUiTheme.titleText(),
+                )
+                if (locked) {
+                    Icon(
+                        Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = RajabUiTheme.mutedText(),
+                        modifier = Modifier
+                            .size(22.dp)
+                            .testTag(RajabWorksTags.SHABAN_LOCKED),
+                    )
+                }
+            }
             Text(
-                text = stringResource(Res.string.rajab_works_section_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = RajabUiTheme.titleText(),
-            )
-            Text(
-                text = stringResource(Res.string.rajab_works_section_subtitle),
+                text = subtitle,
                 style = MaterialTheme.typography.bodyMedium,
                 color = RajabUiTheme.bodyText(),
                 lineHeight = 22.sp,
             )
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (lockedMessage != null) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = RajabUiTheme.trackColor(),
+                    border = BorderStroke(1.dp, RajabUiTheme.border()),
+                ) {
+                    Text(
+                        text = lockedMessage,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = RajabUiTheme.mutedText(),
+                        lineHeight = 20.sp,
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.alpha(contentAlpha),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 RajabWorkDeedCard(
-                    title = stringResource(Res.string.rajab_khatma_title),
+                    title = khatmaTitle,
                     subtitle = if (state.khatmaWirdTarget > 0) {
                         stringResource(
                             Res.string.rajab_khatma_progress,
@@ -111,6 +237,7 @@ fun RajabWorksSection(
                         state.khatmaReadCount.toFloat() / tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
                     },
                     actionLabel = openLabel,
+                    enabled = !locked,
                     onClick = onOpenKhatma,
                 )
                 RajabWorkDeedCard(
@@ -123,6 +250,7 @@ fun RajabWorksSection(
                     done = state.alBaqaraDone,
                     progress = if (state.alBaqaraDone) 1f else 0f,
                     actionLabel = openLabel,
+                    enabled = !locked,
                     onClick = onOpenAlBaqara,
                 )
                 RajabWorkDeedCard(
@@ -135,6 +263,7 @@ fun RajabWorksSection(
                     done = state.salawatDone,
                     progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
                     actionLabel = openLabel,
+                    enabled = !locked,
                     onClick = onOpenSalawat,
                 )
                 val morningShort = stringResource(Res.string.rajab_adhkar_morning_short)
@@ -153,12 +282,17 @@ fun RajabWorksSection(
                             (if (state.adhkarEveningDone) 1 else 0)
                         ) / 2f,
                     actionLabel = openLabel,
+                    enabled = !locked,
                     onClick = onOpenAdhkar,
                 )
             }
-            if (showRajabKhatmaCta && state.khatmaRajabPagesPreview != null && !state.khatmaGoalIsRajabEnd) {
+            if (!locked && showKhatmaCta && khatmaPagesPreview != null && !khatmaGoalIsSeasonEnd) {
+                val ctaRes = when (prepMonth) {
+                    RajabPrepMonth.Rajab -> Res.string.rajab_khatma_rajab_goal_cta
+                    RajabPrepMonth.Shaban -> Res.string.shaban_khatma_shaban_goal_cta
+                }
                 OutlinedButton(
-                    onClick = onApplyRajabKhatmaGoal,
+                    onClick = onApplyKhatmaGoal,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
@@ -166,10 +300,7 @@ fun RajabWorksSection(
                     border = BorderStroke(1.dp, RajabUiTheme.accent()),
                 ) {
                     Text(
-                        text = stringResource(
-                            Res.string.rajab_khatma_rajab_goal_cta,
-                            state.khatmaRajabPagesPreview.toArabicDigits(),
-                        ),
+                        text = stringResource(ctaRes, khatmaPagesPreview),
                         color = RajabUiTheme.accent(),
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -201,14 +332,20 @@ private fun RajabWorkDeedCard(
     done: Boolean,
     progress: Float,
     actionLabel: String,
+    enabled: Boolean,
     onClick: () -> Unit,
 ) {
     val clamped = progress.coerceIn(0f, 1f)
-  val percent = remember(clamped) { (clamped * 100f).toInt().coerceIn(0, 100) }
+    val percent = remember(clamped) { (clamped * 100f).toInt().coerceIn(0, 100) }
+    val clickModifier = if (enabled) {
+        Modifier.rajabRippleClickable(onClick = onClick)
+    } else {
+        Modifier
+    }
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .rajabRippleClickable(onClick = onClick),
+            .then(clickModifier),
         shape = RoundedCornerShape(14.dp),
         color = RajabUiTheme.cardSurface(),
         border = BorderStroke(1.dp, RajabUiTheme.border()),
@@ -259,7 +396,7 @@ private fun RajabWorkDeedCard(
                             modifier = Modifier.size(18.dp),
                         )
                     }
-                } else {
+                } else if (enabled) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = actionLabel,

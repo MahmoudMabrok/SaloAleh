@@ -31,6 +31,15 @@ class RajabCalendarTest {
     }
 
     @Test
+    fun firstShaban1448Gregorian() {
+        val start = firstDayOfShabanGregorian(1448)
+        val hijri = HijriCalendarPlatform.gregorianToHijri(start)
+        assertEquals(1448, hijri.year)
+        assertEquals(HIJRI_MONTH_SHABAN, hijri.month)
+        assertEquals(1, hijri.day)
+    }
+
+    @Test
     fun lastDayOfRajab1448Gregorian() {
         val end = lastDayOfRajabGregorian(1448)
         val hijri = HijriCalendarPlatform.gregorianToHijri(end)

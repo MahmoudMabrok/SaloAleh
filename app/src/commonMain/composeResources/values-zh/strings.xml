@@ -205,7 +205,12 @@
     <string name="ramadan_prep_type_webpage">网页</string>
 
     <string name="rajab_works_section_title">赖哲卜功课</string>
-    <string name="rajab_works_section_subtitle">赖哲卜和舍尔邦中四项每日功课，为斋月作准备</string>
+    <string name="rajab_works_section_subtitle">赖哲卜月四项每日功课，为斋月作准备</string>
+    <string name="shaban_works_section_title">舍尔邦功课</string>
+    <string name="shaban_works_section_subtitle">同样的四项功课延续到舍尔邦，直至斋月开始</string>
+    <string name="shaban_works_locked_message">舍尔邦开始时开放 · %1$s</string>
+    <string name="shaban_khatma_title">舍尔邦月完成古兰经</string>
+    <string name="shaban_khatma_shaban_goal_cta">在舍尔邦结束前完成贺岁 (%1$d 页/天)</string>
     <string name="rajab_khatma_title">赖哲卜内完读古兰经</string>
     <string name="rajab_khatma_progress">今日 %1$s / %2$s 页</string>
     <string name="rajab_khatma_rajab_goal_cta">赖哲卜末日前完读（每日 %1$d 页）</string>
@@ -233,6 +238,9 @@
     <string name="rajab_wird_badge_adhkar_morning">晨间记念</string>
     <string name="rajab_wird_badge_adhkar_evening">傍晚记念</string>
     <string name="rajab_wird_share_text">我今日完成了%1$s功课（Muhammad Lovers 应用）。\n%2$s</string>
+    <string name="rajab_wird_share_text_named">%1$s 今日完成了%2$s功课（Muhammad Lovers 应用）。\n%3$s</string>
+    <string name="rajab_wird_share_card_byline">%1$s 已完成</string>
+    <string name="daily_wird_share_app_footer">Muhammad Lovers · 赞颂穆圣 ﷺ</string>
     <string name="daily_wird_badge_in_day">今日</string>
     <string name="rajab_wird_hexband_khatma">莱贾布</string>
     <string name="rajab_wird_hexband_today">今日</string>

@@ -26,7 +26,7 @@ expect fun getAppVersion(): String
  * name, so it drives the force-update floor. Returns `0` when unavailable.
  */
 expect fun getAppVersionCode(): Int
-expect fun shareBitmap(imageBitmap: ImageBitmap)
+expect fun shareBitmap(imageBitmap: ImageBitmap, text: String? = null)
 expect fun startProtectionNotificationService()
 
 expect fun setAppLocale(languageTag: String)

@@ -55,10 +55,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
 import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
+import tools.mo3ta.salo.domain.rajab.isShabanMonthOn
 import tools.mo3ta.salo.presentation.RajabPrepViewModel
 import tools.mo3ta.salo.rajab.RajabNavigator
 import tools.mo3ta.salo.ui.rajab.RajabWorksSection
+import tools.mo3ta.salo.ui.rajab.ShabanWorksSection
 import tools.mo3ta.salo.analytics.AnalyticsManager
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.ramadan_prep_done
@@ -113,15 +116,54 @@ fun RamadanPrepScreen(
         },
         rajabSection = if (rajabState.visible) {
             {
-                RajabWorksSection(
-                    state = rajabState,
-                    onOpenKhatma = rajabNavigator.openKhatmaDetail,
-                    onOpenAlBaqara = rajabNavigator.openAlBaqaraDetail,
-                    onOpenSalawat = rajabNavigator.openSalawatDetail,
-                    onOpenAdhkar = rajabNavigator.openAdhkar,
-                    onApplyRajabKhatmaGoal = rajabViewModel::applyRajabKhatmaGoal,
-                    showRajabKhatmaCta = isRajabMonthOn(rajabState.today),
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (rajabState.showRajabSection) {
+                        RajabWorksSection(
+                            state = rajabState,
+                            onOpenKhatma = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                rajabNavigator.openKhatmaDetail()
+                            },
+                            onOpenAlBaqara = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                rajabNavigator.openAlBaqaraDetail()
+                            },
+                            onOpenSalawat = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                rajabNavigator.openSalawatDetail()
+                            },
+                            onOpenAdhkar = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                rajabNavigator.openAdhkar()
+                            },
+                            onApplyRajabKhatmaGoal = rajabViewModel::applyRajabKhatmaGoal,
+                            showRajabKhatmaCta = isRajabMonthOn(rajabState.today),
+                        )
+                    }
+                    if (rajabState.showShabanSection) {
+                        ShabanWorksSection(
+                            state = rajabState,
+                            onOpenKhatma = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                rajabNavigator.openKhatmaDetail()
+                            },
+                            onOpenAlBaqara = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                rajabNavigator.openAlBaqaraDetail()
+                            },
+                            onOpenSalawat = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                rajabNavigator.openSalawatDetail()
+                            },
+                            onOpenAdhkar = {
+                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                rajabNavigator.openAdhkar()
+                            },
+                            onApplyShabanKhatmaGoal = rajabViewModel::applyShabanKhatmaGoal,
+                            showShabanKhatmaCta = isShabanMonthOn(rajabState.today),
+                        )
+                    }
+                }
             }
         } else {
             null

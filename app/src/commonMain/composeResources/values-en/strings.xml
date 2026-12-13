@@ -207,7 +207,12 @@
     <string name="ramadan_prep_type_webpage">Page</string>
 
     <string name="rajab_works_section_title">Rajab deeds</string>
-    <string name="rajab_works_section_subtitle">Four daily wirds to prepare for Ramadan in Rajab and Shaʿbān</string>
+    <string name="rajab_works_section_subtitle">Four daily wirds to prepare for Ramadan during Rajab</string>
+    <string name="shaban_works_section_title">Shaʿbān deeds</string>
+    <string name="shaban_works_section_subtitle">The same four daily wirds continue through Shaʿbān until Ramadan</string>
+    <string name="shaban_works_locked_message">Opens at the start of Shaʿbān · %1$s</string>
+    <string name="shaban_khatma_title">Qurʾān khatma in Shaʿbān</string>
+    <string name="shaban_khatma_shaban_goal_cta">Finish the khatma by the end of Shaʿbān (%1$d pages/day)</string>
     <string name="rajab_khatma_title">Complete the Qurʾān in Rajab</string>
     <string name="rajab_khatma_progress">%1$s / %2$s pages today</string>
     <string name="rajab_khatma_rajab_goal_cta">Finish by end of Rajab (%1$d pages/day)</string>
@@ -235,6 +240,9 @@
     <string name="rajab_wird_badge_adhkar_morning">Morning adhkār</string>
     <string name="rajab_wird_badge_adhkar_evening">Evening adhkār</string>
     <string name="rajab_wird_share_text">I completed today\'s %1$s wird in Salawāt on Muhammad ﷺ.\n%2$s</string>
+    <string name="rajab_wird_share_text_named">%1$s completed today\'s %2$s wird in Salawāt on Muhammad ﷺ.\n%3$s</string>
+    <string name="rajab_wird_share_card_byline">Completed by %1$s</string>
+    <string name="daily_wird_share_app_footer">Salawāt on Muhammad ﷺ lovers</string>
     <string name="daily_wird_badge_in_day">today</string>
     <string name="rajab_wird_hexband_khatma">Rajab</string>
     <string name="rajab_wird_hexband_today">today</string>

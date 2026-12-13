@@ -67,7 +67,9 @@ fun RajabAdhkarScreen(
     val period = adhkar.period
     val wirdId = if (period == RajabAdhkarPeriod.Morning) RajabWirdId.AdhkarMorning else RajabWirdId.AdhkarEvening
     val objectiveDone = if (period == RajabAdhkarPeriod.Morning) rajab.adhkarMorningDone else rajab.adhkarEveningDone
-    val shareAction = rememberRajabWirdShareAction(wirdId)
+    val attested = rajabViewModel.isAttested(wirdId)
+    val shareAction = rememberRajabWirdShareAction(wirdId, rajab.today, attested)
+    val sharerName = rememberRajabWirdSharerDisplayName()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -127,11 +129,12 @@ fun RajabAdhkarScreen(
                     communityCount = rajab.communityCounts[wirdId],
                     communityLoading = rajab.communityCountsLoading,
                     objectiveDone = objectiveDone,
-                    attested = rajabViewModel.isAttested(wirdId),
+                    attested = attested,
                     onAttest = { rajabViewModel.attestWird(wirdId, objectiveDone) },
                     onShare = shareAction,
                     openChallenge = null,
                     hexBandLabel = rajabWirdHexBandLabel(wirdId),
+                    sharerDisplayName = sharerName,
                 )
                 adhkar.items.forEach { item ->
                     val count = adhkar.counts[item.id] ?: 0

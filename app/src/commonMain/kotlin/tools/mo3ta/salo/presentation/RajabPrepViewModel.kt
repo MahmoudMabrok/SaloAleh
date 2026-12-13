@@ -23,23 +23,37 @@ import tools.mo3ta.salo.domain.ALBAQARA_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.dailyWirdTarget
 import tools.mo3ta.salo.domain.isWirdDone
 import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
+import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
+import tools.mo3ta.salo.domain.rajab.formatFirstShabanHijriLine
 import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
 import tools.mo3ta.salo.domain.rajab.isRajabPrepSeasonOn
+import tools.mo3ta.salo.domain.rajab.isShabanMonthOn
 import tools.mo3ta.salo.domain.rajab.khatmaPlanForRajabEnd
+import tools.mo3ta.salo.domain.rajab.khatmaPlanForShabanEnd
+import tools.mo3ta.salo.domain.rajab.lastDayOfRajabGregorian
+import tools.mo3ta.salo.domain.rajab.lastDayOfShabanGregorian
 import tools.mo3ta.salo.domain.rajab.previewRajabKhatmaPagesPerDay
+import tools.mo3ta.salo.domain.rajab.previewShabanKhatmaPagesPerDay
 import tools.mo3ta.salo.domain.rajab.rajabHijriYearForPrep
+import tools.mo3ta.salo.domain.rajab.shabanHijriYearForPrep
 
 data class RajabWorksUiState(
     val visible: Boolean = false,
     val teaserOnChallenges: Boolean = false,
+    val showRajabSection: Boolean = false,
+    val showShabanSection: Boolean = false,
+    val shabanUnlocked: Boolean = false,
+    val shabanOpensOnHijriLine: String = "",
     val today: LocalDate = LocalDate.fromEpochDays(0),
     val khatmaReadCount: Int = 0,
     val khatmaTodayNew: Int = 0,
     val khatmaWirdTarget: Int = 0,
     val khatmaWirdDone: Boolean = false,
     val khatmaRajabPagesPreview: Int? = null,
+    val khatmaShabanPagesPreview: Int? = null,
     val khatmaGoalIsRajabEnd: Boolean = false,
+    val khatmaGoalIsShabanEnd: Boolean = false,
     val alBaqaraToday: Int = 0,
     val alBaqaraDone: Boolean = false,
     val salawatToday: Int = 0,
@@ -63,6 +77,9 @@ class RajabPrepViewModel(
     private val cairoToday: LocalDate
         get() = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
 
+    private val _activePrepMonth = MutableStateFlow(RajabPrepMonth.Rajab)
+    val activePrepMonth: StateFlow<RajabPrepMonth> = _activePrepMonth.asStateFlow()
+
     private val _state = MutableStateFlow(RajabWorksUiState())
     val state: StateFlow<RajabWorksUiState> = _state.asStateFlow()
 
@@ -70,43 +87,62 @@ class RajabPrepViewModel(
         refresh()
     }
 
+    fun setActivePrepMonth(month: RajabPrepMonth) {
+        _activePrepMonth.value = month
+    }
+
     fun refresh() {
         val today = cairoToday
-        val visible = isRajabPrepSeasonOn(today)
-        val teaser = isRajabMonthOn(today)
-        if (!visible) {
+        val inPrepSeason = isRajabPrepSeasonOn(today)
+        val inRajab = isRajabMonthOn(today)
+        val inShaban = isShabanMonthOn(today)
+        val teaser = inRajab
+        if (!inPrepSeason) {
             _state.value = RajabWorksUiState(visible = false, teaserOnChallenges = teaser, today = today)
             return
         }
         val khatma = khatmaStore.current(today)
         val readCount = khatma.pages.size
         val todayNew = khatmaStore.todayNewCount(today)
-        val hijriYear = rajabHijriYearForPrep(today)
-        val goalDate = hijriYear?.let { khatmaStore.goalDate(khatma.number) }
-        val rajabEnd = hijriYear?.let { tools.mo3ta.salo.domain.rajab.lastDayOfRajabGregorian(it) }
+        val rajabHijriYear = rajabHijriYearForPrep(today)
+        val shabanHijriYear = shabanHijriYearForPrep(today)
+        val goalDate = khatmaStore.goalDate(khatma.number)
+        val rajabEnd = rajabHijriYear?.let { lastDayOfRajabGregorian(it) }
+        val shabanEnd = shabanHijriYear?.let { lastDayOfShabanGregorian(it) }
         val goalIsRajab = goalDate != null && rajabEnd != null && goalDate == rajabEnd
+        val goalIsShaban = goalDate != null && shabanEnd != null && goalDate == shabanEnd
         val wirdTarget = if (goalDate != null && !khatma.isComplete) {
             dailyWirdTarget(readCount, todayNew, today, goalDate)
         } else {
             0
         }
         val khatmaDone = isWirdDone(todayNew, wirdTarget)
-        val preview = hijriYear?.let {
-            if (isRajabMonthOn(today)) previewRajabKhatmaPagesPerDay(today, it, readCount) else null
+        val rajabPreview = rajabHijriYear?.let {
+            if (inRajab) previewRajabKhatmaPagesPerDay(today, it, readCount) else null
         }
+        val shabanPreview = shabanHijriYear?.let {
+            if (inShaban) previewShabanKhatmaPagesPerDay(today, it, readCount) else null
+        }
+        val shabanOpensLine = shabanHijriYear?.let { formatFirstShabanHijriLine(it) }.orEmpty()
         val alBaqara = alBaqaraStore.todayCount(today)
         val salawat = dailyGoalStore.todayProgress(today)
         _state.update {
             it.copy(
                 visible = true,
                 teaserOnChallenges = teaser,
+                showRajabSection = inRajab,
+                showShabanSection = true,
+                shabanUnlocked = inShaban,
+                shabanOpensOnHijriLine = shabanOpensLine,
                 today = today,
                 khatmaReadCount = readCount,
                 khatmaTodayNew = todayNew,
                 khatmaWirdTarget = wirdTarget,
                 khatmaWirdDone = khatmaDone,
-                khatmaRajabPagesPreview = preview,
+                khatmaRajabPagesPreview = rajabPreview,
+                khatmaShabanPagesPreview = shabanPreview,
                 khatmaGoalIsRajabEnd = goalIsRajab,
+                khatmaGoalIsShabanEnd = goalIsShaban,
                 alBaqaraToday = alBaqara,
                 alBaqaraDone = alBaqara >= ALBAQARA_CHALLENGE_DAILY_GOAL,
                 salawatToday = salawat,
@@ -115,20 +151,47 @@ class RajabPrepViewModel(
                 adhkarEveningDone = adhkarStore.isPeriodComplete(today, RajabAdhkarPeriod.Evening),
             )
         }
+        if (inShaban) {
+            _activePrepMonth.value = RajabPrepMonth.Shaban
+        } else if (inRajab) {
+            _activePrepMonth.value = RajabPrepMonth.Rajab
+        }
         loadCommunityCounts(today)
     }
 
     fun applyRajabKhatmaGoal() {
+        applySeasonKhatmaGoal(RajabPrepMonth.Rajab)
+    }
+
+    fun applyShabanKhatmaGoal() {
+        applySeasonKhatmaGoal(RajabPrepMonth.Shaban)
+    }
+
+    private fun applySeasonKhatmaGoal(prepMonth: RajabPrepMonth) {
         val today = cairoToday
-        val hijriYear = rajabHijriYearForPrep(today) ?: return
-        if (!isRajabMonthOn(today)) return
-        val plan = khatmaPlanForRajabEnd(
-            today = today,
-            hijriYear = hijriYear,
-            uniquePagesRead = khatmaStore.current(today).pages.size,
-            newUniquePagesToday = khatmaStore.todayNewCount(today),
-        ) ?: return
         val khatma = khatmaStore.current(today)
+        val plan = when (prepMonth) {
+            RajabPrepMonth.Rajab -> {
+                val hijriYear = rajabHijriYearForPrep(today) ?: return
+                if (!isRajabMonthOn(today)) return
+                khatmaPlanForRajabEnd(
+                    today = today,
+                    hijriYear = hijriYear,
+                    uniquePagesRead = khatma.pages.size,
+                    newUniquePagesToday = khatmaStore.todayNewCount(today),
+                )
+            }
+            RajabPrepMonth.Shaban -> {
+                val hijriYear = shabanHijriYearForPrep(today) ?: return
+                if (!isShabanMonthOn(today)) return
+                khatmaPlanForShabanEnd(
+                    today = today,
+                    hijriYear = hijriYear,
+                    uniquePagesRead = khatma.pages.size,
+                    newUniquePagesToday = khatmaStore.todayNewCount(today),
+                )
+            }
+        } ?: return
         khatmaStore.setGoal(khatma.number, plan.goalDate)
         refresh()
     }
@@ -136,22 +199,27 @@ class RajabPrepViewModel(
     fun attestWird(wirdId: RajabWirdId, objectiveDone: Boolean) {
         if (!objectiveDone) return
         val today = cairoToday
-        if (attestationStore.isAttested(today, wirdId)) return
-        attestationStore.attest(today, wirdId)
+        val prepMonth = _activePrepMonth.value
+        if (attestationStore.isAttested(today, wirdId, prepMonth)) return
+        attestationStore.attest(today, wirdId, prepMonth)
         viewModelScope.launch {
-            publishCommunityOnce(today, wirdId)
+            publishCommunityOnce(today, wirdId, prepMonth)
             refresh()
         }
     }
 
     fun isAttested(wirdId: RajabWirdId): Boolean =
-        attestationStore.isAttested(cairoToday, wirdId)
+        attestationStore.isAttested(cairoToday, wirdId, _activePrepMonth.value)
 
-    private suspend fun publishCommunityOnce(today: LocalDate, wirdId: RajabWirdId) {
-        if (attestationStore.communityPosted(today, wirdId)) return
+    private suspend fun publishCommunityOnce(
+        today: LocalDate,
+        wirdId: RajabWirdId,
+        prepMonth: RajabPrepMonth,
+    ) {
+        if (attestationStore.communityPosted(today, wirdId, prepMonth)) return
         val dayKey = today.toString()
         if (completionsClient.recordWirdCompletion(dayKey, wirdId)) {
-            attestationStore.markCommunityPosted(today, wirdId)
+            attestationStore.markCommunityPosted(today, wirdId, prepMonth)
             refreshCommunityCounts(today)
         }
     }

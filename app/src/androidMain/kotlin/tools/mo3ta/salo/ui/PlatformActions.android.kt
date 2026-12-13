@@ -210,7 +210,7 @@ actual fun setAppLocale(languageTag: String) {
     }
 }
 
-actual fun shareBitmap(imageBitmap: ImageBitmap) {
+actual fun shareBitmap(imageBitmap: ImageBitmap, text: String?) {
     val context = AndroidAppContext.get()
     val androidBitmap = imageBitmap.asAndroidBitmap()
     GlobalScope.launch(Dispatchers.IO) {
@@ -221,6 +221,7 @@ actual fun shareBitmap(imageBitmap: ImageBitmap) {
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
+            if (!text.isNullOrBlank()) putExtra(Intent.EXTRA_TEXT, text)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(sendIntent, null).apply {
