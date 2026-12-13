@@ -66,6 +66,7 @@ fun RajabKhatmaDetailScreen(
             onAttest = { viewModel.attestWird(RajabWirdId.KhatmaWird, state.khatmaWirdDone) },
             onShare = shareAction,
             openChallenge = if (!state.khatmaWirdDone) onOpenQuran else null,
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.KhatmaWird),
         )
         if (state.khatmaWirdTarget > 0) {
             Spacer(Modifier.height(14.dp))
@@ -119,6 +120,7 @@ fun RajabAlBaqaraDetailScreen(
             onAttest = { viewModel.attestWird(RajabWirdId.AlBaqara, state.alBaqaraDone) },
             onShare = shareAction,
             openChallenge = if (!state.alBaqaraDone) onOpenAlBaqara else null,
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.AlBaqara),
         )
     }
 }
@@ -143,6 +145,7 @@ fun RajabSalawatDetailScreen(
             onAttest = { viewModel.attestWird(RajabWirdId.Salawat1000, state.salawatDone) },
             onShare = shareAction,
             openChallenge = if (!state.salawatDone) onOpenMainSalawat else null,
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.Salawat1000),
         )
         Spacer(Modifier.height(14.dp))
         RajabDetailProgressPanel(

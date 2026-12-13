@@ -52,7 +52,7 @@ fun formatRajabWirdDateLine(today: LocalDate): String {
     val weekday = WEEKDAY_AR[today.dayOfWeek].orEmpty()
     val hijriMonth = HIJRI_MONTH_AR[hijri.month].orEmpty()
     val gregMonth = GREG_MONTH_AR[today.monthNumber].orEmpty()
-    return buildString {
+    val hijriLine = buildString {
         append(weekday)
         append(' ')
         append(hijri.day.toArabicDigits())
@@ -60,13 +60,16 @@ fun formatRajabWirdDateLine(today: LocalDate): String {
         append(hijriMonth)
         append(' ')
         append(hijri.year.toArabicDigits())
-        append(" هـ · ")
+        append(" هـ")
+    }
+    val gregLine = buildString {
         append(today.dayOfMonth.toArabicDigits())
         append(' ')
         append(gregMonth)
         append(' ')
         append(today.year.toArabicDigits())
     }
+    return "$hijriLine\n$gregLine"
 }
 
 fun Int.toArabicDigits(): String {

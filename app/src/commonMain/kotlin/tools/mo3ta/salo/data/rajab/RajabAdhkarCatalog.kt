@@ -12,7 +12,14 @@ data class RajabAdhkarItem(
     val text: String,
     val source: String,
     val targetCount: Int,
-)
+) {
+    /** Qurʾān pause glyphs (e.g. ۝) need a dedicated font; use line breaks and commas for readable UI. */
+    fun textForUi(): String = text
+        .replace(" ۝ ", "\n")
+        .replace(" ۚ ", "، ")
+        .replace(" ۗ ", "، ")
+        .replace(" ۖ ", "، ")
+}
 
 object RajabAdhkarCatalog {
 

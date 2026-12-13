@@ -221,6 +221,7 @@ class RajabScreenshotTest {
             attested = true,
             onAttest = {},
             onShare = {},
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.Salawat1000),
         )
     }
 
@@ -246,6 +247,7 @@ class RajabScreenshotTest {
             attested = false,
             onAttest = {},
             onShare = {},
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.AlBaqara),
         )
     }
 
@@ -270,6 +272,7 @@ class RajabScreenshotTest {
             attested = false,
             onAttest = {},
             onShare = {},
+            hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.KhatmaWird),
         )
     }
 
@@ -300,6 +303,7 @@ class RajabScreenshotTest {
                     onAttest = {},
                     onShare = {},
                     openChallenge = {},
+                    hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.KhatmaWird),
                 )
             },
             extra = {
@@ -335,6 +339,7 @@ class RajabScreenshotTest {
                     onAttest = {},
                     onShare = {},
                     openChallenge = {},
+                    hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.Salawat1000),
                 )
             },
             extra = {
@@ -369,6 +374,7 @@ class RajabScreenshotTest {
                     attested = true,
                     onAttest = {},
                     onShare = {},
+                    hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.AlBaqara),
                 )
             },
         )
@@ -400,10 +406,11 @@ class RajabScreenshotTest {
                     attested = false,
                     onAttest = {},
                     onShare = {},
+                    hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.AdhkarMorning),
                 )
                 items.take(3).forEachIndexed { index, item ->
                     val count = if (index == 0) item.targetCount else if (index == 1) 1 else 0
-                    RajabAdhkarDhikrScreenshotCard(item.text, item.source, count, item.targetCount)
+                    RajabAdhkarDhikrScreenshotCard(item.textForUi(), item.source, count, item.targetCount)
                 }
             }
         }

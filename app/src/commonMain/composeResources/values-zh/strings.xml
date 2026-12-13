@@ -233,7 +233,9 @@
     <string name="rajab_wird_badge_adhkar_morning">晨间记念</string>
     <string name="rajab_wird_badge_adhkar_evening">傍晚记念</string>
     <string name="rajab_wird_share_text">我今日完成了%1$s功课（Muhammad Lovers 应用）。\n%2$s</string>
-    <string name="daily_wird_badge_in_day">每日</string>
+    <string name="daily_wird_badge_in_day">今日</string>
+    <string name="rajab_wird_hexband_khatma">莱贾布</string>
+    <string name="rajab_wird_hexband_today">今日</string>
     <string name="daily_wird_community_line">%1$s 人已完成</string>
     <string name="daily_wird_community_loading">正在加载今日人数…</string>
     <string name="rajab_deed_action_open">打开</string>

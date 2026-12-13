@@ -188,7 +188,7 @@ private fun adhkarPeriodSubtitle(
     append(morning)
     append(' ')
     append(if (morningDone) "✓" else "—")
-    append(" · ")
+    append("، ")
     append(evening)
     append(' ')
     append(if (eveningDone) "✓" else "—")

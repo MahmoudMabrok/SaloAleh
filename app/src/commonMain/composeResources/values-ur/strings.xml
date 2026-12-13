@@ -233,7 +233,9 @@
     <string name="rajab_wird_badge_adhkar_morning">اذکار صبح</string>
     <string name="rajab_wird_badge_adhkar_evening">اذکار شام</string>
     <string name="rajab_wird_share_text">میں نے آج کا %1$s ورد مکمل کیا — صلوا على محمد ﷺ.\n%2$s</string>
-    <string name="daily_wird_badge_in_day">في يوم</string>
+    <string name="daily_wird_badge_in_day">آج</string>
+    <string name="rajab_wird_hexband_khatma">رجب</string>
+    <string name="rajab_wird_hexband_today">آج</string>
     <string name="daily_wird_community_line">%1$s لوگوں نے مکمل کیا</string>
     <string name="daily_wird_community_loading">آج کا شمار لوڈ ہو رہا ہے…</string>
     <string name="rajab_deed_action_open">کھولیں</string>

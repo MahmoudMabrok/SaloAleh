@@ -53,7 +53,6 @@ import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.daily_wird_attest_cta
 import tools.mo3ta.salo.generated.resources.daily_wird_attested_body
-import tools.mo3ta.salo.generated.resources.daily_wird_badge_in_day
 import tools.mo3ta.salo.generated.resources.daily_wird_community_line
 import tools.mo3ta.salo.generated.resources.daily_wird_community_loading
 import tools.mo3ta.salo.generated.resources.daily_wird_saved_account
@@ -81,6 +80,7 @@ fun DailyWirdCompletionCard(
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
     openChallenge: (() -> Unit)? = null,
+    hexBandLabel: String,
 ) {
     Surface(
         modifier = modifier
@@ -96,8 +96,7 @@ fun DailyWirdCompletionCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            val inDay = stringResource(Res.string.daily_wird_badge_in_day)
-            WirdHexagonBadge(label = badgeLabel, inDayLabel = inDay)
+            WirdHexagonBadge(label = badgeLabel, bandLabel = hexBandLabel)
 
             Text(
                 text = title,
@@ -307,7 +306,7 @@ private fun InfoRow(icon: @Composable () -> Unit, text: String) {
 }
 
 @Composable
-private fun WirdHexagonBadge(label: String, inDayLabel: String) {
+private fun WirdHexagonBadge(label: String, bandLabel: String) {
     val topColor = RajabUiTheme.hexTop()
     val bandColor = RajabUiTheme.hexBand()
     val bandFraction = 0.24f
@@ -351,7 +350,7 @@ private fun WirdHexagonBadge(label: String, inDayLabel: String) {
                 )
             }
             Text(
-                text = inDayLabel,
+                text = bandLabel,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp),

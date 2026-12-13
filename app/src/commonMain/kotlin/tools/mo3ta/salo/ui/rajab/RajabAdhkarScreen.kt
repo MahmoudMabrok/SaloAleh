@@ -131,6 +131,7 @@ fun RajabAdhkarScreen(
                     onAttest = { rajabViewModel.attestWird(wirdId, objectiveDone) },
                     onShare = shareAction,
                     openChallenge = null,
+                    hexBandLabel = rajabWirdHexBandLabel(wirdId),
                 )
                 adhkar.items.forEach { item ->
                     val count = adhkar.counts[item.id] ?: 0
@@ -181,7 +182,7 @@ private fun RajabAdhkarDhikrCard(
                         exit = shrinkVertically(),
                     ) {
                         Text(
-                            text = item.text,
+                            text = item.textForUi(),
                             style = MaterialTheme.typography.bodyLarge,
                             fontSize = 17.sp,
                             lineHeight = 30.sp,
@@ -199,7 +200,7 @@ private fun RajabAdhkarDhikrCard(
                                 tint = RajabUiTheme.accent(),
                             )
                             Text(
-                                text = item.text,
+                                text = item.textForUi(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 lineHeight = 26.sp,
                                 color = RajabUiTheme.bodyText(),

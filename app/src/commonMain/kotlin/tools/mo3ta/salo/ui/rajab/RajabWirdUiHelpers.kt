@@ -18,6 +18,8 @@ import tools.mo3ta.salo.generated.resources.rajab_wird_title_adhkar_morning
 import tools.mo3ta.salo.generated.resources.rajab_wird_title_albaqara
 import tools.mo3ta.salo.generated.resources.rajab_wird_title_khatma
 import tools.mo3ta.salo.generated.resources.rajab_wird_title_salawat
+import tools.mo3ta.salo.generated.resources.rajab_wird_hexband_khatma
+import tools.mo3ta.salo.generated.resources.rajab_wird_hexband_today
 import tools.mo3ta.salo.ui.shareText
 
 @Composable
@@ -27,6 +29,16 @@ fun rajabWirdBadgeLabel(wirdId: RajabWirdId): String = when (wirdId) {
     RajabWirdId.Salawat1000 -> stringResource(Res.string.rajab_wird_badge_salawat)
     RajabWirdId.AdhkarMorning -> stringResource(Res.string.rajab_wird_badge_adhkar_morning)
     RajabWirdId.AdhkarEvening -> stringResource(Res.string.rajab_wird_badge_adhkar_evening)
+}
+
+@Composable
+fun rajabWirdHexBandLabel(wirdId: RajabWirdId): String = when (wirdId) {
+    RajabWirdId.KhatmaWird -> stringResource(Res.string.rajab_wird_hexband_khatma)
+    RajabWirdId.AlBaqara,
+    RajabWirdId.Salawat1000,
+    RajabWirdId.AdhkarMorning,
+    RajabWirdId.AdhkarEvening,
+    -> stringResource(Res.string.rajab_wird_hexband_today)
 }
 
 @Composable
