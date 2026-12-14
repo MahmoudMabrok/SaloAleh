@@ -90,10 +90,10 @@ jobs:
         timeout-minutes: 3
         run: |
           log=out/apksim.log
-          android apksim -- "$RUNNER_TEMP/test.apk" --instance ci --fresh --headless --timeout 45 > "$log" 2>&1 &
+          android apksim -- "$RUNNER_TEMP/test.apk" --instance ci --fresh --headless --timeout 90 > "$log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
-          for i in {1..35}; do
+          for i in {1..45}; do
             grep -q 'DROIDSIM-RUN idle' "$log" && break
             kill -0 "$pid" 2>/dev/null || break
             sleep 1
@@ -112,7 +112,7 @@ jobs:
             echo "::error::App crashed or exited early (APKSim status $status)."
             exit 1
           fi
-          echo 'Verified Home, Challenges and Settings. App survived 45 seconds.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Verified Home, Challenges and Settings. App survived 90 seconds.' >> "$GITHUB_STEP_SUMMARY"
 
       # GlobalCrashHandler saves the exception before killing the process.
       # DroidSim can report exit 0 in that case. Only extract crash fields.
