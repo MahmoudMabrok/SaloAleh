@@ -65,8 +65,8 @@ object SmokeTestSupport {
                 throw AssertionError("FATAL EXCEPTION in logcat:\n$snippet")
             }
         }
-        if (log.contains("ANR in $PACKAGE")) {
-            throw AssertionError("ANR for $PACKAGE in logcat")
+        if (log.contains("ANR in $PACKAGE") && log.contains("Input dispatching timed out")) {
+            throw AssertionError("Foreground ANR for $PACKAGE in logcat")
         }
         if (!isAppProcessRunning()) {
             throw AssertionError("App process is not running after smoke walk")

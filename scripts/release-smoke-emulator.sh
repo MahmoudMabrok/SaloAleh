@@ -93,8 +93,8 @@ if [ "$NEW_CODE" -le "$PREV_CODE" ] && [ "$PREV_CODE" -gt 0 ]; then
   exit 1
 fi
 
-adb shell am start -n tools.mo3ta.salo/.MainActivity
-sleep 5
+adb shell am force-stop tools.mo3ta.salo
+sleep 3
 run_instrumented tools.mo3ta.salo.smoke.ReleaseSmokeWalkTest
 
 pull_screenshots
