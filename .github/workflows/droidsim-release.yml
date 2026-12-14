@@ -57,7 +57,12 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN || secrets.APP_CHECK_DEBUG_TOKEN }}
         run: |
-          : "${FIREBASE_APPCHECK_DEBUG_TOKEN:?Missing FIREBASE_APPCHECK_DEBUG_TOKEN secret}"
+          if [[ -z "$FIREBASE_APPCHECK_DEBUG_TOKEN" ]]; then
+            echo "::warning::No fixed App Check token supplied. Firebase will generate a device token. Protected backend access is unverified."
+            echo "Debug used a generated token. Protected Firebase access is unverified." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Debug built with the configured App Check token." >> "$GITHUB_STEP_SUMMARY"
+          fi
           bash ./gradlew :app:assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/test.apk"
 
