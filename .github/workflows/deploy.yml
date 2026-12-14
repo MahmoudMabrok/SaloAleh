@@ -435,6 +435,9 @@ jobs:
       && needs.commit-version-bump.result == 'success'
       && github.event.inputs.track == 'production'
       && github.event.inputs.notify_users == 'true'
+    permissions:
+      contents: write
+      actions: read
 
     steps:
       - uses: actions/checkout@v4
@@ -498,4 +501,14 @@ jobs:
           done
           echo "Failed to push pending release notify after 5 attempts." >&2
           exit 1
+
+      - name: Schedule hourly Play-live checks via cronhub
+        continue-on-error: true
+        env:
+          CRON_HUB_KEY: ${{ secrets.CRON_HUB_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_VERSION_NAME: ${{ needs.deploy-android.outputs.version_name }}
+          PLAY_LIVE_WORKFLOW_FILE: release-notify-play-live.yml
+        run: node scripts/cronhub-schedule-play-live.js
 
