@@ -1,10 +1,10 @@
-name: DroidSim release smoke test
+name: DroidSim navigation
 
 on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths: ['.github/workflows/droidsim-release.yml']
+    paths: ['.github/workflows/droidsim-release.yml', 'scripts/droidsim-flow.py']
 
 permissions:
   contents: read
@@ -13,6 +13,10 @@ permissions:
 jobs:
   smoke:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [release, debug]
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -26,6 +30,10 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: ${{ matrix.variant == 'debug' }}
+      - name: Install screenshot reader
+        run: /usr/bin/python3 -c 'import PIL.Image' || (sudo apt-get update && sudo apt-get install -y python3-pil)
 
       - name: Install Android CLI and check APKSim availability
         shell: bash
@@ -42,12 +50,24 @@ jobs:
           : "${GOOGLE_SERVICES_JSON:?Missing GOOGLE_SERVICES_JSON secret}"
           printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
 
+      - name: Assemble debug with Firebase App Check
+        if: matrix.variant == 'debug'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
+        run: |
+          : "${FIREBASE_APPCHECK_DEBUG_TOKEN:?Missing FIREBASE_APPCHECK_DEBUG_TOKEN secret}"
+          bash ./gradlew :app:assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/test.apk"
+
       - name: Assemble minified release
+        if: matrix.variant == 'release'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: bash ./gradlew :app:assembleRelease --no-daemon
 
       - name: Sign with a disposable CI key
+        if: matrix.variant == 'release'
         shell: bash
         run: |
           tools=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
@@ -55,16 +75,16 @@ jobs:
           key="$RUNNER_TEMP/smoke.jks"
           keytool -genkeypair -keystore "$key" -storepass changeit -keypass changeit \
             -alias smoke -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=CI smoke test'
-          "$tools" sign --ks "$key" --ks-pass pass:changeit --out "$RUNNER_TEMP/release.apk" \
+          "$tools" sign --ks "$key" --ks-pass pass:changeit --out "$RUNNER_TEMP/test.apk" \
             app/build/outputs/apk/release/app-release-unsigned.apk
-          "$tools" verify "$RUNNER_TEMP/release.apk"
+          "$tools" verify "$RUNNER_TEMP/test.apk"
 
-      - name: Launch release, capture screen and check survival
+      - name: Verify Home, Challenges and Settings
         shell: bash
         timeout-minutes: 3
         run: |
           log=out/apksim.log
-          android apksim -- "$RUNNER_TEMP/release.apk" --instance ci --fresh --headless --timeout 45 > "$log" 2>&1 &
+          android apksim -- "$RUNNER_TEMP/test.apk" --instance ci --fresh --headless --timeout 45 > "$log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in {1..35}; do
@@ -77,8 +97,7 @@ jobs:
             exit 1
           fi
           sleep 3
-          android apksim -- screenshot ci out/screen.png
-          test -s out/screen.png
+          /usr/bin/python3 scripts/droidsim-flow.py
           # APKSim returns 124 when the app survives until its own timeout.
           status=0
           wait "$pid" || status=$?
@@ -87,7 +106,7 @@ jobs:
             echo "::error::App crashed or exited early (APKSim status $status)."
             exit 1
           fi
-          echo 'Release reached idle, produced a screenshot and survived 45 seconds.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Verified Home, Challenges and Settings. App survived 45 seconds.' >> "$GITHUB_STEP_SUMMARY"
 
       # GlobalCrashHandler saves the exception before killing the process.
       # DroidSim can report exit 0 in that case. Only extract crash fields.
@@ -125,7 +144,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: droidsim-release-${{ github.run_attempt }}
-          path: out/
+          name: droidsim-${{ matrix.variant }}-${{ github.run_attempt }}
+          # Debug logs may contain Firebase debug provider credentials.
+          path: |
+            out/*.png
+            ${{ matrix.variant == 'release' && 'out/*.log' || 'out/version.log' }}
+            ${{ matrix.variant == 'release' && 'out/crash.json' || '' }}
           retention-days: 7
           if-no-files-found: warn
