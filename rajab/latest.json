@@ -1,12 +1,109 @@
 {
-  "generatedAt": "2026-12-14T18:00:40.313Z",
+  "generatedAt": "2026-12-14T19:00:26.141Z",
   "cairoDate": "2026-12-14",
   "counts": {
     "khatmaWird": 2,
-    "baqara": 2,
+    "baqara": 4,
     "salawat1000": 5,
-    "adhkarSabah": 4,
-    "adhkarMasa": 1
+    "adhkarSabah": 5,
+    "adhkarMasa": 3
   },
-  "khatmaFinishers": []
+  "finishers": {
+    "khatmaWird": [
+      {
+        "name": "الحمد لله ❤️",
+        "country": "EG"
+      },
+      {
+        "name": "يونس",
+        "country": "EG"
+      }
+    ],
+    "baqara": [
+      {
+        "name": "🤍🪻 Yosra",
+        "country": "SD"
+      },
+      {
+        "name": "اللهم أشفي والدي",
+        "country": "LY"
+      },
+      {
+        "name": "ساره",
+        "country": "EG"
+      },
+      {
+        "name": "ايه",
+        "country": "EG"
+      }
+    ],
+    "salawat1000": [
+      {
+        "name": "الحمد لله ❤️",
+        "country": "EG"
+      },
+      {
+        "name": "اللهم أشفي والدي",
+        "country": "LY"
+      },
+      {
+        "name": "يونس",
+        "country": "EG"
+      },
+      {
+        "name": "امة الله",
+        "country": "TN"
+      },
+      {
+        "name": "ايه",
+        "country": "EG"
+      }
+    ],
+    "adhkarSabah": [
+      {
+        "name": "اللهم أشفي والدي",
+        "country": "LY"
+      },
+      {
+        "name": "الحمد لله ❤️",
+        "country": "EG"
+      },
+      {
+        "name": "يونس",
+        "country": "EG"
+      },
+      {
+        "name": "ايه",
+        "country": "EG"
+      },
+      {
+        "name": "محمود",
+        "country": "EG"
+      }
+    ],
+    "adhkarMasa": [
+      {
+        "name": "الحمد لله ❤️",
+        "country": "EG"
+      },
+      {
+        "name": "اللهم أشفي والدي",
+        "country": "LY"
+      },
+      {
+        "name": "يونس",
+        "country": "EG"
+      }
+    ]
+  },
+  "khatmaFinishers": [
+    {
+      "name": "الحمد لله ❤️",
+      "country": "EG"
+    },
+    {
+      "name": "يونس",
+      "country": "EG"
+    }
+  ]
 }
