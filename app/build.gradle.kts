@@ -136,7 +136,13 @@ val appCheckDebugToken: String = run {
 /** Escapes a Kotlin string for embedding in a generated `BuildConfig` field. */
 fun String.asBuildConfigString(): String = replace("\\", "\\\\").replace("\"", "\\\"")
 
+// When true, instrumented tests run against the minified release APK (release-smoke-test.yml).
+val releaseInstrumented = findProperty("releaseInstrumented") == "true"
+
 android {
+    if (releaseInstrumented) {
+        testBuildType = "release"
+    }
     testOptions.unitTests.isIncludeAndroidResources = true
     namespace = "tools.mo3ta.salo"
     buildFeatures { buildConfig = true }
@@ -178,6 +184,7 @@ android {
         androidTestImplementation(libs.androidx.junit)
         androidTestImplementation(libs.androidx.espresso.core)
         androidTestImplementation(libs.androidx.test.core)
+        androidTestImplementation(libs.androidx.uiautomator)
         // GitLive's androidTest variant omits Firebase versions and expects this BOM.
         androidTestImplementation(platform("com.google.firebase:firebase-bom:33.2.0"))
     }
