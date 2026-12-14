@@ -15,11 +15,19 @@
       "zone": "promotion"
     },
     {
+      "uid": "f42af80b38c2f0573c4149f596cfbd05c3ebf168c19a46882289c4ed1b0b66c4",
+      "name": "ام مريم",
+      "flag": "EG",
+      "score": 399,
+      "rank": 2,
+      "zone": "promotion"
+    },
+    {
       "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
       "name": "الصاوى",
       "flag": "EG",
       "score": 299,
-      "rank": 2,
+      "rank": 3,
       "zone": "promotion"
     },
     {
@@ -27,14 +35,6 @@
       "name": "حبيبي يا رسول الله",
       "flag": "EG",
       "score": 297,
-      "rank": 3,
-      "zone": "promotion"
-    },
-    {
-      "uid": "f42af80b38c2f0573c4149f596cfbd05c3ebf168c19a46882289c4ed1b0b66c4",
-      "name": "ام مريم",
-      "flag": "EG",
-      "score": 280,
       "rank": 4,
       "zone": "promotion"
     },

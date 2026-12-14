@@ -23,18 +23,18 @@
       "zone": "promotion"
     },
     {
-      "uid": "4d0b1943e69de24f9279909a8fbb68bb2f2098628d6ba648861292ea3fb2cac3",
-      "name": "وصية الرسول  ﷺ",
+      "uid": "e54e215998489d8c842a5ef7044503ecf605c5a34ea49e573f679c4d30d75aca",
+      "name": "فاطمه محمد",
       "flag": "EG",
-      "score": 35,
+      "score": 48,
       "rank": 3,
       "zone": "promotion"
     },
     {
-      "uid": "e54e215998489d8c842a5ef7044503ecf605c5a34ea49e573f679c4d30d75aca",
-      "name": "فاطمه محمد",
+      "uid": "4d0b1943e69de24f9279909a8fbb68bb2f2098628d6ba648861292ea3fb2cac3",
+      "name": "وصية الرسول  ﷺ",
       "flag": "EG",
-      "score": 3,
+      "score": 35,
       "rank": 4,
       "zone": "promotion"
     },
