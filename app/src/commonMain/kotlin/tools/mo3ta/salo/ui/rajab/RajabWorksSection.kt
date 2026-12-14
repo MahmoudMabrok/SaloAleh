@@ -42,6 +42,7 @@ import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_evening_short
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_morning_short
+import tools.mo3ta.salo.generated.resources.rajab_adhkar_period_not_done
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_title
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_done
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_not_done
@@ -274,6 +275,7 @@ private fun PrepWorksSection(
                     )
                     val morningShort = stringResource(Res.string.rajab_adhkar_morning_short)
                     val eveningShort = stringResource(Res.string.rajab_adhkar_evening_short)
+                    val periodNotDone = stringResource(Res.string.rajab_adhkar_period_not_done)
                     RajabWorkDeedCard(
                         title = stringResource(Res.string.rajab_adhkar_title),
                         subtitle = adhkarPeriodSubtitle(
@@ -281,6 +283,7 @@ private fun PrepWorksSection(
                             eveningShort,
                             state.adhkarMorningDone,
                             state.adhkarEveningDone,
+                            periodNotDone,
                         ),
                         done = RajabWirdId.AdhkarMorning in state.attestedWirdIds &&
                             RajabWirdId.AdhkarEvening in state.attestedWirdIds,
@@ -348,14 +351,15 @@ private fun adhkarPeriodSubtitle(
     evening: String,
     morningDone: Boolean,
     eveningDone: Boolean,
+    periodNotDone: String,
 ): String = buildString {
     append(morning)
     append(' ')
-    append(if (morningDone) "✓" else "—")
+    append(if (morningDone) "✓" else periodNotDone)
     append("، ")
     append(evening)
     append(' ')
-    append(if (eveningDone) "✓" else "—")
+    append(if (eveningDone) "✓" else periodNotDone)
 }
 
 @Composable

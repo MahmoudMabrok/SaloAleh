@@ -231,6 +231,7 @@
     <string name="rajab_adhkar_title">أذكار الصباح والمساء</string>
     <string name="rajab_adhkar_morning_short">الصباح</string>
     <string name="rajab_adhkar_evening_short">المساء</string>
+    <string name="rajab_adhkar_period_not_done">لم يتم</string>
     <string name="rajab_challenges_teaser_title">أعمال رجب</string>
     <string name="rajab_challenges_teaser_body">أوراد يومية للاستعداد لرمضان، ابدأ من الاستعداد لرمضان وأعمال رجب وشعبان</string>
     <string name="rajab_adhkar_screen_title">أذكار الصباح والمساء</string>

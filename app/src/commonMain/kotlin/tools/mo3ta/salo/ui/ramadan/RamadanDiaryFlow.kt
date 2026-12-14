@@ -204,12 +204,13 @@ fun RamadanChallengesEntryCard(
     onOpenDiary: () -> Unit,
     onOpenPrep: () -> Unit = {},
     teaserDaysUntil: Int? = null,
+    modifier: Modifier = Modifier,
 ) {
     val muted = opensRamadanPrepOnEntryTap(sectionPhase)
     val teaser = muted && teaserDaysUntil != null
     val onOpen = if (muted) onOpenPrep else onOpenDiary
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .testTag(RajabWorksCoachTags.ENTRY_CARD)
             .graphicsLayer { alpha = if (muted && !teaser) 0.62f else if (muted) 0.82f else 1f }

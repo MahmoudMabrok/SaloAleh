@@ -229,6 +229,7 @@
     <string name="rajab_adhkar_title">صبح و شام کے اذکار</string>
     <string name="rajab_adhkar_morning_short">صبح</string>
     <string name="rajab_adhkar_evening_short">شام</string>
+    <string name="rajab_adhkar_period_not_done">نہیں ہوا</string>
     <string name="rajab_challenges_teaser_title">اعمال رجب</string>
     <string name="rajab_challenges_teaser_body">رمضان کی تیاری کے یومیہ اوراد، «رمضان کی تیاری اور اعمال رجب وشعبان» کھولیں</string>
     <string name="rajab_adhkar_screen_title">صبح و شام کے اذکار</string>

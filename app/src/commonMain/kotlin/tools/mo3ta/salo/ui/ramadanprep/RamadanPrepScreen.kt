@@ -43,7 +43,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -187,7 +186,7 @@ fun RamadanPrepScreen(
             RajabWorksCoachLayer(
                 phase = coachPhase,
                 stepIndex = RajabWorksCoachPhase.stepIndex(coachPhase),
-                targetCoordinates = rajabWorksTarget.coordinates,
+                targetBounds = rajabWorksTarget.boundsInRoot,
                 onNext = finishCoach,
                 onDone = finishCoach,
                 onSkip = finishCoach,

@@ -278,14 +278,13 @@ fun ChallengesScreen(
             }
         },
         ramadanCard = {
-            Box(Modifier.then(prepEntryModifier)) {
-                RamadanChallengesEntryCard(
-                    sectionPhase = ramadanSectionPhase,
-                    onOpenDiary = onOpenRamadanDiary,
-                    onOpenPrep = onOpenRamadanPrep,
-                    teaserDaysUntil = ramadanTeaserDaysUntil,
-                )
-            }
+            RamadanChallengesEntryCard(
+                sectionPhase = ramadanSectionPhase,
+                onOpenDiary = onOpenRamadanDiary,
+                onOpenPrep = onOpenRamadanPrep,
+                teaserDaysUntil = ramadanTeaserDaysUntil,
+                modifier = prepEntryModifier,
+            )
         },
         albaqaraCard = cardLists.albaqara,
         tasbihCards = cardLists.tasbih,
@@ -297,7 +296,7 @@ fun ChallengesScreen(
             RajabWorksCoachLayer(
                 phase = coachPhase,
                 stepIndex = RajabWorksCoachPhase.stepIndex(coachPhase),
-                targetCoordinates = prepEntryTarget.coordinates,
+                targetBounds = prepEntryTarget.boundsInRoot,
                 onNext = { rajabCoachController.advanceFromPrepEntry(onOpenRamadanPrep) },
                 onDone = rajabCoachController::finishCoach,
                 onSkip = rajabCoachController::finishCoach,

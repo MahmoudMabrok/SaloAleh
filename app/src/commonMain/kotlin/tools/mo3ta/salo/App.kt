@@ -691,7 +691,7 @@ fun App(
                     RajabWorksCoachLayer(
                         phase = coachPhase,
                         stepIndex = RajabWorksCoachPhase.stepIndex(coachPhase),
-                        targetCoordinates = challengesTabTarget.coordinates,
+                        targetBounds = challengesTabTarget.boundsInRoot,
                         onNext = {
                             rajabCoachController.advanceFromChallengesTab {
                                 selectedTab = SaloTab.Challenges
