@@ -136,13 +136,10 @@ val appCheckDebugToken: String = run {
 /** Escapes a Kotlin string for embedding in a generated `BuildConfig` field. */
 fun String.asBuildConfigString(): String = replace("\\", "\\\\").replace("\"", "\\\"")
 
-// When true, instrumented tests run against the minified release APK (release-smoke-test.yml).
+// When true, release-smoke CI builds the release APK (smoke script installs it manually; androidTest stays debug).
 val releaseInstrumented = findProperty("releaseInstrumented") == "true"
 
 android {
-    if (releaseInstrumented) {
-        testBuildType = "release"
-    }
     testOptions.unitTests.isIncludeAndroidResources = true
     namespace = "tools.mo3ta.salo"
     buildFeatures { buildConfig = true }

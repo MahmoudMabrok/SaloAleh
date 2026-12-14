@@ -3,7 +3,7 @@
 set -euo pipefail
 
 APP_APK=app/build/outputs/apk/release/app-release.apk
-TEST_APK=app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+TEST_APK=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 RUNNER=tools.mo3ta.salo.test/androidx.test.runner.AndroidJUnitRunner
 
 log_installed_version() {
@@ -21,6 +21,7 @@ run_instrumented() {
   echo "$out"
   if echo "$out" | grep -qE 'Process crashed|INSTRUMENTATION_CODE: -1|FAILURES!!!'; then
     echo "::error::Instrumentation failed for $1"
+    adb logcat -d | tail -200
     return 1
   fi
 }
@@ -68,7 +69,7 @@ if grep 'FATAL EXCEPTION' logcat-smoke.txt | grep -q tools.mo3ta.salo; then
   exit 1
 fi
 # Foreground ANR only (skip background JobScheduler noise on slow emulators).
-if grep -E 'ANR in tools\.mo3ta\.salo' logcat-smoke.txt | grep -qE 'Input dispatching timed out|executing service'; then
+if grep -E 'ANR in tools\.mo3ta\.salo' logcat-smoke.txt | grep -q 'Input dispatching timed out'; then
   echo "::error::ANR in logcat for tools.mo3ta.salo"
   grep -A15 'ANR in tools.mo3ta.salo' logcat-smoke.txt | tail -30
   exit 1

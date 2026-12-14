@@ -7,6 +7,8 @@ on:
       - 'app/**'
       - 'gradle/**'
       - 'scripts/release-smoke-emulator.sh'
+      - 'scripts/resolve-previous-release-ref.sh'
+      - 'scripts/publish-pr-smoke-media.sh'
       - '.github/workflows/release-smoke-test.yml'
   push:
     branches: [main]
@@ -14,6 +16,8 @@ on:
       - 'app/**'
       - 'gradle/**'
       - 'scripts/release-smoke-emulator.sh'
+      - 'scripts/resolve-previous-release-ref.sh'
+      - 'scripts/publish-pr-smoke-media.sh'
       - '.github/workflows/release-smoke-test.yml'
 
 jobs:
@@ -32,6 +36,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # Use PR head (not the temporary merge commit with main) so versionName matches this branch.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -65,7 +71,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew :app:assembleRelease :app:assembleReleaseAndroidTest --no-daemon -PreleaseInstrumented=true \
+          ./gradlew :app:assembleRelease :app:assembleDebugAndroidTest --no-daemon -PreleaseInstrumented=true \
             -Pandroid.injected.signing.store.file="$SIGN_STORE" \
             -Pandroid.injected.signing.store.password="$SIGN_STORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$SIGN_KEY_ALIAS" \
@@ -97,9 +103,7 @@ jobs:
             sleep 90
           done
           cp app/build/outputs/apk/release/app-release.apk "${{ github.workspace }}/previous-release.apk"
-          aapt dump badging "${{ github.workspace }}/previous-release.apk" | grep -E 'package:|versionCode|versionName' | tee "${{ github.workspace }}/previous-release-apk-info.txt" || true
           git checkout "$GITHUB_SHA"
-          aapt dump badging app/build/outputs/apk/release/app-release.apk | grep -E 'package:|versionCode|versionName' | tee current-release-apk-info.txt || true
 
       - name: Enable KVM
         run: |
@@ -132,12 +136,10 @@ jobs:
           path: |
             logcat-smoke.txt
             previous-release-ref.txt
-            previous-release-apk-info.txt
-            current-release-apk-info.txt
             smoke-screenshots-out/
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
-            app/build/outputs/apk/androidTest/release/
+            app/build/outputs/apk/androidTest/debug/
           if-no-files-found: ignore
 
       - name: Publish smoke media to pr-media

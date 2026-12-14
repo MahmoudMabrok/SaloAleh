@@ -2,9 +2,20 @@
 # Prints the git ref (semver tag) for the release immediately before versionName in app/build.gradle.kts.
 set -euo pipefail
 
-CURRENT_VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n1)
+CURRENT_VERSION=$(
+  git show "HEAD:app/build.gradle.kts" 2>/dev/null \
+    | sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' \
+    | head -n1
+)
+if [ -z "$CURRENT_VERSION" ] && [ -f app/build.gradle.kts ]; then
+  CURRENT_VERSION=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n1)
+fi
 if [ -z "$CURRENT_VERSION" ]; then
   echo "::error::Could not read versionName from app/build.gradle.kts" >&2
+  exit 1
+fi
+if [[ ! "$CURRENT_VERSION" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+  echo "::error::versionName \"$CURRENT_VERSION\" is not semver (expected digits and dots only)" >&2
   exit 1
 fi
 
