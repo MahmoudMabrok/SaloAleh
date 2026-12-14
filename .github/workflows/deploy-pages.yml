@@ -16,6 +16,8 @@ name: Deploy GitHub Pages
 #     token caveat for ahl-alfadl/latest.json (أهل الفضل referral board).
 #   * workflow_run after "Leagues Update" — same token caveat for leagues/
 #     latest.json and divisions/*.json (المستوى board in the app).
+#   * workflow_run after "Rajab hourly snapshot and celebrations" — same token
+#     caveat for rajab/latest.json (أعمال رجب community counts in the app).
 #   * workflow_dispatch for manual redeploys.
 on:
   push:
@@ -28,7 +30,7 @@ on:
       # Community review page, served at /experiences-review.html.
       - 'community/review.html'
   workflow_run:
-    workflows: ["Update Landing Page Stats", "Ahl Adhikr Snapshot", "Ahl Al-Fadl Snapshot", "Update Referral Stats", "Leagues Update"]
+    workflows: ["Update Landing Page Stats", "Ahl Adhikr Snapshot", "Ahl Al-Fadl Snapshot", "Update Referral Stats", "Leagues Update", "Rajab hourly snapshot and celebrations"]
     types: [completed]
   workflow_dispatch:
 
