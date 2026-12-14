@@ -55,7 +55,12 @@ jobs:
       - name: Resolve previous release tag
         id: prev
         run: |
-          PREV_TAG=$(git tag -l 'v[0-9]*' --sort=-V | sed -n '2p')
+          set -euo pipefail
+          PREV_TAG=$(git tag -l 'v[0-9]*.[0-9]*' --sort=-version:refname | sed -n '2p')
+          if [ -z "$PREV_TAG" ]; then
+            echo "::error::Could not resolve the previous semver release tag"
+            exit 1
+          fi
           echo "tag=$PREV_TAG" >> "$GITHUB_OUTPUT"
           echo "Previous release tag: $PREV_TAG"
 
