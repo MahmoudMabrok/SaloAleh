@@ -82,16 +82,25 @@ def screen_wh() -> tuple[int, int]:
 
 def dismiss_system_anr() -> None:
     """Best-effort dismiss Pixel Launcher / system ANR overlays on CI emulators."""
+    w, h = screen_wh()
+    # Dialog buttons are usually mid-screen on Pixel emulators.
+    tap_center(w // 2, h * 58 // 100)
+    time.sleep(0.2)
     for label in ("Wait", "انتظر", "Close app", "إغلاق التطبيق"):
-        if tap_first(label, settle_s=0.3):
-            time.sleep(0.5)
+        dump = ui_dump_text()
+        center = find_tap_center(dump, text=label, contains=True)
+        if center:
+            tap_center(*center)
+            time.sleep(0.35)
 
 
 def fallback_onboarding_tap() -> None:
     w, h = screen_wh()
-    # RTL skip (top-start) and full-width next (bottom), tuned for phone portrait.
-    tap_center(w * 12 // 100, h * 7 // 100)
-    time.sleep(0.25)
+    # Skip is `Arrangement.End` (physical left in RTL). Try both corners.
+    tap_center(w * 14 // 100, h * 9 // 100)
+    time.sleep(0.2)
+    tap_center(w * 86 // 100, h * 9 // 100)
+    time.sleep(0.2)
     tap_center(w // 2, h * 91 // 100)
     time.sleep(0.35)
 
@@ -117,7 +126,6 @@ def tap_first(
 
 
 def is_onboarding_dump(dump: str) -> bool:
-    # User assertion: onboarding exposes skip (تخطي / تخطّي).
     if "تخطي" in dump or "تخطّي" in dump:
         return True
     if "أهلًا بك" in dump:
@@ -129,7 +137,7 @@ def is_onboarding_dump(dump: str) -> bool:
     bottom_min = h * 70 // 100
     for node in _nodes_from_dump(dump):
         node_text = node.attrib.get("text", "")
-        if node_text not in ("التالي", "ابدأ الآن ✨", "ابدأ الآن"):
+        if node_text not in ("التالي", "ابدأ الآن ✨", "ابدأ الآن", "Skip", "Next"):
             continue
         bounds = node.attrib.get("bounds", "")
         m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
@@ -138,17 +146,23 @@ def is_onboarding_dump(dump: str) -> bool:
     return False
 
 
-def complete_onboarding(max_rounds: int = 35) -> None:
-    buttons = ("تخطّي", "تخطي", "التالي", "ابدأ الآن ✨", "ابدأ الآن")
+def complete_onboarding(max_rounds: int = 24) -> None:
+    """Onboarding skip calls onDone() — one hit ends the carousel; avoid slow dumps in the loop."""
+    buttons = ("تخطّي", "تخطي", "Skip", "التالي", "ابدأ الآن ✨", "ابدأ الآن", "Next")
     dismiss_system_anr()
+    # Fast coordinate path first (uiautomator dump is slow on CI).
+    for _ in range(14):
+        dismiss_system_anr()
+        fallback_onboarding_tap()
     for _ in range(max_rounds):
         dismiss_system_anr()
-        dump = ui_dump_text()
-        if not is_onboarding_dump(dump):
-            return
         if tap_first(*buttons):
             continue
         fallback_onboarding_tap()
+        if (_ % 4) == 3:
+            dump = ui_dump_text()
+            if not is_onboarding_dump(dump):
+                return
 
 
 def dismiss_startup_overlays(max_rounds: int = 16) -> None:
@@ -156,12 +170,14 @@ def dismiss_startup_overlays(max_rounds: int = 16) -> None:
     buttons = (
         "تخطّي",
         "تخطي",
+        "Skip",
         "التالي",
         "ابدأ الآن ✨",
         "لاحقاً",
         "متابعة",
         "فهمت",
         "تم",
+        "Wait",
     )
     for _ in range(max_rounds):
         if not tap_first(*buttons):

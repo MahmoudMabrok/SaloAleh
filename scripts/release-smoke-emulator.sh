@@ -16,6 +16,10 @@ wait_for_emulator_idle() {
   done
   # BOOT_COMPLETED receivers (notification reschedule, etc.) can ANR a freshly launched app on CI.
   sleep 45
+  adb shell input keyevent KEYCODE_WAKEUP 2>/dev/null || true
+  adb shell wm dismiss-keyguard 2>/dev/null || true
+  # Dismiss cold-boot Pixel Launcher ANR before the app smoke starts.
+  python3 "$UI_HELPER" dismiss-overlays || true
 }
 
 APP_APK=current-release.apk
