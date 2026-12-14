@@ -1,0 +1,160 @@
+name: DroidSim navigation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/droidsim-release.yml', 'scripts/droidsim-flow.py']
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  smoke:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [release, debug]
+    environment: ${{ matrix.variant == 'debug' && 'CI' || '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      ANDROID_CLI_APKSIM: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: ${{ matrix.variant == 'debug' }}
+      - name: Install screenshot reader
+        run: /usr/bin/python3 -c 'import PIL.Image' || (sudo apt-get update && sudo apt-get install -y python3-pil)
+
+      - name: Install Android CLI and check APKSim availability
+        shell: bash
+        run: |
+          mkdir -p out
+          curl -fsSL --retry 3 https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/android" apksim -- version 2>&1 | tee out/version.log
+
+      - name: Configure Firebase
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          : "${GOOGLE_SERVICES_JSON:?Missing GOOGLE_SERVICES_JSON secret}"
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+
+      - name: Assemble debug with Firebase App Check
+        if: matrix.variant == 'debug'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN || secrets.APP_CHECK_DEBUG_TOKEN }}
+        run: |
+          if [[ -z "$FIREBASE_APPCHECK_DEBUG_TOKEN" ]]; then
+            echo "::warning::No fixed App Check token supplied. Firebase will generate a device token. Protected backend access is unverified."
+            echo "Debug used a generated token. Protected Firebase access is unverified." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Debug built with the configured App Check token." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          bash ./gradlew :app:assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/test.apk"
+
+      - name: Assemble minified release
+        if: matrix.variant == 'release'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Sign with a disposable CI key
+        if: matrix.variant == 'release'
+        shell: bash
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          test -x "$tools"
+          key="$RUNNER_TEMP/smoke.jks"
+          keytool -genkeypair -keystore "$key" -storepass changeit -keypass changeit \
+            -alias smoke -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=CI smoke test'
+          "$tools" sign --ks "$key" --ks-pass pass:changeit --out "$RUNNER_TEMP/test.apk" \
+            app/build/outputs/apk/release/app-release-unsigned.apk
+          "$tools" verify "$RUNNER_TEMP/test.apk"
+
+      - name: Verify Home, Challenges and Settings
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          log=out/apksim.log
+          android apksim -- "$RUNNER_TEMP/test.apk" --instance ci --fresh --headless --timeout 90 > "$log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..45}; do
+            grep -q 'DROIDSIM-RUN idle' "$log" && break
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          if ! grep -q 'DROIDSIM-RUN idle' "$log"; then
+            echo "::error::APKSim did not reach idle. Check apksim.log."
+            exit 1
+          fi
+          sleep 3
+          /usr/bin/python3 scripts/droidsim-flow.py
+          # APKSim returns 124 when the app survives until its own timeout.
+          status=0
+          wait "$pid" || status=$?
+          trap - EXIT
+          if [[ "$status" != 124 ]] || grep -Eq 'FATAL EXCEPTION:|Fatal signal [0-9]+|cmp=tools[.]mo3ta[.]salo/[.]CrashActivity' "$log"; then
+            echo "::error::App crashed or exited early (APKSim status $status)."
+            exit 1
+          fi
+          echo 'Verified Home, Challenges and Settings. App survived 90 seconds.' >> "$GITHUB_STEP_SUMMARY"
+
+      # GlobalCrashHandler saves the exception before killing the process.
+      # DroidSim can report exit 0 in that case. Only extract crash fields.
+      - name: Recover SaloAleh crash details
+        if: failure()
+        shell: python
+        run: |
+          import json
+          import re
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          for path in (Path.home() / ".apksim/run/ci").rglob("salo_crash_reports.xml"):
+              raw = ET.parse(path).findtext("string[@name='pending_crash']")
+              if raw:
+                  report = json.loads(raw)
+                  fields = ("exceptionClass", "rootCause", "location", "stackSummary", "threadName")
+                  details = {key: report.get(key) for key in fields}
+                  # Resolve only class names in this crash, keeping the full R8 map private.
+                  mapping = Path("app/build/outputs/mapping/release/mapping.txt")
+                  names = set(re.findall(r"[\w$]+(?:[.][\w$]+)+", json.dumps(details)))
+                  names.update(name.rsplit(".", 1)[0] for name in list(names))
+                  if mapping.exists():
+                      with mapping.open() as lines:
+                          details["classes"] = {
+                              short: original for line in lines
+                              if line.endswith(":\n") and " -> " in line
+                              for original, short in [line.rstrip(":\n").split(" -> ", 1)]
+                              if short in names
+                          }
+                  Path("out/crash.json").write_text(json.dumps(details, indent=2))
+                  break
+
+      - name: Save runtime diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: droidsim-${{ matrix.variant }}-${{ github.run_attempt }}
+          # Debug logs may contain Firebase debug provider credentials.
+          path: |
+            out/*.png
+            ${{ matrix.variant == 'release' && 'out/*.log' || 'out/version.log' }}
+            ${{ matrix.variant == 'release' && 'out/crash.json' || '' }}
+          retention-days: 7
+          if-no-files-found: warn
