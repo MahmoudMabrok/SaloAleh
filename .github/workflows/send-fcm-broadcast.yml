@@ -11,6 +11,16 @@ on:
         description: 'Notification body'
         required: true
         type: string
+      dry_run:
+        description: 'Build and log the FCM payload without sending'
+        required: false
+        type: boolean
+        default: false
+      notification_action:
+        description: 'Optional notification_action data key (app deep link)'
+        required: false
+        type: string
+        default: ''
     secrets:
       FIREBASE_SERVICE_ACCOUNT:
         required: true
@@ -26,6 +36,16 @@ on:
         description: 'Notification body'
         required: true
         type: string
+      dry_run:
+        description: 'Build and log the FCM payload without sending'
+        required: false
+        type: boolean
+        default: false
+      notification_action:
+        description: 'Optional notification_action data key (app deep link)'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -53,3 +73,5 @@ jobs:
           FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
           FCM_TITLE: ${{ inputs.title }}
           FCM_BODY: ${{ inputs.body }}
+          FCM_DRY_RUN: ${{ inputs.dry_run }}
+          FCM_NOTIFICATION_ACTION: ${{ inputs.notification_action }}

@@ -1,0 +1,32 @@
+name: Rajab announcement
+
+# One-time (manual) Rajab season push to all users on topic `general`.
+# Dispatches send for real by default; set dry_run true to log the payload only.
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: 'Notification title'
+        required: false
+        type: string
+        default: 'شهر رجب'
+      body:
+        description: 'Notification body'
+        required: false
+        type: string
+        default: 'أهلّ شهر الغرس، اقرأ القرآن، حافظ على الأذكار، وعطّر فمك بشكر الحبيب ﷺ'
+      dry_run:
+        description: 'Build and log the FCM payload without sending'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  send:
+    uses: ./.github/workflows/send-fcm-broadcast.yml
+    with:
+      title: ${{ inputs.title }}
+      body: ${{ inputs.body }}
+      dry_run: ${{ inputs.dry_run }}
+      notification_action: open_ramadan_prep_rajab
+    secrets: inherit

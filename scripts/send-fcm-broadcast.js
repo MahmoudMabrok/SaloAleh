@@ -7,29 +7,48 @@ const databaseURL = process.env.FIREBASE_DATABASE_URL;
 const title = (process.env.FCM_TITLE || '').trim();
 const body = (process.env.FCM_BODY || '').trim();
 const topic = process.env.FCM_TOPIC || 'general';
+const dryRun = process.env.FCM_DRY_RUN === 'true';
+const notificationAction = (process.env.FCM_NOTIFICATION_ACTION || '').trim();
 
-if (!serviceAccountJson) throw new Error('FIREBASE_SERVICE_ACCOUNT is required');
-if (!databaseURL) throw new Error('FIREBASE_DATABASE_URL is required');
 if (!title) throw new Error('FCM_TITLE is required');
 if (!body) throw new Error('FCM_BODY is required');
 
-admin.initializeApp({
-  credential: admin.credential.cert(JSON.parse(serviceAccountJson)),
-  databaseURL,
-});
-
-async function main() {
-  console.log(`[send-fcm-broadcast] sending topic=${topic} title=${JSON.stringify(title)}`);
-
-  const messageId = await admin.messaging().send({
+function buildMessage() {
+  const data = {
+    title,
+    body,
+    notification_type: 'broadcast',
+  };
+  if (notificationAction) {
+    data.notification_action = notificationAction;
+  }
+  return {
     topic,
     notification: { title, body },
-    data: {
-      title,
-      body,
-      notification_type: 'broadcast',
-    },
+    data,
+  };
+}
+
+async function main() {
+  const message = buildMessage();
+
+  if (dryRun) {
+    console.log(`[send-fcm-broadcast] DRY_RUN topic=${topic}`);
+    console.log(JSON.stringify(message, null, 2));
+    return;
+  }
+
+  if (!serviceAccountJson) throw new Error('FIREBASE_SERVICE_ACCOUNT is required');
+  if (!databaseURL) throw new Error('FIREBASE_DATABASE_URL is required');
+
+  admin.initializeApp({
+    credential: admin.credential.cert(JSON.parse(serviceAccountJson)),
+    databaseURL,
   });
+
+  console.log(`[send-fcm-broadcast] sending topic=${topic} title=${JSON.stringify(title)}`);
+
+  const messageId = await admin.messaging().send(message);
 
   console.log(`[send-fcm-broadcast] sent topic=${topic} messageId=${messageId}`);
 }

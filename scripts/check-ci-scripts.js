@@ -30,6 +30,7 @@ function jobsMissingTimeout(workflowPath) {
   let currentJob = null;
   let jobIndent = -1;
   let jobHasTimeout = false;
+  let jobIsReusableWorkflowCaller = false;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -49,20 +50,24 @@ function jobsMissingTimeout(workflowPath) {
 
     const jobMatch = trimmed.match(/^([a-zA-Z0-9_-]+):\s*$/);
     if (jobMatch && indent === jobsIndent + 2) {
-      if (currentJob && !jobHasTimeout) {
+      if (currentJob && !jobHasTimeout && !jobIsReusableWorkflowCaller) {
         missing.push(currentJob);
       }
       currentJob = jobMatch[1];
       jobIndent = indent;
       jobHasTimeout = false;
+      jobIsReusableWorkflowCaller = false;
       continue;
     }
 
     if (currentJob && indent > jobIndent && /^timeout-minutes:/.test(trimmed)) {
       jobHasTimeout = true;
     }
+    if (currentJob && indent > jobIndent && /^uses:\s+\.\/\.github\/workflows\//.test(trimmed)) {
+      jobIsReusableWorkflowCaller = true;
+    }
   }
-  if (currentJob && !jobHasTimeout) {
+  if (currentJob && !jobHasTimeout && !jobIsReusableWorkflowCaller) {
     missing.push(currentJob);
   }
   return missing;
