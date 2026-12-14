@@ -15,11 +15,19 @@
       "zone": "promotion"
     },
     {
+      "uid": "41dcc434fe82c01f8af1a13a2d9d297e1ea00b3d6ee0172eb4c18ca802a8eea8",
+      "name": "حسام",
+      "flag": "EG",
+      "score": 1357,
+      "rank": 2,
+      "zone": "promotion"
+    },
+    {
       "uid": "0dce0f62e6db415a67c5523593d25c7ef62c883fdaaf346f0ba056933ed3e980",
       "name": "نصر",
       "flag": "YE",
       "score": 1040,
-      "rank": 2,
+      "rank": 3,
       "zone": "promotion"
     },
     {
@@ -27,14 +35,6 @@
       "name": "رجب",
       "flag": "EG",
       "score": 1020,
-      "rank": 3,
-      "zone": "promotion"
-    },
-    {
-      "uid": "41dcc434fe82c01f8af1a13a2d9d297e1ea00b3d6ee0172eb4c18ca802a8eea8",
-      "name": "حسام",
-      "flag": "EG",
-      "score": 1012,
       "rank": 4,
       "zone": "promotion"
     },
@@ -47,11 +47,19 @@
       "zone": "promotion"
     },
     {
+      "uid": "6122fac6fdeb0d7da833a9b39e54014200c2a59ed9204dd7b2ec83b224b43e0b",
+      "name": "الشهيد القائد حسين",
+      "flag": "YE",
+      "score": 819,
+      "rank": 6,
+      "zone": "safe"
+    },
+    {
       "uid": "dba270e59cee9b24b3b31a58d820f962e2f359c89ca921362975d35ecd443a24",
       "name": "امنيه",
       "flag": "EG",
       "score": 710,
-      "rank": 6,
+      "rank": 7,
       "zone": "safe"
     },
     {
@@ -59,14 +67,6 @@
       "name": "889e6d",
       "flag": "AE",
       "score": 664,
-      "rank": 7,
-      "zone": "safe"
-    },
-    {
-      "uid": "6122fac6fdeb0d7da833a9b39e54014200c2a59ed9204dd7b2ec83b224b43e0b",
-      "name": "الشهيد القائد حسين",
-      "flag": "YE",
-      "score": 271,
       "rank": 8,
       "zone": "safe"
     },
@@ -74,7 +74,7 @@
       "uid": "6a2b3c5e2d42da31b5925978684244e12f8bac3e762b393450f4d2573671c8c0",
       "name": "ساره",
       "flag": "EG",
-      "score": 200,
+      "score": 400,
       "rank": 9,
       "zone": "safe"
     },
