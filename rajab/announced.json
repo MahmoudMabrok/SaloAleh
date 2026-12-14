@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-14T22",
+  "lastFcmHourKey": "2026-12-14T23",
   "ledger": {
     "baqara:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-14": 1797257571379,
     "baqara:6a2b3c5e2d42da31b5925978684244e12f8bac3e762b393450f4d2573671c8c0:2026-12-14": 1797260445302,
@@ -21,24 +21,26 @@
     "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-14": 1797274827193,
     "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2026-12-14": 1797274827193,
     "baqara:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-14": 1797278429745,
-    "salawat1000:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-14": 1797278429745
+    "salawat1000:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-14": 1797278429745,
+    "adhkarMasa:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-14": 1797282029084,
+    "baqara:17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153:2026-12-14": 1797282029084
   },
   "namesSentThisHour": [
-    "وأغفر لأبــي 🤍🤲🏼",
-    "محمود"
+    "محمود",
+    "اللهم بارك لنا ف رجب"
   ],
   "namesSentByWird": {
-    "baqara": [
-      "وأغفر لأبــي 🤍🤲🏼"
-    ],
-    "salawat1000": [
+    "adhkarMasa": [
       "محمود"
+    ],
+    "baqara": [
+      "اللهم بارك لنا ف رجب"
     ]
   },
   "wirdFcmSentThisHour": {
-    "baqara": true,
-    "salawat1000": true
+    "adhkarMasa": true,
+    "baqara": true
   },
-  "namesSentHourKey": "2026-12-14T22",
-  "updatedAt": "2026-12-14T20:00:28.897Z"
+  "namesSentHourKey": "2026-12-14T23",
+  "updatedAt": "2026-12-14T21:00:28.110Z"
 }
