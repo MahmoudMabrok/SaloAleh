@@ -57,6 +57,10 @@ enable_smoke_receivers() {
   adb shell pm enable tools.mo3ta.salo/com.google.firebase.iid.FirebaseInstanceIdReceiver 2>/dev/null || true
 }
 
+pull_instrumentation_screenshots() {
+  adb pull /sdcard/Android/data/tools.mo3ta.salo/files/smoke-screenshots/. smoke-screenshots-out/ 2>/dev/null || true
+}
+
 log_installed_version() {
   local label=$1
   echo "=== Installed package ($label) ==="
@@ -132,15 +136,26 @@ PREV_CODE=${PREV_CODE:-0}
 
 adb shell pm grant tools.mo3ta.salo android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 
-echo "=== Baseline: complete onboarding to real home (uiautomator) ==="
+echo "=== Baseline: complete onboarding to real home ==="
 disable_smoke_receivers
-launch_main_activity
 mkdir -p smoke-screenshots-out
-python3 "$UI_HELPER" complete-onboarding
-sleep 3
-python3 "$UI_HELPER" dismiss-overlays
-python3 "$UI_HELPER" screencap smoke-screenshots-out/00-baseline-pre-assert.png
-python3 "$UI_HELPER" assert-not-onboarding
+TEST_APK=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+if [ -f "$TEST_APK" ]; then
+  adb install -r "$TEST_APK"
+  adb shell am instrument -w \
+    -e class tools.mo3ta.salo.smoke.OnboardingDismissTest#completeOnboardingToHome \
+    tools.mo3ta.salo.test/androidx.test.runner.AndroidJUnitRunner
+  pull_instrumentation_screenshots
+  python3 "$UI_HELPER" assert-not-onboarding
+else
+  launch_main_activity
+  python3 "$UI_HELPER" complete-onboarding
+  sleep 3
+  python3 "$UI_HELPER" dismiss-overlays
+  python3 "$UI_HELPER" screencap smoke-screenshots-out/00-baseline-pre-assert.png
+  python3 "$UI_HELPER" assert-not-onboarding
+fi
+launch_main_activity
 python3 "$UI_HELPER" screencap smoke-screenshots-out/01-old-home-after-onboarding.png
 tap_home_salawat
 python3 "$UI_HELPER" screencap smoke-screenshots-out/02-old-home-tapped.png

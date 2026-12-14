@@ -28,7 +28,7 @@ object SmokeTestSupport {
     }
 
     fun dismissStartupOverlays(device: UiDevice) {
-        repeat(18) {
+        repeat(28) {
             if (device.clickIfShown(By.text("تخطّي"))) return@repeat
             if (device.clickIfShown(By.text("التالي"))) return@repeat
             if (device.clickIfShown(By.text("ابدأ الآن ✨"))) return@repeat
@@ -58,10 +58,14 @@ object SmokeTestSupport {
     }
 
     fun saveScreenshot(device: UiDevice, name: String) {
-        val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.cacheDir, "smoke-screenshots")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val dir = File(context.cacheDir, "smoke-screenshots")
         dir.mkdirs()
         val file = File(dir, "$name.png")
         device.takeScreenshot(file)
+        val externalDir = File(context.getExternalFilesDir(null), "smoke-screenshots")
+        externalDir.mkdirs()
+        file.copyTo(File(externalDir, file.name), overwrite = true)
     }
 
     fun assertNoCrashInLogcat() {
