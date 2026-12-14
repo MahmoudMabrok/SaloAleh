@@ -56,6 +56,13 @@ def dismiss_target(frame):
             if gold(w // 4, y) and gold(w * 3 // 4, y)]
     if len(rows) > h // 50:
         return w // 2, rows[len(rows) // 2]
+    # Streak and Experiences have different primary buttons. Tap the
+    # secondary dismissal below each, so neither opens an unrelated screen.
+    for color in ((245, 217, 122), (255, 246, 210)):
+        rows = [y for y in range(h // 2, h * 7 // 10)
+                if all(frame.getpixel((x, y)) == color for x in (w // 4, w * 3 // 4))]
+        if len(rows) > h // 50:
+            return w // 2, rows[len(rows) // 2] + h * 6 // 100
     # Nickname card's disabled Save button above Later.
     r, g, b = frame.getpixel((w // 3, h * 56 // 100))
     if 40 < r < 65 and 40 < g < 65 and 60 < b < 90:
@@ -74,7 +81,7 @@ def main():
     time.sleep(1.5)
     # First-run dialogs stack over the seasonal Rajab coach. Recheck after
     # each tap because the daily hadith can appear before or after nickname.
-    for _ in range(6):
+    for _ in range(9):
         frame = capture()
         if selected_tab(frame) == 0:
             break
