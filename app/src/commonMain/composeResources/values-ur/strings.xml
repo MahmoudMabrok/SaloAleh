@@ -205,6 +205,8 @@
     <string name="ramadan_prep_type_course">کورس</string>
     <string name="ramadan_prep_type_webpage">صفحہ</string>
 
+    <string name="rajab_coach_step_entry">یہاں سے «رمضان کی تیاری اور اعمال رجب وشعبان» کھولیں — تیاری کی ویڈیوز اور یومیہ اوراد۔</string>
+    <string name="rajab_coach_step_works">«اعمال رجب» میں چار یومیہ اوراد (ختمہ، البقرہ، درود، اذکار) — کسی بھی کارڈ پر ٹیپ کریں۔</string>
     <string name="rajab_works_section_title">اعمال رجب</string>
     <string name="rajab_works_section_subtitle">رجب میں رمضان کی تیاری کے لیے چار یومیہ اوراد</string>
     <string name="shaban_works_section_title">اعمال شعبان</string>

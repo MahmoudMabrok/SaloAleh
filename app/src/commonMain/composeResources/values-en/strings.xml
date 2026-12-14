@@ -207,6 +207,8 @@
     <string name="ramadan_prep_type_course">Course</string>
     <string name="ramadan_prep_type_webpage">Page</string>
 
+    <string name="rajab_coach_step_entry">Tap here for Ramadan prep and Rajab &amp; Shaʿbān deeds — prep videos and daily wirds before the month.</string>
+    <string name="rajab_coach_step_works">The «Rajab deeds» block lists four daily wirds (khatma, Al-Baqara, salawat, adhkar). Open any card to start.</string>
     <string name="rajab_works_section_title">Rajab deeds</string>
     <string name="rajab_works_section_subtitle">Four daily wirds to prepare for Ramadan during Rajab</string>
     <string name="shaban_works_section_title">Shaʿbān deeds</string>

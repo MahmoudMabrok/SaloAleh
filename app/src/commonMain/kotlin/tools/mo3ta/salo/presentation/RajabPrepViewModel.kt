@@ -19,7 +19,6 @@ import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
 import tools.mo3ta.salo.data.rajab.RajabAdhkarStore
-import tools.mo3ta.salo.data.rajab.RajabCompletionsFirebaseClient
 import tools.mo3ta.salo.data.rajab.RajabLatestRepository
 import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
 import tools.mo3ta.salo.domain.rajab.rajabAlBaqaraDayProgress

@@ -9,9 +9,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.geometry.Rect
 import java.io.File
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
@@ -80,8 +83,12 @@ import tools.mo3ta.salo.ui.components.DailyWirdCompletionCard
 import tools.mo3ta.salo.ui.components.DailyWirdShareCard
 import tools.mo3ta.salo.ui.components.DailyWirdShareCardTags
 import androidx.compose.ui.test.onNodeWithTag
+import tools.mo3ta.salo.ui.rajab.RajabWorksCoachMarkOverlay
 import tools.mo3ta.salo.ui.rajab.RajabWorksTags
 import tools.mo3ta.salo.ui.rajab.ShabanWorksSection
+import tools.mo3ta.salo.rajab.RajabWorksCoachTags
+import tools.mo3ta.salo.ui.ramadan.RamadanChallengesEntryCard
+import tools.mo3ta.salo.domain.ramadan.RamadanSectionPhase
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h900dp-xhdpi")
@@ -613,6 +620,65 @@ class RajabScreenshotTest {
     @Test
     fun dailyWirdShareCard_longLatinName_dark() =
         rajabScreenshot("daily-wird-share-latin-name", dark = true) { DailyWirdShareLongLatinNamePreview() }
+
+    @Test
+    fun rajabCoach_stepEntry_light() =
+        rajabScreenshot("rajab-coach-entry", dark = false, afterIdle = {
+            onNodeWithTag(RajabWorksCoachTags.OVERLAY).assertIsDisplayed()
+            onNodeWithTag(RajabWorksCoachTags.ENTRY_CARD).assertIsDisplayed()
+        }) { RajabCoachEntryStepPreview() }
+
+    @Test
+    fun rajabCoach_stepEntry_dark() =
+        rajabScreenshot("rajab-coach-entry", dark = true) { RajabCoachEntryStepPreview() }
+
+    @Test
+    fun rajabCoach_stepRajabWorks_light() =
+        rajabScreenshot("rajab-coach-works", dark = false, afterIdle = {
+            onNodeWithTag(RajabWorksCoachTags.OVERLAY).assertIsDisplayed()
+            onNodeWithTag(RajabWorksTags.SECTION).assertIsDisplayed()
+        }) { RajabCoachWorksStepPreview() }
+
+    @Test
+    fun rajabCoach_stepRajabWorks_dark() =
+        rajabScreenshot("rajab-coach-works", dark = true) { RajabCoachWorksStepPreview() }
+
+    @Composable
+    private fun RajabCoachEntryStepPreview() {
+        val target = Rect(28f, 100f, 380f, 210f)
+        Box(Modifier.fillMaxWidth().padding(16.dp)) {
+            RamadanChallengesEntryCard(
+                sectionPhase = RamadanSectionPhase.Hidden,
+                onOpenDiary = {},
+                onOpenPrep = {},
+                teaserDaysUntil = 12,
+            )
+            RajabWorksCoachMarkOverlay(
+                step = 0,
+                targetBounds = target,
+                onNext = {},
+                onDone = {},
+                onSkip = {},
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+
+    @Composable
+    private fun RajabCoachWorksStepPreview() {
+        val target = Rect(20f, 80f, 390f, 340f)
+        Box(Modifier.fillMaxWidth().padding(12.dp)) {
+            RajabWorksSectionPreview()
+            RajabWorksCoachMarkOverlay(
+                step = 1,
+                targetBounds = target,
+                onNext = {},
+                onDone = {},
+                onSkip = {},
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
 
     @Composable
     private fun RajabDetailProgressScreenshot(label: String, progress: Float) {

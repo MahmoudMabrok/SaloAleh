@@ -207,6 +207,8 @@
     <string name="ramadan_prep_type_course">دورة</string>
     <string name="ramadan_prep_type_webpage">صفحة</string>
 
+    <string name="rajab_coach_step_entry">من هنا تدخل «الاستعداد لرمضان وأعمال رجب وشعبان» — فيديوهات التحضير وأوراد رجب وشعبان اليومية.</string>
+    <string name="rajab_coach_step_works">قسم «أعمال رجب»: أربعة أوراد يومية (ختمة، البقرة، صلوات، أذكار). اضغط أي بطاقة لبدء الورد.</string>
     <string name="rajab_works_section_title">أعمال رجب</string>
     <string name="rajab_works_section_subtitle">أربعة أوراد يومية للاستعداد لرمضان خلال شهر رجب</string>
     <string name="shaban_works_section_title">أعمال شعبان</string>
