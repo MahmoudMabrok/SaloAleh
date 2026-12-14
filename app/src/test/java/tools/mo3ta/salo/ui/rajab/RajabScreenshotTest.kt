@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -67,6 +68,7 @@ import tools.mo3ta.salo.generated.resources.rajab_adhkar_screen_title
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_tab_evening
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_tab_morning
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
+import tools.mo3ta.salo.generated.resources.khatma_read_position_open
 import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_title
 import tools.mo3ta.salo.generated.resources.rajab_salawat_progress
@@ -380,6 +382,14 @@ class RajabScreenshotTest {
                 )
             },
             extra = {
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(onClick = {}, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
+                    Text(
+                        stringResource(Res.string.khatma_read_position_open),
+                        color = RajabUiTheme.accent(),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
                 Spacer(Modifier.height(14.dp))
                 RajabDetailProgressScreenshot(
                     label = stringResource(
