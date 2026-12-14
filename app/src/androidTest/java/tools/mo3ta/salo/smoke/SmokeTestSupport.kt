@@ -39,14 +39,14 @@ object SmokeTestSupport {
             device.wait(Until.findObject(By.desc(contentDescription)), UI_TIMEOUT_MS),
         ) { "Bottom nav tab not found: $contentDescription" }
         tab.click()
-        device.waitForIdle()
+        settle(device)
     }
 
     fun tapHomeSalawat(device: UiDevice) {
         val w = device.displayWidth
         val h = device.displayHeight
         device.click(w / 2, (h * 0.42f).toInt())
-        device.waitForIdle()
+        settle(device)
     }
 
     fun saveScreenshot(device: UiDevice, name: String) {
@@ -81,7 +81,13 @@ object SmokeTestSupport {
     private fun UiDevice.clickIfShown(selector: BySelector): Boolean {
         val node = findObject(selector) ?: return false
         node.click()
-        waitForIdle()
+        settle(this)
         return true
+    }
+
+  /** Compose can keep the idle counter busy; bounded sleep is more reliable on CI emulators. */
+    private fun settle(device: UiDevice) {
+        device.waitForWindowUpdate(PACKAGE, 5_000L)
+        Thread.sleep(400)
     }
 }

@@ -31,10 +31,17 @@ log_installed_version() {
 run_instrumented() {
   local out
   # Cap each test so a stuck UiAutomator wait cannot burn the whole job timeout.
-  out=$(timeout 600 adb shell am instrument -w -r -e class "$1" "$RUNNER" 2>&1) || {
+  set +e
+  out=$(timeout 600 adb shell am instrument -w -r -e class "$1" "$RUNNER" 2>&1)
+  code=$?
+  set -e
+  if [ "$code" -ne 0 ]; then
     echo "$out"
+    if [ "$code" -eq 124 ]; then
+      echo "::error::Instrumentation timed out (600s) for $1"
+    fi
     return 1
-  }
+  fi
   echo "$out"
   if echo "$out" | grep -qE 'Process crashed|shortMsg=.*[Ff]ail|INSTRUMENTATION_CODE: -1|FAILURES!!!'; then
     echo "::error::Instrumentation failed for $1"
