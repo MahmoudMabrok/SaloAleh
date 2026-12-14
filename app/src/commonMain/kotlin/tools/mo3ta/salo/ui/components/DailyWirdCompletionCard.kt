@@ -22,8 +22,6 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,14 +43,12 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
-import tools.mo3ta.salo.generated.resources.daily_wird_attest_cta
 import tools.mo3ta.salo.generated.resources.daily_wird_attested_body
 import tools.mo3ta.salo.generated.resources.daily_wird_community_line
 import tools.mo3ta.salo.generated.resources.daily_wird_community_loading
 import tools.mo3ta.salo.generated.resources.daily_wird_saved_account
 import tools.mo3ta.salo.generated.resources.daily_wird_share
 import tools.mo3ta.salo.generated.resources.rajab_wird_share_card_byline
-import tools.mo3ta.salo.ui.performSuccessHaptic
 import tools.mo3ta.salo.ui.rajab.RajabUiTheme
 import tools.mo3ta.salo.ui.rajab.embedDisplayNameForShare
 
@@ -75,9 +71,10 @@ fun DailyWirdCompletionCard(
     onAttest: () -> Unit,
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
-    openChallenge: (() -> Unit)? = null,
     hexBandLabel: String,
     sharerDisplayName: String? = null,
+    showSharerByline: Boolean = attested,
+    showShareAction: Boolean = attested,
 ) {
     Surface(
         modifier = modifier
@@ -95,7 +92,7 @@ fun DailyWirdCompletionCard(
         ) {
             WirdMedallionBadge(label = badgeLabel, bandLabel = hexBandLabel)
 
-            sharerDisplayName?.let { rawName ->
+            if (showSharerByline) sharerDisplayName?.let { rawName ->
                 Text(
                     text = stringResource(
                         Res.string.rajab_wird_share_card_byline,
@@ -173,41 +170,35 @@ fun DailyWirdCompletionCard(
                 }
             }
 
-            AttestationBlock(
-                attested = attested,
-                objectiveDone = objectiveDone,
-                openChallenge = openChallenge,
-                onAttest = {
-                    performSuccessHaptic()
-                    onAttest()
-                },
-            )
+            AttestationBlock(attested = attested)
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 2.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(Res.string.daily_wird_saved_account),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = RajabUiTheme.mutedText(),
-                )
-                TextButton(onClick = onShare) {
+            if (showShareAction) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        stringResource(Res.string.daily_wird_share),
-                        color = RajabUiTheme.accent(),
-                        fontWeight = FontWeight.Medium,
+                        text = stringResource(Res.string.daily_wird_saved_account),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = RajabUiTheme.mutedText(),
                     )
-                    Spacer(Modifier.width(6.dp))
-                    Icon(
-                        Icons.Default.Share,
-                        contentDescription = null,
-                        tint = RajabUiTheme.accent(),
-                        modifier = Modifier.size(18.dp),
-                    )
+                    TextButton(onClick = onShare) {
+                        Text(
+                            stringResource(Res.string.daily_wird_share),
+                            color = RajabUiTheme.accent(),
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Icon(
+                            Icons.Default.Share,
+                            contentDescription = null,
+                            tint = RajabUiTheme.accent(),
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                 }
             }
         }
@@ -215,12 +206,7 @@ fun DailyWirdCompletionCard(
 }
 
 @Composable
-private fun AttestationBlock(
-    attested: Boolean,
-    objectiveDone: Boolean,
-    openChallenge: (() -> Unit)?,
-    onAttest: () -> Unit,
-) {
+private fun AttestationBlock(attested: Boolean) {
     AnimatedVisibility(
         visible = attested,
         enter = fadeIn() + scaleIn(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
@@ -254,49 +240,6 @@ private fun AttestationBlock(
         }
     }
 
-    if (!attested) {
-        when {
-            objectiveDone -> {
-                Button(
-                    onClick = onAttest,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag(DailyWirdCardTags.ATTEST_BUTTON),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = RajabUiTheme.accent(),
-                        contentColor = Color.White,
-                    ),
-                    shape = RoundedCornerShape(14.dp),
-                ) {
-                    Text(
-                        stringResource(Res.string.daily_wird_attest_cta),
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
-                    )
-                }
-            }
-            openChallenge != null -> {
-                Button(
-                    onClick = openChallenge,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = RajabUiTheme.accent(),
-                        contentColor = Color.White,
-                    ),
-                    shape = RoundedCornerShape(14.dp),
-                ) {
-                    Text(
-                        stringResource(Res.string.daily_wird_attest_cta),
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
-                    )
-                }
-            }
-        }
-    }
 }
 
 @Composable

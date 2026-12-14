@@ -64,6 +64,38 @@ class RajabPrepViewModelAttestTest {
         assertEquals(RajabWirdId.Salawat1000, uploads.calls.single().second)
     }
 
+    @Test
+    fun salawatGoalReached_triggersCelebrationOnce_thenAttestsOnAcknowledge() = runTest {
+        val settings = MapSettings()
+        val dailyGoalStore = DailyGoalStore(settings)
+        val viewModel = RajabPrepViewModel(
+            khatmaStore = KhatmaStore(settings),
+            alBaqaraStore = AlBaqaraChallengeStore(settings),
+            dailyGoalStore = dailyGoalStore,
+            adhkarStore = RajabAdhkarStore(settings),
+            attestationStore = RajabWirdAttestationStore(settings),
+            completionsClient = RecordingCompletionsWriter(),
+            latestRepository = RajabLatestRepository(FailingRajabLatestRemote(), RajabLatestStore(settings)),
+        )
+        if (!viewModel.state.value.visible) return@runTest
+
+        val today = viewModel.state.value.today
+        dailyGoalStore.setTodayProgress(today, 999)
+        viewModel.onScreenEntered()
+        viewModel.dismissCelebration()
+
+        dailyGoalStore.setTodayProgress(today, 1000)
+        viewModel.onScreenEntered()
+        assertEquals(RajabWirdId.Salawat1000, viewModel.state.value.pendingCelebration)
+
+        viewModel.acknowledgeCelebration(RajabWirdId.Salawat1000)
+        viewModel.dismissCelebration()
+        assertTrue(RajabWirdId.Salawat1000 in viewModel.state.value.attestedWirdIds)
+
+        viewModel.onScreenEntered()
+        assertEquals(null, viewModel.state.value.pendingCelebration)
+    }
+
     private class RecordingCompletionsWriter : RajabWirdCompletionsWriter {
         val calls = mutableListOf<Pair<String, RajabWirdId>>()
         override suspend fun recordWirdCompletion(periodKey: String, wirdId: RajabWirdId): Boolean {

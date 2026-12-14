@@ -205,8 +205,12 @@
     <string name="ramadan_prep_type_course">课程</string>
     <string name="ramadan_prep_type_webpage">网页</string>
 
-    <string name="rajab_coach_step_entry">从此进入「斋月备战与赖哲卜、舍尔邦功课」——备战视频与每日功课。</string>
-    <string name="rajab_coach_step_works">「赖哲卜功课」含四项每日功课（全美、黄牛章、赞颂、记念）——点任一卡片开始。</string>
+    <string name="rajab_coach_step_challenges_tab">在主屏点「挑战」进入斋月备战与赖哲卜、舍尔邦功课。</string>
+    <string name="rajab_coach_step_entry">从此进入「斋月备战与赖哲卜、舍尔邦功课」，备战视频与每日功课。</string>
+    <string name="rajab_coach_step_works">「赖哲卜功课」含四项每日功课（全美、黄牛章、赞颂、记念），点任一卡片开始。</string>
+    <string name="rajab_wird_reward_title">恭喜，你已完成今日功课</string>
+    <string name="rajab_wird_reward_close">继续</string>
+    <string name="rajab_wird_open_challenge">挑战页</string>
     <string name="rajab_works_section_title">赖哲卜功课</string>
     <string name="rajab_works_section_subtitle">赖哲卜月四项每日功课，为斋月作准备</string>
     <string name="shaban_works_section_title">舍尔邦功课</string>
@@ -226,7 +230,7 @@
     <string name="rajab_adhkar_morning_short">早晨</string>
     <string name="rajab_adhkar_evening_short">傍晚</string>
     <string name="rajab_challenges_teaser_title">赖哲卜功课</string>
-    <string name="rajab_challenges_teaser_body">每日功课备战斋月 — 打开斋月准备</string>
+    <string name="rajab_challenges_teaser_body">每日功课备战斋月，打开「斋月备战与赖哲卜、舍尔邦功课」</string>
     <string name="rajab_adhkar_screen_title">早晚记念词</string>
     <string name="rajab_adhkar_tab_morning">早晨</string>
     <string name="rajab_adhkar_tab_evening">傍晚</string>

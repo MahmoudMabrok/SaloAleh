@@ -205,8 +205,12 @@
     <string name="ramadan_prep_type_course">کورس</string>
     <string name="ramadan_prep_type_webpage">صفحہ</string>
 
-    <string name="rajab_coach_step_entry">یہاں سے «رمضان کی تیاری اور اعمال رجب وشعبان» کھولیں — تیاری کی ویڈیوز اور یومیہ اوراد۔</string>
-    <string name="rajab_coach_step_works">«اعمال رجب» میں چار یومیہ اوراد (ختمہ، البقرہ، درود، اذکار) — کسی بھی کارڈ پر ٹیپ کریں۔</string>
+    <string name="rajab_coach_step_challenges_tab">مرکزی اسکرین سے «چیلنجز» پر ٹیپ کریں تاکہ رمضان کی تیاری اور اعمال رجب وشعبان تک پہنچیں۔</string>
+    <string name="rajab_coach_step_entry">یہاں سے «رمضان کی تیاری اور اعمال رجب وشعبان» کھولیں، تیاری کی ویڈیوز اور یومیہ اوراد۔</string>
+    <string name="rajab_coach_step_works">«اعمال رجب» میں چار یومیہ اوراد (ختمہ، البقرہ، درود، اذکار)۔ کسی بھی کارڈ پر ٹیپ کریں۔</string>
+    <string name="rajab_wird_reward_title">مبارک ہو، آپ نے ورد مکمل کر لیا</string>
+    <string name="rajab_wird_reward_close">جاری رکھیں</string>
+    <string name="rajab_wird_open_challenge">چیلنج کا صفحہ</string>
     <string name="rajab_works_section_title">اعمال رجب</string>
     <string name="rajab_works_section_subtitle">رجب میں رمضان کی تیاری کے لیے چار یومیہ اوراد</string>
     <string name="shaban_works_section_title">اعمال شعبان</string>
@@ -226,7 +230,7 @@
     <string name="rajab_adhkar_morning_short">صبح</string>
     <string name="rajab_adhkar_evening_short">شام</string>
     <string name="rajab_challenges_teaser_title">اعمال رجب</string>
-    <string name="rajab_challenges_teaser_body">رمضان کی تیاری — رمضان کی تیاری کھولیں</string>
+    <string name="rajab_challenges_teaser_body">رمضان کی تیاری کے یومیہ اوراد، «رمضان کی تیاری اور اعمال رجب وشعبان» کھولیں</string>
     <string name="rajab_adhkar_screen_title">صبح و شام کے اذکار</string>
     <string name="rajab_adhkar_tab_morning">صبح</string>
     <string name="rajab_adhkar_tab_evening">شام</string>

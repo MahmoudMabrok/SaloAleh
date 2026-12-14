@@ -130,11 +130,11 @@ fun RajabAdhkarScreen(
                     communityLoading = rajab.communityCountsLoading,
                     objectiveDone = objectiveDone,
                     attested = attested,
-                    onAttest = { rajabViewModel.attestWird(wirdId, objectiveDone) },
+                    onAttest = {},
                     onShare = shareAction,
-                    openChallenge = null,
                     hexBandLabel = rajabWirdHexBandLabel(wirdId),
                     sharerDisplayName = sharerName,
+                    showShareAction = attested,
                 )
                 adhkar.items.forEach { item ->
                     val count = adhkar.counts[item.id] ?: 0

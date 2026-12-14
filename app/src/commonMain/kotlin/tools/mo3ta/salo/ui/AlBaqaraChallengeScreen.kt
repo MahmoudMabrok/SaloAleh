@@ -84,14 +84,26 @@ import tools.mo3ta.salo.ui.quran.MushafStatus
 @Composable
 fun AlBaqaraChallengeScreen(
     onBack: () -> Unit,
+    launchOpenMushafPage: Int? = null,
+    onLaunchMushafConsumed: () -> Unit = {},
     viewModel: AlBaqaraChallengeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val analyticsManager: AnalyticsManager = koinInject()
     val lifecycleOwner = LocalLifecycleOwner.current
     var showMushaf by remember { mutableStateOf(false) }
+    var mushafInitialPage by remember { mutableStateOf(ALBAQARA_MUSHAF_START_PAGE) }
     val mushaf = rememberMushafAccess()
     val mushafReady = mushafReaderAvailable && mushaf.status == MushafStatus.Ready
+    LaunchedEffect(launchOpenMushafPage, mushafReady) {
+        val page = launchOpenMushafPage ?: return@LaunchedEffect
+        if (mushafReady) {
+            mushafInitialPage = page
+            viewModel.onMushafReaderOpened()
+            showMushaf = true
+            onLaunchMushafConsumed()
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.onScreenEntered()
@@ -188,6 +200,7 @@ fun AlBaqaraChallengeScreen(
             if (mushafReady) {
                 Surface(
                     onClick = {
+                        mushafInitialPage = ALBAQARA_MUSHAF_START_PAGE
                         viewModel.onMushafReaderOpened()
                         showMushaf = true
                         analyticsManager.logAction(AppAnalytics.ALBAQARA_OPEN_MUSHAF)
@@ -355,7 +368,7 @@ fun AlBaqaraChallengeScreen(
 
     if (showMushaf) {
         QuranMushafReader(
-            initialPage = ALBAQARA_MUSHAF_START_PAGE,
+            initialPage = mushafInitialPage,
             alreadyCounted = viewModel.countedPagesToday(),
             onPageQualified = { page ->
                 viewModel.onMushafPageQualified(page)

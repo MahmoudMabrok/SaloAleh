@@ -207,8 +207,12 @@
     <string name="ramadan_prep_type_course">دورة</string>
     <string name="ramadan_prep_type_webpage">صفحة</string>
 
-    <string name="rajab_coach_step_entry">من هنا تدخل «الاستعداد لرمضان وأعمال رجب وشعبان» — فيديوهات التحضير وأوراد رجب وشعبان اليومية.</string>
-    <string name="rajab_coach_step_works">قسم «أعمال رجب»: أربعة أوراد يومية (ختمة، البقرة، صلوات، أذكار). اضغط أي بطاقة لبدء الورد.</string>
+    <string name="rajab_coach_step_challenges_tab">من الشاشة الرئيسية، اضغط «التحديات» للوصول إلى التحضير لرمضان وأعمال رجب وشعبان.</string>
+    <string name="rajab_coach_step_entry">من هنا تدخل «الاستعداد لرمضان وأعمال رجب وشعبان»، فيديوهات التحضير وأوراد رجب وشعبان اليومية.</string>
+    <string name="rajab_coach_step_works">قسم «أعمال رجب»، أربعة أوراد يومية (ختمة، البقرة، صلوات، أذكار). اضغط أي بطاقة لبدء الورد.</string>
+    <string name="rajab_wird_reward_title">بارك الله فيك، أتممت الورد</string>
+    <string name="rajab_wird_reward_close">متابعة</string>
+    <string name="rajab_wird_open_challenge">صفحة التحدي</string>
     <string name="rajab_works_section_title">أعمال رجب</string>
     <string name="rajab_works_section_subtitle">أربعة أوراد يومية للاستعداد لرمضان خلال شهر رجب</string>
     <string name="shaban_works_section_title">أعمال شعبان</string>
@@ -228,7 +232,7 @@
     <string name="rajab_adhkar_morning_short">الصباح</string>
     <string name="rajab_adhkar_evening_short">المساء</string>
     <string name="rajab_challenges_teaser_title">أعمال رجب</string>
-    <string name="rajab_challenges_teaser_body">أوراد يومية للاستعداد لرمضان — ابدأ من الاستعداد لرمضان</string>
+    <string name="rajab_challenges_teaser_body">أوراد يومية للاستعداد لرمضان، ابدأ من الاستعداد لرمضان وأعمال رجب وشعبان</string>
     <string name="rajab_adhkar_screen_title">أذكار الصباح والمساء</string>
     <string name="rajab_adhkar_tab_morning">الصباح</string>
     <string name="rajab_adhkar_tab_evening">المساء</string>

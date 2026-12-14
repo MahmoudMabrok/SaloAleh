@@ -103,6 +103,8 @@ fun QuranChallengeScreen(
     openLeaderboard: Boolean = false,
     onLeaderboardAutoOpened: () -> Unit = {},
     manualEntryEnabled: Boolean = true,
+    launchOpenMushafPage: Int? = null,
+    onLaunchMushafConsumed: () -> Unit = {},
     viewModel: QuranChallengeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -155,6 +157,13 @@ fun QuranChallengeScreen(
         showKhatmaHistory = false
         analyticsManager.logAction(AppAnalytics.OPEN_MUSHAF)
         showMushaf = true
+    }
+    LaunchedEffect(launchOpenMushafPage, mushafReady) {
+        val page = launchOpenMushafPage ?: return@LaunchedEffect
+        if (mushafReady) {
+            openMushaf(page)
+            onLaunchMushafConsumed()
+        }
     }
     val rankChip = if (state.rank > 0 && state.participantCount > 0) {
         "${stringResource(Res.string.quran_rank_number, state.rank)} · ${stringResource(Res.string.quran_rank_subtitle, state.participantCount)}"

@@ -9,31 +9,36 @@ import tools.mo3ta.salo.data.rajab.RajabWorksIntroStore
 class RajabWorksCoachControllerTest {
 
     @Test
-    fun tryBegin_showsEntryOnce_untilFinished() {
+    fun tryBeginOnHome_showsTabStepOnce_untilFinished() {
         val store = RajabWorksIntroStore(MapSettings())
         val controller = RajabWorksCoachController(store)
 
-        controller.tryBeginOnChallenges(rajabPrepSeasonVisible = true)
-        assertEquals(RajabWorksCoachPhase.HighlightEntryCard, controller.phase.value)
+        controller.tryBeginOnHome(rajabPrepSeasonVisible = true)
+        assertEquals(RajabWorksCoachPhase.HighlightChallengesTab, controller.phase.value)
 
-        controller.tryBeginOnChallenges(rajabPrepSeasonVisible = true)
-        assertEquals(RajabWorksCoachPhase.HighlightEntryCard, controller.phase.value)
+        controller.tryBeginOnHome(rajabPrepSeasonVisible = true)
+        assertEquals(RajabWorksCoachPhase.HighlightChallengesTab, controller.phase.value)
 
         controller.finishCoach()
         assertEquals(RajabWorksCoachPhase.Idle, controller.phase.value)
         assertTrue(store.coachMarkSeen)
 
-        controller.tryBeginOnChallenges(rajabPrepSeasonVisible = true)
+        controller.tryBeginOnHome(rajabPrepSeasonVisible = true)
         assertEquals(RajabWorksCoachPhase.Idle, controller.phase.value)
     }
 
     @Test
-    fun advanceToPrep_movesToRajabSection() {
+    fun advanceFlow_movesThroughAllSteps() {
         val controller = RajabWorksCoachController(RajabWorksIntroStore(MapSettings()))
-        controller.tryBeginOnChallenges(true)
-        var opened = false
-        controller.advanceToPrepSection { opened = true }
-        assertTrue(opened)
+        controller.tryBeginOnHome(true)
+        var tabSelected = false
+        controller.advanceFromChallengesTab { tabSelected = true }
+        assertTrue(tabSelected)
+        assertEquals(RajabWorksCoachPhase.HighlightPrepEntry, controller.phase.value)
+
+        var prepOpened = false
+        controller.advanceFromPrepEntry { prepOpened = true }
+        assertTrue(prepOpened)
         assertEquals(RajabWorksCoachPhase.HighlightRajabSection, controller.phase.value)
     }
 }

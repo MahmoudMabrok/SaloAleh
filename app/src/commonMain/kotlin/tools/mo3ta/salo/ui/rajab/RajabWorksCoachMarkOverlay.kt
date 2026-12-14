@@ -43,6 +43,7 @@ import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.league_coach_done
 import tools.mo3ta.salo.generated.resources.league_coach_next
 import tools.mo3ta.salo.generated.resources.league_coach_skip
+import tools.mo3ta.salo.generated.resources.rajab_coach_step_challenges_tab
 import tools.mo3ta.salo.generated.resources.rajab_coach_step_entry
 import tools.mo3ta.salo.generated.resources.rajab_coach_step_works
 import tools.mo3ta.salo.rajab.RajabWorksCoachTags
@@ -50,11 +51,10 @@ import tools.mo3ta.salo.ui.components.MohamedLoversFonts
 import tools.mo3ta.salo.ui.toArabicIndicDigits
 import kotlin.math.roundToInt
 
-private const val COACH_STEPS = 2
-
 @Composable
 fun RajabWorksCoachMarkOverlay(
     step: Int,
+    stepCount: Int,
     targetBounds: Rect?,
     onNext: () -> Unit,
     onDone: () -> Unit,
@@ -62,11 +62,12 @@ fun RajabWorksCoachMarkOverlay(
     modifier: Modifier = Modifier,
 ) {
     val body = when (step) {
-        0 -> stringResource(Res.string.rajab_coach_step_entry)
+        0 -> stringResource(Res.string.rajab_coach_step_challenges_tab)
+        1 -> stringResource(Res.string.rajab_coach_step_entry)
         else -> stringResource(Res.string.rajab_coach_step_works)
     }
     val stepLabel =
-        "${(step + 1).toArabicIndicDigits()} / ${COACH_STEPS.toArabicIndicDigits()}"
+        "${(step + 1).toArabicIndicDigits()} / ${stepCount.toArabicIndicDigits()}"
     val density = LocalDensity.current
     val padPx = with(density) { 8.dp.toPx() }
     val ringWidth = with(density) { 3.dp.toPx() }
@@ -113,7 +114,7 @@ fun RajabWorksCoachMarkOverlay(
         }
 
         val bubbleWidth = 280.dp
-        val (bubbleX, bubbleY, arrowUp) = remember(step, targetBounds, screenWidthPx, screenHeightPx) {
+        val (bubbleX, bubbleY, targetAboveBubble) = remember(step, targetBounds, screenWidthPx, screenHeightPx) {
             coachBubblePlacement(
                 target = targetBounds,
                 screenWidthPx = screenWidthPx,
@@ -127,7 +128,8 @@ fun RajabWorksCoachMarkOverlay(
             stepLabel = stepLabel,
             body = body,
             step = step,
-            arrowPointsUp = arrowUp,
+            stepCount = stepCount,
+            targetAboveBubble = targetAboveBubble,
             bubbleSurface = bubbleSurface,
             accent = accent,
             onNext = onNext,
@@ -146,7 +148,8 @@ private fun RajabCoachBubble(
     stepLabel: String,
     body: String,
     step: Int,
-    arrowPointsUp: Boolean,
+    stepCount: Int,
+    targetAboveBubble: Boolean,
     bubbleSurface: Color,
     accent: Color,
     onNext: () -> Unit,
@@ -155,8 +158,8 @@ private fun RajabCoachBubble(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        if (!arrowPointsUp) {
-            CoachArrow(pointingUp = false, color = bubbleSurface)
+        if (targetAboveBubble) {
+            CoachArrow(pointingUp = true, color = bubbleSurface)
         }
         Column(
             modifier = Modifier
@@ -195,9 +198,9 @@ private fun RajabCoachBubble(
                         color = RajabUiTheme.bodyText(),
                     )
                 }
-                TextButton(onClick = { if (step >= COACH_STEPS - 1) onDone() else onNext() }) {
+                TextButton(onClick = { if (step >= stepCount - 1) onDone() else onNext() }) {
                     Text(
-                        text = if (step >= COACH_STEPS - 1) {
+                        text = if (step >= stepCount - 1) {
                             stringResource(Res.string.league_coach_done)
                         } else {
                             stringResource(Res.string.league_coach_next)
@@ -208,8 +211,8 @@ private fun RajabCoachBubble(
                 }
             }
         }
-        if (arrowPointsUp) {
-            CoachArrow(pointingUp = true, color = bubbleSurface)
+        if (!targetAboveBubble) {
+            CoachArrow(pointingUp = false, color = bubbleSurface)
         }
     }
 }

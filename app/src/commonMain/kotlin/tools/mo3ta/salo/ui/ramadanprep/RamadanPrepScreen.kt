@@ -43,7 +43,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Brush
@@ -65,7 +64,8 @@ import tools.mo3ta.salo.presentation.RajabPrepViewModel
 import tools.mo3ta.salo.rajab.RajabNavigator
 import tools.mo3ta.salo.rajab.RajabWorksCoachController
 import tools.mo3ta.salo.rajab.RajabWorksCoachPhase
-import tools.mo3ta.salo.ui.rajab.RajabWorksCoachMarkOverlay
+import tools.mo3ta.salo.ui.rajab.RajabWorksCoachLayer
+import tools.mo3ta.salo.ui.rajab.rememberCoachMarkTarget
 import tools.mo3ta.salo.ui.rajab.RajabWorksSection
 import tools.mo3ta.salo.ui.rajab.ShabanWorksSection
 import tools.mo3ta.salo.analytics.AnalyticsManager
@@ -110,7 +110,8 @@ fun RamadanPrepScreen(
 
     val coachController: RajabWorksCoachController = koinInject()
     val coachPhase by coachController.phase.collectAsStateWithLifecycle()
-    var rajabWorksBounds by remember { mutableStateOf<Rect?>(null) }
+    val highlightRajab = coachPhase == RajabWorksCoachPhase.HighlightRajabSection && rajabState.showRajabSection
+    val (rajabWorksTarget, rajabWorksModifier) = rememberCoachMarkTarget(highlightRajab)
     val finishCoach = remember(coachController) { { coachController.finishCoach() } }
 
     LaunchedEffect(Unit) {
@@ -150,11 +151,7 @@ fun RamadanPrepScreen(
                                 },
                                 onApplyRajabKhatmaGoal = rajabViewModel::applyRajabKhatmaGoal,
                                 showRajabKhatmaCta = isRajabMonthOn(rajabState.today),
-                                modifier = Modifier.onGloballyPositioned { coordinates ->
-                                    if (coachPhase == RajabWorksCoachPhase.HighlightRajabSection) {
-                                        rajabWorksBounds = coordinates.boundsInRoot()
-                                    }
-                                },
+                                modifier = Modifier.then(rajabWorksModifier),
                             )
                         }
                         if (rajabState.showShabanSection) {
@@ -186,10 +183,11 @@ fun RamadanPrepScreen(
                 null
             },
         )
-        if (coachPhase == RajabWorksCoachPhase.HighlightRajabSection && rajabState.showRajabSection) {
-            RajabWorksCoachMarkOverlay(
-                step = 1,
-                targetBounds = rajabWorksBounds,
+        if (highlightRajab) {
+            RajabWorksCoachLayer(
+                phase = coachPhase,
+                stepIndex = RajabWorksCoachPhase.stepIndex(coachPhase),
+                targetCoordinates = rajabWorksTarget.coordinates,
                 onNext = finishCoach,
                 onDone = finishCoach,
                 onSkip = finishCoach,

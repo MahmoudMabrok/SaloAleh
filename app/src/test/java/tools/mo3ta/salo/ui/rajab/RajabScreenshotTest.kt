@@ -71,7 +71,8 @@ import tools.mo3ta.salo.generated.resources.rajab_adhkar_screen_title
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_tab_evening
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_tab_morning
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
-import tools.mo3ta.salo.generated.resources.khatma_read_position_open
+import tools.mo3ta.salo.generated.resources.khatma_continue_last
+import tools.mo3ta.salo.generated.resources.rajab_wird_open_challenge
 import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_title
 import tools.mo3ta.salo.generated.resources.rajab_salawat_progress
@@ -333,7 +334,7 @@ class RajabScreenshotTest {
             title = rajabWirdTitle(RajabWirdId.AlBaqara, today),
             dateLine = formatRajabWirdDateLine(today),
             communityCount = 52,
-            objectiveDone = true,
+            objectiveDone = false,
             attested = false,
             onAttest = {},
             onShare = {},
@@ -342,9 +343,9 @@ class RajabScreenshotTest {
     }
 
     @Test
-    fun dailyWirdCard_alBaqara_ready_light() =
+    fun dailyWirdCard_alBaqara_incomplete_light() =
         rajabScreenshot("daily-wird-card-albaqara", dark = false, afterIdle = {
-            onNodeWithTag(DailyWirdCardTags.ATTEST_BUTTON).assertIsDisplayed()
+            onNodeWithTag(DailyWirdCardTags.ATTEST_BUTTON).assertDoesNotExist()
         }) { DailyWirdAlBaqaraPreview() }
 
     @Test fun dailyWirdCard_alBaqara_ready_dark() = rajabScreenshot("daily-wird-card-albaqara", dark = true) { DailyWirdAlBaqaraPreview() }
@@ -384,7 +385,6 @@ class RajabScreenshotTest {
                     attested = false,
                     onAttest = {},
                     onShare = {},
-                    openChallenge = {},
                     hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.KhatmaWird),
                 )
             },
@@ -392,7 +392,15 @@ class RajabScreenshotTest {
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(onClick = {}, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
                     Text(
-                        stringResource(Res.string.khatma_read_position_open),
+                        stringResource(Res.string.rajab_wird_open_challenge),
+                        color = RajabUiTheme.accent(),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                OutlinedButton(onClick = {}, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
+                    Text(
+                        stringResource(Res.string.khatma_continue_last),
                         color = RajabUiTheme.accent(),
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -410,7 +418,12 @@ class RajabScreenshotTest {
         )
     }
 
-    @Test fun rajabKhatmaDetail_light() = rajabScreenshot("rajab-detail-khatma", dark = false) { RajabKhatmaDetailPreview() }
+    @Test
+    fun rajabKhatmaDetail_light() = rajabScreenshot("rajab-detail-khatma", dark = false, afterIdle = {
+        onNodeWithTag(DailyWirdCardTags.ATTEST_BUTTON).assertDoesNotExist()
+        onNodeWithText("صفحة التحدي", substring = true).assertIsDisplayed()
+        onNodeWithText("أكمل من آخر صفحة", substring = true).assertIsDisplayed()
+    }) { RajabKhatmaDetailPreview() }
     @Test fun rajabKhatmaDetail_dark() = rajabScreenshot("rajab-detail-khatma", dark = true) { RajabKhatmaDetailPreview() }
 
     @Composable
@@ -428,7 +441,6 @@ class RajabScreenshotTest {
                     attested = false,
                     onAttest = {},
                     onShare = {},
-                    openChallenge = {},
                     hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.Salawat1000),
                 )
             },
@@ -654,7 +666,8 @@ class RajabScreenshotTest {
                 teaserDaysUntil = 12,
             )
             RajabWorksCoachMarkOverlay(
-                step = 0,
+                step = 1,
+                stepCount = 3,
                 targetBounds = target,
                 onNext = {},
                 onDone = {},
@@ -670,7 +683,8 @@ class RajabScreenshotTest {
         Box(Modifier.fillMaxWidth().padding(12.dp)) {
             RajabWorksSectionPreview()
             RajabWorksCoachMarkOverlay(
-                step = 1,
+                step = 2,
+                stepCount = 3,
                 targetBounds = target,
                 onNext = {},
                 onDone = {},
@@ -679,6 +693,54 @@ class RajabScreenshotTest {
             )
         }
     }
+
+    @Composable
+    private fun RajabCoachTabStepPreview() {
+        val target = Rect(52f, 780f, 148f, 860f)
+        Box(Modifier.fillMaxSize()) {
+            RajabWorksCoachMarkOverlay(
+                step = 0,
+                stepCount = 3,
+                targetBounds = target,
+                onNext = {},
+                onDone = {},
+                onSkip = {},
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+
+    @Composable
+    private fun RajabWirdRewardPreview() {
+        val today = rajabToday
+        RajabWirdCompletionRewardScreen(
+            wirdId = RajabWirdId.Salawat1000,
+            today = today,
+            communityCount = 128,
+            communityLoading = false,
+            onCelebrationAcknowledged = {},
+            onDismiss = {},
+            onShare = {},
+            sharerDisplayName = "محمود مبارك",
+        )
+    }
+
+    @Test
+    fun rajabCoach_stepTab_light() =
+        rajabScreenshot("rajab-coach-tab", dark = false, afterIdle = {
+            onNodeWithTag(RajabWorksCoachTags.OVERLAY).assertIsDisplayed()
+        }) { RajabCoachTabStepPreview() }
+
+    @Test fun rajabCoach_stepTab_dark() = rajabScreenshot("rajab-coach-tab", dark = true) { RajabCoachTabStepPreview() }
+
+    @Test
+    fun rajabWirdReward_light() =
+        rajabScreenshot("rajab-wird-reward", dark = false, afterIdle = {
+            onNodeWithTag(RajabWirdRewardTags.SCREEN).assertIsDisplayed()
+            onNodeWithTag(DailyWirdCardTags.DONE_BOX).assertIsDisplayed()
+        }) { RajabWirdRewardPreview() }
+
+    @Test fun rajabWirdReward_dark() = rajabScreenshot("rajab-wird-reward", dark = true) { RajabWirdRewardPreview() }
 
     @Composable
     private fun RajabDetailProgressScreenshot(label: String, progress: Float) {

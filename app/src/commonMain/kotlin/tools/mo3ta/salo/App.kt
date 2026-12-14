@@ -31,7 +31,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.russhwolf.settings.Settings
 import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
@@ -57,7 +59,15 @@ import tools.mo3ta.salo.ui.ChallengesScreen
 import tools.mo3ta.salo.ramadanprep.RamadanPrepNavigator
 import tools.mo3ta.salo.ramadanprep.RamadanPrepRoute
 import tools.mo3ta.salo.rajab.RajabNavigator
+import tools.mo3ta.salo.rajab.RajabWorksCoachController
+import tools.mo3ta.salo.rajab.RajabWorksCoachPhase
+import tools.mo3ta.salo.rajab.RajabWorksCoachTags
+import tools.mo3ta.salo.domain.rajab.isRajabPrepSeasonOn
+import tools.mo3ta.salo.presentation.RajabPrepViewModel
 import tools.mo3ta.salo.ui.rajab.RajabKhatmaDetailScreen
+import tools.mo3ta.salo.ui.rajab.RajabWirdRewardOverlay
+import tools.mo3ta.salo.ui.rajab.RajabWorksCoachLayer
+import tools.mo3ta.salo.ui.rajab.rememberCoachMarkTarget
 import tools.mo3ta.salo.ui.rajab.RajabAlBaqaraDetailScreen
 import tools.mo3ta.salo.ui.rajab.RajabSalawatDetailScreen
 import tools.mo3ta.salo.ui.rajab.RajabAdhkarScreen
@@ -256,6 +266,8 @@ fun App(
         var showRajabAlBaqaraDetail by remember { mutableStateOf(false) }
         var showRajabSalawatDetail by remember { mutableStateOf(false) }
         var showRajabAdhkar by remember { mutableStateOf(false) }
+        var quranLaunchMushafPage by remember { mutableStateOf<Int?>(null) }
+        var alBaqaraLaunchMushafPage by remember { mutableStateOf<Int?>(null) }
         val ramadanPrepNavigator: RamadanPrepNavigator = koinInject()
         val rajabNavigator: RajabNavigator = koinInject()
         SideEffect {
@@ -396,6 +408,10 @@ fun App(
             mutableStateOf(settings.getBoolean("salawat_variant_announcement_shown", false))
         }
         val mohamedLoversViewModel: MohamedLoversViewModel = koinViewModel()
+        val rajabPrepViewModel: RajabPrepViewModel = koinViewModel()
+        val rajabState by rajabPrepViewModel.state.collectAsStateWithLifecycle()
+        val rajabCoachController: RajabWorksCoachController = koinInject()
+        val coachPhase by rajabCoachController.phase.collectAsStateWithLifecycle()
         val mlState by mohamedLoversViewModel.state.collectAsStateWithLifecycle()
         val nicknamePromptBlocked = showPaywall ||
             showReferral ||
@@ -425,6 +441,14 @@ fun App(
             showOnboarding
         val canShowAppAnnouncements = APP_ANNOUNCEMENTS_ENABLED && !showOnboarding
         val today = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
+        LaunchedEffect(showOnboarding, today) {
+            if (!showOnboarding) {
+                rajabCoachController.tryBeginOnHome(isRajabPrepSeasonOn(today))
+            }
+        }
+        val highlightChallengesTab =
+            coachPhase == RajabWorksCoachPhase.HighlightChallengesTab && !showOnboarding
+        val (challengesTabTarget, challengesTabModifier) = rememberCoachMarkTarget(highlightChallengesTab)
         val installDate = remember {
             runCatching { LocalDate.parse(sessionStoreApp.getOrSetInstallDate(today)) }.getOrDefault(today)
         }
@@ -444,15 +468,27 @@ fun App(
             showAccountBackup -> AccountBackupScreen(onBack = { showAccountBackup = false })
             showRajabKhatmaDetail -> RajabKhatmaDetailScreen(
                 onBack = { showRajabKhatmaDetail = false },
-                onOpenQuran = {
+                onOpenQuranChallenge = {
                     showRajabKhatmaDetail = false
+                    quranLaunchMushafPage = null
+                    showQuranChallenge = true
+                },
+                onOpenMushafAtPage = { page ->
+                    showRajabKhatmaDetail = false
+                    quranLaunchMushafPage = page
                     showQuranChallenge = true
                 },
             )
             showRajabAlBaqaraDetail -> RajabAlBaqaraDetailScreen(
                 onBack = { showRajabAlBaqaraDetail = false },
-                onOpenAlBaqara = {
+                onOpenAlBaqaraChallenge = {
                     showRajabAlBaqaraDetail = false
+                    alBaqaraLaunchMushafPage = null
+                    showAlBaqaraChallenge = true
+                },
+                onOpenMushafAtPage = { page ->
+                    showRajabAlBaqaraDetail = false
+                    alBaqaraLaunchMushafPage = page
                     showAlBaqaraChallenge = true
                 },
             )
@@ -528,13 +564,23 @@ fun App(
                 manualEntryEnabled = manualEntryEnabled,
             )
             showQuranChallenge -> QuranChallengeScreen(
-                onBack = { showQuranChallenge = false },
+                onBack = {
+                    showQuranChallenge = false
+                    quranLaunchMushafPage = null
+                },
                 openLeaderboard = openChallengeLeaderboard,
                 onLeaderboardAutoOpened = { openChallengeLeaderboard = false },
                 manualEntryEnabled = manualEntryEnabled,
+                launchOpenMushafPage = quranLaunchMushafPage,
+                onLaunchMushafConsumed = { quranLaunchMushafPage = null },
             )
             showAlBaqaraChallenge -> AlBaqaraChallengeScreen(
-                onBack = { showAlBaqaraChallenge = false },
+                onBack = {
+                    showAlBaqaraChallenge = false
+                    alBaqaraLaunchMushafPage = null
+                },
+                launchOpenMushafPage = alBaqaraLaunchMushafPage,
+                onLaunchMushafConsumed = { alBaqaraLaunchMushafPage = null },
             )
             showAlfHasanaChallenge -> AlfHasanaChallengeScreen(
                 onBack = { showAlfHasanaChallenge = false },
@@ -574,70 +620,88 @@ fun App(
                 pendingInviteCode = if (openGroupId == null) groupInviteCode else null,
                 onPendingInviteHandled = onGroupInviteHandled,
             )
-            else -> SaloTabScaffold(
-                selectedTab = selectedTab,
-                onTabSelected = { selectedTab = it },
-                content = { padding ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(padding),
-                    ) {
-                        when (selectedTab) {
-                            SaloTab.MohamedLovers -> MohamedLoversScreen(
-                                onOpenPaywall = { showPaywall = true },
-                                viewModel = mohamedLoversViewModel,
-                                openInfoSheet = openLeaderboardSheet,
-                                onInfoSheetOpened = { openLeaderboardSheet = false },
-                                announcementsEnabled = APP_ANNOUNCEMENTS_ENABLED,
-                            )
-                            SaloTab.Challenges -> ChallengesScreen(
-                                onOpenDhikrChallenge = { showDhikrRewards = true },
-                                onOpenRamadanDiary = { showRamadanDiary = true },
-                                onOpenRamadanPrep = ramadanPrepNavigator.openRamadanPrep,
-                                ramadanSectionPhase = ramadanSectionPhase,
-                                ramadanTeaserDaysUntil = ramadanTeaserDays,
-                                onOpenTenDays = { showTenDays = true },
-                                onOpenTakbeerSession = { showTakbeerSession = true },
-                                onOpenBaqiyatChallenge = { showBaqiyatChallenge = true },
-                                onOpenIstighfarChallenge = { showIstighfarChallenge = true },
-                                onOpenZabadChallenge = { showZabadChallenge = true },
-                                onOpenGharsChallenge = { showGharsChallenge = true },
-                                onOpenQuranChallenge = { showQuranChallenge = true },
-                                onOpenAlBaqaraChallenge = { showAlBaqaraChallenge = true },
-                                onOpenAlfHasanaChallenge = { showAlfHasanaChallenge = true },
-                                onOpenKalimatChallenge = { showKalimatChallenge = true },
-                                onOpenHawqalaChallenge = { showHawqalaChallenge = true },
-                                onOpenAhlAdhikr = { showAhlAdhikr = true },
-                                onOpenAhlAlfadl = { showAhlAlfadl = true },
-                                onOpenMyGroups = { showMyGroups = true },
-                            )
-                            SaloTab.Achievements -> AchievementsScreen(
-                                onBack = { selectedTab = SaloTab.MohamedLovers },
-                                showBackButton = false,
-                            )
-                            SaloTab.Articles -> HadithListScreen(
-                                onBack = { selectedTab = SaloTab.MohamedLovers },
-                                showBackButton = false,
-                            )
-                            SaloTab.Settings -> SettingsScreen(
-                                onBack = { selectedTab = SaloTab.MohamedLovers },
-                                showBackButton = false,
-                                onOpenAppGuide = { showAppGuide = true },
-                                onOpenExtensionQr = { showExtensionQr = true },
-                                onOpenPaywall = { showPaywall = true },
-                                onOpenReferral = { showReferral = true },
-                                onOpenVoiceDhikr = { showVoiceDhikr = true },
-                                onOpenExperiences = {
-                                    acknowledgeExperiencesIntro()
-                                    showExperiences = true
-                                },
-                                onOpenAccountBackup = { showAccountBackup = true },
-                            )
+            else -> Box(Modifier.fillMaxSize()) {
+                SaloTabScaffold(
+                    selectedTab = selectedTab,
+                    onTabSelected = { selectedTab = it },
+                    challengesTabModifier = challengesTabModifier
+                        .testTag(RajabWorksCoachTags.CHALLENGES_TAB),
+                    content = { padding ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(padding),
+                        ) {
+                            when (selectedTab) {
+                                SaloTab.MohamedLovers -> MohamedLoversScreen(
+                                    onOpenPaywall = { showPaywall = true },
+                                    viewModel = mohamedLoversViewModel,
+                                    openInfoSheet = openLeaderboardSheet,
+                                    onInfoSheetOpened = { openLeaderboardSheet = false },
+                                    announcementsEnabled = APP_ANNOUNCEMENTS_ENABLED,
+                                )
+                                SaloTab.Challenges -> ChallengesScreen(
+                                    onOpenDhikrChallenge = { showDhikrRewards = true },
+                                    onOpenRamadanDiary = { showRamadanDiary = true },
+                                    onOpenRamadanPrep = ramadanPrepNavigator.openRamadanPrep,
+                                    ramadanSectionPhase = ramadanSectionPhase,
+                                    ramadanTeaserDaysUntil = ramadanTeaserDays,
+                                    onOpenTenDays = { showTenDays = true },
+                                    onOpenTakbeerSession = { showTakbeerSession = true },
+                                    onOpenBaqiyatChallenge = { showBaqiyatChallenge = true },
+                                    onOpenIstighfarChallenge = { showIstighfarChallenge = true },
+                                    onOpenZabadChallenge = { showZabadChallenge = true },
+                                    onOpenGharsChallenge = { showGharsChallenge = true },
+                                    onOpenQuranChallenge = { showQuranChallenge = true },
+                                    onOpenAlBaqaraChallenge = { showAlBaqaraChallenge = true },
+                                    onOpenAlfHasanaChallenge = { showAlfHasanaChallenge = true },
+                                    onOpenKalimatChallenge = { showKalimatChallenge = true },
+                                    onOpenHawqalaChallenge = { showHawqalaChallenge = true },
+                                    onOpenAhlAdhikr = { showAhlAdhikr = true },
+                                    onOpenAhlAlfadl = { showAhlAlfadl = true },
+                                    onOpenMyGroups = { showMyGroups = true },
+                                )
+                                SaloTab.Achievements -> AchievementsScreen(
+                                    onBack = { selectedTab = SaloTab.MohamedLovers },
+                                    showBackButton = false,
+                                )
+                                SaloTab.Articles -> HadithListScreen(
+                                    onBack = { selectedTab = SaloTab.MohamedLovers },
+                                    showBackButton = false,
+                                )
+                                SaloTab.Settings -> SettingsScreen(
+                                    onBack = { selectedTab = SaloTab.MohamedLovers },
+                                    showBackButton = false,
+                                    onOpenAppGuide = { showAppGuide = true },
+                                    onOpenExtensionQr = { showExtensionQr = true },
+                                    onOpenPaywall = { showPaywall = true },
+                                    onOpenReferral = { showReferral = true },
+                                    onOpenVoiceDhikr = { showVoiceDhikr = true },
+                                    onOpenExperiences = {
+                                        acknowledgeExperiencesIntro()
+                                        showExperiences = true
+                                    },
+                                    onOpenAccountBackup = { showAccountBackup = true },
+                                )
+                            }
                         }
-                    }
-                },
-            )
+                    },
+                )
+                if (highlightChallengesTab) {
+                    RajabWorksCoachLayer(
+                        phase = coachPhase,
+                        stepIndex = RajabWorksCoachPhase.stepIndex(coachPhase),
+                        targetCoordinates = challengesTabTarget.coordinates,
+                        onNext = {
+                            rajabCoachController.advanceFromChallengesTab {
+                                selectedTab = SaloTab.Challenges
+                            }
+                        },
+                        onDone = rajabCoachController::finishCoach,
+                        onSkip = rajabCoachController::finishCoach,
+                    )
+                }
+            }
         }
 
         if (canShowAppAnnouncements && showRationale) {
@@ -1041,6 +1105,14 @@ fun App(
             }
         }
 
+        rajabState.pendingCelebration?.let { wirdId ->
+            RajabWirdRewardOverlay(
+                wirdId = wirdId,
+                state = rajabState,
+                viewModel = rajabPrepViewModel,
+            )
+        }
+
         // App-wide overlay: shows an "update the app" snackbar when a Firebase permission-denied
         // rejection is detected. Emitted last so it sits on top of the current screen.
         PermissionDeniedSnackbar()
@@ -1065,6 +1137,7 @@ private data class SaloTabItem(
 private fun SaloTabScaffold(
     selectedTab: SaloTab,
     onTabSelected: (SaloTab) -> Unit,
+    challengesTabModifier: Modifier = Modifier,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
@@ -1074,6 +1147,7 @@ private fun SaloTabScaffold(
             SaloBottomNavigationBar(
                 selectedTab = selectedTab,
                 onTabSelected = onTabSelected,
+                challengesTabModifier = challengesTabModifier,
             )
         },
         content = content,
@@ -1084,6 +1158,7 @@ private fun SaloTabScaffold(
 private fun SaloBottomNavigationBar(
     selectedTab: SaloTab,
     onTabSelected: (SaloTab) -> Unit,
+    challengesTabModifier: Modifier = Modifier,
 ) {
     val items = listOf(
         SaloTabItem(
@@ -1118,7 +1193,10 @@ private fun SaloBottomNavigationBar(
         tonalElevation = 0.dp,
     ) {
         items.forEach { item ->
+            val itemModifier =
+                if (item.tab == SaloTab.Challenges) challengesTabModifier else Modifier
             NavigationBarItem(
+                modifier = itemModifier,
                 selected = selectedTab == item.tab,
                 onClick = { onTabSelected(item.tab) },
                 icon = {

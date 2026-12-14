@@ -31,10 +31,10 @@ import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import tools.mo3ta.salo.domain.rajab.isRajabPrepSeasonOn
 import tools.mo3ta.salo.rajab.RajabWorksCoachController
 import tools.mo3ta.salo.rajab.RajabWorksCoachPhase
-import tools.mo3ta.salo.ui.rajab.RajabWorksCoachMarkOverlay
+import tools.mo3ta.salo.ui.rajab.RajabWorksCoachLayer
+import tools.mo3ta.salo.ui.rajab.rememberCoachMarkTarget
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -92,8 +92,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.layout.layout
@@ -215,12 +213,8 @@ fun ChallengesScreen(
 
     val rajabCoachController: RajabWorksCoachController = koinInject()
     val coachPhase by rajabCoachController.phase.collectAsStateWithLifecycle()
-    var ramadanEntryBounds by remember { mutableStateOf<Rect?>(null) }
-    val cairoTodayForCoach = remember { Clock.System.todayIn(TimeZone.of("Africa/Cairo")) }
-
-    LaunchedEffect(cairoTodayForCoach) {
-        rajabCoachController.tryBeginOnChallenges(isRajabPrepSeasonOn(cairoTodayForCoach))
-    }
+    val highlightPrepEntry = coachPhase == RajabWorksCoachPhase.HighlightPrepEntry
+    val (prepEntryTarget, prepEntryModifier) = rememberCoachMarkTarget(highlightPrepEntry)
 
     Box(
         modifier = Modifier
@@ -284,13 +278,7 @@ fun ChallengesScreen(
             }
         },
         ramadanCard = {
-            Box(
-                Modifier.onGloballyPositioned { coordinates ->
-                    if (coachPhase == RajabWorksCoachPhase.HighlightEntryCard) {
-                        ramadanEntryBounds = coordinates.boundsInRoot()
-                    }
-                },
-            ) {
+            Box(Modifier.then(prepEntryModifier)) {
                 RamadanChallengesEntryCard(
                     sectionPhase = ramadanSectionPhase,
                     onOpenDiary = onOpenRamadanDiary,
@@ -305,13 +293,12 @@ fun ChallengesScreen(
         gridTiles = cardLists.gridTiles,
         )
 
-        if (coachPhase == RajabWorksCoachPhase.HighlightEntryCard) {
-            RajabWorksCoachMarkOverlay(
-                step = 0,
-                targetBounds = ramadanEntryBounds,
-                onNext = {
-                    rajabCoachController.advanceToPrepSection(onOpenRamadanPrep)
-                },
+        if (highlightPrepEntry) {
+            RajabWorksCoachLayer(
+                phase = coachPhase,
+                stepIndex = RajabWorksCoachPhase.stepIndex(coachPhase),
+                targetCoordinates = prepEntryTarget.coordinates,
+                onNext = { rajabCoachController.advanceFromPrepEntry(onOpenRamadanPrep) },
                 onDone = rajabCoachController::finishCoach,
                 onSkip = rajabCoachController::finishCoach,
             )
