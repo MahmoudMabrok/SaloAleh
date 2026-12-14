@@ -1,0 +1,4 @@
+current_version=5.2.1.i
+previous_release_ref=v5.2.0
+previous_release_version=5.2.0
+previous_release_sha=dc324244dee93f8838c15544922f64180c5fdc0c
