@@ -2,11 +2,24 @@ name: Release smoke test
 
 on:
   workflow_dispatch:
+    inputs:
+      current_ref:
+        description: >-
+          Git ref to build as the upgrade APK (regression: use pre-#347 commit
+          d9c80d49 — expect FAIL). Leave empty to use PR head / push SHA.
+        required: false
+        type: string
+      pr_number:
+        description: PR number for publishing screenshots to pr-media (default 351)
+        required: false
+        default: '351'
+        type: string
   pull_request:
     paths:
       - 'app/**'
       - 'gradle/**'
       - 'scripts/release-smoke-emulator.sh'
+      - 'scripts/release-smoke-ui-adb.py'
       - 'scripts/resolve-previous-release-ref.sh'
       - 'scripts/publish-pr-smoke-media.sh'
       - '.github/workflows/release-smoke-test.yml'
@@ -16,6 +29,7 @@ on:
       - 'app/**'
       - 'gradle/**'
       - 'scripts/release-smoke-emulator.sh'
+      - 'scripts/release-smoke-ui-adb.py'
       - 'scripts/resolve-previous-release-ref.sh'
       - 'scripts/publish-pr-smoke-media.sh'
       - '.github/workflows/release-smoke-test.yml'
@@ -32,13 +46,18 @@ jobs:
       SIGN_STORE_PASSWORD: android
       SIGN_KEY_ALIAS: androiddebugkey
       SIGN_KEY_PASSWORD: android
+      # Smoke scripts always from PR / dispatch branch; upgrade APK may pin an older commit.
+      SMOKE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+      CURRENT_REF: >-
+        ${{ github.event.inputs.current_ref
+            || github.event.pull_request.head.sha
+            || github.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           fetch-tags: true
-          # Use PR head (not the temporary merge commit with main) so versionName matches this branch.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ env.SMOKE_REF }}
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -63,28 +82,39 @@ jobs:
 
       - name: Resolve previous release ref
         id: prev
+        env:
+          VERSION_REF: ${{ env.CURRENT_REF }}
         run: |
           set -euo pipefail
           chmod +x scripts/resolve-previous-release-ref.sh
           bash scripts/resolve-previous-release-ref.sh | tee previous-release-ref.txt
 
       - name: Build release APK and instrumented tests
+        env:
+          BUILD_REF: ${{ env.CURRENT_REF }}
+          SMOKE_SHA: ${{ env.SMOKE_REF }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
         run: |
           set -euo pipefail
           chmod +x gradlew
+          if [ "$BUILD_REF" != "$SMOKE_SHA" ]; then
+            git fetch origin "$BUILD_REF" --no-tags
+            git checkout "$BUILD_REF"
+          fi
           ./gradlew :app:assembleRelease :app:assembleDebugAndroidTest --no-daemon -PreleaseInstrumented=true \
             -Pandroid.injected.signing.store.file="$SIGN_STORE" \
             -Pandroid.injected.signing.store.password="$SIGN_STORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$SIGN_KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$SIGN_KEY_PASSWORD"
           cp app/build/outputs/apk/release/app-release.apk "${{ github.workspace }}/current-release.apk"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_ACTOR: ${{ github.actor }}
+          if [ "$BUILD_REF" != "$SMOKE_SHA" ]; then
+            git checkout "$SMOKE_SHA"
+          fi
 
       - name: Build previous release APK
         env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          HEAD_SHA: ${{ env.SMOKE_REF }}
         run: |
           set -euo pipefail
           chmod +x gradlew
@@ -150,9 +180,12 @@ jobs:
           if-no-files-found: ignore
 
       - name: Publish smoke media to pr-media
-        if: always() && github.event_name == 'pull_request'
+        if: >-
+          always() &&
+          (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: >-
+            ${{ github.event.pull_request.number || github.event.inputs.pr_number || '351' }}
         run: |
           set -euo pipefail
           chmod +x scripts/publish-pr-smoke-media.sh

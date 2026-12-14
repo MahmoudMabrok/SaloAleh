@@ -3,6 +3,7 @@ package tools.mo3ta.salo.smoke
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import java.io.File
@@ -10,7 +11,13 @@ object SmokeTestSupport {
     const val PACKAGE = "tools.mo3ta.salo"
     private const val UI_TIMEOUT_MS = 15_000L
 
-    fun device(): UiDevice = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+    fun device(): UiDevice {
+        Configurator.getInstance().apply {
+            waitForIdleTimeout = 1_000L
+            waitForSelectorTimeout = UI_TIMEOUT_MS
+        }
+        return UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+    }
 
     fun launchCold() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -33,7 +40,6 @@ object SmokeTestSupport {
             if (device.clickIfShown(By.desc("رجوع"))) return@repeat
             Thread.sleep(350)
         }
-        device.wait(Until.hasObject(By.pkg(PACKAGE)), UI_TIMEOUT_MS)
     }
 
     fun clickBottomNav(device: UiDevice, contentDescription: String) {
