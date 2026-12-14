@@ -1,11 +1,11 @@
 {
-  "generatedAt": "",
-  "cairoDate": "",
+  "generatedAt": "2026-12-14T14:12:50.515Z",
+  "cairoDate": "2026-12-14",
   "counts": {
     "khatmaWird": 0,
-    "baqara": 0,
-    "salawat1000": 0,
-    "adhkarSabah": 0,
+    "baqara": 1,
+    "salawat1000": 2,
+    "adhkarSabah": 2,
     "adhkarMasa": 0
   },
   "khatmaFinishers": []

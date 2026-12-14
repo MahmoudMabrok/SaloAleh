@@ -1,7 +1,11 @@
 {
-  "lastFcmHourKey": null,
-  "ledger": {},
-  "namesSentThisHour": [],
-  "namesSentHourKey": null,
-  "updatedAt": ""
+  "lastFcmHourKey": "2026-12-14T16",
+  "ledger": {
+    "baqara:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-14": 1797257571379
+  },
+  "namesSentThisHour": [
+    "ايه"
+  ],
+  "namesSentHourKey": "2026-12-14T16",
+  "updatedAt": "2026-12-14T14:12:50.515Z"
 }
