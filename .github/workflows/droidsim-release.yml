@@ -17,6 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         variant: [release, debug]
+    environment: ${{ matrix.variant == 'debug' && 'CI' || '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -54,7 +55,7 @@ jobs:
         if: matrix.variant == 'debug'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
+          FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN || secrets.APP_CHECK_DEBUG_TOKEN }}
         run: |
           : "${FIREBASE_APPCHECK_DEBUG_TOKEN:?Missing FIREBASE_APPCHECK_DEBUG_TOKEN secret}"
           bash ./gradlew :app:assembleDebug --no-daemon

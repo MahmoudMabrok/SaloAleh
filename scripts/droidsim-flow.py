@@ -51,8 +51,14 @@ def main():
     w, h = first.size
     sim("input", "ci", "tap", w // 8, h // 12)  # Skip
     time.sleep(1.5)
+    # The nickname dialog can sit above the seasonal Rajab coach mark.
+    # Tap Later, then Skip only when the coach's light panel is visible.
     if selected_tab(capture()) != 0:
-        sim("input", "ci", "key", "BACK")  # Dismiss nickname without saving.
+        sim("input", "ci", "tap", w // 2, h * 62 // 100)
+        time.sleep(1)
+    home = capture()
+    if selected_tab(home) != 0 and min(home.getpixel((w // 4, h * 82 // 100))) > 130:
+        sim("input", "ci", "tap", w * 55 // 100, h * 84 // 100)
     verify("02-home", 0)
     for name, index in [("03-challenges", 1), ("04-settings", 4)]:
         sim("input", "ci", "tap", w * (9 - 2 * index) // 10, h - h // 24)
