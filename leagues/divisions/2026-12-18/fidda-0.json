@@ -7,11 +7,19 @@
   "relegateCount": 4,
   "members": [
     {
+      "uid": "69af189b65a0850e2da90c80577ff1d7151b0dfcbd9549abf4ff471e985fe774",
+      "name": "Basmala",
+      "flag": "EG",
+      "score": 304,
+      "rank": 1,
+      "zone": "promotion"
+    },
+    {
       "uid": "80570a5c1b4619670d48d52ae05fdb87393a817958149af0d37fd671e0ba9418",
       "name": "اللهم صلِّ على محمد♡",
       "flag": "EG",
-      "score": 21,
-      "rank": 1,
+      "score": 22,
+      "rank": 2,
       "zone": "promotion"
     },
     {
@@ -19,14 +27,6 @@
       "name": "نورة",
       "flag": "MA",
       "score": 14,
-      "rank": 2,
-      "zone": "promotion"
-    },
-    {
-      "uid": "69af189b65a0850e2da90c80577ff1d7151b0dfcbd9549abf4ff471e985fe774",
-      "name": "Basmala",
-      "flag": "EG",
-      "score": 4,
       "rank": 3,
       "zone": "promotion"
     },
