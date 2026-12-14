@@ -1,125 +1,19 @@
 {
-  "generatedAt": "2026-12-14T21:00:28.110Z",
-  "cairoDate": "2026-12-14",
+  "generatedAt": "2026-12-14T22:00:27.608Z",
+  "cairoDate": "2026-12-15",
   "counts": {
-    "khatmaWird": 2,
-    "baqara": 6,
-    "salawat1000": 6,
-    "adhkarSabah": 5,
-    "adhkarMasa": 4
+    "khatmaWird": 0,
+    "baqara": 0,
+    "salawat1000": 0,
+    "adhkarSabah": 0,
+    "adhkarMasa": 0
   },
   "finishers": {
-    "khatmaWird": [
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      }
-    ],
-    "baqara": [
-      {
-        "name": "اللهم بارك لنا ف رجب",
-        "country": "SA"
-      },
-      {
-        "name": "وأغفر لأبــي 🤍🤲🏼",
-        "country": "EG"
-      },
-      {
-        "name": "🤍🪻 Yosra",
-        "country": "SD"
-      },
-      {
-        "name": "اللهم أشفي والدي",
-        "country": "LY"
-      },
-      {
-        "name": "ساره",
-        "country": "EG"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      }
-    ],
-    "salawat1000": [
-      {
-        "name": "محمود",
-        "country": "EG"
-      },
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "اللهم أشفي والدي",
-        "country": "LY"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "امة الله",
-        "country": "TN"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      }
-    ],
-    "adhkarSabah": [
-      {
-        "name": "اللهم أشفي والدي",
-        "country": "LY"
-      },
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      },
-      {
-        "name": "محمود",
-        "country": "EG"
-      }
-    ],
-    "adhkarMasa": [
-      {
-        "name": "محمود",
-        "country": "EG"
-      },
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "اللهم أشفي والدي",
-        "country": "LY"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      }
-    ]
+    "khatmaWird": [],
+    "baqara": [],
+    "salawat1000": [],
+    "adhkarSabah": [],
+    "adhkarMasa": []
   },
-  "khatmaFinishers": [
-    {
-      "name": "الحمد لله ❤️",
-      "country": "EG"
-    },
-    {
-      "name": "يونس",
-      "country": "EG"
-    }
-  ]
+  "khatmaFinishers": []
 }

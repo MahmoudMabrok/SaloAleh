@@ -25,22 +25,9 @@
     "adhkarMasa:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-14": 1797282029084,
     "baqara:17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153:2026-12-14": 1797282029084
   },
-  "namesSentThisHour": [
-    "محمود",
-    "اللهم بارك لنا ف رجب"
-  ],
-  "namesSentByWird": {
-    "adhkarMasa": [
-      "محمود"
-    ],
-    "baqara": [
-      "اللهم بارك لنا ف رجب"
-    ]
-  },
-  "wirdFcmSentThisHour": {
-    "adhkarMasa": true,
-    "baqara": true
-  },
-  "namesSentHourKey": "2026-12-14T23",
-  "updatedAt": "2026-12-14T21:00:28.110Z"
+  "namesSentThisHour": [],
+  "namesSentByWird": {},
+  "wirdFcmSentThisHour": {},
+  "namesSentHourKey": "2026-12-15T24",
+  "updatedAt": "2026-12-14T22:00:27.608Z"
 }
