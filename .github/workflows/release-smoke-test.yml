@@ -36,6 +36,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          fetch-tags: true
           # Use PR head (not the temporary merge commit with main) so versionName matches this branch.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
@@ -81,10 +82,15 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
 
       - name: Build previous release APK
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           chmod +x gradlew
           PREV_TAG="${{ steps.prev.outputs.tag }}"
+          PREV_SHA="${{ steps.prev.outputs.previous_sha }}"
+          git fetch --tags --force origin
+          git fetch origin "$PREV_SHA" "$HEAD_SHA" --no-tags
           git checkout "$PREV_TAG"
           SIGN_ARGS=(
             -Pandroid.injected.signing.store.file="$SIGN_STORE"
@@ -103,7 +109,7 @@ jobs:
             sleep 90
           done
           cp app/build/outputs/apk/release/app-release.apk "${{ github.workspace }}/previous-release.apk"
-          git checkout "$GITHUB_SHA"
+          git checkout "$HEAD_SHA"
 
       - name: Enable KVM
         run: |
