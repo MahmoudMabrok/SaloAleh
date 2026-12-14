@@ -102,8 +102,11 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
+          profile: pixel_5
+          ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-snapshot-save
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
             set -euo pipefail
             APP_APK=app/build/outputs/apk/release/app-release.apk
