@@ -13,6 +13,7 @@ data class RajabLatestSnapshot(
     val generatedAt: String = "",
     val cairoDate: String = "",
     val counts: RajabLatestCounts = RajabLatestCounts(),
+    val finishers: RajabFinishersSnapshot = RajabFinishersSnapshot(),
 ) {
     fun countFor(wirdId: RajabWirdId): Int = when (wirdId) {
         RajabWirdId.KhatmaWird -> counts.khatmaWird

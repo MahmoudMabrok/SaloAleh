@@ -253,6 +253,16 @@
     <string name="rajab_wird_hexband_khatma">莱贾布</string>
     <string name="rajab_wird_hexband_today">今日</string>
     <string name="daily_wird_community_line">%1$s 人已完成</string>
+    <string name="rajab_finishers_today_prefix">今日已完成：%1$s</string>
+    <string name="rajab_finishers_others_few">另有 1 人</string>
+    <string name="rajab_finishers_others_two">另有 2 人</string>
+    <string name="rajab_finishers_others_many">另有 %1$s 人</string>
+    <string name="rajab_finishers_show_all">查看全部</string>
+    <string name="rajab_finishers_sheet_title_khatma">今日完成诵经的功课</string>
+    <string name="rajab_finishers_sheet_title_albaqara">今日完成黄牛章功课</string>
+    <string name="rajab_finishers_sheet_title_salawat">今日完成赞圣功课</string>
+    <string name="rajab_finishers_sheet_title_adhkar_morning">今日完成早晨记念</string>
+    <string name="rajab_finishers_sheet_title_adhkar_evening">今日完成傍晚记念</string>
     <string name="daily_wird_community_loading">正在加载今日人数…</string>
     <string name="rajab_deed_action_open">打开</string>
     <string name="daily_wird_attest_cta">我已完成功课</string>

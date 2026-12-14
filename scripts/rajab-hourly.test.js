@@ -12,9 +12,52 @@ const {
   planRajabHourlyRun,
   flattenRajabCompletions,
   countCompletionsForDate,
+  canonicalDailyType,
+  buildFinishersSnapshot,
+  KHATMA_SEASON_TYPE,
 } = require('./rajab-hourly-utils');
 
 describe('rajab hourly utils', () => {
+  it('canonicalDaily maps legacy khatma+date to khatmaWird', () => {
+    assert.equal(canonicalDailyType(KHATMA_SEASON_TYPE, '2026-12-14'), 'khatmaWird');
+    assert.equal(canonicalDailyType(KHATMA_SEASON_TYPE, '1:2026-11-01:2026-12-10'), null);
+    assert.equal(canonicalDailyType('albaqara', '2026-12-14'), 'baqara');
+  });
+
+  it('buildFinishersSnapshot dedupes by uid newest first', () => {
+    const uid = 'u'.repeat(64);
+    const rows = [
+      {
+        type: 'khatmaWird',
+        periodKey: '2026-12-14',
+        uid,
+        name: 'قديم',
+        country: 'eg',
+        at: 1,
+      },
+      {
+        type: KHATMA_SEASON_TYPE,
+        periodKey: '2026-12-14',
+        uid: 'v'.repeat(64),
+        name: 'من قديم',
+        country: 'SA',
+        at: 2,
+      },
+      {
+        type: 'khatmaWird',
+        periodKey: '2026-12-14',
+        uid,
+        name: 'جديد',
+        country: 'EG',
+        at: 99,
+      },
+    ];
+    const { finishers, khatmaFinishers } = buildFinishersSnapshot(rows, '2026-12-14');
+    assert.equal(finishers.khatmaWird.length, 2);
+    assert.equal(finishers.khatmaWird[0].name, 'جديد');
+    assert.deepEqual(khatmaFinishers, finishers.khatmaWird);
+  });
+
   it('flattenRajabCompletions reads nested tree', () => {
     const rows = flattenRajabCompletions({
       baqara: {

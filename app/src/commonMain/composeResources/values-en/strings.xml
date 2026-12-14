@@ -255,6 +255,16 @@
     <string name="rajab_wird_hexband_khatma">Rajab</string>
     <string name="rajab_wird_hexband_today">today</string>
     <string name="daily_wird_community_line">%1$s people completed it</string>
+    <string name="rajab_finishers_today_prefix">Completed today: %1$s</string>
+    <string name="rajab_finishers_others_few">and 1 other</string>
+    <string name="rajab_finishers_others_two">and 2 others</string>
+    <string name="rajab_finishers_others_many">and %1$s others</string>
+    <string name="rajab_finishers_show_all">Show all</string>
+    <string name="rajab_finishers_sheet_title_khatma">Khatma wird completed today</string>
+    <string name="rajab_finishers_sheet_title_albaqara">Al-Baqara wird completed today</string>
+    <string name="rajab_finishers_sheet_title_salawat">Salawat wird completed today</string>
+    <string name="rajab_finishers_sheet_title_adhkar_morning">Morning adhkar completed today</string>
+    <string name="rajab_finishers_sheet_title_adhkar_evening">Evening adhkar completed today</string>
     <string name="daily_wird_community_loading">Loading today's count…</string>
     <string name="rajab_deed_action_open">Open</string>
     <string name="daily_wird_attest_cta">I completed the wird</string>

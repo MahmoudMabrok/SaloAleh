@@ -69,6 +69,8 @@ import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.data.rajab.RajabAdhkarCatalog
 import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
 import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
+import tools.mo3ta.salo.domain.rajab.RajabFinisher
+import tools.mo3ta.salo.domain.rajab.RajabFinishersSnapshot
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.firstDayOfShabanGregorian
 import tools.mo3ta.salo.domain.rajab.formatFirstShabanHijriLine
@@ -126,8 +128,33 @@ class RajabScreenshotTest {
         formatFirstShabanHijriLine(year) to formatGregorianDateLine(firstDayOfShabanGregorian(year))
     }
 
+    private fun demoCommunityFinishers(): RajabFinishersSnapshot {
+        val khatma = List(25) { i ->
+            RajabFinisher(
+                name = when (i) {
+                    0 -> "محمود"
+                    1 -> "أحمد"
+                    else -> "مشارك ${i.toArabicDigits()}"
+                },
+                country = if (i % 2 == 0) "EG" else "SA",
+            )
+        }
+        return RajabFinishersSnapshot(
+            byType = mapOf(
+                RajabWirdId.KhatmaWird to khatma,
+                RajabWirdId.AlBaqara to listOf(
+                    RajabFinisher("سارة", "EG"),
+                    RajabFinisher("نور", "SA"),
+                ),
+                RajabWirdId.Salawat1000 to listOf(RajabFinisher("خالد", "EG")),
+                RajabWirdId.AdhkarMorning to listOf(RajabFinisher("ياسمين", "EG")),
+            ),
+        )
+    }
+
     private fun demoRajabState(
         shabanUnlocked: Boolean = false,
+        withFinishers: Boolean = false,
     ) = RajabWorksUiState(
         visible = true,
         teaserOnChallenges = false,
@@ -155,6 +182,7 @@ class RajabScreenshotTest {
             RajabWirdId.Salawat1000 to 128,
             RajabWirdId.AdhkarMorning to 84,
         ),
+        communityFinishers = if (withFinishers) demoCommunityFinishers() else RajabFinishersSnapshot(),
     )
 
     private fun ComponentActivity.applyNightMode(night: Boolean) {
@@ -332,6 +360,50 @@ class RajabScreenshotTest {
 
     @Test fun rajabWorksSection_light() = rajabScreenshot("rajab-works-section", dark = false) { RajabWorksSectionPreview() }
     @Test fun rajabWorksSection_dark() = rajabScreenshot("rajab-works-section", dark = true) { RajabWorksSectionPreview() }
+
+    @Composable
+    private fun RajabWorksFinishersPreview() {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .fillMaxWidth(),
+        ) {
+            RajabWorksSection(
+                state = demoRajabState(withFinishers = true),
+                onOpenKhatma = {},
+                onOpenAlBaqara = {},
+                onOpenSalawat = {},
+                onOpenAdhkar = {},
+                onApplyRajabKhatmaGoal = {},
+                showRajabKhatmaCta = false,
+            )
+        }
+    }
+
+    @Test
+    fun rajabWorksFinishers_light() = rajabScreenshot("rajab-works-finishers", dark = false) { RajabWorksFinishersPreview() }
+
+    @Test fun rajabWorksFinishers_dark() = rajabScreenshot("rajab-works-finishers", dark = true) { RajabWorksFinishersPreview() }
+
+    @Test fun rajabWorksFinishers_empty_light() = rajabScreenshot("rajab-works-finishers-empty", dark = false) { RajabWorksSectionPreview() }
+
+    @Test
+    fun rajabFinishersSheet_light() = rajabScreenshot("rajab-finishers-sheet", dark = false) {
+        RajabFinishersSheetPreview()
+    }
+
+    @Test
+    fun rajabFinishersSheet_dark() = rajabScreenshot("rajab-finishers-sheet", dark = true) {
+        RajabFinishersSheetPreview()
+    }
+
+    @Composable
+    private fun RajabFinishersSheetPreview() {
+        RajabFinishersSheetPreviewPane(
+            wirdId = RajabWirdId.KhatmaWird,
+            finishers = demoCommunityFinishers().forWird(RajabWirdId.KhatmaWird),
+        )
+    }
 
     @Test
     fun shabanWorksSection_locked_light() =

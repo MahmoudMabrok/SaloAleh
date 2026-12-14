@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
+import tools.mo3ta.salo.domain.rajab.RajabFinisher
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
@@ -231,6 +232,8 @@ private fun PrepWorksSection(
                 } else {
                     RajabWorkDeedCard(
                         title = khatmaTitle,
+                        finishers = state.communityFinishers.forWird(RajabWirdId.KhatmaWird),
+                        wirdId = RajabWirdId.KhatmaWird,
                         subtitle = if (state.khatmaWirdTarget > 0) {
                             stringResource(
                                 Res.string.rajab_khatma_progress,
@@ -251,6 +254,8 @@ private fun PrepWorksSection(
                     )
                     RajabWorkDeedCard(
                         title = stringResource(Res.string.rajab_albaqara_title),
+                        finishers = state.communityFinishers.forWird(RajabWirdId.AlBaqara),
+                        wirdId = RajabWirdId.AlBaqara,
                         subtitle = if (state.alBaqaraDone) {
                             stringResource(Res.string.rajab_albaqara_done)
                         } else {
@@ -263,6 +268,8 @@ private fun PrepWorksSection(
                     )
                     RajabWorkDeedCard(
                         title = stringResource(Res.string.rajab_salawat_title),
+                        finishers = state.communityFinishers.forWird(RajabWirdId.Salawat1000),
+                        wirdId = RajabWirdId.Salawat1000,
                         subtitle = stringResource(
                             Res.string.rajab_salawat_progress,
                             state.salawatToday.toArabicDigits(),
@@ -278,6 +285,12 @@ private fun PrepWorksSection(
                     val periodNotDone = stringResource(Res.string.rajab_adhkar_period_not_done)
                     RajabWorkDeedCard(
                         title = stringResource(Res.string.rajab_adhkar_title),
+                        finishers = emptyList(),
+                        wirdId = null,
+                        extraFinishers = listOf(
+                            RajabWirdId.AdhkarMorning to state.communityFinishers.forWird(RajabWirdId.AdhkarMorning),
+                            RajabWirdId.AdhkarEvening to state.communityFinishers.forWird(RajabWirdId.AdhkarEvening),
+                        ),
                         subtitle = adhkarPeriodSubtitle(
                             morningShort,
                             eveningShort,
@@ -370,6 +383,9 @@ private fun RajabWorkDeedCard(
     progress: Float,
     enabled: Boolean,
     onClick: () -> Unit,
+    finishers: List<RajabFinisher> = emptyList(),
+    wirdId: RajabWirdId? = null,
+    extraFinishers: List<Pair<RajabWirdId, List<RajabFinisher>>> = emptyList(),
 ) {
     val clamped = progress.coerceIn(0f, 1f)
     val percent = remember(clamped) { (clamped * 100f).toInt().coerceIn(0, 100) }
@@ -452,6 +468,15 @@ private fun RajabWorkDeedCard(
                     color = RajabUiTheme.mutedText(),
                     textAlign = TextAlign.End,
                 )
+            }
+            if (wirdId != null && finishers.isNotEmpty()) {
+                RajabWirdFinishersInline(
+                    wirdId = wirdId,
+                    finishers = finishers,
+                )
+            }
+            extraFinishers.forEach { (id, list) ->
+                RajabWirdFinishersInline(wirdId = id, finishers = list)
             }
         }
     }

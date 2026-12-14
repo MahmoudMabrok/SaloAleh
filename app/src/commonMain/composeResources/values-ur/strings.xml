@@ -253,6 +253,16 @@
     <string name="rajab_wird_hexband_khatma">رجب</string>
     <string name="rajab_wird_hexband_today">آج</string>
     <string name="daily_wird_community_line">%1$s لوگوں نے مکمل کیا</string>
+    <string name="rajab_finishers_today_prefix">آج مکمل کیا: %1$s</string>
+    <string name="rajab_finishers_others_few">اور ایک دیگر</string>
+    <string name="rajab_finishers_others_two">اور دو دیگر</string>
+    <string name="rajab_finishers_others_many">اور %1$s دیگر</string>
+    <string name="rajab_finishers_show_all">سب دیکھیں</string>
+    <string name="rajab_finishers_sheet_title_khatma">آج ختمے کا ورد مکمل</string>
+    <string name="rajab_finishers_sheet_title_albaqara">آج بقرہ کا ورد مکمل</string>
+    <string name="rajab_finishers_sheet_title_salawat">آج درود کا ورد مکمل</string>
+    <string name="rajab_finishers_sheet_title_adhkar_morning">آج صبح کی اذکار مکمل</string>
+    <string name="rajab_finishers_sheet_title_adhkar_evening">آج شام کی اذکار مکمل</string>
     <string name="daily_wird_community_loading">آج کا شمار لوڈ ہو رہا ہے…</string>
     <string name="rajab_deed_action_open">کھولیں</string>
     <string name="daily_wird_attest_cta">میں نے ورد مکمل کیا</string>

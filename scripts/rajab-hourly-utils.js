@@ -7,7 +7,69 @@ const RAJAB_NOTIF_ACTION = 'open_ramadan_prep_rajab';
 const RAJAB_BATCH_TITLE = 'بارك الله لهم — أتمّوا أعمال رجب 🌙';
 
 const COUNT_TYPES = ['khatmaWird', 'baqara', 'salawat1000', 'adhkarSabah', 'adhkarMasa'];
-const ANNOUNCE_TYPES = new Set(['khatma', 'baqara']);
+/** Whole-khatma (season) completion — distinct from daily [khatmaWird]. */
+const KHATMA_SEASON_TYPE = 'khatma';
+const ANNOUNCE_TYPES = new Set([KHATMA_SEASON_TYPE, 'baqara']);
+const FINISHERS_CAP = 50;
+
+const LEGACY_TYPE_ALIASES = {
+  khatma_wird: 'khatmaWird',
+  albaqara: 'baqara',
+  salawat_1000: 'salawat1000',
+  adhkar_morning: 'adhkarSabah',
+  adhkar_evening: 'adhkarMasa',
+};
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isIsoCairoDate(periodKey) {
+  return typeof periodKey === 'string' && ISO_DATE_RE.test(periodKey);
+}
+
+function isKhatmaSeasonPeriod(periodKey) {
+  return typeof periodKey === 'string' && periodKey.includes(':') && !isIsoCairoDate(periodKey);
+}
+
+/**
+ * Canonical daily wird type for counts/finishers, or null when not a daily row.
+ * Legacy: `khatma` + ISO date → `khatmaWird`.
+ */
+function canonicalDailyType(type, periodKey) {
+  const raw = typeof type === 'string' ? type.trim() : '';
+  if (!raw) return null;
+  if (raw === KHATMA_SEASON_TYPE) {
+    if (isIsoCairoDate(periodKey)) return 'khatmaWird';
+    if (isKhatmaSeasonPeriod(periodKey)) return null;
+    return null;
+  }
+  if (LEGACY_TYPE_ALIASES[raw]) return LEGACY_TYPE_ALIASES[raw];
+  if (COUNT_TYPES.includes(raw)) return raw;
+  return null;
+}
+
+/** Type used for hourly celebration FCM (season khatma or daily baqara). */
+function canonicalAnnounceType(type, periodKey) {
+  const raw = typeof type === 'string' ? type.trim() : '';
+  if (raw === KHATMA_SEASON_TYPE && isKhatmaSeasonPeriod(periodKey)) return KHATMA_SEASON_TYPE;
+  const daily = canonicalDailyType(raw, periodKey);
+  if (daily === 'baqara') return 'baqara';
+  return null;
+}
+
+/**
+ * @param {Array<{type:string,periodKey:string,uid:string,name:string,country:string,at:number}>} rows
+ */
+function normalizeRajabRows(rows) {
+  return rows.map((row) => {
+    const dailyType = canonicalDailyType(row.type, row.periodKey);
+    const announceType = canonicalAnnounceType(row.type, row.periodKey);
+    return {
+      ...row,
+      dailyType,
+      announceType,
+    };
+  });
+}
 
 /**
  * Cairo wall-clock hour bucket for dedupe / idempotency.
@@ -108,25 +170,62 @@ function flattenRajabCompletions(tree) {
 
 function countCompletionsForDate(rows, cairoDate) {
   const counts = Object.fromEntries(COUNT_TYPES.map((t) => [t, 0]));
-  for (const row of rows) {
-    if (!COUNT_TYPES.includes(row.type)) continue;
+  const normalized = normalizeRajabRows(rows);
+  for (const row of normalized) {
+    if (!row.dailyType) continue;
     if (row.periodKey !== cairoDate) continue;
-    counts[row.type] += 1;
+    counts[row.dailyType] += 1;
   }
   return counts;
 }
 
 /**
+ * @param {Array} rows — normalized via [normalizeRajabRows]
+ * @param {string} cairoDate
+ */
+function buildFinishersSnapshot(rows, cairoDate) {
+  const normalized = normalizeRajabRows(rows);
+  const finishers = Object.fromEntries(COUNT_TYPES.map((t) => [t, []]));
+  const byTypeUid = Object.fromEntries(COUNT_TYPES.map((t) => [t, new Map()]));
+
+  for (const row of normalized) {
+    if (!row.dailyType || row.periodKey !== cairoDate) continue;
+    const bucket = byTypeUid[row.dailyType];
+    const prev = bucket.get(row.uid);
+    const at = typeof row.at === 'number' ? row.at : 0;
+    if (!prev || at >= prev.at) {
+      bucket.set(row.uid, {
+        name: row.name,
+        country: (row.country || '').toUpperCase(),
+        at,
+      });
+    }
+  }
+
+  for (const type of COUNT_TYPES) {
+    const list = [...byTypeUid[type].values()]
+      .sort((a, b) => b.at - a.at)
+      .slice(0, FINISHERS_CAP)
+      .map(({ name, country }) => ({ name, country }));
+    finishers[type] = list;
+  }
+
+  const khatmaFinishers = finishers.khatmaWird;
+  return { finishers, khatmaFinishers };
+}
+
+/**
  * Rows eligible for hourly celebration FCM.
  */
-function selectAnnounceCandidates(rows, ledger, hourKey) {
+function selectAnnounceCandidates(rows, ledger, cairoDate) {
   const pending = [];
-  for (const row of rows) {
-    if (!ANNOUNCE_TYPES.has(row.type)) continue;
+  for (const row of normalizeRajabRows(rows)) {
+    if (!row.announceType || !ANNOUNCE_TYPES.has(row.announceType)) continue;
+    if (row.announceType === 'baqara' && row.periodKey !== cairoDate) continue;
     let key;
-    if (row.type === 'khatma') {
+    if (row.announceType === KHATMA_SEASON_TYPE) {
       key = ledgerKeyKhatma(row.uid, row.periodKey);
-    } else if (row.type === 'baqara') {
+    } else if (row.announceType === 'baqara') {
       key = ledgerKeyBaqara(row.uid, row.periodKey);
     } else {
       continue;
@@ -182,7 +281,7 @@ function planRajabHourlyRun({ lastFcmHourKey, ledger, namesSentThisHour, rows, h
     };
   }
 
-  const candidates = selectAnnounceCandidates(rows, prunedLedger, hourKey);
+  const candidates = selectAnnounceCandidates(rows, prunedLedger, cairoDate);
   const newNames = dedupeNamesInHour(
     candidates.map((c) => c.name),
     namesSentThisHour,
@@ -227,6 +326,14 @@ module.exports = {
   RAJAB_NOTIF_ACTION,
   RAJAB_BATCH_TITLE,
   COUNT_TYPES,
+  KHATMA_SEASON_TYPE,
+  FINISHERS_CAP,
+  LEGACY_TYPE_ALIASES,
+  isIsoCairoDate,
+  isKhatmaSeasonPeriod,
+  canonicalDailyType,
+  canonicalAnnounceType,
+  normalizeRajabRows,
   cairoHourKey,
   cairoDateKey,
   ledgerKeyKhatma,
@@ -234,6 +341,7 @@ module.exports = {
   pruneRajabLedger,
   flattenRajabCompletions,
   countCompletionsForDate,
+  buildFinishersSnapshot,
   selectAnnounceCandidates,
   dedupeNamesInHour,
   formatRajabBatchBody,

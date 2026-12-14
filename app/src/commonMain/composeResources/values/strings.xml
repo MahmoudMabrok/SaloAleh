@@ -255,6 +255,16 @@
     <string name="rajab_wird_hexband_khatma">رجب</string>
     <string name="rajab_wird_hexband_today">اليوم</string>
     <string name="daily_wird_community_line">أتمه %1$s شخصًا</string>
+    <string name="rajab_finishers_today_prefix">أتمّه اليوم: %1$s</string>
+    <string name="rajab_finishers_others_few">وآخر واحد</string>
+    <string name="rajab_finishers_others_two">وآخران</string>
+    <string name="rajab_finishers_others_many">و%1$s آخرين</string>
+    <string name="rajab_finishers_show_all">عرض الكل</string>
+    <string name="rajab_finishers_sheet_title_khatma">أتمّوا ورد الختمة اليوم</string>
+    <string name="rajab_finishers_sheet_title_albaqara">أتمّوا ورد البقرة اليوم</string>
+    <string name="rajab_finishers_sheet_title_salawat">أتمّوا ورد الصلاة على النبي ﷺ اليوم</string>
+    <string name="rajab_finishers_sheet_title_adhkar_morning">أتمّوا أذكار الصباح اليوم</string>
+    <string name="rajab_finishers_sheet_title_adhkar_evening">أتمّوا أذكار المساء اليوم</string>
     <string name="daily_wird_community_loading">جاري تحميل عدد المتمّين اليوم…</string>
     <string name="rajab_deed_action_open">افتح</string>
     <string name="daily_wird_attest_cta">أتممت الورد</string>

@@ -5,8 +5,12 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import tools.mo3ta.salo.domain.rajab.RajabCompletionTypes
+import tools.mo3ta.salo.domain.rajab.RajabWirdId
+import tools.mo3ta.salo.domain.rajab.RajabFinisher
 import tools.mo3ta.salo.domain.rajab.RajabLatestCounts
 import tools.mo3ta.salo.domain.rajab.RajabLatestSnapshot
+import tools.mo3ta.salo.domain.rajab.toFinishersSnapshot
 
 /** Published hourly snapshot — committed to main by `rajab-hourly.yml`. */
 const val RAJAB_LATEST_URL = "https://mo3ta.top/SaloAleh/rajab/latest.json"
@@ -35,15 +39,64 @@ internal data class RajabLatestCountsDto(
 }
 
 @Serializable
+internal data class RajabFinisherDto(
+    val name: String = "",
+    val country: String = "",
+)
+
+@Serializable
 internal data class RajabLatestSnapshotDto(
     val generatedAt: String = "",
     val cairoDate: String = "",
     val counts: RajabLatestCountsDto = RajabLatestCountsDto(),
+    val finishers: Map<String, List<RajabFinisherDto>>? = null,
+    val khatmaFinishers: List<RajabFinisherDto>? = null,
 ) {
-    fun toDomain() = RajabLatestSnapshot(
+    fun toDomain(): RajabLatestSnapshot {
+        val finisherMap = buildMap {
+            finishers?.forEach { (type, rows) ->
+                put(
+                    type,
+                    rows.map { RajabFinisher(name = it.name, country = it.country) },
+                )
+            }
+            val legacy = khatmaFinishers
+            if (legacy != null && !containsKey(RajabCompletionTypes.KHATMA_WIRD)) {
+                put(
+                    RajabCompletionTypes.KHATMA_WIRD,
+                    legacy.map { RajabFinisher(name = it.name, country = it.country) },
+                )
+            }
+        }
+        return RajabLatestSnapshot(
+            generatedAt = generatedAt,
+            cairoDate = cairoDate,
+            counts = counts.toDomain(),
+            finishers = finisherMap.toFinishersSnapshot(),
+        )
+    }
+}
+
+internal fun RajabLatestSnapshot.toDto(): RajabLatestSnapshotDto {
+    val finishersDto = RajabWirdId.entries.associate { wird ->
+        val key = wird.rtdbType
+        key to finishers.forWird(wird).map { RajabFinisherDto(name = it.name, country = it.country) }
+    }.filterValues { it.isNotEmpty() }
+    val legacyKhatma = finishers.forWird(RajabWirdId.KhatmaWird).map {
+        RajabFinisherDto(name = it.name, country = it.country)
+    }
+    return RajabLatestSnapshotDto(
         generatedAt = generatedAt,
         cairoDate = cairoDate,
-        counts = counts.toDomain(),
+        counts = RajabLatestCountsDto(
+            khatmaWird = counts.khatmaWird,
+            baqara = counts.baqara,
+            salawat1000 = counts.salawat1000,
+            adhkarSabah = counts.adhkarSabah,
+            adhkarMasa = counts.adhkarMasa,
+        ),
+        finishers = finishersDto,
+        khatmaFinishers = legacyKhatma,
     )
 }
 

@@ -21,17 +21,7 @@ class RajabLatestRepository(
             val snapshot = withTimeout(FETCH_TIMEOUT_MS) { remote.fetchLatest() }
             store.cachedJson = RAJAB_LATEST_JSON.encodeToString(
                 RajabLatestSnapshotDto.serializer(),
-                RajabLatestSnapshotDto(
-                    generatedAt = snapshot.generatedAt,
-                    cairoDate = snapshot.cairoDate,
-                    counts = RajabLatestCountsDto(
-                        khatmaWird = snapshot.counts.khatmaWird,
-                        baqara = snapshot.counts.baqara,
-                        salawat1000 = snapshot.counts.salawat1000,
-                        adhkarSabah = snapshot.counts.adhkarSabah,
-                        adhkarMasa = snapshot.counts.adhkarMasa,
-                    ),
-                ),
+                snapshot.toDto(),
             )
             RajabLatestResult(snapshot, RajabLatestSource.REMOTE)
         } catch (e: TimeoutCancellationException) {

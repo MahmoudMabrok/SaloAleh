@@ -12,6 +12,7 @@ const {
   cairoHourKey,
   cairoDateKey,
   flattenRajabCompletions,
+  buildFinishersSnapshot,
   planRajabHourlyRun,
 } = require('./rajab-hourly-utils');
 
@@ -99,15 +100,13 @@ async function main() {
     cairoDate,
   });
 
-  const khatmaFinishers = rows
-    .filter((r) => r.type === 'khatma')
-    .map((r) => ({ name: r.name, country: r.country.toUpperCase() }))
-    .slice(0, 50);
+  const { finishers, khatmaFinishers } = buildFinishersSnapshot(rows, cairoDate);
 
   const latest = {
     generatedAt: now.toISOString(),
     cairoDate,
     counts: plan.counts,
+    finishers,
     khatmaFinishers,
   };
 
