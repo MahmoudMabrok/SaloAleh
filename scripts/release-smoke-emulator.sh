@@ -7,9 +7,20 @@ TEST_APK=app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
 RUNNER=tools.mo3ta.salo.test/androidx.test.runner.AndroidJUnitRunner
 
 run_instrumented() {
-  adb shell am instrument -w -r \
-    -e class "$1" \
-    "$RUNNER"
+  local out
+  out=$(adb shell am instrument -w -r -e class "$1" "$RUNNER" 2>&1) || {
+    echo "$out"
+    return 1
+  }
+  echo "$out"
+  if echo "$out" | grep -qE 'Process crashed|INSTRUMENTATION_RESULT: .*Error'; then
+    echo "::error::Instrumentation failed for $1"
+    return 1
+  fi
+  if ! echo "$out" | grep -q 'OK ('; then
+    echo "::error::No passing tests reported for $1"
+    return 1
+  fi
 }
 
 adb logcat -c

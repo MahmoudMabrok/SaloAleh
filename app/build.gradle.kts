@@ -207,6 +207,13 @@ android {
     }
 }
 
+// Release-smoke runs the minified app APK but keeps the androidTest APK unminified (R8 breaks UiAutomator).
+tasks.configureEach {
+    if (name == "minifyReleaseAndroidTestWithR8") {
+        enabled = false
+    }
+}
+
 // On-demand modules cannot depend on a compileOnly library. This annotation
 // jar is pulled in that way by a transitive dependency and is not needed at runtime.
 configurations.matching { it.name.contains("compileOnly", ignoreCase = true) }.configureEach {
