@@ -142,6 +142,7 @@ import tools.mo3ta.salo.data.rajab.RajabLatestRemoteDataSource
 import tools.mo3ta.salo.data.rajab.RajabLatestRepository
 import tools.mo3ta.salo.data.rajab.RajabLatestStore
 import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
+import tools.mo3ta.salo.data.rajab.RajabWirdCompletionsWriter
 import tools.mo3ta.salo.data.rajab.RajabWorksIntroStore
 import tools.mo3ta.salo.data.rajab.RajabKhatmaReportStore
 import tools.mo3ta.salo.rajab.RajabNavigator
@@ -268,7 +269,7 @@ val appModule = module {
     viewModel { ZabadChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { GharsChallengeViewModel(get(), get(), get(), get(), get()) }
     single { RajabKhatmaReportStore(get()) }
-    single { RajabCompletionsFirebaseClient(get(), get()) }
+    single { RajabCompletionsFirebaseClient(get(), get()) } bind RajabWirdCompletionsWriter::class
     viewModel {
         QuranChallengeViewModel(
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
