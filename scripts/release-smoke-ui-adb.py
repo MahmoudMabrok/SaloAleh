@@ -130,7 +130,7 @@ def is_onboarding_dump(dump: str) -> bool:
         return True
     if "أهلًا بك" in dump:
         return True
-    if "onboarding" in dump.lower():
+    if "Skip" in dump and "onboarding" in dump.lower():
         return True
     # Compose often omits Arabic `text` but keeps the bottom primary CTA.
     _, h = screen_wh()
@@ -146,23 +146,35 @@ def is_onboarding_dump(dump: str) -> bool:
     return False
 
 
+def coordinate_onboarding_burst(cycles: int = 20) -> None:
+    w, h = screen_wh()
+    for _ in range(cycles):
+        run_adb(
+            "shell",
+            "am",
+            "start",
+            "-n",
+            "tools.mo3ta.salo/.MainActivity",
+            check=False,
+        )
+        dismiss_system_anr()
+        for y_frac in (0.07, 0.09, 0.11):
+            tap_center(w * 14 // 100, int(h * y_frac))
+            time.sleep(0.08)
+            tap_center(w * 86 // 100, int(h * y_frac))
+            time.sleep(0.08)
+        tap_center(w // 2, h * 91 // 100)
+        time.sleep(0.35)
+
+
 def complete_onboarding(max_rounds: int = 24) -> None:
-    """Onboarding skip calls onDone() — one hit ends the carousel; avoid slow dumps in the loop."""
-    buttons = ("تخطّي", "تخطي", "Skip", "التالي", "ابدأ الآن ✨", "ابدأ الآن", "Next")
-    dismiss_system_anr()
-    # Fast coordinate path first (uiautomator dump is slow on CI).
-    for _ in range(14):
-        dismiss_system_anr()
-        fallback_onboarding_tap()
+    """Onboarding skip calls onDone() — coordinate burst avoids slow uiautomator dumps."""
+    coordinate_onboarding_burst(cycles=18)
     for _ in range(max_rounds):
-        dismiss_system_anr()
-        if tap_first(*buttons):
-            continue
-        fallback_onboarding_tap()
-        if (_ % 4) == 3:
-            dump = ui_dump_text()
-            if not is_onboarding_dump(dump):
-                return
+        dump = ui_dump_text()
+        if not is_onboarding_dump(dump):
+            return
+        coordinate_onboarding_burst(cycles=2)
 
 
 def dismiss_startup_overlays(max_rounds: int = 16) -> None:

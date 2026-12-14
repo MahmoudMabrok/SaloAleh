@@ -18,7 +18,8 @@ wait_for_emulator_idle() {
   sleep 45
   adb shell input keyevent KEYCODE_WAKEUP 2>/dev/null || true
   adb shell wm dismiss-keyguard 2>/dev/null || true
-  # Dismiss cold-boot Pixel Launcher ANR before the app smoke starts.
+  # Pixel Launcher ANR on cold boot steals touches from the app on CI.
+  adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher 2>/dev/null || true
   python3 "$UI_HELPER" dismiss-overlays || true
 }
 
@@ -134,11 +135,12 @@ adb shell pm grant tools.mo3ta.salo android.permission.POST_NOTIFICATIONS 2>/dev
 echo "=== Baseline: complete onboarding to real home (uiautomator) ==="
 disable_smoke_receivers
 launch_main_activity
+mkdir -p smoke-screenshots-out
 python3 "$UI_HELPER" complete-onboarding
 sleep 3
 python3 "$UI_HELPER" dismiss-overlays
+python3 "$UI_HELPER" screencap smoke-screenshots-out/00-baseline-pre-assert.png
 python3 "$UI_HELPER" assert-not-onboarding
-mkdir -p smoke-screenshots-out
 python3 "$UI_HELPER" screencap smoke-screenshots-out/01-old-home-after-onboarding.png
 tap_home_salawat
 python3 "$UI_HELPER" screencap smoke-screenshots-out/02-old-home-tapped.png
