@@ -4,9 +4,6 @@ name: Rajab hourly snapshot and celebrations
 # and sends at most one batched FCM per Cairo hour when new khatma / Baqara
 # finishers appear (topic rajab_khatma_celebrations).
 on:
-  schedule:
-    # Minute 5 of every UTC hour (~5 past each Cairo hour across DST).
-    - cron: '5 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
