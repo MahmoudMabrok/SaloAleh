@@ -108,24 +108,21 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            set -euo pipefail
+            set -eu
             APP_APK=app/build/outputs/apk/release/app-release.apk
             TEST_APK=app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
-            run_instrumented() {
-              adb shell am instrument -w -r \
-                -e class "$1" \
-                tools.mo3ta.salo.test/androidx.test.runner.AndroidJUnitRunner
-            }
+            INSTRUMENT="adb shell am instrument -w -r -e class"
+            RUNNER=tools.mo3ta.salo.test/androidx.test.runner.AndroidJUnitRunner
             adb logcat -c
             adb install previous-release.apk
             adb shell am start -n tools.mo3ta.salo/.MainActivity
             sleep 5
             adb install -t "$TEST_APK"
-            run_instrumented tools.mo3ta.salo.smoke.UpgradePopulationTest
+            $INSTRUMENT tools.mo3ta.salo.smoke.UpgradePopulationTest $RUNNER
             adb install -r "$APP_APK"
             adb shell am start -n tools.mo3ta.salo/.MainActivity
             sleep 3
-            run_instrumented tools.mo3ta.salo.smoke.ReleaseSmokeWalkTest
+            $INSTRUMENT tools.mo3ta.salo.smoke.ReleaseSmokeWalkTest $RUNNER
             adb logcat -d > logcat-smoke.txt
             if grep -E 'FATAL EXCEPTION|ANR in tools\.mo3ta\.salo' logcat-smoke.txt | grep -q .; then
               echo "::error::Fatal logcat entries for tools.mo3ta.salo"
