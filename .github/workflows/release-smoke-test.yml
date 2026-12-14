@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
-      contents: read
+      contents: write
       packages: read
     env:
       SIGN_STORE: ${{ github.workspace }}/ci-debug.keystore
@@ -54,17 +54,12 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
 
-      - name: Resolve previous release tag
+      - name: Resolve previous release ref
         id: prev
         run: |
           set -euo pipefail
-          PREV_TAG=$(git tag -l 'v[0-9]*.[0-9]*' --sort=-version:refname | sed -n '2p')
-          if [ -z "$PREV_TAG" ]; then
-            echo "::error::Could not resolve the previous semver release tag"
-            exit 1
-          fi
-          echo "tag=$PREV_TAG" >> "$GITHUB_OUTPUT"
-          echo "Previous release tag: $PREV_TAG"
+          chmod +x scripts/resolve-previous-release-ref.sh
+          bash scripts/resolve-previous-release-ref.sh | tee previous-release-ref.txt
 
       - name: Build release APK and instrumented tests
         run: |
@@ -102,7 +97,9 @@ jobs:
             sleep 90
           done
           cp app/build/outputs/apk/release/app-release.apk "${{ github.workspace }}/previous-release.apk"
+          aapt dump badging "${{ github.workspace }}/previous-release.apk" | grep -E 'package:|versionCode|versionName' | tee "${{ github.workspace }}/previous-release-apk-info.txt" || true
           git checkout "$GITHUB_SHA"
+          aapt dump badging app/build/outputs/apk/release/app-release.apk | grep -E 'package:|versionCode|versionName' | tee current-release-apk-info.txt || true
 
       - name: Enable KVM
         run: |
@@ -134,7 +131,20 @@ jobs:
           name: release-smoke-${{ github.run_id }}
           path: |
             logcat-smoke.txt
+            previous-release-ref.txt
+            previous-release-apk-info.txt
+            current-release-apk-info.txt
+            smoke-screenshots-out/
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
             app/build/outputs/apk/androidTest/release/
           if-no-files-found: ignore
+
+      - name: Publish smoke media to pr-media
+        if: always() && github.event_name == 'pull_request'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          chmod +x scripts/publish-pr-smoke-media.sh
+          bash scripts/publish-pr-smoke-media.sh "$PR_NUMBER"

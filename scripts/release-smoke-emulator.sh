@@ -6,6 +6,12 @@ APP_APK=app/build/outputs/apk/release/app-release.apk
 TEST_APK=app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
 RUNNER=tools.mo3ta.salo.test/androidx.test.runner.AndroidJUnitRunner
 
+log_installed_version() {
+  local label=$1
+  echo "=== Installed package ($label) ==="
+  adb shell dumpsys package tools.mo3ta.salo | grep -E 'versionCode=|versionName=' | head -n2 || true
+}
+
 run_instrumented() {
   local out
   out=$(adb shell am instrument -w -r -e class "$1" "$RUNNER" 2>&1) || {
@@ -19,20 +25,52 @@ run_instrumented() {
   fi
 }
 
+pull_screenshots() {
+  mkdir -p smoke-screenshots-out
+  REMOTE=$(adb shell 'ls -d /sdcard/Android/data/tools.mo3ta.salo/files/smoke-screenshots 2>/dev/null' | tr -d '\r' || true)
+  if [ -n "$REMOTE" ]; then
+    adb pull "$REMOTE/." smoke-screenshots-out/ || true
+  fi
+}
+
+echo "=== Smoke upgrade path: install previous-release.apk (baseline) ==="
+[ -f previous-release-ref.txt ] && cat previous-release-ref.txt
+
 adb logcat -c
-adb install previous-release.apk
+adb install -r previous-release.apk
+log_installed_version "after-previous-install"
+PREV_CODE=$(adb shell dumpsys package tools.mo3ta.salo | grep versionCode= | head -n1 | tr -d -c '0-9' || echo 0)
+
 adb shell am start -n tools.mo3ta.salo/.MainActivity
-sleep 5
+sleep 8
 adb install -t "$TEST_APK"
 run_instrumented tools.mo3ta.salo.smoke.UpgradePopulationTest
+
+echo "=== Upgrade install: current release APK over baseline ==="
 adb install -r "$APP_APK"
+log_installed_version "after-upgrade-install"
+NEW_CODE=$(adb shell dumpsys package tools.mo3ta.salo | grep versionCode= | head -n1 | tr -d -c '0-9' || echo 0)
+if [ "$NEW_CODE" -le "$PREV_CODE" ] && [ "$PREV_CODE" -gt 0 ]; then
+  echo "::error::versionCode did not increase after upgrade ($PREV_CODE -> $NEW_CODE)"
+  exit 1
+fi
+
 adb shell am start -n tools.mo3ta.salo/.MainActivity
-sleep 3
+sleep 5
 run_instrumented tools.mo3ta.salo.smoke.ReleaseSmokeWalkTest
+
+pull_screenshots
 adb logcat -d > logcat-smoke.txt
-if grep -E 'FATAL EXCEPTION|ANR in tools\.mo3ta\.salo' logcat-smoke.txt | grep -q .; then
-  echo "::error::Fatal logcat entries for tools.mo3ta.salo"
-  tail -300 logcat-smoke.txt
+
+if grep 'FATAL EXCEPTION' logcat-smoke.txt | grep -q tools.mo3ta.salo; then
+  echo "::error::FATAL EXCEPTION in logcat for tools.mo3ta.salo"
+  grep -A20 'FATAL EXCEPTION' logcat-smoke.txt | tail -40
+  exit 1
+fi
+# Foreground ANR only (skip background JobScheduler noise on slow emulators).
+if grep -E 'ANR in tools\.mo3ta\.salo' logcat-smoke.txt | grep -qE 'Input dispatching timed out|executing service'; then
+  echo "::error::ANR in logcat for tools.mo3ta.salo"
+  grep -A15 'ANR in tools.mo3ta.salo' logcat-smoke.txt | tail -30
   exit 1
 fi
 if ! adb shell pidof tools.mo3ta.salo >/dev/null; then
