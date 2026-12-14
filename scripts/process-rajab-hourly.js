@@ -12,6 +12,7 @@ const {
   cairoHourKey,
   cairoDateKey,
   flattenRajabCompletions,
+  buildFinishersSnapshot,
   planRajabHourlyRun,
 } = require('./rajab-hourly-utils');
 
@@ -43,17 +44,20 @@ async function fetchCompletionsTree(db) {
   return snap.exists() ? snap.val() : null;
 }
 
-async function sendRajabFcm({ title, body, hourKey }) {
+async function sendRajabFcm({ title, body, hourKey, rajabWirdWire, announceKey }) {
+  const tagSuffix = rajabWirdWire || announceKey || 'default';
+  const data = {
+    title,
+    body,
+    notification_type: RAJAB_NOTIF_TYPE,
+    notification_action: RAJAB_NOTIF_ACTION,
+  };
+  if (rajabWirdWire) data.rajab_wird = rajabWirdWire;
   const messageId = await admin.messaging().send({
     topic: RAJAB_FCM_TOPIC,
     notification: { title, body },
-    data: {
-      title,
-      body,
-      notification_type: RAJAB_NOTIF_TYPE,
-      notification_action: RAJAB_NOTIF_ACTION,
-    },
-    android: { notification: { tag: `rajab_hourly_${hourKey}` } },
+    data,
+    android: { notification: { tag: `rajab_hourly_${hourKey}_${tagSuffix}` } },
   });
   return messageId;
 }
@@ -79,35 +83,31 @@ async function main() {
     lastFcmHourKey: null,
     ledger: {},
     namesSentThisHour: [],
+    namesSentByWird: {},
+    wirdFcmSentThisHour: {},
     namesSentHourKey: null,
   });
-
-  let namesSentThisHour = Array.isArray(announcedState.namesSentThisHour)
-    ? announcedState.namesSentThisHour
-    : [];
-  if (announcedState.namesSentHourKey !== hourKey) {
-    namesSentThisHour = [];
-  }
 
   const rows = flattenRajabCompletions(await fetchCompletionsTree(db));
   const plan = planRajabHourlyRun({
     lastFcmHourKey: announcedState.lastFcmHourKey || null,
     ledger: announcedState.ledger || {},
-    namesSentThisHour,
+    namesSentThisHour: announcedState.namesSentThisHour || [],
+    namesSentByWird: announcedState.namesSentByWird || {},
+    wirdFcmSentThisHour: announcedState.wirdFcmSentThisHour || {},
+    namesSentHourKey: announcedState.namesSentHourKey || null,
     rows,
     hourKey,
     cairoDate,
   });
 
-  const khatmaFinishers = rows
-    .filter((r) => r.type === 'khatma')
-    .map((r) => ({ name: r.name, country: r.country.toUpperCase() }))
-    .slice(0, 50);
+  const { finishers, khatmaFinishers } = buildFinishersSnapshot(rows, cairoDate);
 
   const latest = {
     generatedAt: now.toISOString(),
     cairoDate,
     counts: plan.counts,
+    finishers,
     khatmaFinishers,
   };
 
@@ -115,18 +115,27 @@ async function main() {
     `[rajab-hourly] hour=${hourKey} completions=${rows.length} sendFcm=${plan.sendFcm} reason=${plan.reason || 'ok'}`,
   );
 
+  const messages = Array.isArray(plan.messages) ? plan.messages : [];
   if (plan.sendFcm && !dryRun && !skipFcm) {
-    const msgId = await sendRajabFcm({ title: plan.title, body: plan.body, hourKey });
-    console.log(`[rajab-hourly] FCM topic=${RAJAB_FCM_TOPIC} msgId=${msgId}`);
+    for (const msg of messages) {
+      const msgId = await sendRajabFcm({ ...msg, hourKey });
+      console.log(
+        `[rajab-hourly] FCM topic=${RAJAB_FCM_TOPIC} wird=${msg.rajabWirdWire || msg.announceKey} msgId=${msgId}`,
+      );
+    }
   } else if (plan.sendFcm && (dryRun || skipFcm)) {
-    console.log(`[rajab-hourly] skipped FCM dryRun=${dryRun} skipFcm=${skipFcm} body=${JSON.stringify(plan.body)}`);
+    console.log(
+      `[rajab-hourly] skipped FCM dryRun=${dryRun} skipFcm=${skipFcm} messages=${JSON.stringify(messages)}`,
+    );
   }
 
   const nextAnnounced = {
     lastFcmHourKey: plan.sendFcm ? plan.lastFcmHourKey : announcedState.lastFcmHourKey,
     ledger: plan.ledger,
-    namesSentThisHour: plan.sendFcm ? plan.namesSentThisHour : namesSentThisHour,
-    namesSentHourKey: hourKey,
+    namesSentThisHour: plan.namesSentThisHour,
+    namesSentByWird: plan.namesSentByWird || {},
+    wirdFcmSentThisHour: plan.wirdFcmSentThisHour || {},
+    namesSentHourKey: plan.namesSentHourKey ?? hourKey,
     updatedAt: now.toISOString(),
   };
 

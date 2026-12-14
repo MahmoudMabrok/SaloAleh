@@ -201,6 +201,7 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_NOTIF_TITLE = "notif_title"
         const val EXTRA_NOTIF_BODY = "notif_body"
         const val EXTRA_NOTIF_ACTION = "notif_action"
+        const val EXTRA_RAJAB_WIRD = "rajab_wird"
         const val EXTRA_MILESTONE_DAYS = "milestone_days"
         const val EXTRA_MILESTONE_NAMES = "names"
         const val EXTRA_MILESTONE_NAMES_OMITTED = "names_omitted"

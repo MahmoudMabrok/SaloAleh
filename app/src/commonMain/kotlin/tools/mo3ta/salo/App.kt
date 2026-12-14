@@ -1036,7 +1036,7 @@ fun App(
                         }
                         NotificationAction.OPEN_RAMADAN_PREP_RAJAB -> {
                             showRamadanPrep = true
-                            showRajabKhatmaDetail = true
+                            rajabNavigator.openFromNotificationWird(msg.rajabWirdWire)
                         }
                         NotificationAction.NONE -> Unit
                     }

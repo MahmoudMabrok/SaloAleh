@@ -47,10 +47,13 @@ object NotificationLaunchIntent {
             intent?.getStringExtra(MainActivity.EXTRA_NOTIF_ACTION)
                 ?: intent?.getStringExtra(FCM_DATA_ACTION),
         )
-        return NotificationMessage(title, body, action)
+        val rajabWirdWire = intent?.getStringExtra(MainActivity.EXTRA_RAJAB_WIRD)
+            ?: intent?.getStringExtra(FCM_DATA_RAJAB_WIRD)
+        return NotificationMessage(title, body, action, rajabWirdWire)
     }
 
     private const val FCM_DATA_TITLE = "title"
     private const val FCM_DATA_BODY = "body"
     private const val FCM_DATA_ACTION = "notification_action"
+    private const val FCM_DATA_RAJAB_WIRD = "rajab_wird"
 }

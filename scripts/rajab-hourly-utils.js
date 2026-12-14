@@ -4,10 +4,74 @@ const RAJAB_NAME_CAP = 5;
 const RAJAB_FCM_TOPIC = 'rajab_khatma_celebrations';
 const RAJAB_NOTIF_TYPE = 'rajab_khatma_completion_batch';
 const RAJAB_NOTIF_ACTION = 'open_ramadan_prep_rajab';
-const RAJAB_BATCH_TITLE = 'بارك الله لهم — أتمّوا أعمال رجب 🌙';
+const { formatRajabWirdFcm } = require('./rajab-fcm-copy');
 
 const COUNT_TYPES = ['khatmaWird', 'baqara', 'salawat1000', 'adhkarSabah', 'adhkarMasa'];
-const ANNOUNCE_TYPES = new Set(['khatma', 'baqara']);
+/** Whole-khatma (season) completion — distinct from daily [khatmaWird]. */
+const KHATMA_SEASON_TYPE = 'khatma';
+/** Hourly FCM announce key for season khatma (not the RTDB `khatma` type string). */
+const KHATMA_SEASON_ANNOUNCE = 'khatmaSeason';
+const ANNOUNCE_TYPES = new Set([...COUNT_TYPES, KHATMA_SEASON_ANNOUNCE]);
+const FINISHERS_CAP = 50;
+
+const LEGACY_TYPE_ALIASES = {
+  khatma_wird: 'khatmaWird',
+  albaqara: 'baqara',
+  salawat_1000: 'salawat1000',
+  adhkar_morning: 'adhkarSabah',
+  adhkar_evening: 'adhkarMasa',
+};
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isIsoCairoDate(periodKey) {
+  return typeof periodKey === 'string' && ISO_DATE_RE.test(periodKey);
+}
+
+function isKhatmaSeasonPeriod(periodKey) {
+  return typeof periodKey === 'string' && periodKey.includes(':') && !isIsoCairoDate(periodKey);
+}
+
+/**
+ * Canonical daily wird type for counts/finishers, or null when not a daily row.
+ * Legacy: `khatma` + ISO date → `khatmaWird`.
+ */
+function canonicalDailyType(type, periodKey) {
+  const raw = typeof type === 'string' ? type.trim() : '';
+  if (!raw) return null;
+  if (raw === KHATMA_SEASON_TYPE) {
+    if (isIsoCairoDate(periodKey)) return 'khatmaWird';
+    if (isKhatmaSeasonPeriod(periodKey)) return null;
+    return null;
+  }
+  if (LEGACY_TYPE_ALIASES[raw]) return LEGACY_TYPE_ALIASES[raw];
+  if (COUNT_TYPES.includes(raw)) return raw;
+  return null;
+}
+
+/** Type used for hourly celebration FCM (all five daily wirds + season khatma). */
+function canonicalAnnounceType(type, periodKey) {
+  const raw = typeof type === 'string' ? type.trim() : '';
+  if (raw === KHATMA_SEASON_TYPE && isKhatmaSeasonPeriod(periodKey)) return KHATMA_SEASON_ANNOUNCE;
+  const daily = canonicalDailyType(raw, periodKey);
+  if (daily && COUNT_TYPES.includes(daily)) return daily;
+  return null;
+}
+
+/**
+ * @param {Array<{type:string,periodKey:string,uid:string,name:string,country:string,at:number}>} rows
+ */
+function normalizeRajabRows(rows) {
+  return rows.map((row) => {
+    const dailyType = canonicalDailyType(row.type, row.periodKey);
+    const announceType = canonicalAnnounceType(row.type, row.periodKey);
+    return {
+      ...row,
+      dailyType,
+      announceType,
+    };
+  });
+}
 
 /**
  * Cairo wall-clock hour bucket for dedupe / idempotency.
@@ -42,7 +106,11 @@ function ledgerKeyKhatma(uid, khatmaId) {
 }
 
 function ledgerKeyBaqara(uid, dateKey) {
-  return `baqara:${uid}:${dateKey}`;
+  return ledgerKeyDaily('baqara', uid, dateKey);
+}
+
+function ledgerKeyDaily(dailyType, uid, dateKey) {
+  return `${dailyType}:${uid}:${dateKey}`;
 }
 
 function khatmaEndDateFromId(khatmaId) {
@@ -60,8 +128,10 @@ function pruneRajabLedger(ledger, cairoToday) {
   const out = { ...ledger };
   const todayMs = Date.parse(`${cairoToday}T12:00:00Z`);
   for (const [key, ts] of Object.entries(out)) {
-    if (key.startsWith('baqara:')) {
-      const dateKey = key.split(':').pop();
+    const parts = key.split(':');
+    const dailyPrefix = parts[0];
+    if (COUNT_TYPES.includes(dailyPrefix) && parts.length === 3) {
+      const dateKey = parts[2];
       const d = parseIsoDate(dateKey);
       if (!d) {
         delete out[key];
@@ -108,26 +178,62 @@ function flattenRajabCompletions(tree) {
 
 function countCompletionsForDate(rows, cairoDate) {
   const counts = Object.fromEntries(COUNT_TYPES.map((t) => [t, 0]));
-  for (const row of rows) {
-    if (!COUNT_TYPES.includes(row.type)) continue;
+  const normalized = normalizeRajabRows(rows);
+  for (const row of normalized) {
+    if (!row.dailyType) continue;
     if (row.periodKey !== cairoDate) continue;
-    counts[row.type] += 1;
+    counts[row.dailyType] += 1;
   }
   return counts;
 }
 
 /**
+ * @param {Array} rows — normalized via [normalizeRajabRows]
+ * @param {string} cairoDate
+ */
+function buildFinishersSnapshot(rows, cairoDate) {
+  const normalized = normalizeRajabRows(rows);
+  const finishers = Object.fromEntries(COUNT_TYPES.map((t) => [t, []]));
+  const byTypeUid = Object.fromEntries(COUNT_TYPES.map((t) => [t, new Map()]));
+
+  for (const row of normalized) {
+    if (!row.dailyType || row.periodKey !== cairoDate) continue;
+    const bucket = byTypeUid[row.dailyType];
+    const prev = bucket.get(row.uid);
+    const at = typeof row.at === 'number' ? row.at : 0;
+    if (!prev || at >= prev.at) {
+      bucket.set(row.uid, {
+        name: row.name,
+        country: (row.country || '').toUpperCase(),
+        at,
+      });
+    }
+  }
+
+  for (const type of COUNT_TYPES) {
+    const list = [...byTypeUid[type].values()]
+      .sort((a, b) => b.at - a.at)
+      .slice(0, FINISHERS_CAP)
+      .map(({ name, country }) => ({ name, country }));
+    finishers[type] = list;
+  }
+
+  const khatmaFinishers = finishers.khatmaWird;
+  return { finishers, khatmaFinishers };
+}
+
+/**
  * Rows eligible for hourly celebration FCM.
  */
-function selectAnnounceCandidates(rows, ledger, hourKey) {
+function selectAnnounceCandidates(rows, ledger, cairoDate) {
   const pending = [];
-  for (const row of rows) {
-    if (!ANNOUNCE_TYPES.has(row.type)) continue;
+  for (const row of normalizeRajabRows(rows)) {
+    if (!row.announceType || !ANNOUNCE_TYPES.has(row.announceType)) continue;
     let key;
-    if (row.type === 'khatma') {
+    if (row.announceType === KHATMA_SEASON_ANNOUNCE) {
       key = ledgerKeyKhatma(row.uid, row.periodKey);
-    } else if (row.type === 'baqara') {
-      key = ledgerKeyBaqara(row.uid, row.periodKey);
+    } else if (COUNT_TYPES.includes(row.announceType) && row.periodKey === cairoDate) {
+      key = ledgerKeyDaily(row.announceType, row.uid, row.periodKey);
     } else {
       continue;
     }
@@ -161,61 +267,111 @@ function formatRajabBatchBody(names, cap = RAJAB_NAME_CAP) {
 }
 
 /**
+ * One FCM per wird per Cairo hour (not one global batch), so up to six topic messages per run
+ * when every daily wird and a season khatma complete in the same hour.
+ *
  * @param {object} state
- * @param {string} state.lastFcmHourKey
  * @param {Record<string, number>} state.ledger
- * @param {string[]} state.namesSentThisHour
+ * @param {Record<string, string[]>} [state.namesSentByWird]
+ * @param {Record<string, boolean>} [state.wirdFcmSentThisHour]
+ * @param {string|null} [state.namesSentHourKey]
+ * @param {string|null} [state.lastFcmHourKey] legacy — ignored for throttle when per-wird state exists
+ * @param {string[]} [state.namesSentThisHour] legacy flat list
  * @param {Array} rows — flattened completions
  * @param {string} hourKey
  */
-function planRajabHourlyRun({ lastFcmHourKey, ledger, namesSentThisHour, rows, hourKey, cairoDate }) {
+function planRajabHourlyRun({
+  lastFcmHourKey = null,
+  ledger,
+  namesSentThisHour = [],
+  namesSentByWird = null,
+  wirdFcmSentThisHour = null,
+  namesSentHourKey = null,
+  rows,
+  hourKey,
+  cairoDate,
+}) {
   const prunedLedger = pruneRajabLedger(ledger, cairoDate);
-  if (lastFcmHourKey === hourKey) {
-    return {
-      sendFcm: false,
-      reason: 'already_sent_this_hour',
-      counts: countCompletionsForDate(rows, cairoDate),
-      ledger: prunedLedger,
-      namesSentThisHour,
-      lastFcmHourKey,
-      candidates: [],
-    };
+  let byWirdNames = namesSentByWird && typeof namesSentByWird === 'object' ? { ...namesSentByWird } : {};
+  let sentThisHour =
+    wirdFcmSentThisHour && typeof wirdFcmSentThisHour === 'object' ? { ...wirdFcmSentThisHour } : {};
+
+  if (namesSentHourKey !== hourKey) {
+    byWirdNames = {};
+    sentThisHour = {};
+  } else if (
+    Object.keys(sentThisHour).length === 0 &&
+    lastFcmHourKey === hourKey &&
+    namesSentThisHour.length > 0
+  ) {
+    /** Legacy announced.json: one send locked the whole hour — avoid a duplicate blast on deploy. */
+    for (const t of ANNOUNCE_TYPES) {
+      sentThisHour[t] = true;
+    }
   }
 
-  const candidates = selectAnnounceCandidates(rows, prunedLedger, hourKey);
-  const newNames = dedupeNamesInHour(
-    candidates.map((c) => c.name),
-    namesSentThisHour,
-  );
-
-  if (newNames.length === 0) {
-    return {
-      sendFcm: false,
-      reason: candidates.length === 0 ? 'nothing_to_announce' : 'names_already_this_hour',
-      counts: countCompletionsForDate(rows, cairoDate),
-      ledger: prunedLedger,
-      namesSentThisHour,
-      lastFcmHourKey,
-      candidates,
-    };
-  }
-
-  const { body } = formatRajabBatchBody(newNames);
-  const nextLedger = { ...prunedLedger };
-  const announcedAt = Date.now();
+  const candidates = selectAnnounceCandidates(rows, prunedLedger, cairoDate);
+  const grouped = new Map();
   for (const c of candidates) {
-    if (!newNames.includes(c.name.trim())) continue;
-    nextLedger[c.ledgerKey] = announcedAt;
+    if (!grouped.has(c.announceType)) grouped.set(c.announceType, []);
+    grouped.get(c.announceType).push(c);
   }
+
+  const messages = [];
+  const nextLedger = { ...prunedLedger };
+  const nextByWirdNames = { ...byWirdNames };
+  const nextSentThisHour = { ...sentThisHour };
+  const announcedAt = Date.now();
+
+  for (const [announceKey, group] of grouped) {
+    if (nextSentThisHour[announceKey]) continue;
+
+    const priorNames = nextByWirdNames[announceKey] || [];
+    const newNames = dedupeNamesInHour(
+      group.map((c) => c.name),
+      priorNames,
+    );
+    if (newNames.length === 0) continue;
+
+    const { title, body, rajabWirdWire } = formatRajabWirdFcm(announceKey, newNames);
+    if (!title || !body) continue;
+
+    messages.push({ title, body, rajabWirdWire, announceKey });
+
+    for (const c of group) {
+      nextLedger[c.ledgerKey] = announcedAt;
+    }
+    nextByWirdNames[announceKey] = [...priorNames, ...newNames];
+    nextSentThisHour[announceKey] = true;
+  }
+
+  let reason;
+  if (messages.length === 0) {
+    const sentAnyThisHour = Object.values(nextSentThisHour).some(Boolean);
+    if (candidates.length === 0) {
+      reason = sentAnyThisHour ? 'already_sent_this_hour' : 'nothing_to_announce';
+    } else if (sentAnyThisHour) {
+      reason = 'already_sent_this_hour';
+    } else {
+      reason = 'names_already_this_hour';
+    }
+  }
+
+  const legacyFlatNames = Object.values(nextByWirdNames).flat();
 
   return {
-    sendFcm: true,
-    title: RAJAB_BATCH_TITLE,
-    body,
+    sendFcm: messages.length > 0,
+    messages,
+    title: messages[0]?.title,
+    body: messages[0]?.body,
+    reason,
     counts: countCompletionsForDate(rows, cairoDate),
     ledger: nextLedger,
-    namesSentThisHour: [...namesSentThisHour, ...newNames],
-    lastFcmHourKey: hourKey,
+    namesSentByWird: nextByWirdNames,
+    wirdFcmSentThisHour: nextSentThisHour,
+    namesSentThisHour: legacyFlatNames,
+    namesSentHourKey: hourKey,
+    lastFcmHourKey: messages.length > 0 ? hourKey : lastFcmHourKey,
     candidates,
   };
 }
@@ -225,15 +381,25 @@ module.exports = {
   RAJAB_FCM_TOPIC,
   RAJAB_NOTIF_TYPE,
   RAJAB_NOTIF_ACTION,
-  RAJAB_BATCH_TITLE,
   COUNT_TYPES,
+  KHATMA_SEASON_TYPE,
+  KHATMA_SEASON_ANNOUNCE,
+  FINISHERS_CAP,
+  LEGACY_TYPE_ALIASES,
+  isIsoCairoDate,
+  isKhatmaSeasonPeriod,
+  canonicalDailyType,
+  canonicalAnnounceType,
+  normalizeRajabRows,
   cairoHourKey,
   cairoDateKey,
   ledgerKeyKhatma,
   ledgerKeyBaqara,
+  ledgerKeyDaily,
   pruneRajabLedger,
   flattenRajabCompletions,
   countCompletionsForDate,
+  buildFinishersSnapshot,
   selectAnnounceCandidates,
   dedupeNamesInHour,
   formatRajabBatchBody,

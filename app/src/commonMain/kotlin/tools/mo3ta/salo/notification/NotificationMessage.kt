@@ -4,6 +4,8 @@ data class NotificationMessage(
     val title: String,
     val body: String,
     val action: NotificationAction = NotificationAction.OPEN_LEADERBOARD,
+    /** `RajabWirdId.wire` when a Rajab celebration push targets one wird. */
+    val rajabWirdWire: String? = null,
 )
 
 enum class NotificationAction {

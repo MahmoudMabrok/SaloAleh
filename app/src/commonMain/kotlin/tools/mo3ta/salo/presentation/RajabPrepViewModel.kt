@@ -25,6 +25,7 @@ import tools.mo3ta.salo.domain.rajab.rajabAlBaqaraDayProgress
 import tools.mo3ta.salo.domain.rajab.rajabKhatmaWirdProgress
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
 import tools.mo3ta.salo.domain.rajab.rajabSalawatDayProgress
+import tools.mo3ta.salo.domain.rajab.RajabFinishersSnapshot
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.firstDayOfShabanGregorian
 import tools.mo3ta.salo.domain.rajab.formatFirstShabanHijriLine
@@ -66,6 +67,7 @@ data class RajabWorksUiState(
     val adhkarMorningDone: Boolean = false,
     val adhkarEveningDone: Boolean = false,
     val communityCounts: Map<RajabWirdId, Int> = emptyMap(),
+    val communityFinishers: RajabFinishersSnapshot = RajabFinishersSnapshot(),
     val communityCountsLoading: Boolean = false,
     val attestedWirdIds: Set<RajabWirdId> = emptySet(),
     val pendingCelebration: RajabWirdId? = null,
@@ -309,7 +311,12 @@ class RajabPrepViewModel(
             val n = snapshot.countFor(id)
             if (n > 0) id to n else null
         }.toMap()
-        _state.update { it.copy(communityCounts = counts) }
+        _state.update {
+            it.copy(
+                communityCounts = counts,
+                communityFinishers = snapshot.finishers,
+            )
+        }
     }
 
     private fun buildObjectiveMap(

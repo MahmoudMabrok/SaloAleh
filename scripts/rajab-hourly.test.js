@@ -12,9 +12,52 @@ const {
   planRajabHourlyRun,
   flattenRajabCompletions,
   countCompletionsForDate,
+  canonicalDailyType,
+  buildFinishersSnapshot,
+  KHATMA_SEASON_TYPE,
 } = require('./rajab-hourly-utils');
 
 describe('rajab hourly utils', () => {
+  it('canonicalDaily maps legacy khatma+date to khatmaWird', () => {
+    assert.equal(canonicalDailyType(KHATMA_SEASON_TYPE, '2026-12-14'), 'khatmaWird');
+    assert.equal(canonicalDailyType(KHATMA_SEASON_TYPE, '1:2026-11-01:2026-12-10'), null);
+    assert.equal(canonicalDailyType('albaqara', '2026-12-14'), 'baqara');
+  });
+
+  it('buildFinishersSnapshot dedupes by uid newest first', () => {
+    const uid = 'u'.repeat(64);
+    const rows = [
+      {
+        type: 'khatmaWird',
+        periodKey: '2026-12-14',
+        uid,
+        name: 'قديم',
+        country: 'eg',
+        at: 1,
+      },
+      {
+        type: KHATMA_SEASON_TYPE,
+        periodKey: '2026-12-14',
+        uid: 'v'.repeat(64),
+        name: 'من قديم',
+        country: 'SA',
+        at: 2,
+      },
+      {
+        type: 'khatmaWird',
+        periodKey: '2026-12-14',
+        uid,
+        name: 'جديد',
+        country: 'EG',
+        at: 99,
+      },
+    ];
+    const { finishers, khatmaFinishers } = buildFinishersSnapshot(rows, '2026-12-14');
+    assert.equal(finishers.khatmaWird.length, 2);
+    assert.equal(finishers.khatmaWird[0].name, 'جديد');
+    assert.deepEqual(khatmaFinishers, finishers.khatmaWird);
+  });
+
   it('flattenRajabCompletions reads nested tree', () => {
     const rows = flattenRajabCompletions({
       baqara: {
@@ -106,7 +149,7 @@ describe('rajab hourly utils', () => {
     assert.ok(second.ledger[key]);
   });
 
-  it('plan is idempotent within the same hour', () => {
+  it('plan is idempotent within the same hour per wird', () => {
     const rows = [
       {
         type: 'baqara',
@@ -127,16 +170,48 @@ describe('rajab hourly utils', () => {
       cairoDate: '2026-12-13',
     });
     assert.equal(first.sendFcm, true);
+    assert.equal(first.messages.length, 1);
+    assert.match(first.messages[0].body, /ورد سورة البقرة/);
     const rerun = planRajabHourlyRun({
-      lastFcmHourKey: hour,
+      lastFcmHourKey: first.lastFcmHourKey,
       ledger: first.ledger,
       namesSentThisHour: first.namesSentThisHour,
+      namesSentByWird: first.namesSentByWird,
+      wirdFcmSentThisHour: first.wirdFcmSentThisHour,
+      namesSentHourKey: first.namesSentHourKey,
       rows,
       hourKey: hour,
       cairoDate: '2026-12-13',
     });
     assert.equal(rerun.sendFcm, false);
     assert.equal(rerun.reason, 'already_sent_this_hour');
+  });
+
+  it('plan emits one message per wird in the same hour', () => {
+    const date = '2026-12-13';
+    const hour = '2026-12-13T12';
+    const rows = [
+      { type: 'baqara', periodKey: date, uid: 'a'.repeat(64), name: 'أحمد', country: 'EG', at: 1 },
+      {
+        type: 'salawat1000',
+        periodKey: date,
+        uid: 'b'.repeat(64),
+        name: 'خالد',
+        country: 'EG',
+        at: 1,
+      },
+    ];
+    const plan = planRajabHourlyRun({
+      lastFcmHourKey: null,
+      ledger: {},
+      namesSentThisHour: [],
+      rows,
+      hourKey: hour,
+      cairoDate: date,
+    });
+    assert.equal(plan.messages.length, 2);
+    assert.equal(plan.messages[0].rajabWirdWire, 'albaqara');
+    assert.equal(plan.messages[1].rajabWirdWire, 'salawat_1000');
   });
 
   it('pruneRajabLedger drops old baqara keys', () => {

@@ -5,6 +5,7 @@ import dev.gitlive.firebase.database.ServerValue
 import dev.gitlive.firebase.database.database
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
+import tools.mo3ta.salo.domain.rajab.RajabCompletionTypes
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
 
 private const val RAJAB_COMPLETIONS_ROOT = "rajab/completions"
@@ -36,9 +37,10 @@ class RajabCompletionsFirebaseClient(
 
     suspend fun recordKhatmaCompletion(khatmaId: String): Boolean {
         if (khatmaId.isBlank()) return false
-        val updates = completionPayload("khatma", khatmaId) ?: return false
+        val updates = completionPayload(RajabCompletionTypes.KHATMA_SEASON, khatmaId) ?: return false
         return runCatching {
-            root().child("$RAJAB_COMPLETIONS_ROOT/khatma/$khatmaId/${uid()}")
+            root()
+                .child("$RAJAB_COMPLETIONS_ROOT/${RajabCompletionTypes.KHATMA_SEASON}/$khatmaId/${uid()}")
                 .setValue(updates)
         }.isSuccess
     }

@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,7 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import tools.mo3ta.salo.rajab.RajabNavigator
 import tools.mo3ta.salo.data.rajab.RajabAdhkarItem
 import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
@@ -62,8 +65,17 @@ fun RajabAdhkarScreen(
     adhkarViewModel: RajabAdhkarViewModel = koinViewModel(),
     rajabViewModel: RajabPrepViewModel = koinViewModel(),
 ) {
+    val rajabNavigator: RajabNavigator = koinInject()
     val adhkar by adhkarViewModel.state.collectAsStateWithLifecycle()
     val rajab by rajabViewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        val period = rajabNavigator.pendingAdhkarPeriod
+        if (period != null) {
+            adhkarViewModel.selectPeriod(period)
+            rajabNavigator.pendingAdhkarPeriod = null
+        }
+    }
     val period = adhkar.period
     val wirdId = if (period == RajabAdhkarPeriod.Morning) RajabWirdId.AdhkarMorning else RajabWirdId.AdhkarEvening
     val objectiveDone = if (period == RajabAdhkarPeriod.Morning) rajab.adhkarMorningDone else rajab.adhkarEveningDone
