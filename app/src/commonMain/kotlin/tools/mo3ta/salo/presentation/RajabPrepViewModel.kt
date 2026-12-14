@@ -6,8 +6,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import tools.mo3ta.salo.data.rajab.RajabWirdCompletionsWriter
 import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -65,6 +67,7 @@ data class RajabWorksUiState(
     val adhkarEveningDone: Boolean = false,
     val communityCounts: Map<RajabWirdId, Int> = emptyMap(),
     val communityCountsLoading: Boolean = false,
+    val attestedWirdIds: Set<RajabWirdId> = emptySet(),
 )
 
 class RajabPrepViewModel(
@@ -73,7 +76,7 @@ class RajabPrepViewModel(
     private val dailyGoalStore: DailyGoalStore,
     private val adhkarStore: RajabAdhkarStore,
     private val attestationStore: RajabWirdAttestationStore,
-    private val completionsClient: RajabCompletionsFirebaseClient,
+    private val completionsClient: RajabWirdCompletionsWriter,
     private val latestRepository: RajabLatestRepository,
 ) : ViewModel() {
 
@@ -149,6 +152,10 @@ class RajabPrepViewModel(
         } else if (inRajab) {
             _activePrepMonth.value = RajabPrepMonth.Rajab
         }
+        val prepMonth = _activePrepMonth.value
+        val attestedIds = RajabWirdId.entries.filter { id ->
+            attestationStore.isAttested(today, id, prepMonth)
+        }.toSet()
         _state.update {
             it.copy(
                 visible = true,
@@ -173,24 +180,10 @@ class RajabPrepViewModel(
                 salawatDone = salawatProgress.objectiveMet,
                 adhkarMorningDone = adhkarStore.isPeriodComplete(today, RajabAdhkarPeriod.Morning),
                 adhkarEveningDone = adhkarStore.isPeriodComplete(today, RajabAdhkarPeriod.Evening),
+                attestedWirdIds = attestedIds,
             )
         }
-        autoAttestLinkedWirds(
-            khatmaDone = khatmaProgress.objectiveMet,
-            alBaqaraDone = alBaqaraProgress.objectiveMet,
-            salawatDone = salawatProgress.objectiveMet,
-        )
         loadCommunityCounts(today)
-    }
-
-    private fun autoAttestLinkedWirds(
-        khatmaDone: Boolean,
-        alBaqaraDone: Boolean,
-        salawatDone: Boolean,
-    ) {
-        if (khatmaDone) attestWird(RajabWirdId.KhatmaWird, true)
-        if (alBaqaraDone) attestWird(RajabWirdId.AlBaqara, true)
-        if (salawatDone) attestWird(RajabWirdId.Salawat1000, true)
     }
 
     fun applyRajabKhatmaGoal() {
@@ -236,25 +229,30 @@ class RajabPrepViewModel(
         val prepMonth = _activePrepMonth.value
         if (attestationStore.isAttested(today, wirdId, prepMonth)) return
         attestationStore.attest(today, wirdId, prepMonth)
+        _state.update { it.copy(attestedWirdIds = it.attestedWirdIds + wirdId) }
         viewModelScope.launch {
-            publishCommunityOnce(today, wirdId, prepMonth)
-            refresh()
+            uploadWirdCompletionWithRetry(today, wirdId, prepMonth)
         }
     }
 
     fun isAttested(wirdId: RajabWirdId): Boolean =
-        attestationStore.isAttested(cairoToday, wirdId, _activePrepMonth.value)
+        wirdId in _state.value.attestedWirdIds
 
-    private suspend fun publishCommunityOnce(
+    private suspend fun uploadWirdCompletionWithRetry(
         today: LocalDate,
         wirdId: RajabWirdId,
         prepMonth: RajabPrepMonth,
     ) {
         if (attestationStore.communityPosted(today, wirdId, prepMonth)) return
         val dayKey = today.toString()
-        if (completionsClient.recordWirdCompletion(dayKey, wirdId)) {
-            attestationStore.markCommunityPosted(today, wirdId, prepMonth)
-            refreshCommunityCounts(today)
+        val backoffMs = listOf(0L, 2_000L, 8_000L, 30_000L)
+        for (wait in backoffMs) {
+            if (wait > 0) delay(wait)
+            if (completionsClient.recordWirdCompletion(dayKey, wirdId)) {
+                attestationStore.markCommunityPosted(today, wirdId, prepMonth)
+                refreshCommunityCounts(today)
+                return
+            }
         }
     }
 

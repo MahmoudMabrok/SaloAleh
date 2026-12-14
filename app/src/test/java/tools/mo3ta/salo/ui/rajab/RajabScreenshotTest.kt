@@ -100,7 +100,7 @@ class RajabScreenshotTest {
         shabanUnlocked: Boolean = false,
     ) = RajabWorksUiState(
         visible = true,
-        teaserOnChallenges = true,
+        teaserOnChallenges = false,
         showRajabSection = true,
         showShabanSection = true,
         shabanUnlocked = shabanUnlocked,
@@ -359,14 +359,6 @@ class RajabScreenshotTest {
 
     @Test fun dailyWirdCard_communityLoading_light() = rajabScreenshot("daily-wird-card-loading", dark = false) { DailyWirdLoadingPreview() }
     @Test fun dailyWirdCard_communityLoading_dark() = rajabScreenshot("daily-wird-card-loading", dark = true) { DailyWirdLoadingPreview() }
-
-    @Test
-    fun challengesTeaser_light() =
-        rajabScreenshot("challenges-rajab-teaser", dark = false, afterIdle = {
-            onNodeWithTag("rajab_challenges_teaser").assertIsDisplayed()
-        }) { RajabChallengesTeaserCard(onOpenRamadanPrep = {}) }
-
-    @Test fun challengesTeaser_dark() = rajabScreenshot("challenges-rajab-teaser", dark = true) { RajabChallengesTeaserCard(onOpenRamadanPrep = {}) }
 
     @Composable
     private fun RajabKhatmaDetailPreview() {

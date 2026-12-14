@@ -187,8 +187,8 @@
     <string name="challenges_reorder_title">Reorder challenges</string>
     <string name="challenges_reorder_save">Save</string>
     <string name="challenges_reorder_reset">Restore default order</string>
-    <string name="ramadan_prep_title">Preparing for Ramadan</string>
-    <string name="ramadan_prep_subtitle">Talks and tips to get ready for the blessed month</string>
+    <string name="ramadan_prep_title">Ramadan prep &amp; Rajab &amp; Shaʿbān deeds</string>
+    <string name="ramadan_prep_subtitle">Prep videos and daily Rajab &amp; Shaʿbān wirds before Ramadan</string>
     <string name="ramadan_prep_done">Done</string>
     <string name="ramadan_prep_offline_notice">Showing a saved copy. Updates when you are back online.</string>
     <string name="ramadan_prep_empty_title">No content yet</string>
@@ -1711,8 +1711,8 @@
     <string name="ahl_alfadl_entry_salawat">%1$s salawat</string>
 
     <string name="ramadan_title">Ramadan Diary</string>
-    <string name="ramadan_entry_title">Ramadan Diary</string>
-    <string name="ramadan_entry_body">Your daily Ramadan program — prayers, adhkar, khatma, charity</string>
+    <string name="ramadan_entry_title">Ramadan prep &amp; Rajab &amp; Shaʿbān deeds</string>
+    <string name="ramadan_entry_body">Prep videos and daily Rajab &amp; Shaʿbān wirds; the Ramadan diary opens in the month</string>
     <string name="ramadan_entry_prep_caption">Starts in Ramadan · watch prep videos</string>
     <string name="ramadan_today_header">Day %1$s of %2$s</string>
     <string name="ramadan_progress_title">Today's program</string>

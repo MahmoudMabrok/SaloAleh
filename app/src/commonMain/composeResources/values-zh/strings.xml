@@ -185,8 +185,8 @@
     <string name="challenges_reorder_title">挑战排序</string>
     <string name="challenges_reorder_save">保存</string>
     <string name="challenges_reorder_reset">恢复默认顺序</string>
-    <string name="ramadan_prep_title">迎接斋月</string>
-    <string name="ramadan_prep_subtitle">讲座与建议，为尊贵的斋月做好准备</string>
+    <string name="ramadan_prep_title">斋月备战与赖哲卜、舍尔邦功课</string>
+    <string name="ramadan_prep_subtitle">备战视频与赖哲卜、舍尔邦每日功课</string>
     <string name="ramadan_prep_done">已完成</string>
     <string name="ramadan_prep_offline_notice">显示本地保存的版本，联网后将更新。</string>
     <string name="ramadan_prep_empty_title">暂无内容</string>
@@ -1677,8 +1677,8 @@
     <string name="ahl_alfadl_entry_salawat">%1$s 次赞词</string>
 
     <string name="ramadan_title">斋月日记</string>
-    <string name="ramadan_entry_title">斋月日记</string>
-    <string name="ramadan_entry_body">Your daily Ramadan program — prayers, adhkar, khatma, charity</string>
+    <string name="ramadan_entry_title">斋月备战与赖哲卜、舍尔邦功课</string>
+    <string name="ramadan_entry_body">备战视频与赖哲卜、舍尔邦每日功课；斋月期间打开斋月日记</string>
     <string name="ramadan_entry_prep_caption">斋月开始 · 观看备战视频</string>
     <string name="ramadan_today_header">Day %1$s of %2$s</string>
     <string name="ramadan_progress_title">Today's program</string>

@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
+import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_evening_short
@@ -238,7 +239,7 @@ private fun PrepWorksSection(
                         } else {
                             "${state.khatmaReadCount.toArabicDigits()} / ${tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT.toArabicDigits()}"
                         },
-                        done = state.khatmaWirdDone,
+                        done = RajabWirdId.KhatmaWird in state.attestedWirdIds,
                         progress = if (state.khatmaWirdTarget > 0) {
                             state.khatmaTodayNew.toFloat() / state.khatmaWirdTarget
                         } else {
@@ -254,7 +255,7 @@ private fun PrepWorksSection(
                         } else {
                             stringResource(Res.string.rajab_albaqara_not_done)
                         },
-                        done = state.alBaqaraDone,
+                        done = RajabWirdId.AlBaqara in state.attestedWirdIds,
                         progress = if (state.alBaqaraDone) 1f else 0f,
                         enabled = true,
                         onClick = onOpenAlBaqara,
@@ -266,7 +267,7 @@ private fun PrepWorksSection(
                             state.salawatToday.toArabicDigits(),
                             RAJAB_SALAWAT_DAILY_TARGET.toArabicDigits(),
                         ),
-                        done = state.salawatDone,
+                        done = RajabWirdId.Salawat1000 in state.attestedWirdIds,
                         progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
                         enabled = true,
                         onClick = onOpenSalawat,
@@ -281,7 +282,8 @@ private fun PrepWorksSection(
                             state.adhkarMorningDone,
                             state.adhkarEveningDone,
                         ),
-                        done = state.adhkarMorningDone && state.adhkarEveningDone,
+                        done = RajabWirdId.AdhkarMorning in state.attestedWirdIds &&
+                            RajabWirdId.AdhkarEvening in state.attestedWirdIds,
                         progress = (
                             (if (state.adhkarMorningDone) 1 else 0) +
                                 (if (state.adhkarEveningDone) 1 else 0)

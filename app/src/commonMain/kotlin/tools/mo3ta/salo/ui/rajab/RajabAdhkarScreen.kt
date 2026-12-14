@@ -67,7 +67,7 @@ fun RajabAdhkarScreen(
     val period = adhkar.period
     val wirdId = if (period == RajabAdhkarPeriod.Morning) RajabWirdId.AdhkarMorning else RajabWirdId.AdhkarEvening
     val objectiveDone = if (period == RajabAdhkarPeriod.Morning) rajab.adhkarMorningDone else rajab.adhkarEveningDone
-    val attested = rajabViewModel.isAttested(wirdId)
+    val attested = wirdId in rajab.attestedWirdIds
     val shareAction = rememberRajabWirdShareAction(wirdId, rajab.today, attested)
     val sharerName = rememberRajabWirdSharerDisplayName()
 

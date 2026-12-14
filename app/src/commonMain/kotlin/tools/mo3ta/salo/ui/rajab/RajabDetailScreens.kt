@@ -44,6 +44,7 @@ import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
 import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_rajab_goal_cta
 import tools.mo3ta.salo.generated.resources.shaban_khatma_shaban_goal_cta
+import tools.mo3ta.salo.generated.resources.khatma_read_position_open
 import tools.mo3ta.salo.generated.resources.rajab_khatma_title
 import tools.mo3ta.salo.generated.resources.rajab_salawat_progress
 import tools.mo3ta.salo.generated.resources.rajab_salawat_title
@@ -60,7 +61,7 @@ fun RajabKhatmaDetailScreen(
     val prepMonth by viewModel.activePrepMonth.collectAsState()
     LaunchedEffect(Unit) { viewModel.onScreenEntered() }
     val today = state.today
-    val attestedKhatma = viewModel.isAttested(RajabWirdId.KhatmaWird)
+    val attestedKhatma = RajabWirdId.KhatmaWird in state.attestedWirdIds
     val shareAction = rememberRajabWirdShareAction(RajabWirdId.KhatmaWird, today, attestedKhatma)
     val sharerName = rememberRajabWirdSharerDisplayName()
     RajabDetailScaffold(title = stringResource(Res.string.rajab_khatma_title), onBack = onBack) {
@@ -78,6 +79,18 @@ fun RajabKhatmaDetailScreen(
             hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.KhatmaWird),
             sharerDisplayName = sharerName,
         )
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(
+            onClick = onOpenQuran,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Text(
+                stringResource(Res.string.khatma_read_position_open),
+                color = RajabUiTheme.accent(),
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
         if (state.khatmaWirdTarget > 0) {
             Spacer(Modifier.height(14.dp))
             RajabDetailProgressPanel(
@@ -138,7 +151,7 @@ fun RajabAlBaqaraDetailScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.onScreenEntered() }
-    val attestedAlBaqara = viewModel.isAttested(RajabWirdId.AlBaqara)
+    val attestedAlBaqara = RajabWirdId.AlBaqara in state.attestedWirdIds
     val shareAction = rememberRajabWirdShareAction(RajabWirdId.AlBaqara, state.today, attestedAlBaqara)
     val sharerName = rememberRajabWirdSharerDisplayName()
     RajabDetailScaffold(title = stringResource(Res.string.rajab_albaqara_title), onBack = onBack) {
@@ -166,7 +179,7 @@ fun RajabSalawatDetailScreen(
     viewModel: RajabPrepViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val attestedSalawat = viewModel.isAttested(RajabWirdId.Salawat1000)
+    val attestedSalawat = RajabWirdId.Salawat1000 in state.attestedWirdIds
     val shareAction = rememberRajabWirdShareAction(RajabWirdId.Salawat1000, state.today, attestedSalawat)
     val sharerName = rememberRajabWirdSharerDisplayName()
     RajabDetailScaffold(title = stringResource(Res.string.rajab_salawat_title), onBack = onBack) {

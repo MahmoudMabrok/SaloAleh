@@ -66,8 +66,6 @@ import tools.mo3ta.salo.ui.components.RoundStreakInfoDialog
 import tools.mo3ta.salo.ui.components.SetWeeklyGoalSheet
 import tools.mo3ta.salo.ui.components.HeroesSheet
 import tools.mo3ta.salo.ui.ramadan.RamadanChallengesEntryCard
-import tools.mo3ta.salo.presentation.RajabPrepViewModel
-import tools.mo3ta.salo.ui.rajab.RajabChallengesTeaserCard
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.BorderStroke
@@ -124,8 +122,6 @@ fun ChallengesScreen(
 ) {
     val analyticsManager: AnalyticsManager = koinInject()
     val viewModel: ChallengesViewModel = koinViewModel()
-    val rajabPrepViewModel: RajabPrepViewModel = koinViewModel()
-    val rajabTeaser by rajabPrepViewModel.state.collectAsStateWithLifecycle()
     val heroesBoard by viewModel.heroesBoard.collectAsState()
     val heroesLoading by viewModel.heroesLoading.collectAsState()
     val roundScoreMaskGate: RoundScoreMaskGate = koinInject()
@@ -267,18 +263,12 @@ fun ChallengesScreen(
             }
         },
         ramadanCard = {
-            Column {
-                RamadanChallengesEntryCard(
-                    sectionPhase = ramadanSectionPhase,
-                    onOpenDiary = onOpenRamadanDiary,
-                    onOpenPrep = onOpenRamadanPrep,
-                    teaserDaysUntil = ramadanTeaserDaysUntil,
-                )
-                if (rajabTeaser.teaserOnChallenges) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    RajabChallengesTeaserCard(onOpenRamadanPrep = onOpenRamadanPrep)
-                }
-            }
+            RamadanChallengesEntryCard(
+                sectionPhase = ramadanSectionPhase,
+                onOpenDiary = onOpenRamadanDiary,
+                onOpenPrep = onOpenRamadanPrep,
+                teaserDaysUntil = ramadanTeaserDaysUntil,
+            )
         },
         albaqaraCard = cardLists.albaqara,
         tasbihCards = cardLists.tasbih,
