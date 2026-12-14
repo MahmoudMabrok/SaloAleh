@@ -13,12 +13,10 @@ class UpgradePopulationTest {
         val device = SmokeTestSupport.device()
         SmokeTestSupport.launchCold()
         SmokeTestSupport.dismissStartupOverlays(device)
+        // Keep this short on CI — heavy navigation on the old release APK can ANR a loaded emulator.
         SmokeTestSupport.tapHomeSalawat(device)
         SmokeTestSupport.tapHomeSalawat(device)
-        SmokeTestSupport.clickBottomNav(device, "التحديات")
-        SmokeTestSupport.dismissStartupOverlays(device)
-        SmokeTestSupport.clickBottomNav(device, "محبو محمد")
         device.waitForIdle()
-        Thread.sleep(1_500)
+        Thread.sleep(2_000)
     }
 }

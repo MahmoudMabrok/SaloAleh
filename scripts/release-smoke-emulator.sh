@@ -19,7 +19,7 @@ run_instrumented() {
     return 1
   }
   echo "$out"
-  if echo "$out" | grep -qE 'Process crashed|INSTRUMENTATION_CODE: -1|FAILURES!!!'; then
+  if echo "$out" | grep -qE 'Process crashed|shortMsg=.*[Ff]ail|INSTRUMENTATION_CODE: -1|FAILURES!!!'; then
     echo "::error::Instrumentation failed for $1"
     adb logcat -d | tail -200
     return 1
@@ -42,8 +42,7 @@ adb install -r previous-release.apk
 log_installed_version "after-previous-install"
 PREV_CODE=$(adb shell dumpsys package tools.mo3ta.salo | grep versionCode= | head -n1 | tr -d -c '0-9' || echo 0)
 
-adb shell am start -n tools.mo3ta.salo/.MainActivity
-sleep 8
+adb shell pm grant tools.mo3ta.salo android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 adb install -t "$TEST_APK"
 run_instrumented tools.mo3ta.salo.smoke.UpgradePopulationTest
 
