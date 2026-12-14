@@ -182,7 +182,9 @@ jobs:
       - name: Publish smoke media to pr-media
         if: >-
           always() &&
-          (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
+          (github.event_name == 'pull_request' ||
+           github.event_name == 'workflow_dispatch' ||
+           github.event_name == 'push')
         env:
           PR_NUMBER: >-
             ${{ github.event.pull_request.number || github.event.inputs.pr_number || '351' }}

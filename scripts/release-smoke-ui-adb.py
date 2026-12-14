@@ -69,6 +69,33 @@ def tap_center(x: int, y: int) -> None:
     run_adb("shell", "input", "tap", str(x), str(y))
 
 
+def screen_wh() -> tuple[int, int]:
+    proc = run_adb("shell", "wm", "size", check=False)
+    w, h = 1080, 2340
+    for line in (proc.stdout or "").splitlines():
+        if "x" in line:
+            parts = line.split()[-1].split("x")
+            if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+                w, h = int(parts[0]), int(parts[1])
+    return w, h
+
+
+def dismiss_system_anr() -> None:
+    """Best-effort dismiss Pixel Launcher / system ANR overlays on CI emulators."""
+    for label in ("Wait", "انتظر", "Close app", "إغلاق التطبيق"):
+        if tap_first(label, settle_s=0.3):
+            time.sleep(0.5)
+
+
+def fallback_onboarding_tap() -> None:
+    w, h = screen_wh()
+    # RTL skip (top-start) and full-width next (bottom), tuned for phone portrait.
+    tap_center(w * 12 // 100, h * 7 // 100)
+    time.sleep(0.25)
+    tap_center(w // 2, h * 91 // 100)
+    time.sleep(0.35)
+
+
 def tap_first(
     *labels: str,
     use_desc: bool = False,
@@ -95,20 +122,37 @@ def is_onboarding_dump(dump: str) -> bool:
         return True
     if "أهلًا بك" in dump:
         return True
+    if "onboarding" in dump.lower():
+        return True
+    # Compose often omits Arabic `text` but keeps the bottom primary CTA.
+    _, h = screen_wh()
+    bottom_min = h * 70 // 100
+    for node in _nodes_from_dump(dump):
+        node_text = node.attrib.get("text", "")
+        if node_text not in ("التالي", "ابدأ الآن ✨", "ابدأ الآن"):
+            continue
+        bounds = node.attrib.get("bounds", "")
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+        if m and int(m.group(2)) >= bottom_min:
+            return True
     return False
 
 
-def complete_onboarding(max_rounds: int = 28) -> None:
+def complete_onboarding(max_rounds: int = 35) -> None:
     buttons = ("تخطّي", "تخطي", "التالي", "ابدأ الآن ✨", "ابدأ الآن")
+    dismiss_system_anr()
     for _ in range(max_rounds):
+        dismiss_system_anr()
         dump = ui_dump_text()
         if not is_onboarding_dump(dump):
             return
-        if not tap_first(*buttons):
-            time.sleep(0.6)
+        if tap_first(*buttons):
+            continue
+        fallback_onboarding_tap()
 
 
 def dismiss_startup_overlays(max_rounds: int = 16) -> None:
+    dismiss_system_anr()
     buttons = (
         "تخطّي",
         "تخطي",
@@ -127,9 +171,9 @@ def dismiss_startup_overlays(max_rounds: int = 16) -> None:
 
 def assert_not_onboarding() -> None:
     dump = ui_dump_text()
-    if "تخطي" in dump or "تخطّي" in dump:
+    if is_onboarding_dump(dump):
         print(
-            "::error::UI dump still shows onboarding skip (تخطي/تخطّي) — not on home",
+            "::error::UI dump still looks like onboarding (تخطي/تخطّي/التالي) — not on home",
             file=sys.stderr,
         )
         sys.exit(1)

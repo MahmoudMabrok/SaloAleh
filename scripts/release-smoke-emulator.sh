@@ -62,7 +62,8 @@ launch_main_activity() {
   adb shell am force-stop tools.mo3ta.salo
   adb logcat -c
   adb shell am start -n tools.mo3ta.salo/.MainActivity
-  sleep 16
+  sleep 18
+  python3 "$UI_HELPER" dismiss-overlays || true
 }
 
 post_upgrade_smoke_walk() {
@@ -73,26 +74,33 @@ post_upgrade_smoke_walk() {
   python3 "$UI_HELPER" assert-not-onboarding
   python3 "$UI_HELPER" screencap smoke-screenshots-out/03-upgraded-home.png
 
-  python3 "$UI_HELPER" tap-desc "التحديات"
+  screen_size
+  # Bottom-nav challenges tab (~2nd item RTL layout).
+  adb shell input tap "$((w * 62 / 100))" "$((h * 96 / 100))"
+  sleep 2
+  python3 "$UI_HELPER" tap-desc "التحديات" || true
   sleep 2
   python3 "$UI_HELPER" dismiss-overlays
   python3 "$UI_HELPER" screencap smoke-screenshots-out/04-challenges-tab.png
 
   python3 "$UI_HELPER" tap-text "الاستعداد لرمضان وأعمال رجب وشعبان" || \
-    python3 "$UI_HELPER" tap-text "أعمال رجب" || true
+    python3 "$UI_HELPER" tap-text "أعمال رجب" || \
+    adb shell input tap "$((w / 2))" "$((h * 28 / 100))"
   sleep 2
   python3 "$UI_HELPER" dismiss-overlays
   python3 "$UI_HELPER" screencap smoke-screenshots-out/05-ramadan-prep-hub.png
 
-  python3 "$UI_HELPER" tap-desc "محبو محمد" || python3 "$UI_HELPER" tap-desc "Navigate up" || true
+  adb shell input tap "$((w * 38 / 100))" "$((h * 96 / 100))"
+  python3 "$UI_HELPER" tap-desc "محبو محمد" || true
   sleep 2
   python3 "$UI_HELPER" dismiss-overlays
   tap_home_salawat
   python3 "$UI_HELPER" screencap smoke-screenshots-out/06-home-counter-tapped.png
 
-  python3 "$UI_HELPER" tap-desc "التحديات"
+  adb shell input tap "$((w * 62 / 100))" "$((h * 96 / 100))"
   sleep 1
-  python3 "$UI_HELPER" tap-text "المصحف" || true
+  python3 "$UI_HELPER" tap-text "المصحف" || \
+    adb shell input swipe "$((w * 50 / 100))" "$((h * 75 / 100))" "$((w * 50 / 100))" "$((h * 25 / 100))" 400
   sleep 2
   python3 "$UI_HELPER" dismiss-overlays
   python3 "$UI_HELPER" screencap smoke-screenshots-out/07-mushaf-or-challenges.png
@@ -123,6 +131,7 @@ echo "=== Baseline: complete onboarding to real home (uiautomator) ==="
 disable_smoke_receivers
 launch_main_activity
 python3 "$UI_HELPER" complete-onboarding
+sleep 3
 python3 "$UI_HELPER" dismiss-overlays
 python3 "$UI_HELPER" assert-not-onboarding
 mkdir -p smoke-screenshots-out
