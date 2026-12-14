@@ -21,15 +21,17 @@ object SmokeTestSupport {
     }
 
     fun dismissStartupOverlays(device: UiDevice) {
-        repeat(6) {
+        repeat(18) {
             if (device.clickIfShown(By.text("تخطّي"))) return@repeat
+            if (device.clickIfShown(By.text("التالي"))) return@repeat
             if (device.clickIfShown(By.text("ابدأ الآن ✨"))) return@repeat
+            if (device.clickIfShown(By.text("لاحقاً"))) return@repeat
             if (device.clickIfShown(By.text("تخطي"))) return@repeat
             if (device.clickIfShown(By.text("متابعة"))) return@repeat
             if (device.clickIfShown(By.text("فهمت"))) return@repeat
             if (device.clickIfShown(By.desc("Navigate up"))) return@repeat
             if (device.clickIfShown(By.desc("رجوع"))) return@repeat
-            Thread.sleep(400)
+            Thread.sleep(350)
         }
         device.wait(Until.hasObject(By.pkg(PACKAGE)), UI_TIMEOUT_MS)
     }
