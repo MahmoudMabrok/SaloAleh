@@ -1,4 +1,5 @@
 const admin = require('firebase-admin');
+const { runCiScript } = require('./ci-script-lifecycle');
 
 const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
 const databaseURL = process.env.FIREBASE_DATABASE_URL;
@@ -32,7 +33,4 @@ async function main() {
   console.log(`[send-fcm-broadcast] sent topic=${topic} messageId=${messageId}`);
 }
 
-main().catch((error) => {
-  console.error('[send-fcm-broadcast] failed:', error);
-  process.exit(1);
-});
+runCiScript('send-fcm-broadcast', main, { admin });

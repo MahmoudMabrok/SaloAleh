@@ -252,22 +252,24 @@ function writeSnapshotFiles(snapshot, outDir = OUTPUT_DIR) {
   return json;
 }
 
+let ciAdmin;
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
     console.log('Usage: node scripts/generate-ahl-adhikr.js [--dry-run] [--date YYYY-MM-DD]');
-    process.exit(0);
+    return;
   }
 
   const dateStr = args.date || cairoToday();
   console.log(`Ahl Adhikr snapshot for ${dateStr}${args.dryRun ? ' (dry-run)' : ''}`);
 
-  const admin = require('firebase-admin'); // lazy, so tests can require this file
-  admin.initializeApp({
+  ciAdmin = require('firebase-admin'); // lazy, so tests can require this file
+  ciAdmin.initializeApp({
     credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
     databaseURL: process.env.FIREBASE_DATABASE_URL,
   });
-  const db = admin.database();
+  const db = ciAdmin.database();
 
   // Reads first — any failure here exits before a single file is touched.
   const challenges = await readChallengeStreaks(db, dateStr);
@@ -300,7 +302,7 @@ async function main() {
   const hits = exactMilestoneHits({ challenges, salawatStreaks });
   await dispatchMilestoneNotifications(db, dateStr, hits, {
     dryRun: args.dryRun,
-    send: payload => admin.messaging().send(payload),
+    send: payload => ciAdmin.messaging().send(payload),
   });
 
   if (args.dryRun) {
@@ -308,22 +310,18 @@ async function main() {
     console.log('--- SNAPSHOT BEGIN ---');
     console.log(JSON.stringify(snapshot, null, 2));
     console.log('--- SNAPSHOT END ---');
-    // The RTDB connection would keep this process alive, and the workflow would
-    // never finish. Same exit the real run uses after the snapshot is written.
-    process.exit(0);
+    return;
   }
 
   const json = writeSnapshotFiles(snapshot);
   console.log(`Wrote ahl-adhikr/latest.json (${json.length} bytes, covering ${dateStr})`);
-  // The RTDB connection would keep this process alive forever — the workflow's
-  // next steps and commit never run. Exit like generate-stats.js does.
-  process.exit(0);
 }
 
 if (require.main === module) {
-  main().catch(err => {
-    console.error('FAILED — last valid snapshot left untouched:', err.message);
-    process.exit(1);
+  const { runCiScript } = require('./ci-script-lifecycle');
+  runCiScript('generate-ahl-adhikr', main, {
+    admin: () => ciAdmin,
+    db: () => (ciAdmin?.apps?.length ? ciAdmin.database() : null),
   });
 }
 

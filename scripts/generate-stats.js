@@ -2,6 +2,7 @@
 // Run daily via GitHub Actions (update-stats.yml) so landing.html always shows
 // current numbers without any client-side Firebase credentials.
 const admin = require('firebase-admin');
+const { runCiScript } = require('./ci-script-lifecycle');
 const fs    = require('fs');
 const path  = require('path');
 const {
@@ -386,8 +387,6 @@ async function main() {
   await aggregateAndCleanAlfHasanaChallenge(db);
   await aggregateAndCleanKalimatChallenge(db);
   await aggregateAndCleanHawqalaChallenge(db);
-
-  process.exit(0);
 }
 
 async function sendDailyTop3Notifications(db, dailyLeaderboardSnap) {
@@ -1091,4 +1090,6 @@ async function aggregateAndCleanHawqalaChallenge(db) {
   console.log(`[hawqala-aggregate] deleted hawqala_challenge/${today}`);
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+if (require.main === module) {
+  runCiScript('generate-stats', main, { admin, db: () => admin.database() });
+}

@@ -1,0 +1,10 @@
+---
+description: GitHub Actions job timeouts and CI Node script exit contracts
+alwaysApply: true
+---
+
+# Workflows and CI scripts
+
+- Every job in every workflow under `.github/workflows/` must set `timeout-minutes` with a sensible ceiling (small cron/script jobs ~10 minutes; heavy Android builds longer).
+- Every Node script run by CI that opens Firebase (`firebase-admin`), sockets, timers, or DB connections must close them (`admin.app().delete()`, `db.goOffline()` when RTDB is used) and end with an explicit `process.exit(0)` on success and `process.exit(1)` on failure, plus a hard safety timeout (`scripts/ci-script-lifecycle.js` / `runCiScript`). Never rely on the event loop draining.
+- `node scripts/check-ci-scripts.js` enforces workflow timeouts and firebase-admin script exits on pull requests that touch `scripts/**` or `.github/workflows/**`.

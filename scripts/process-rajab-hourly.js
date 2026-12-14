@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const admin = require('firebase-admin');
+const { runCiScript } = require('./ci-script-lifecycle');
 const {
   RAJAB_FCM_TOPIC,
   RAJAB_NOTIF_TYPE,
@@ -136,7 +137,6 @@ async function main() {
   console.log(JSON.stringify({ latest, announced: nextAnnounced, plan: { sendFcm: plan.sendFcm, reason: plan.reason } }));
 }
 
-main().catch((err) => {
-  console.error('[rajab-hourly] failed:', err);
-  process.exit(1);
-});
+if (require.main === module) {
+  runCiScript('rajab-hourly', main, { admin, db: () => (admin.apps.length ? admin.database() : null) });
+}

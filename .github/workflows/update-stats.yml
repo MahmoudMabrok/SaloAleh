@@ -10,6 +10,7 @@ jobs:
   update-stats:
     name: Generate and commit stats.json
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 

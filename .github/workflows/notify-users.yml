@@ -12,6 +12,7 @@ jobs:
   notify:
     name: Evaluate segments and send FCM notifications
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 

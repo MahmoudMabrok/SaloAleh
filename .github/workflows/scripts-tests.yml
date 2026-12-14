@@ -6,16 +6,31 @@ on:
     branches: [main]
     paths:
       - 'scripts/**'
-      - '.github/workflows/scripts-tests.yml'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  ci-script-guard:
+    name: workflow timeouts + firebase script exits
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: CI script policy check
+        run: node scripts/check-ci-scripts.js
+      - name: Self-check unit tests
+        run: node --test scripts/check-ci-scripts.test.js
+
   test:
     name: node --test scripts
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       # Full history so release-notes tests can run git merge-base --is-ancestor
       # against the real production tags (v4.7.1, v5.0.x, the older 4.10 line).

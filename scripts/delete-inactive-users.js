@@ -45,6 +45,7 @@
  */
 
 const admin = require('firebase-admin');
+const { runCiScript } = require('./ci-script-lifecycle');
 const { mirrorUsersDelete, mirrorRoundPlayersDelete } = require('./firestore-utils');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -130,7 +131,7 @@ async function main() {
   ]);
   if (!usersSnap.exists()) {
     console.log('[delete-inactive-users] no users found — exiting');
-    process.exit(0);
+    return;
   }
 
   const totalUsers = usersSnap.size;
@@ -228,14 +229,14 @@ async function main() {
 
   if (deletedUids.length === 0 && deletedPlayerUids.length === 0) {
     console.log('[delete-inactive-users] nothing to delete — done');
-    process.exit(0);
+    return;
   }
 
   if (dryRun) {
     console.log('[delete-inactive-users] DRY_RUN — no writes performed');
     if (deletedUids.length) console.log(`[delete-inactive-users] would delete users: ${deletedUids.join(', ')}`);
     if (deletedPlayerUids.length) console.log(`[delete-inactive-users] would delete round-players: ${deletedPlayerUids.join(', ')}`);
-    process.exit(0);
+    return;
   }
 
   // Single batched multi-path update; each path set to null removes that node.
@@ -247,7 +248,8 @@ async function main() {
   if (deletedPlayerUids.length) await mirrorRoundPlayersDelete(admin.firestore(), roundKey, deletedPlayerUids);
 
   console.log('[delete-inactive-users] ===== run end =====');
-  process.exit(0);
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+if (require.main === module) {
+  runCiScript('delete-inactive-users', main, { admin, db: () => admin.database() });
+}

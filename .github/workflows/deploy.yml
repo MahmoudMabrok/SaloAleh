@@ -42,6 +42,7 @@ jobs:
   deploy-android:
     name: Deploy Android → Google Play
     runs-on: [ubuntu-latest]
+    timeout-minutes: 120
 
     outputs:
       version_code: ${{ steps.bump.outputs.version_code }}
@@ -312,6 +313,7 @@ jobs:
   commit-version-bump:
     name: Commit version bump
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [deploy-android]
     if: always() && (needs.deploy-android.result == 'success' || needs.deploy-ios.result == 'success')
 
@@ -426,6 +428,7 @@ jobs:
   queue-release-notify-pending:
     name: Queue Play-live release notification
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: [deploy-android, commit-version-bump]
     if: >-
       needs.deploy-android.result == 'success'

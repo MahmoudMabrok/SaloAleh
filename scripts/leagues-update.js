@@ -1,6 +1,7 @@
 // Mid-round league JSON refresh: place new players and update leagues/ standings.
 // Dispatched manually (~every 3h) via .github/workflows/leagues-update.yml.
 const admin = require('firebase-admin');
+const { runCiScript } = require('./ci-script-lifecycle');
 const { extractRoundPlayers } = require('./round-results-utils');
 const {
   writeLiveStandings,
@@ -58,13 +59,13 @@ async function main() {
 
   if (isFinal) {
     console.log('Round is final — mid-round league refresh skipped (Friday close handles leagues).');
-    process.exit(0);
+    return;
   }
 
   const leaguesEnabled = await fetchLeaguesEnabled(admin);
   if (!leaguesEnabled) {
     console.log('leagues_enabled is off in Remote Config — skipping league JSON updates.');
-    process.exit(0);
+    return;
   }
 
   const db = admin.database();
@@ -88,10 +89,6 @@ async function main() {
     seedRoundKey,
   });
   console.log(`League live standings: ${leaguePaths.length} file(s) updated.`);
-  process.exit(0);
 }
 
-main().catch(err => {
-  console.error('League update failed:', err);
-  process.exit(1);
-});
+runCiScript('leagues-update', main, { admin, db: () => admin.database() });

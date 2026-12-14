@@ -263,40 +263,47 @@ async function runReleaseNotifyCheck(env = process.env, deps = {}) {
 
   let messaging = deps.messaging;
   let admin;
-  if (!messaging) {
-    const serviceAccountJson = env.FIREBASE_SERVICE_ACCOUNT;
-    const databaseURL = env.FIREBASE_DATABASE_URL;
-    if (!serviceAccountJson || !databaseURL) {
-      throw new Error('FIREBASE_SERVICE_ACCOUNT and FIREBASE_DATABASE_URL are required to send FCM');
+  try {
+    if (!messaging) {
+      const serviceAccountJson = env.FIREBASE_SERVICE_ACCOUNT;
+      const databaseURL = env.FIREBASE_DATABASE_URL;
+      if (!serviceAccountJson || !databaseURL) {
+        throw new Error('FIREBASE_SERVICE_ACCOUNT and FIREBASE_DATABASE_URL are required to send FCM');
+      }
+      admin = loadFirebaseAdmin();
+      admin.initializeApp({
+        credential: admin.credential.cert(JSON.parse(serviceAccountJson)),
+        databaseURL,
+      });
+      messaging = admin.messaging();
     }
-    admin = loadFirebaseAdmin();
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(serviceAccountJson)),
-      databaseURL,
-    });
-    messaging = admin.messaging();
+
+    const { messageId, data } = await sendFcm(messaging, decision);
+    console.log(`[release-notify] sent play-release FCM topic=${FCM_TOPIC} msgId=${messageId} v${decision.versionCode}`);
+
+    if (deps.database != null) {
+      await publishLatest(deps.database, decision.versionName);
+    } else if (admin) {
+      await publishLatest(admin.database(), decision.versionName);
+    }
+
+    const updated = {
+      ...pending,
+      status: 'notified',
+      notifiedAt: decision.notifiedAt,
+      fcmMessageId: messageId,
+      fcmTopic: FCM_TOPIC,
+      pushTitle: data.title,
+      pushBody: data.body,
+    };
+    writeState(file, updated);
+    return { outcome: 'sent', versionCode: decision.versionCode, messageId };
+  } finally {
+    if (admin?.apps?.length) {
+      const { shutdownFirebaseAdmin } = require('./ci-script-lifecycle');
+      await shutdownFirebaseAdmin(admin, () => admin.database());
+    }
   }
-
-  const { messageId, data } = await sendFcm(messaging, decision);
-  console.log(`[release-notify] sent play-release FCM topic=${FCM_TOPIC} msgId=${messageId} v${decision.versionCode}`);
-
-  if (deps.database != null) {
-    await publishLatest(deps.database, decision.versionName);
-  } else if (admin) {
-    await publishLatest(admin.database(), decision.versionName);
-  }
-
-  const updated = {
-    ...pending,
-    status: 'notified',
-    notifiedAt: decision.notifiedAt,
-    fcmMessageId: messageId,
-    fcmTopic: FCM_TOPIC,
-    pushTitle: data.title,
-    pushBody: data.body,
-  };
-  writeState(file, updated);
-  return { outcome: 'sent', versionCode: decision.versionCode, messageId };
 }
 
 /** Called from deploy workflow after a successful production upload. */
@@ -347,6 +354,7 @@ module.exports = {
 };
 
 if (require.main === module) {
+  const { runCiScript } = require('./ci-script-lifecycle');
   const mode = (process.env.RELEASE_NOTIFY_MODE || 'check').trim();
   if (mode === 'queue') {
     try {
@@ -365,13 +373,5 @@ if (require.main === module) {
       process.exit(1);
     }
   }
-  runReleaseNotifyCheck()
-    .then((result) => {
-      console.log(`[release-notify] done: ${JSON.stringify(result)}`);
-      process.exit(0);
-    })
-    .catch((error) => {
-      console.error('[release-notify] failed:', error);
-      process.exit(1);
-    });
+  runCiScript('release-notify-play-live', () => runReleaseNotifyCheck());
 }

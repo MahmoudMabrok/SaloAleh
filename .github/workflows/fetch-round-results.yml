@@ -32,6 +32,7 @@ jobs:
     # any ref; never read or write when that ref is the default branch.
     if: github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 

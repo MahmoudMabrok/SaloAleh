@@ -26,6 +26,7 @@ jobs:
   test:
     name: deno check + test (deploy gate)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
@@ -40,6 +41,7 @@ jobs:
     name: Deploy to Deno Deploy
     needs: test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2

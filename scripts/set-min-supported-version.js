@@ -12,6 +12,7 @@
 // blocked immediately.
 
 const admin = require('firebase-admin');
+const { runCiScript } = require('./ci-script-lifecycle');
 const { publishMinSupportedVersionCode } = require('./app-config-utils');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -24,7 +25,6 @@ async function main() {
   console.log(`[set-min-supported-version] ===== run start ===== versionCode=${versionCode}`);
   await publishMinSupportedVersionCode(admin.database(), versionCode);
   console.log('[set-min-supported-version] ===== run end =====');
-  process.exit(0);
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+runCiScript('set-min-supported-version', main, { admin, db: () => admin.database() });

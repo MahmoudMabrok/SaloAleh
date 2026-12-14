@@ -7,6 +7,7 @@
 // Those are audit/history data. It only removes the active server quarantine and records an
 // auditable badgeAdjustment for each affected account.
 const admin = require('firebase-admin');
+const { armHardExitTimer, shutdownFirebaseAdmin } = require('./ci-script-lifecycle');
 
 const APPLY = process.argv.includes('--apply');
 const databaseURL = process.env.FIREBASE_DATABASE_URL;
@@ -74,6 +75,7 @@ async function main() {
   console.log(`Hard reset applied to ${uids.length} restricted account(s).`);
 }
 
+const timer = armHardExitTimer('reset-strict-mode-round');
 let exitCode = 0;
 main()
   .catch((error) => {
@@ -81,6 +83,7 @@ main()
     exitCode = 1;
   })
   .finally(async () => {
-    if (admin.apps.length) await admin.app().delete();
+    clearTimeout(timer);
+    await shutdownFirebaseAdmin(admin, () => (admin.apps.length ? admin.database() : null));
     process.exit(exitCode);
   });

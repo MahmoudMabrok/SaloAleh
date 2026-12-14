@@ -2,6 +2,7 @@
 // The repo is public, so its Actions logs are public: only paths under mohamed_lovers/
 // are allowed and large nodes are refused rather than dumped.
 const admin = require('firebase-admin');
+const { runCiScript } = require('./ci-script-lifecycle');
 
 const MAX_BYTES = 20000;
 const path = (process.env.NODE_PATH_INPUT || '').trim().replace(/^\/+|\/+$/g, '');
@@ -17,8 +18,9 @@ admin.initializeApp({
   databaseURL: process.env.FIREBASE_DATABASE_URL,
 });
 
-(async () => {
-  const snap = await admin.database().ref(path).get();
+async function main() {
+  const db = admin.database();
+  const snap = await db.ref(path).get();
   let value = snap.val();
   if (shallow && value && typeof value === 'object') {
     value = Object.fromEntries(Object.entries(value).map(([k, v]) => [k, v && typeof v === 'object' ? '{…}' : v]));
@@ -30,5 +32,6 @@ admin.initializeApp({
   }
   console.log(`${path}:`);
   console.log(json ?? 'null');
-  process.exit(0);
-})().catch((err) => { console.error(err); process.exit(1); });
+}
+
+runCiScript('read-node', main, { admin, db: () => admin.database() });
