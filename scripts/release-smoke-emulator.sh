@@ -2,6 +2,19 @@
 # Runs on CI inside android-emulator-runner (one process — do not split across workflow lines).
 set -euo pipefail
 
+wait_for_emulator_idle() {
+  adb wait-for-device
+  for _ in $(seq 1 120); do
+    boot=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+    if [ "$boot" = "1" ]; then
+      break
+    fi
+    sleep 2
+  done
+  # BOOT_COMPLETED receivers (notification reschedule, etc.) can ANR a freshly launched app on CI.
+  sleep 45
+}
+
 APP_APK=app/build/outputs/apk/release/app-release.apk
 TEST_APK=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 RUNNER=tools.mo3ta.salo.test/androidx.test.runner.AndroidJUnitRunner
@@ -37,6 +50,7 @@ pull_screenshots() {
 echo "=== Smoke upgrade path: install previous-release.apk (baseline) ==="
 [ -f previous-release-ref.txt ] && cat previous-release-ref.txt
 
+wait_for_emulator_idle
 adb logcat -c
 adb install -r previous-release.apk
 log_installed_version "after-previous-install"
