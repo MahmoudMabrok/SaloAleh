@@ -72,6 +72,7 @@ import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
 import tools.mo3ta.salo.domain.rajab.RajabFinisher
 import tools.mo3ta.salo.domain.rajab.RajabFinishersSnapshot
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
+import tools.mo3ta.salo.domain.rajab.formatRajabKhatmaDailyProgress
 import tools.mo3ta.salo.domain.rajab.firstDayOfShabanGregorian
 import tools.mo3ta.salo.domain.rajab.formatFirstShabanHijriLine
 import tools.mo3ta.salo.domain.rajab.formatGregorianDateLine
@@ -128,16 +129,15 @@ class RajabScreenshotTest {
         formatFirstShabanHijriLine(year) to formatGregorianDateLine(firstDayOfShabanGregorian(year))
     }
 
+    private val demoFinisherArabicNames = listOf(
+        "محمود", "أحمد", "خالد", "سارة", "نور", "ياسمين", "فاطمة", "عمر", "لينا", "حسن",
+        "مريم", "إبراهيم", "زينب", "مصطفى", "هدى", "كريم", "آية", "طارق", "دينا", "سامي",
+        "رانيا", "يوسف", "سلمى", "باسم", "نادية",
+    )
+
     private fun demoCommunityFinishers(): RajabFinishersSnapshot {
-        val khatma = List(25) { i ->
-            RajabFinisher(
-                name = when (i) {
-                    0 -> "محمود"
-                    1 -> "أحمد"
-                    else -> "مشارك ${i.toArabicDigits()}"
-                },
-                country = if (i % 2 == 0) "EG" else "SA",
-            )
+        val khatma = demoFinisherArabicNames.mapIndexed { i, name ->
+            RajabFinisher(name = name, country = if (i % 2 == 0) "EG" else "SA")
         }
         return RajabFinishersSnapshot(
             byType = mapOf(
@@ -147,7 +147,11 @@ class RajabScreenshotTest {
                     RajabFinisher("نور", "SA"),
                 ),
                 RajabWirdId.Salawat1000 to listOf(RajabFinisher("خالد", "EG")),
-                RajabWirdId.AdhkarMorning to listOf(RajabFinisher("ياسمين", "EG")),
+                RajabWirdId.AdhkarMorning to listOf(
+                    RajabFinisher("ياسمين", "EG"),
+                    RajabFinisher("هدى", "SA"),
+                ),
+                RajabWirdId.AdhkarEvening to listOf(RajabFinisher("طارق", "EG")),
             ),
         )
     }
@@ -375,7 +379,7 @@ class RajabScreenshotTest {
                 onOpenSalawat = {},
                 onOpenAdhkar = {},
                 onApplyRajabKhatmaGoal = {},
-                showRajabKhatmaCta = false,
+                showRajabKhatmaCta = true,
             )
         }
     }
@@ -386,6 +390,16 @@ class RajabScreenshotTest {
     @Test fun rajabWorksFinishers_dark() = rajabScreenshot("rajab-works-finishers", dark = true) { RajabWorksFinishersPreview() }
 
     @Test fun rajabWorksFinishers_empty_light() = rajabScreenshot("rajab-works-finishers-empty", dark = false) { RajabWorksSectionPreview() }
+
+    @Test
+    fun rajabWorksFinishers_adhkar_light() = rajabScreenshot(
+        baseName = "rajab-works-finishers-adhkar",
+        dark = false,
+        afterIdle = {
+            onNodeWithText("أتمّ أذكار الصباح اليوم", substring = true).assertIsDisplayed()
+            onNodeWithText("أتمّ أذكار المساء اليوم", substring = true).assertIsDisplayed()
+        },
+    ) { RajabWorksFinishersPreview() }
 
     @Test
     fun rajabFinishersSheet_light() = rajabScreenshot("rajab-finishers-sheet", dark = false) {
@@ -399,10 +413,16 @@ class RajabScreenshotTest {
 
     @Composable
     private fun RajabFinishersSheetPreview() {
-        RajabFinishersSheetPreviewPane(
-            wirdId = RajabWirdId.KhatmaWird,
-            finishers = demoCommunityFinishers().forWird(RajabWirdId.KhatmaWird),
-        )
+        Column(
+            modifier = Modifier
+                .height(700.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            RajabFinishersSheetPreviewPane(
+                wirdId = RajabWirdId.KhatmaWird,
+                finishers = demoCommunityFinishers().forWird(RajabWirdId.KhatmaWird),
+            )
+        }
     }
 
     @Test
@@ -533,8 +553,7 @@ class RajabScreenshotTest {
                 RajabDetailProgressScreenshot(
                     label = stringResource(
                         Res.string.rajab_khatma_progress,
-                        state.khatmaTodayNew.toArabicDigits(),
-                        state.khatmaWirdTarget.toArabicDigits(),
+                        formatRajabKhatmaDailyProgress(state.khatmaTodayNew, state.khatmaWirdTarget),
                     ),
                     progress = state.khatmaTodayNew.toFloat() / state.khatmaWirdTarget,
                 )

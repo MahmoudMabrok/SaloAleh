@@ -39,6 +39,9 @@ import tools.mo3ta.salo.domain.rajab.formatRajabWirdDateLine
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
 import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
 import tools.mo3ta.salo.domain.rajab.isShabanMonthOn
+import tools.mo3ta.salo.domain.rajab.formatRajabKhatmaDailyProgress
+import tools.mo3ta.salo.domain.rajab.formatRajabPagesPerDay
+import tools.mo3ta.salo.domain.rajab.formatRajabSalawatDailyProgress
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
@@ -102,8 +105,7 @@ fun RajabKhatmaDetailScreen(
             RajabDetailProgressPanel(
                 label = stringResource(
                     Res.string.rajab_khatma_progress,
-                    state.khatmaTodayNew.toArabicDigits(),
-                    state.khatmaWirdTarget.toArabicDigits(),
+                    formatRajabKhatmaDailyProgress(state.khatmaTodayNew, state.khatmaWirdTarget),
                 ),
                 progress = state.khatmaTodayNew.toFloat() / state.khatmaWirdTarget,
             )
@@ -121,7 +123,7 @@ fun RajabKhatmaDetailScreen(
                     Text(
                         stringResource(
                             Res.string.rajab_khatma_rajab_goal_cta,
-                            rajabPagesPreview.toArabicDigits(),
+                            formatRajabPagesPerDay(rajabPagesPreview),
                         ),
                         color = RajabUiTheme.accent(),
                         fontWeight = FontWeight.SemiBold,
@@ -138,7 +140,7 @@ fun RajabKhatmaDetailScreen(
                     Text(
                         stringResource(
                             Res.string.shaban_khatma_shaban_goal_cta,
-                            shabanPagesPreview.toArabicDigits(),
+                            formatRajabPagesPerDay(shabanPagesPreview),
                         ),
                         color = RajabUiTheme.accent(),
                         fontWeight = FontWeight.SemiBold,
@@ -217,8 +219,7 @@ fun RajabSalawatDetailScreen(
         RajabDetailProgressPanel(
             label = stringResource(
                 Res.string.rajab_salawat_progress,
-                state.salawatToday.toArabicDigits(),
-                RAJAB_SALAWAT_DAILY_TARGET.toArabicDigits(),
+                formatRajabSalawatDailyProgress(state.salawatToday, RAJAB_SALAWAT_DAILY_TARGET),
             ),
             progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
         )

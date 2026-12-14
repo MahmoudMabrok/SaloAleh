@@ -14,12 +14,13 @@ describe('rajab FCM Arabic copy', () => {
     assert.equal(toArabicDigits(11), '١١');
   });
 
-  it('formatOthersSuffix covers singular, dual, plural and 11+ accusative', () => {
+  it('formatOthersSuffix covers singular, dual, and 3+ with آخرين', () => {
     assert.equal(formatOthersSuffix(1), 'وآخر');
     assert.equal(formatOthersSuffix(2), 'وآخران');
-    assert.equal(formatOthersSuffix(3), 'و٣ آخرون');
-    assert.equal(formatOthersSuffix(10), 'و١٠ آخرون');
-    assert.equal(formatOthersSuffix(11), 'و١١ آخرًا');
+    assert.equal(formatOthersSuffix(3), 'و٣ آخرين');
+    assert.equal(formatOthersSuffix(10), 'و١٠ آخرين');
+    assert.equal(formatOthersSuffix(11), 'و١١ آخرين');
+    assert.equal(formatOthersSuffix(23), 'و٢٣ آخرين');
   });
 
   it('singular finisher names the wird and encourages joining', () => {
@@ -48,7 +49,7 @@ describe('rajab FCM Arabic copy', () => {
     assert.equal(title, 'أتمّوا ورد الختمة اليوم 🌙');
     assert.equal(
       body,
-      'محمود، أحمد و٣ آخرون أتمّوا ورد الختمة. شاركهم الأجر وابدأ وردك الآن',
+      'محمود، أحمد و٣ آخرين أتمّوا ورد الختمة. شاركهم الأجر وابدأ وردك الآن',
     );
   });
 
@@ -61,7 +62,7 @@ describe('rajab FCM Arabic copy', () => {
   it('thirteen finishers uses و١١ آخرًا', () => {
     const names = Array.from({ length: 13 }, (_, i) => `مستخدم${i}`);
     const { body } = formatRajabWirdFcm('adhkarSabah', names);
-    assert.match(body, /و١١ آخرًا أتمّوا ورد أذكار الصباح/);
+    assert.match(body, /و١١ آخرين أتمّوا ورد أذكار الصباح/);
   });
 
   it('season khatma uses distinct phrase', () => {

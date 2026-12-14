@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -40,6 +43,8 @@ import tools.mo3ta.salo.generated.resources.rajab_finishers_sheet_title_albaqara
 import tools.mo3ta.salo.generated.resources.rajab_finishers_sheet_title_khatma
 import tools.mo3ta.salo.generated.resources.rajab_finishers_sheet_title_salawat
 import androidx.compose.material3.Surface
+import tools.mo3ta.salo.generated.resources.rajab_finishers_adhkar_evening_inline
+import tools.mo3ta.salo.generated.resources.rajab_finishers_adhkar_morning_inline
 import tools.mo3ta.salo.generated.resources.rajab_finishers_today_prefix
 import tools.mo3ta.salo.ui.components.LeaderboardFlagAvatar
 import tools.mo3ta.salo.ui.countryCodeToFlag
@@ -49,6 +54,8 @@ fun RajabWirdFinishersInline(
     wirdId: RajabWirdId,
     finishers: List<RajabFinisher>,
     modifier: Modifier = Modifier,
+    /** When set, replaces [rajab_finishers_today_prefix] (adhkar morning/evening rows). */
+    inlineLabelRes: org.jetbrains.compose.resources.StringResource? = null,
 ) {
     if (finishers.isEmpty()) return
     var sheetOpen by remember { mutableStateOf(false) }
@@ -74,8 +81,13 @@ fun RajabWirdFinishersInline(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            val lineText = if (inlineLabelRes != null) {
+                stringResource(inlineLabelRes, namesBody)
+            } else {
+                stringResource(Res.string.rajab_finishers_today_prefix, namesBody)
+            }
             Text(
-                text = stringResource(Res.string.rajab_finishers_today_prefix, namesBody),
+                text = lineText,
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
                 color = RajabUiTheme.mutedText(),
@@ -158,6 +170,7 @@ fun RajabFinishersSheetContent(
     finishers: List<RajabFinisher>,
     modifier: Modifier = Modifier,
 ) {
+    val totalLabel = finishers.size.toArabicDigits()
     Column(
         modifier
             .fillMaxWidth()
@@ -166,27 +179,43 @@ fun RajabFinishersSheetContent(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
-            text = stringResource(titleRes),
+            text = stringResource(titleRes, totalLabel),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = RajabUiTheme.titleText(),
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Start,
         )
-        finishers.take(12).forEach { finisher ->
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                LeaderboardFlagAvatar(countryCode = finisher.country, size = 32.dp)
-                Text(
-                    text = finisher.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = RajabUiTheme.titleText(),
-                    modifier = Modifier.weight(1f),
-                )
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(max = 420.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            finishers.forEach { finisher ->
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    LeaderboardFlagAvatar(countryCode = finisher.country, size = 32.dp)
+                    Text(
+                        text = finisher.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = RajabUiTheme.titleText(),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }
 }
+
+@Composable
+fun rajabAdhkarFinisherInlineLabelRes(wirdId: RajabWirdId): org.jetbrains.compose.resources.StringResource? =
+    when (wirdId) {
+        RajabWirdId.AdhkarMorning -> Res.string.rajab_finishers_adhkar_morning_inline
+        RajabWirdId.AdhkarEvening -> Res.string.rajab_finishers_adhkar_evening_inline
+        else -> null
+    }

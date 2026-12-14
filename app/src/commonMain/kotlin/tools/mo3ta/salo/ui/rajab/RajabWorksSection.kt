@@ -39,11 +39,16 @@ import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
 import tools.mo3ta.salo.domain.rajab.RajabFinisher
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
+import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
+import tools.mo3ta.salo.domain.rajab.formatRajabKhatmaDailyProgress
+import tools.mo3ta.salo.domain.rajab.formatRajabPagesPerDay
+import tools.mo3ta.salo.domain.rajab.formatRajabSalawatDailyProgress
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_evening_short
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_morning_short
-import tools.mo3ta.salo.generated.resources.rajab_adhkar_period_not_done
+import tools.mo3ta.salo.generated.resources.rajab_adhkar_period_done
+import tools.mo3ta.salo.generated.resources.rajab_adhkar_period_pending
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_title
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_done
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_not_done
@@ -235,13 +240,9 @@ private fun PrepWorksSection(
                         finishers = state.communityFinishers.forWird(RajabWirdId.KhatmaWird),
                         wirdId = RajabWirdId.KhatmaWird,
                         subtitle = if (state.khatmaWirdTarget > 0) {
-                            stringResource(
-                                Res.string.rajab_khatma_progress,
-                                state.khatmaTodayNew.toArabicDigits(),
-                                state.khatmaWirdTarget.toArabicDigits(),
-                            )
+                            formatRajabKhatmaDailyProgress(state.khatmaTodayNew, state.khatmaWirdTarget)
                         } else {
-                            "${state.khatmaReadCount.toArabicDigits()} / ${tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT.toArabicDigits()}"
+                            formatRajabKhatmaDailyProgress(state.khatmaReadCount, KHATMA_PAGE_COUNT)
                         },
                         done = RajabWirdId.KhatmaWird in state.attestedWirdIds,
                         progress = if (state.khatmaWirdTarget > 0) {
@@ -272,8 +273,7 @@ private fun PrepWorksSection(
                         wirdId = RajabWirdId.Salawat1000,
                         subtitle = stringResource(
                             Res.string.rajab_salawat_progress,
-                            state.salawatToday.toArabicDigits(),
-                            RAJAB_SALAWAT_DAILY_TARGET.toArabicDigits(),
+                            formatRajabSalawatDailyProgress(state.salawatToday, RAJAB_SALAWAT_DAILY_TARGET),
                         ),
                         done = RajabWirdId.Salawat1000 in state.attestedWirdIds,
                         progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
@@ -282,7 +282,8 @@ private fun PrepWorksSection(
                     )
                     val morningShort = stringResource(Res.string.rajab_adhkar_morning_short)
                     val eveningShort = stringResource(Res.string.rajab_adhkar_evening_short)
-                    val periodNotDone = stringResource(Res.string.rajab_adhkar_period_not_done)
+                    val periodDone = stringResource(Res.string.rajab_adhkar_period_done)
+                    val periodPending = stringResource(Res.string.rajab_adhkar_period_pending)
                     RajabWorkDeedCard(
                         title = stringResource(Res.string.rajab_adhkar_title),
                         finishers = emptyList(),
@@ -296,7 +297,8 @@ private fun PrepWorksSection(
                             eveningShort,
                             state.adhkarMorningDone,
                             state.adhkarEveningDone,
-                            periodNotDone,
+                            periodDone,
+                            periodPending,
                         ),
                         done = RajabWirdId.AdhkarMorning in state.attestedWirdIds &&
                             RajabWirdId.AdhkarEvening in state.attestedWirdIds,
@@ -325,7 +327,7 @@ private fun PrepWorksSection(
                     Text(
                         text = stringResource(
                             ctaRes,
-                            khatmaPagesPreview.toArabicDigits(),
+                            formatRajabPagesPerDay(khatmaPagesPreview),
                         ),
                         color = RajabUiTheme.accent(),
                         fontWeight = FontWeight.SemiBold,
@@ -364,15 +366,16 @@ private fun adhkarPeriodSubtitle(
     evening: String,
     morningDone: Boolean,
     eveningDone: Boolean,
-    periodNotDone: String,
+    periodDone: String,
+    periodPending: String,
 ): String = buildString {
     append(morning)
-    append(' ')
-    append(if (morningDone) "✓" else periodNotDone)
+    append(": ")
+    append(if (morningDone) periodDone else periodPending)
     append("، ")
     append(evening)
-    append(' ')
-    append(if (eveningDone) "✓" else periodNotDone)
+    append(": ")
+    append(if (eveningDone) periodDone else periodPending)
 }
 
 @Composable
@@ -476,7 +479,12 @@ private fun RajabWorkDeedCard(
                 )
             }
             extraFinishers.forEach { (id, list) ->
-                RajabWirdFinishersInline(wirdId = id, finishers = list)
+                if (list.isEmpty()) return@forEach
+                RajabWirdFinishersInline(
+                    wirdId = id,
+                    finishers = list,
+                    inlineLabelRes = rajabAdhkarFinisherInlineLabelRes(id),
+                )
             }
         }
     }

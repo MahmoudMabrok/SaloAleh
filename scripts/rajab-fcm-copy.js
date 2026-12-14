@@ -32,8 +32,7 @@ function formatOthersSuffix(othersCount) {
   if (othersCount <= 0) return '';
   if (othersCount === 1) return 'وآخر';
   if (othersCount === 2) return 'وآخران';
-  if (othersCount >= 3 && othersCount <= 10) return `و${toArabicDigits(othersCount)} آخرون`;
-  return `و${toArabicDigits(othersCount)} آخرًا`;
+  return `و${toArabicDigits(othersCount)} آخرين`;
 }
 
 function completVerb(total) {
