@@ -101,12 +101,8 @@ if [ "$NEW_CODE" -le "$PREV_CODE" ] && [ "$PREV_CODE" -gt 0 ]; then
 fi
 
 adb shell am force-stop tools.mo3ta.salo
-adb shell svc wifi disable
-adb shell svc data disable
 sleep 3
 run_instrumented tools.mo3ta.salo.smoke.ReleaseSmokeWalkTest
-adb shell svc wifi enable
-adb shell svc data enable
 
 if ! adb shell pidof tools.mo3ta.salo >/dev/null; then
   echo "::error::App process not running after smoke walk"

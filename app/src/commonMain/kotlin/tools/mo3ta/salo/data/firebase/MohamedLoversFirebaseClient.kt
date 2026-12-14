@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.withTimeout
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import tools.mo3ta.salo.analytics.AnalyticsManager
@@ -114,8 +115,10 @@ class MohamedLoversFirebaseClient(
     override suspend fun fetchAppConfig(): Result<AppUpdateConfig?> {
         log.d { "fetchAppConfig" }
         return runCatching {
-            val snapshot = Firebase.database.reference("$ROOT_PATH/$APP_CONFIG_PATH")
-                .valueEvents.first()
+            val snapshot = withTimeout(APP_CONFIG_FETCH_TIMEOUT_MS) {
+                Firebase.database.reference("$ROOT_PATH/$APP_CONFIG_PATH")
+                    .valueEvents.first()
+            }
             if (!snapshot.exists) return@runCatching null
             val map = snapshot.value as? Map<*, *> ?: return@runCatching null
             val latest = map[LATEST_VERSION_KEY] as? String
