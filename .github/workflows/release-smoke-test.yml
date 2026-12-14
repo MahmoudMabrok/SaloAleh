@@ -6,12 +6,14 @@ on:
     paths:
       - 'app/**'
       - 'gradle/**'
+      - 'scripts/release-smoke-emulator.sh'
       - '.github/workflows/release-smoke-test.yml'
   push:
     branches: [main]
     paths:
       - 'app/**'
       - 'gradle/**'
+      - 'scripts/release-smoke-emulator.sh'
       - '.github/workflows/release-smoke-test.yml'
 
 jobs:
@@ -107,32 +109,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: |
-            set -eu
-            APP_APK=app/build/outputs/apk/release/app-release.apk
-            TEST_APK=app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
-            INSTRUMENT="adb shell am instrument -w -r -e class"
-            RUNNER=tools.mo3ta.salo.test/androidx.test.runner.AndroidJUnitRunner
-            adb logcat -c
-            adb install previous-release.apk
-            adb shell am start -n tools.mo3ta.salo/.MainActivity
-            sleep 5
-            adb install -t "$TEST_APK"
-            $INSTRUMENT tools.mo3ta.salo.smoke.UpgradePopulationTest $RUNNER
-            adb install -r "$APP_APK"
-            adb shell am start -n tools.mo3ta.salo/.MainActivity
-            sleep 3
-            $INSTRUMENT tools.mo3ta.salo.smoke.ReleaseSmokeWalkTest $RUNNER
-            adb logcat -d > logcat-smoke.txt
-            if grep -E 'FATAL EXCEPTION|ANR in tools\.mo3ta\.salo' logcat-smoke.txt | grep -q .; then
-              echo "::error::Fatal logcat entries for tools.mo3ta.salo"
-              tail -300 logcat-smoke.txt
-              exit 1
-            fi
-            if ! adb shell pidof tools.mo3ta.salo >/dev/null; then
-              echo "::error::App process not running after smoke walk"
-              exit 1
-            fi
+          script: bash scripts/release-smoke-emulator.sh
 
       - name: Ensure logcat artifact placeholder
         if: always()
