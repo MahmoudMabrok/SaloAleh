@@ -393,6 +393,7 @@
     <string name="mushaf_reader_settings_cd">مصحف کی ترتیبات</string>
     <string name="mushaf_tap_turn_hint_next">اگلے صفحے کے لیے بائیں طرف دبائیں</string>
     <string name="mushaf_tap_turn_hint_previous">پچھلے صفحے کے لیے دائیں طرف دبائیں</string>
+    <string name="mushaf_tap_turn_onboarding_title">دبا کر صفحے پلٹیں</string>
     <string name="mushaf_tap_turn_onboarding_got_it">سمجھ گیا</string>
     <string name="quran_mushaf_settings_entry">مصحف کی ترتیبات</string>
 

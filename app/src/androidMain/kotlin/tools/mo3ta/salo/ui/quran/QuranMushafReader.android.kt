@@ -277,6 +277,7 @@ internal fun MushafReaderBody(
                 MushafTapTurnOverlay(pagerState = state, modifier = Modifier.fillMaxSize())
                 if (showTapTurnOnboarding) {
                     MushafTapTurnOnboardingOverlay(
+                        darkPaper = darkPaper,
                         onDismiss = {
                             if (tapTurnOnboardingOverride == null) {
                                 onboardingStore.markSeen()

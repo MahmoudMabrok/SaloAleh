@@ -124,8 +124,9 @@ class MushafTapTurnOnboardingScreenshotTest {
         waitForMushafPainted()
         waitForIdle()
         onNodeWithTag(MUSHAF_TAP_TURN_ONBOARDING_TAG).assertIsDisplayed()
-        onNodeWithText("اضغط على اليسار للصفحة التالية").assertIsDisplayed()
-        onNodeWithText("اضغط على اليمين للصفحة السابقة").assertIsDisplayed()
+        onNodeWithText("قلّب الصفحات بالضغط").assertIsDisplayed()
+        onNodeWithText("اضغط على اليسار للصفحة التالية", substring = true).assertIsDisplayed()
+        onNodeWithText("اضغط على اليمين للصفحة السابقة", substring = true).assertIsDisplayed()
         onNodeWithText("فهمت").assertIsDisplayed()
         capturePng("mushaf-tap-turn-onboarding", dark = false)
     }

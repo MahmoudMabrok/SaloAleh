@@ -418,6 +418,7 @@
     <string name="mushaf_reader_settings_cd">Mushaf settings</string>
     <string name="mushaf_tap_turn_hint_next">Tap the left side for the next page</string>
     <string name="mushaf_tap_turn_hint_previous">Tap the right side for the previous page</string>
+    <string name="mushaf_tap_turn_onboarding_title">Turn pages by tapping</string>
     <string name="mushaf_tap_turn_onboarding_got_it">Got it</string>
     <string name="quran_mushaf_settings_entry">Mushaf settings</string>
 

@@ -418,6 +418,7 @@
     <string name="mushaf_reader_settings_cd">إعدادات المصحف</string>
     <string name="mushaf_tap_turn_hint_next">اضغط على اليسار للصفحة التالية</string>
     <string name="mushaf_tap_turn_hint_previous">اضغط على اليمين للصفحة السابقة</string>
+    <string name="mushaf_tap_turn_onboarding_title">قلّب الصفحات بالضغط</string>
     <string name="mushaf_tap_turn_onboarding_got_it">فهمت</string>
     <string name="quran_mushaf_settings_entry">إعدادات المصحف</string>
 

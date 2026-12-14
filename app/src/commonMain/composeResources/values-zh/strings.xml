@@ -393,6 +393,7 @@
     <string name="mushaf_reader_settings_cd">古兰经页设置</string>
     <string name="mushaf_tap_turn_hint_next">点按左侧翻到下一页</string>
     <string name="mushaf_tap_turn_hint_previous">点按右侧翻到上一页</string>
+    <string name="mushaf_tap_turn_onboarding_title">点按边缘翻页</string>
     <string name="mushaf_tap_turn_onboarding_got_it">知道了</string>
     <string name="quran_mushaf_settings_entry">古兰经页设置</string>
 
