@@ -66,19 +66,6 @@ jobs:
           echo "tag=$PREV_TAG" >> "$GITHUB_OUTPUT"
           echo "Previous release tag: $PREV_TAG"
 
-      - name: Build previous release APK
-        run: |
-          set -euo pipefail
-          chmod +x gradlew
-          git checkout "${{ steps.prev.outputs.tag }}"
-          ./gradlew :app:assembleRelease --no-daemon \
-            -Pandroid.injected.signing.store.file="$SIGN_STORE" \
-            -Pandroid.injected.signing.store.password="$SIGN_STORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$SIGN_KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$SIGN_KEY_PASSWORD"
-          cp app/build/outputs/apk/release/app-release.apk "${{ github.workspace }}/previous-release.apk"
-          git checkout "$GITHUB_SHA"
-
       - name: Build release APK and instrumented tests
         run: |
           set -euo pipefail
@@ -91,6 +78,31 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTOR: ${{ github.actor }}
+
+      - name: Build previous release APK
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          PREV_TAG="${{ steps.prev.outputs.tag }}"
+          git checkout "$PREV_TAG"
+          SIGN_ARGS=(
+            -Pandroid.injected.signing.store.file="$SIGN_STORE"
+            -Pandroid.injected.signing.store.password="$SIGN_STORE_PASSWORD"
+            -Pandroid.injected.signing.key.alias="$SIGN_KEY_ALIAS"
+            -Pandroid.injected.signing.key.password="$SIGN_KEY_PASSWORD"
+          )
+          for attempt in 1 2 3 4; do
+            if ./gradlew :app:assembleRelease --no-daemon "${SIGN_ARGS[@]}"; then
+              break
+            fi
+            if [ "$attempt" -eq 4 ]; then
+              exit 1
+            fi
+            echo "Previous-tag release build failed (attempt $attempt), retrying in 90s…"
+            sleep 90
+          done
+          cp app/build/outputs/apk/release/app-release.apk "${{ github.workspace }}/previous-release.apk"
+          git checkout "$GITHUB_SHA"
 
       - name: Enable KVM
         run: |
