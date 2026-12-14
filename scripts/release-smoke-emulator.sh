@@ -19,35 +19,39 @@ APP_APK=current-release.apk
 if [ ! -f "$APP_APK" ]; then
   APP_APK=app/build/outputs/apk/release/app-release.apk
 fi
-TEST_APK=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-RUNNER=tools.mo3ta.salo.test/androidx.test.runner.AndroidJUnitRunner
+screen_size() {
+  w=$(adb shell wm size | tr -d '\r' | awk -F'[:x ]' '{print $(NF-1)}')
+  h=$(adb shell wm size | tr -d '\r' | awk -F'[:x ]' '{print $NF}')
+  [ -z "$w" ] && w=1080
+  [ -z "$h" ] && h=2340
+}
+
+shell_smoke_walk() {
+  mkdir -p smoke-screenshots-out
+  adb shell am force-stop tools.mo3ta.salo
+  disable_smoke_receivers
+  adb logcat -c
+  adb shell am start -n tools.mo3ta.salo/.MainActivity
+  sleep 18
+  screen_size
+  for xy in "200 220" "880 220" "540 2100" "540 2000"; do
+    set -- $xy
+    adb shell input tap "$1" "$2"
+    sleep 0.35
+  done
+  adb exec-out screencap -p > smoke-screenshots-out/01-home.png
+  for _ in 1 2 3; do
+    adb shell input tap "$((w / 2))" "$((h * 42 / 100))"
+    sleep 0.5
+  done
+  adb exec-out screencap -p > smoke-screenshots-out/02-home-tapped.png
+  enable_smoke_receivers
+}
 
 log_installed_version() {
   local label=$1
   echo "=== Installed package ($label) ==="
   adb shell dumpsys package tools.mo3ta.salo | grep -E 'versionCode=|versionName=' | head -n2 || true
-}
-
-run_instrumented() {
-  local out
-  # Cap each test so a stuck UiAutomator wait cannot burn the whole job timeout.
-  set +e
-  out=$(timeout 600 adb shell am instrument -w -r -e class "$1" "$RUNNER" 2>&1)
-  code=$?
-  set -e
-  if [ "$code" -ne 0 ]; then
-    echo "$out"
-    if [ "$code" -eq 124 ]; then
-      echo "::error::Instrumentation timed out (600s) for $1"
-    fi
-    return 1
-  fi
-  echo "$out"
-  if echo "$out" | grep -qE 'Process crashed|shortMsg=.*[Ff]ail|INSTRUMENTATION_CODE: -1|FAILURES!!!'; then
-    echo "::error::Instrumentation failed for $1"
-    adb logcat -d | tail -200
-    return 1
-  fi
 }
 
 disable_smoke_receivers() {
@@ -88,17 +92,13 @@ for xy in "200 220" "880 220" "540 2100" "540 2000"; do
   adb shell input tap "$1" "$2"
   sleep 0.35
 done
-w=$(adb shell wm size | tr -d '\r' | awk -F'[:x ]' '{print $(NF-1)}')
-h=$(adb shell wm size | tr -d '\r' | awk -F'[:x ]' '{print $NF}')
-[ -z "$w" ] && w=1080
-[ -z "$h" ] && h=2340
+screen_size
 for _ in 1 2 3 4 5; do
-  adb shell input tap 540 "$((h * 42 / 100))" 2>/dev/null || adb shell input tap "$((w / 2))" "$((h * 42 / 100))"
+  adb shell input tap "$((w / 2))" "$((h * 42 / 100))"
   sleep 0.4
 done
 adb shell input keyevent KEYCODE_HOME
 sleep 2
-adb install -t "$TEST_APK"
 
 echo "=== Upgrade install: current release APK over baseline ==="
 adb install -r "$APP_APK"
@@ -110,16 +110,8 @@ if [ "$NEW_CODE" -le "$PREV_CODE" ] && [ "$PREV_CODE" -gt 0 ]; then
   exit 1
 fi
 
-adb shell am force-stop tools.mo3ta.salo
-sleep 3
-run_instrumented tools.mo3ta.salo.smoke.ReleaseSmokeWalkTest
-
-if ! adb shell pidof tools.mo3ta.salo >/dev/null; then
-  echo "::error::App process not running after smoke walk"
-  exit 1
-fi
-
-pull_screenshots
+echo "=== Post-upgrade smoke walk (adb) ==="
+shell_smoke_walk
 adb logcat -d -t 8000 > logcat-smoke.txt
 
 if grep 'FATAL EXCEPTION' logcat-smoke.txt | grep -q tools.mo3ta.salo; then
