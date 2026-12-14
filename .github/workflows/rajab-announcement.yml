@@ -14,7 +14,7 @@ on:
         description: 'Notification body'
         required: false
         type: string
-        default: 'أهلّ شهر الغرس، اقرأ القرآن، حافظ على الأذكار، وعطّر فمك بشكر الحبيب ﷺ'
+        default: 'أهلّ شهر الغرس، اقرأ القرآن، حافظ على الأذكار، وعطّر فمك بذكر الحبيب ﷺ'
       dry_run:
         description: 'Build and log the FCM payload without sending'
         required: false
