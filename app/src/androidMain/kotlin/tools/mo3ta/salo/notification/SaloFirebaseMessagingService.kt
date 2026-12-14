@@ -71,6 +71,9 @@ class SaloFirebaseMessagingService : FirebaseMessagingService() {
             message.data["notification_action"]?.let {
                 putExtra(MainActivity.EXTRA_NOTIF_ACTION, it)
             }
+            message.data[MainActivity.EXTRA_RAJAB_WIRD]?.let {
+                putExtra(MainActivity.EXTRA_RAJAB_WIRD, it)
+            }
             message.data[MainActivity.EXTRA_MILESTONE_DAYS]?.let {
                 putExtra(MainActivity.EXTRA_MILESTONE_DAYS, it)
             }
@@ -85,11 +88,14 @@ class SaloFirebaseMessagingService : FirebaseMessagingService() {
         // keep only the last one, and a shared request code would point every
         // tap at the latest extras.
         val milestoneDays = message.data[MainActivity.EXTRA_MILESTONE_DAYS]?.toIntOrNull()
+        val rajabWirdWire = message.data[MainActivity.EXTRA_RAJAB_WIRD]
         val notifId = if (
             message.data[MainActivity.EXTRA_NOTIFICATION_TYPE] == STREAK_MILESTONE_NOTIFICATION_TYPE &&
             milestoneDays != null
         ) {
             NotificationChannels.NOTIF_ID_PUSH + milestoneDays
+        } else if (!rajabWirdWire.isNullOrBlank()) {
+            NotificationChannels.NOTIF_ID_PUSH + (rajabWirdWire.hashCode() and 0x7fff)
         } else {
             NotificationChannels.NOTIF_ID_PUSH
         }

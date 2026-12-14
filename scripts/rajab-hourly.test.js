@@ -149,7 +149,7 @@ describe('rajab hourly utils', () => {
     assert.ok(second.ledger[key]);
   });
 
-  it('plan is idempotent within the same hour', () => {
+  it('plan is idempotent within the same hour per wird', () => {
     const rows = [
       {
         type: 'baqara',
@@ -170,16 +170,48 @@ describe('rajab hourly utils', () => {
       cairoDate: '2026-12-13',
     });
     assert.equal(first.sendFcm, true);
+    assert.equal(first.messages.length, 1);
+    assert.match(first.messages[0].body, /ورد سورة البقرة/);
     const rerun = planRajabHourlyRun({
-      lastFcmHourKey: hour,
+      lastFcmHourKey: first.lastFcmHourKey,
       ledger: first.ledger,
       namesSentThisHour: first.namesSentThisHour,
+      namesSentByWird: first.namesSentByWird,
+      wirdFcmSentThisHour: first.wirdFcmSentThisHour,
+      namesSentHourKey: first.namesSentHourKey,
       rows,
       hourKey: hour,
       cairoDate: '2026-12-13',
     });
     assert.equal(rerun.sendFcm, false);
     assert.equal(rerun.reason, 'already_sent_this_hour');
+  });
+
+  it('plan emits one message per wird in the same hour', () => {
+    const date = '2026-12-13';
+    const hour = '2026-12-13T12';
+    const rows = [
+      { type: 'baqara', periodKey: date, uid: 'a'.repeat(64), name: 'أحمد', country: 'EG', at: 1 },
+      {
+        type: 'salawat1000',
+        periodKey: date,
+        uid: 'b'.repeat(64),
+        name: 'خالد',
+        country: 'EG',
+        at: 1,
+      },
+    ];
+    const plan = planRajabHourlyRun({
+      lastFcmHourKey: null,
+      ledger: {},
+      namesSentThisHour: [],
+      rows,
+      hourKey: hour,
+      cairoDate: date,
+    });
+    assert.equal(plan.messages.length, 2);
+    assert.equal(plan.messages[0].rajabWirdWire, 'albaqara');
+    assert.equal(plan.messages[1].rajabWirdWire, 'salawat_1000');
   });
 
   it('pruneRajabLedger drops old baqara keys', () => {

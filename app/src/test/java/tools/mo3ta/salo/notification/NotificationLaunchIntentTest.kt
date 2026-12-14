@@ -85,6 +85,23 @@ class NotificationLaunchIntentTest {
     }
 
     @Test
+    fun parseNotificationMessage_readsRajabWirdWire() {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            putExtra(MainActivity.EXTRA_NOTIF_TITLE, "t")
+            putExtra(MainActivity.EXTRA_NOTIF_BODY, "b")
+            putExtra(
+                MainActivity.EXTRA_NOTIF_ACTION,
+                NotificationAction.OPEN_RAMADAN_PREP_RAJAB.wireValue(),
+            )
+            putExtra(MainActivity.EXTRA_RAJAB_WIRD, "albaqara")
+        }
+
+        val message = NotificationLaunchIntent.parseNotificationMessage(intent)
+        assertNotNull(message)
+        assertEquals("albaqara", message.rajabWirdWire)
+    }
+
+    @Test
     fun playReleaseLiveIntent_doesNotProduceNotificationMessage() {
         val intent = Intent(context, MainActivity::class.java).apply {
             putExtra(MainActivity.EXTRA_NOTIFICATION_TYPE, PlayReleaseNotificationGate.NOTIFICATION_TYPE)
