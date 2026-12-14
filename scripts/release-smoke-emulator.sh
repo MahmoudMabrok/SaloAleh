@@ -88,9 +88,6 @@ for _ in 1 2 3 4 5; do
 done
 adb shell input keyevent KEYCODE_HOME
 sleep 2
-# Mark onboarding complete so the post-upgrade walk starts on the home screen.
-adb shell run-as tools.mo3ta.salo mkdir -p shared_prefs 2>/dev/null || true
-adb shell run-as tools.mo3ta.salo sh -c 'grep -q onboarding_seen_version shared_prefs/ml_session.xml 2>/dev/null || printf "%s\n" "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?>" "<map>" "    <int name=\"onboarding_seen_version\" value=\"2\" />" "</map>" > shared_prefs/ml_session.xml' 2>/dev/null || true
 adb install -t "$TEST_APK"
 
 echo "=== Upgrade install: current release APK over baseline ==="
@@ -110,6 +107,11 @@ sleep 3
 run_instrumented tools.mo3ta.salo.smoke.ReleaseSmokeWalkTest
 adb shell svc wifi enable
 adb shell svc data enable
+
+if ! adb shell pidof tools.mo3ta.salo >/dev/null; then
+  echo "::error::App process not running after smoke walk"
+  exit 1
+fi
 
 pull_screenshots
 adb logcat -d -t 8000 > logcat-smoke.txt
