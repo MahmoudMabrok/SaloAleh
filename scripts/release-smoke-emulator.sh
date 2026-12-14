@@ -20,10 +20,14 @@ if [ ! -f "$APP_APK" ]; then
   APP_APK=app/build/outputs/apk/release/app-release.apk
 fi
 screen_size() {
-  w=$(adb shell wm size | tr -d '\r' | awk -F'[:x ]' '{print $(NF-1)}')
-  h=$(adb shell wm size | tr -d '\r' | awk -F'[:x ]' '{print $NF}')
-  [ -z "$w" ] && w=1080
-  [ -z "$h" ] && h=2340
+  w=1080
+  h=2340
+  local line
+  line=$(adb shell wm size 2>/dev/null | tr -d '\r' | tail -n1 || true)
+  if [[ "$line" =~ ([0-9]+)x([0-9]+) ]]; then
+    w="${BASH_REMATCH[1]}"
+    h="${BASH_REMATCH[2]}"
+  fi
 }
 
 shell_smoke_walk() {
@@ -64,14 +68,6 @@ enable_smoke_receivers() {
   adb shell pm enable tools.mo3ta.salo/com.google.firebase.iid.FirebaseInstanceIdReceiver 2>/dev/null || true
 }
 
-pull_screenshots() {
-  mkdir -p smoke-screenshots-out
-  REMOTE=$(adb shell 'ls -d /sdcard/Android/data/tools.mo3ta.salo/files/smoke-screenshots 2>/dev/null' | tr -d '\r' || true)
-  if [ -n "$REMOTE" ]; then
-    adb pull "$REMOTE/." smoke-screenshots-out/ || true
-  fi
-}
-
 echo "=== Smoke upgrade path: install previous-release.apk (baseline) ==="
 [ -f previous-release-ref.txt ] && cat previous-release-ref.txt
 
@@ -88,8 +84,7 @@ adb shell am start -n tools.mo3ta.salo/.MainActivity
 sleep 12
 # Best-effort onboarding / dialog dismiss (RTL skip often top-start).
 for xy in "200 220" "880 220" "540 2100" "540 2000"; do
-  set -- $xy
-  adb shell input tap "$1" "$2"
+  adb shell input tap ${xy%% *} ${xy##* } || true
   sleep 0.35
 done
 screen_size
