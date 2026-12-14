@@ -32,6 +32,38 @@ jobs:
   assert.deepEqual(jobsMissingTimeout(wf), ['bad']);
 });
 
+test('jobsMissingTimeout exempts jobs that only call a reusable workflow', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-'));
+  const caller = path.join(dir, 'caller.yml');
+  const callee = path.join(dir, 'callee.yml');
+  fs.writeFileSync(
+    caller,
+    `name: Caller
+jobs:
+  send:
+    uses: ./.github/workflows/callee.yml
+    secrets: inherit
+  bad:
+    runs-on: ubuntu-latest
+    steps: []
+`,
+    'utf8',
+  );
+  fs.writeFileSync(
+    callee,
+    `name: Callee
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps: []
+`,
+    'utf8',
+  );
+  assert.deepEqual(jobsMissingTimeout(caller), ['bad']);
+  assert.deepEqual(jobsMissingTimeout(callee), []);
+});
+
 test('scriptUsesFirebaseAdmin ignores allowlisted lazy-import libraries', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scr-'));
   const lib = path.join(dir, 'firestore-utils.js');
