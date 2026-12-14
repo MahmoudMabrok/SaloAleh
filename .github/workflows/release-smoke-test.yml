@@ -77,6 +77,7 @@ jobs:
             -Pandroid.injected.signing.store.password="$SIGN_STORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$SIGN_KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$SIGN_KEY_PASSWORD"
+          cp app/build/outputs/apk/release/app-release.apk "${{ github.workspace }}/current-release.apk"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTOR: ${{ github.actor }}

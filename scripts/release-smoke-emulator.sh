@@ -15,7 +15,10 @@ wait_for_emulator_idle() {
   sleep 45
 }
 
-APP_APK=app/build/outputs/apk/release/app-release.apk
+APP_APK=current-release.apk
+if [ ! -f "$APP_APK" ]; then
+  APP_APK=app/build/outputs/apk/release/app-release.apk
+fi
 TEST_APK=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 RUNNER=tools.mo3ta.salo.test/androidx.test.runner.AndroidJUnitRunner
 
@@ -55,7 +58,8 @@ wait_for_emulator_idle
 adb logcat -c
 adb install -r previous-release.apk
 log_installed_version "after-previous-install"
-PREV_CODE=$(adb shell dumpsys package tools.mo3ta.salo | grep versionCode= | head -n1 | tr -d -c '0-9' || echo 0)
+PREV_CODE=$(adb shell dumpsys package tools.mo3ta.salo | grep -m1 'versionCode=' | sed -n 's/.*versionCode=\([0-9][0-9]*\).*/\1/p')
+PREV_CODE=${PREV_CODE:-0}
 
 adb shell pm grant tools.mo3ta.salo android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 # Seed light local activity on the baseline APK without UiAutomator (avoids BOOT_COMPLETED ANRs on CI).
@@ -82,7 +86,8 @@ adb install -t "$TEST_APK"
 echo "=== Upgrade install: current release APK over baseline ==="
 adb install -r "$APP_APK"
 log_installed_version "after-upgrade-install"
-NEW_CODE=$(adb shell dumpsys package tools.mo3ta.salo | grep versionCode= | head -n1 | tr -d -c '0-9' || echo 0)
+NEW_CODE=$(adb shell dumpsys package tools.mo3ta.salo | grep -m1 'versionCode=' | sed -n 's/.*versionCode=\([0-9][0-9]*\).*/\1/p')
+NEW_CODE=${NEW_CODE:-0}
 if [ "$NEW_CODE" -le "$PREV_CODE" ] && [ "$PREV_CODE" -gt 0 ]; then
   echo "::error::versionCode did not increase after upgrade ($PREV_CODE -> $NEW_CODE)"
   exit 1
