@@ -58,6 +58,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -68,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import tools.mo3ta.salo.rajab.RajabWorksCoachTags
 import tools.mo3ta.salo.data.ramadan.RamadanReminderType
 import tools.mo3ta.salo.domain.ramadan.RamadanCoreDeed
 import tools.mo3ta.salo.domain.ramadan.RamadanDebugOverride
@@ -142,9 +144,11 @@ import tools.mo3ta.salo.generated.resources.ramadan_adhkar_link_istighfar
 import tools.mo3ta.salo.generated.resources.ramadan_community_chip
 import tools.mo3ta.salo.generated.resources.ramadan_nav_history
 import tools.mo3ta.salo.generated.resources.ramadan_teaser_badge
+import tools.mo3ta.salo.domain.ramadan.ramadanTeaserDaysLeftArabic
 import tools.mo3ta.salo.generated.resources.ramadan_teaser_caption_many
 import tools.mo3ta.salo.generated.resources.ramadan_teaser_caption_tomorrow
 import tools.mo3ta.salo.generated.resources.ramadan_teaser_caption_two
+import tools.mo3ta.salo.generated.resources.ramadan_teaser_caption_with_prepare
 import tools.mo3ta.salo.generated.resources.ramadan_teaser_prep_chip
 import org.jetbrains.compose.resources.StringResource
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
@@ -202,13 +206,15 @@ fun RamadanChallengesEntryCard(
     onOpenDiary: () -> Unit,
     onOpenPrep: () -> Unit = {},
     teaserDaysUntil: Int? = null,
+    modifier: Modifier = Modifier,
 ) {
     val muted = opensRamadanPrepOnEntryTap(sectionPhase)
     val teaser = muted && teaserDaysUntil != null
     val onOpen = if (muted) onOpenPrep else onOpenDiary
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
+            .testTag(RajabWorksCoachTags.ENTRY_CARD)
             .graphicsLayer { alpha = if (muted && !teaser) 0.62f else if (muted) 0.82f else 1f }
             .clickable(onClick = onOpen),
         colors = CardDefaults.cardColors(
@@ -286,8 +292,8 @@ private fun ramadanTeaserCountdownLine(daysUntil: Int): String =
         1 -> stringResource(Res.string.ramadan_teaser_caption_tomorrow)
         2 -> stringResource(Res.string.ramadan_teaser_caption_two)
         else -> stringResource(
-            Res.string.ramadan_teaser_caption_many,
-            formatRamadanNumber(daysUntil),
+            Res.string.ramadan_teaser_caption_with_prepare,
+            ramadanTeaserDaysLeftArabic(daysUntil),
         )
     }
 

@@ -187,8 +187,8 @@
     <string name="challenges_reorder_title">Reorder challenges</string>
     <string name="challenges_reorder_save">Save</string>
     <string name="challenges_reorder_reset">Restore default order</string>
-    <string name="ramadan_prep_title">Preparing for Ramadan</string>
-    <string name="ramadan_prep_subtitle">Talks and tips to get ready for the blessed month</string>
+    <string name="ramadan_prep_title">Ramadan prep &amp; Rajab &amp; Shaʿbān deeds</string>
+    <string name="ramadan_prep_subtitle">Prep videos and daily Rajab &amp; Shaʿbān wirds before Ramadan</string>
     <string name="ramadan_prep_done">Done</string>
     <string name="ramadan_prep_offline_notice">Showing a saved copy. Updates when you are back online.</string>
     <string name="ramadan_prep_empty_title">No content yet</string>
@@ -207,6 +207,12 @@
     <string name="ramadan_prep_type_course">Course</string>
     <string name="ramadan_prep_type_webpage">Page</string>
 
+    <string name="rajab_coach_step_challenges_tab">From the home screen, tap «Challenges» to reach Ramadan prep and Rajab &amp; Shaʿbān deeds.</string>
+    <string name="rajab_coach_step_entry">Tap here for Ramadan prep and Rajab &amp; Shaʿbān deeds, prep videos and daily wirds before the month.</string>
+    <string name="rajab_coach_step_works">The «Rajab deeds» block lists four daily wirds (khatma, Al-Baqara, salawat, adhkar). Open any card to start.</string>
+    <string name="rajab_wird_reward_title">Well done, you completed the wird</string>
+    <string name="rajab_wird_reward_close">Continue</string>
+    <string name="rajab_wird_open_challenge">Challenge screen</string>
     <string name="rajab_works_section_title">Rajab deeds</string>
     <string name="rajab_works_section_subtitle">Four daily wirds to prepare for Ramadan during Rajab</string>
     <string name="shaban_works_section_title">Shaʿbān deeds</string>
@@ -225,8 +231,9 @@
     <string name="rajab_adhkar_title">Morning &amp; evening adhkār</string>
     <string name="rajab_adhkar_morning_short">Morning</string>
     <string name="rajab_adhkar_evening_short">Evening</string>
+    <string name="rajab_adhkar_period_not_done">Not done</string>
     <string name="rajab_challenges_teaser_title">Rajab deeds</string>
-    <string name="rajab_challenges_teaser_body">Daily wirds for Ramadan prep — open Preparing for Ramadan</string>
+    <string name="rajab_challenges_teaser_body">Daily wirds for Ramadan prep, open Ramadan prep &amp; Rajab &amp; Shaʿbān deeds</string>
     <string name="rajab_adhkar_screen_title">Morning &amp; evening adhkār</string>
     <string name="rajab_adhkar_tab_morning">Morning</string>
     <string name="rajab_adhkar_tab_evening">Evening</string>
@@ -409,6 +416,10 @@
     <string name="albaqara_complete_lifetime">Total times</string>
     <string name="albaqara_complete_close">Back to challenge</string>
     <string name="mushaf_reader_settings_cd">Mushaf settings</string>
+    <string name="mushaf_tap_turn_hint_next">Tap the left side for the next page</string>
+    <string name="mushaf_tap_turn_hint_previous">Tap the right side for the previous page</string>
+    <string name="mushaf_tap_turn_onboarding_title">Turn pages by tapping</string>
+    <string name="mushaf_tap_turn_onboarding_got_it">Got it</string>
     <string name="quran_mushaf_settings_entry">Mushaf settings</string>
 
     <string name="quran_back_cd">Back</string>
@@ -1711,8 +1722,8 @@
     <string name="ahl_alfadl_entry_salawat">%1$s salawat</string>
 
     <string name="ramadan_title">Ramadan Diary</string>
-    <string name="ramadan_entry_title">Ramadan Diary</string>
-    <string name="ramadan_entry_body">Your daily Ramadan program — prayers, adhkar, khatma, charity</string>
+    <string name="ramadan_entry_title">Ramadan prep &amp; Rajab &amp; Shaʿbān deeds</string>
+    <string name="ramadan_entry_body">Prep videos and daily Rajab &amp; Shaʿbān wirds; the Ramadan diary opens in the month</string>
     <string name="ramadan_entry_prep_caption">Starts in Ramadan · watch prep videos</string>
     <string name="ramadan_today_header">Day %1$s of %2$s</string>
     <string name="ramadan_progress_title">Today's program</string>
@@ -1837,8 +1848,9 @@
     <string name="ramadan_community_opt_in">Join the community counter</string>
     <string name="ramadan_teaser_badge">Ramadan soon</string>
     <string name="ramadan_teaser_caption_tomorrow">Ramadan tomorrow, in sha Allah</string>
-    <string name="ramadan_teaser_caption_two">2 days left · get ready</string>
-    <string name="ramadan_teaser_caption_many">%1$s days left · get ready</string>
+    <string name="ramadan_teaser_caption_two">2 days left, get ready</string>
+    <string name="ramadan_teaser_caption_with_prepare">%1$s, get ready</string>
+    <string name="ramadan_teaser_caption_many">%1$s days left, get ready</string>
     <string name="ramadan_teaser_prep_chip">Watch prep videos</string>
     <string name="ramadan_nav_history">Year history</string>
     <string name="ramadan_history_title">Ramadan archive</string>

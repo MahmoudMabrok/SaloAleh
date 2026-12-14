@@ -1,5 +1,6 @@
 package tools.mo3ta.salo.ui.rajab
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,7 +45,14 @@ import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
 import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_rajab_goal_cta
 import tools.mo3ta.salo.generated.resources.shaban_khatma_shaban_goal_cta
+import tools.mo3ta.salo.generated.resources.khatma_continue_last
 import tools.mo3ta.salo.generated.resources.rajab_khatma_title
+import tools.mo3ta.salo.generated.resources.rajab_wird_open_challenge
+import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
+import tools.mo3ta.salo.domain.alBaqaraMushafResumePage
+import tools.mo3ta.salo.data.quran.MushafLastPageReader
+import tools.mo3ta.salo.ui.quran.mushafReaderAvailable
+import org.koin.compose.koinInject
 import tools.mo3ta.salo.generated.resources.rajab_salawat_progress
 import tools.mo3ta.salo.generated.resources.rajab_salawat_title
 import tools.mo3ta.salo.presentation.RajabPrepViewModel
@@ -53,14 +61,15 @@ import tools.mo3ta.salo.ui.components.DailyWirdCompletionCard
 @Composable
 fun RajabKhatmaDetailScreen(
     onBack: () -> Unit,
-    onOpenQuran: () -> Unit,
+    onOpenQuranChallenge: () -> Unit,
+    onOpenMushafAtPage: (Int) -> Unit,
     viewModel: RajabPrepViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val prepMonth by viewModel.activePrepMonth.collectAsState()
     LaunchedEffect(Unit) { viewModel.onScreenEntered() }
     val today = state.today
-    val attestedKhatma = viewModel.isAttested(RajabWirdId.KhatmaWird)
+    val attestedKhatma = RajabWirdId.KhatmaWird in state.attestedWirdIds
     val shareAction = rememberRajabWirdShareAction(RajabWirdId.KhatmaWird, today, attestedKhatma)
     val sharerName = rememberRajabWirdSharerDisplayName()
     RajabDetailScaffold(title = stringResource(Res.string.rajab_khatma_title), onBack = onBack) {
@@ -72,11 +81,21 @@ fun RajabKhatmaDetailScreen(
             communityLoading = state.communityCountsLoading,
             objectiveDone = state.khatmaWirdDone,
             attested = attestedKhatma,
-            onAttest = { viewModel.attestWird(RajabWirdId.KhatmaWird, state.khatmaWirdDone) },
+            onAttest = {},
             onShare = shareAction,
-            openChallenge = if (!state.khatmaWirdDone) onOpenQuran else null,
             hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.KhatmaWird),
             sharerDisplayName = sharerName,
+            showShareAction = attestedKhatma,
+        )
+        Spacer(Modifier.height(12.dp))
+        RajabWirdReadingActions(
+            mushafEnabled = mushafReaderAvailable,
+            onOpenChallenge = onOpenQuranChallenge,
+            onContinueMushaf = {
+                val last = state.khatmaLastPage
+                val page = last?.let { (it + 1).coerceAtMost(KHATMA_PAGE_COUNT) } ?: 1
+                onOpenMushafAtPage(page)
+            },
         )
         if (state.khatmaWirdTarget > 0) {
             Spacer(Modifier.height(14.dp))
@@ -133,12 +152,14 @@ fun RajabKhatmaDetailScreen(
 @Composable
 fun RajabAlBaqaraDetailScreen(
     onBack: () -> Unit,
-    onOpenAlBaqara: () -> Unit,
+    onOpenAlBaqaraChallenge: () -> Unit,
+    onOpenMushafAtPage: (Int) -> Unit,
     viewModel: RajabPrepViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val mushafLastPage = koinInject<MushafLastPageReader>()
     LaunchedEffect(Unit) { viewModel.onScreenEntered() }
-    val attestedAlBaqara = viewModel.isAttested(RajabWirdId.AlBaqara)
+    val attestedAlBaqara = RajabWirdId.AlBaqara in state.attestedWirdIds
     val shareAction = rememberRajabWirdShareAction(RajabWirdId.AlBaqara, state.today, attestedAlBaqara)
     val sharerName = rememberRajabWirdSharerDisplayName()
     RajabDetailScaffold(title = stringResource(Res.string.rajab_albaqara_title), onBack = onBack) {
@@ -150,11 +171,19 @@ fun RajabAlBaqaraDetailScreen(
             communityLoading = state.communityCountsLoading,
             objectiveDone = state.alBaqaraDone,
             attested = attestedAlBaqara,
-            onAttest = { viewModel.attestWird(RajabWirdId.AlBaqara, state.alBaqaraDone) },
+            onAttest = {},
             onShare = shareAction,
-            openChallenge = if (!state.alBaqaraDone) onOpenAlBaqara else null,
             hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.AlBaqara),
             sharerDisplayName = sharerName,
+            showShareAction = attestedAlBaqara,
+        )
+        Spacer(Modifier.height(12.dp))
+        RajabWirdReadingActions(
+            mushafEnabled = mushafReaderAvailable,
+            onOpenChallenge = onOpenAlBaqaraChallenge,
+            onContinueMushaf = {
+                onOpenMushafAtPage(alBaqaraMushafResumePage(mushafLastPage.lastOpenedPage()))
+            },
         )
     }
 }
@@ -166,7 +195,7 @@ fun RajabSalawatDetailScreen(
     viewModel: RajabPrepViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val attestedSalawat = viewModel.isAttested(RajabWirdId.Salawat1000)
+    val attestedSalawat = RajabWirdId.Salawat1000 in state.attestedWirdIds
     val shareAction = rememberRajabWirdShareAction(RajabWirdId.Salawat1000, state.today, attestedSalawat)
     val sharerName = rememberRajabWirdSharerDisplayName()
     RajabDetailScaffold(title = stringResource(Res.string.rajab_salawat_title), onBack = onBack) {
@@ -178,11 +207,11 @@ fun RajabSalawatDetailScreen(
             communityLoading = state.communityCountsLoading,
             objectiveDone = state.salawatDone,
             attested = attestedSalawat,
-            onAttest = { viewModel.attestWird(RajabWirdId.Salawat1000, state.salawatDone) },
+            onAttest = {},
             onShare = shareAction,
-            openChallenge = if (!state.salawatDone) onOpenMainSalawat else null,
             hexBandLabel = rajabWirdHexBandLabel(RajabWirdId.Salawat1000),
             sharerDisplayName = sharerName,
+            showShareAction = attestedSalawat,
         )
         Spacer(Modifier.height(14.dp))
         RajabDetailProgressPanel(
@@ -193,6 +222,40 @@ fun RajabSalawatDetailScreen(
             ),
             progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
         )
+    }
+}
+
+@Composable
+private fun RajabWirdReadingActions(
+    mushafEnabled: Boolean,
+    onOpenChallenge: () -> Unit,
+    onContinueMushaf: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        OutlinedButton(
+            onClick = onOpenChallenge,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Text(
+                stringResource(Res.string.rajab_wird_open_challenge),
+                color = RajabUiTheme.accent(),
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+        if (mushafEnabled) {
+            OutlinedButton(
+                onClick = onContinueMushaf,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Text(
+                    stringResource(Res.string.khatma_continue_last),
+                    color = RajabUiTheme.accent(),
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
     }
 }
 

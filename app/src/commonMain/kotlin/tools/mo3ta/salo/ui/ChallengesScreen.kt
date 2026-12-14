@@ -1,6 +1,7 @@
 package tools.mo3ta.salo.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
@@ -30,11 +31,16 @@ import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import tools.mo3ta.salo.rajab.RajabWorksCoachController
+import tools.mo3ta.salo.rajab.RajabWorksCoachPhase
+import tools.mo3ta.salo.ui.rajab.RajabWorksCoachLayer
+import tools.mo3ta.salo.ui.rajab.rememberCoachMarkTarget
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tools.mo3ta.salo.analytics.AnalyticsManager
 import tools.mo3ta.salo.analytics.AppAnalytics
 import tools.mo3ta.salo.data.engagement.WEEKLY_GOAL_UNSET
@@ -66,8 +72,6 @@ import tools.mo3ta.salo.ui.components.RoundStreakInfoDialog
 import tools.mo3ta.salo.ui.components.SetWeeklyGoalSheet
 import tools.mo3ta.salo.ui.components.HeroesSheet
 import tools.mo3ta.salo.ui.ramadan.RamadanChallengesEntryCard
-import tools.mo3ta.salo.presentation.RajabPrepViewModel
-import tools.mo3ta.salo.ui.rajab.RajabChallengesTeaserCard
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.BorderStroke
@@ -88,6 +92,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -124,8 +129,6 @@ fun ChallengesScreen(
 ) {
     val analyticsManager: AnalyticsManager = koinInject()
     val viewModel: ChallengesViewModel = koinViewModel()
-    val rajabPrepViewModel: RajabPrepViewModel = koinViewModel()
-    val rajabTeaser by rajabPrepViewModel.state.collectAsStateWithLifecycle()
     val heroesBoard by viewModel.heroesBoard.collectAsState()
     val heroesLoading by viewModel.heroesLoading.collectAsState()
     val roundScoreMaskGate: RoundScoreMaskGate = koinInject()
@@ -208,10 +211,18 @@ fun ChallengesScreen(
     }
     val cardLists = rememberChallengeHubCards(snapshots, albaqaraSnapshot, hubCallbacks, hubOrder)
 
-    ChallengesHubContent(
+    val rajabCoachController: RajabWorksCoachController = koinInject()
+    val coachPhase by rajabCoachController.phase.collectAsStateWithLifecycle()
+    val highlightPrepEntry = coachPhase == RajabWorksCoachPhase.HighlightPrepEntry
+    val (prepEntryTarget, prepEntryModifier) = rememberCoachMarkTarget(highlightPrepEntry)
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding(),
+    ) {
+        ChallengesHubContent(
+            modifier = Modifier.fillMaxSize(),
         layoutMode = layoutMode,
         showLayoutHint = showLayoutHint,
         daySummary = daySummary,
@@ -267,24 +278,31 @@ fun ChallengesScreen(
             }
         },
         ramadanCard = {
-            Column {
-                RamadanChallengesEntryCard(
-                    sectionPhase = ramadanSectionPhase,
-                    onOpenDiary = onOpenRamadanDiary,
-                    onOpenPrep = onOpenRamadanPrep,
-                    teaserDaysUntil = ramadanTeaserDaysUntil,
-                )
-                if (rajabTeaser.teaserOnChallenges) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    RajabChallengesTeaserCard(onOpenRamadanPrep = onOpenRamadanPrep)
-                }
-            }
+            RamadanChallengesEntryCard(
+                sectionPhase = ramadanSectionPhase,
+                onOpenDiary = onOpenRamadanDiary,
+                onOpenPrep = onOpenRamadanPrep,
+                teaserDaysUntil = ramadanTeaserDaysUntil,
+                modifier = prepEntryModifier,
+            )
         },
         albaqaraCard = cardLists.albaqara,
         tasbihCards = cardLists.tasbih,
         tahleelCards = cardLists.tahleel,
         gridTiles = cardLists.gridTiles,
-    )
+        )
+
+        if (highlightPrepEntry) {
+            RajabWorksCoachLayer(
+                phase = coachPhase,
+                stepIndex = RajabWorksCoachPhase.stepIndex(coachPhase),
+                targetBounds = prepEntryTarget.boundsInRoot,
+                onNext = { rajabCoachController.advanceFromPrepEntry(onOpenRamadanPrep) },
+                onDone = rajabCoachController::finishCoach,
+                onSkip = rajabCoachController::finishCoach,
+            )
+        }
+    }
 
     val cairoToday = remember { Clock.System.todayIn(TimeZone.of("Africa/Cairo")) }
     KhatmaGoalSheet(

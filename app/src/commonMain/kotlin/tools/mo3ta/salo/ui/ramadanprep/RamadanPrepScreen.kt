@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
@@ -60,6 +61,10 @@ import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
 import tools.mo3ta.salo.domain.rajab.isShabanMonthOn
 import tools.mo3ta.salo.presentation.RajabPrepViewModel
 import tools.mo3ta.salo.rajab.RajabNavigator
+import tools.mo3ta.salo.rajab.RajabWorksCoachController
+import tools.mo3ta.salo.rajab.RajabWorksCoachPhase
+import tools.mo3ta.salo.ui.rajab.RajabWorksCoachLayer
+import tools.mo3ta.salo.ui.rajab.rememberCoachMarkTarget
 import tools.mo3ta.salo.ui.rajab.RajabWorksSection
 import tools.mo3ta.salo.ui.rajab.ShabanWorksSection
 import tools.mo3ta.salo.analytics.AnalyticsManager
@@ -102,73 +107,92 @@ fun RamadanPrepScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val rajabState by rajabViewModel.state.collectAsStateWithLifecycle()
 
+    val coachController: RajabWorksCoachController = koinInject()
+    val coachPhase by coachController.phase.collectAsStateWithLifecycle()
+    val highlightRajab = coachPhase == RajabWorksCoachPhase.HighlightRajabSection && rajabState.showRajabSection
+    val (rajabWorksTarget, rajabWorksModifier) = rememberCoachMarkTarget(highlightRajab)
+    val finishCoach = remember(coachController) { { coachController.finishCoach() } }
+
     LaunchedEffect(Unit) {
         analyticsManager.logView("RamadanPrepScreen")
         rajabViewModel.onScreenEntered()
     }
 
-    RamadanPrepScreenContent(
-        state = state,
-        onBack = onBack,
-        onRetry = viewModel::refresh,
-        onItemClick = { item ->
-            viewModel.markWatched(item)
-        },
-        rajabSection = if (rajabState.visible) {
-            {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (rajabState.showRajabSection) {
-                        RajabWorksSection(
-                            state = rajabState,
-                            onOpenKhatma = {
-                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
-                                rajabNavigator.openKhatmaDetail()
-                            },
-                            onOpenAlBaqara = {
-                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
-                                rajabNavigator.openAlBaqaraDetail()
-                            },
-                            onOpenSalawat = {
-                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
-                                rajabNavigator.openSalawatDetail()
-                            },
-                            onOpenAdhkar = {
-                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
-                                rajabNavigator.openAdhkar()
-                            },
-                            onApplyRajabKhatmaGoal = rajabViewModel::applyRajabKhatmaGoal,
-                            showRajabKhatmaCta = isRajabMonthOn(rajabState.today),
-                        )
-                    }
-                    if (rajabState.showShabanSection) {
-                        ShabanWorksSection(
-                            state = rajabState,
-                            onOpenKhatma = {
-                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
-                                rajabNavigator.openKhatmaDetail()
-                            },
-                            onOpenAlBaqara = {
-                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
-                                rajabNavigator.openAlBaqaraDetail()
-                            },
-                            onOpenSalawat = {
-                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
-                                rajabNavigator.openSalawatDetail()
-                            },
-                            onOpenAdhkar = {
-                                rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
-                                rajabNavigator.openAdhkar()
-                            },
-                            onApplyShabanKhatmaGoal = rajabViewModel::applyShabanKhatmaGoal,
-                            showShabanKhatmaCta = isShabanMonthOn(rajabState.today),
-                        )
+    Box(Modifier.fillMaxSize()) {
+        RamadanPrepScreenContent(
+            state = state,
+            onBack = onBack,
+            onRetry = viewModel::refresh,
+            onItemClick = { item ->
+                viewModel.markWatched(item)
+            },
+            rajabSection = if (rajabState.visible) {
+                {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        if (rajabState.showRajabSection) {
+                            RajabWorksSection(
+                                state = rajabState,
+                                onOpenKhatma = {
+                                    rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                    rajabNavigator.openKhatmaDetail()
+                                },
+                                onOpenAlBaqara = {
+                                    rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                    rajabNavigator.openAlBaqaraDetail()
+                                },
+                                onOpenSalawat = {
+                                    rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                    rajabNavigator.openSalawatDetail()
+                                },
+                                onOpenAdhkar = {
+                                    rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                    rajabNavigator.openAdhkar()
+                                },
+                                onApplyRajabKhatmaGoal = rajabViewModel::applyRajabKhatmaGoal,
+                                showRajabKhatmaCta = isRajabMonthOn(rajabState.today),
+                                modifier = Modifier.then(rajabWorksModifier),
+                            )
+                        }
+                        if (rajabState.showShabanSection) {
+                            ShabanWorksSection(
+                                state = rajabState,
+                                onOpenKhatma = {
+                                    rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                    rajabNavigator.openKhatmaDetail()
+                                },
+                                onOpenAlBaqara = {
+                                    rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                    rajabNavigator.openAlBaqaraDetail()
+                                },
+                                onOpenSalawat = {
+                                    rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                    rajabNavigator.openSalawatDetail()
+                                },
+                                onOpenAdhkar = {
+                                    rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                    rajabNavigator.openAdhkar()
+                                },
+                                onApplyShabanKhatmaGoal = rajabViewModel::applyShabanKhatmaGoal,
+                                showShabanKhatmaCta = isShabanMonthOn(rajabState.today),
+                            )
+                        }
                     }
                 }
-            }
-        } else {
-            null
-        },
-    )
+            } else {
+                null
+            },
+        )
+        if (highlightRajab) {
+            RajabWorksCoachLayer(
+                phase = coachPhase,
+                stepIndex = RajabWorksCoachPhase.stepIndex(coachPhase),
+                targetBounds = rajabWorksTarget.boundsInRoot,
+                onNext = finishCoach,
+                onDone = finishCoach,
+                onSkip = finishCoach,
+            )
+        }
+    }
 }
 
 @Composable

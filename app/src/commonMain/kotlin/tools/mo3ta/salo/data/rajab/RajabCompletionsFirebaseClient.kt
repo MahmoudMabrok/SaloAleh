@@ -12,7 +12,7 @@ private const val RAJAB_COMPLETIONS_ROOT = "rajab/completions"
 class RajabCompletionsFirebaseClient(
     private val sessionStore: MohamedLoversSessionStore,
     private val countryCodeProvider: CountryCodeProvider,
-) {
+) : RajabWirdCompletionsWriter {
 
     private fun uid(): String = sessionStore.getOrCreateUid()
 
@@ -25,7 +25,7 @@ class RajabCompletionsFirebaseClient(
         return if (raw.length == 2) raw else "XX"
     }
 
-    suspend fun recordWirdCompletion(periodKey: String, wirdId: RajabWirdId): Boolean {
+    override suspend fun recordWirdCompletion(periodKey: String, wirdId: RajabWirdId): Boolean {
         if (periodKey.isBlank()) return false
         val updates = completionPayload(wirdId.rtdbType, periodKey) ?: return false
         return runCatching {

@@ -9,7 +9,7 @@ import tools.mo3ta.salo.domain.rajab.RajabLatestCounts
 import tools.mo3ta.salo.domain.rajab.RajabLatestSnapshot
 
 /** Published hourly snapshot — committed to main by `rajab-hourly.yml`. */
-const val RAJAB_LATEST_URL = "https://mahmoudmabrok.github.io/SaloAleh/rajab/latest.json"
+const val RAJAB_LATEST_URL = "https://mo3ta.top/SaloAleh/rajab/latest.json"
 
 internal val RAJAB_LATEST_JSON = Json { ignoreUnknownKeys = true }
 

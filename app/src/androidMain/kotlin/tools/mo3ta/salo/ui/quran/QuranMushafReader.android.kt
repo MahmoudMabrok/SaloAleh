@@ -65,6 +65,7 @@ import tools.mo3ta.salo.generated.resources.mushaf_reader_settings_cd
 import tools.mo3ta.salo.data.quran.MushafLastPagePrefs
 import tools.mo3ta.salo.data.quran.MushafLineSpacing
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
+import tools.mo3ta.salo.data.quran.MushafTapTurnOnboardingStore
 import tools.mo3ta.salo.data.quran.MushafTextSize
 import tools.mo3ta.salo.data.quran.PageDwellCounter
 
@@ -204,7 +205,13 @@ internal fun MushafReaderBody(
     pagePaddingBottom: androidx.compose.ui.unit.Dp = 2.dp,
     pagerBeyondViewport: Int = 1,
     fillViewport: Boolean = false,
+    /** When null, uses [MushafTapTurnOnboardingStore]; when set, forces show/hide (screenshots). */
+    tapTurnOnboardingOverride: Boolean? = null,
 ) {
+    val onboardingStore: MushafTapTurnOnboardingStore = koinInject()
+    var showTapTurnOnboarding by remember(tapTurnOnboardingOverride) {
+        mutableStateOf(tapTurnOnboardingOverride ?: onboardingStore.shouldShow())
+    }
     val prefsRevision by prefs.revisionFlow.collectAsState()
     val pageCurl by prefs.pageCurlFlow.collectAsState()
     val flowTextSize by prefs.textSizeFlow.collectAsState()
@@ -268,6 +275,18 @@ internal fun MushafReaderBody(
                     fillViewport = fillViewport,
                 )
                 MushafTapTurnOverlay(pagerState = state, modifier = Modifier.fillMaxSize())
+                if (showTapTurnOnboarding) {
+                    MushafTapTurnOnboardingOverlay(
+                        darkPaper = darkPaper,
+                        onDismiss = {
+                            if (tapTurnOnboardingOverride == null) {
+                                onboardingStore.markSeen()
+                            }
+                            showTapTurnOnboarding = false
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
         }
         if (showSettingsChrome) {

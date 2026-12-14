@@ -6,8 +6,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import tools.mo3ta.salo.data.rajab.RajabWirdCompletionsWriter
 import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -17,7 +19,6 @@ import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
 import tools.mo3ta.salo.data.rajab.RajabAdhkarStore
-import tools.mo3ta.salo.data.rajab.RajabCompletionsFirebaseClient
 import tools.mo3ta.salo.data.rajab.RajabLatestRepository
 import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
 import tools.mo3ta.salo.domain.rajab.rajabAlBaqaraDayProgress
@@ -50,6 +51,7 @@ data class RajabWorksUiState(
     val shabanOpensOnGregorianLine: String = "",
     val today: LocalDate = LocalDate.fromEpochDays(0),
     val khatmaReadCount: Int = 0,
+    val khatmaLastPage: Int? = null,
     val khatmaTodayNew: Int = 0,
     val khatmaWirdTarget: Int = 0,
     val khatmaWirdDone: Boolean = false,
@@ -65,6 +67,8 @@ data class RajabWorksUiState(
     val adhkarEveningDone: Boolean = false,
     val communityCounts: Map<RajabWirdId, Int> = emptyMap(),
     val communityCountsLoading: Boolean = false,
+    val attestedWirdIds: Set<RajabWirdId> = emptySet(),
+    val pendingCelebration: RajabWirdId? = null,
 )
 
 class RajabPrepViewModel(
@@ -73,7 +77,7 @@ class RajabPrepViewModel(
     private val dailyGoalStore: DailyGoalStore,
     private val adhkarStore: RajabAdhkarStore,
     private val attestationStore: RajabWirdAttestationStore,
-    private val completionsClient: RajabCompletionsFirebaseClient,
+    private val completionsClient: RajabWirdCompletionsWriter,
     private val latestRepository: RajabLatestRepository,
 ) : ViewModel() {
 
@@ -85,6 +89,9 @@ class RajabPrepViewModel(
 
     private val _state = MutableStateFlow(RajabWorksUiState())
     val state: StateFlow<RajabWorksUiState> = _state.asStateFlow()
+
+    private var lastObjectiveSnapshot: Map<RajabWirdId, Boolean> = emptyMap()
+    private var objectiveBaselineSeeded = false
 
     init {
         refresh()
@@ -149,6 +156,28 @@ class RajabPrepViewModel(
         } else if (inRajab) {
             _activePrepMonth.value = RajabPrepMonth.Rajab
         }
+        val prepMonth = _activePrepMonth.value
+        val attestedIds = RajabWirdId.entries.filter { id ->
+            attestationStore.isAttested(today, id, prepMonth)
+        }.toSet()
+        val objectives = buildObjectiveMap(
+            khatmaDone = khatmaProgress.objectiveMet,
+            alBaqaraDone = alBaqaraProgress.objectiveMet,
+            salawatDone = salawatProgress.objectiveMet,
+            adhkarMorningDone = adhkarStore.isPeriodComplete(today, RajabAdhkarPeriod.Morning),
+            adhkarEveningDone = adhkarStore.isPeriodComplete(today, RajabAdhkarPeriod.Evening),
+        )
+        val pendingCelebration = if (!objectiveBaselineSeeded) {
+            objectiveBaselineSeeded = true
+            lastObjectiveSnapshot = objectives
+            objectives.filter { (id, done) -> done && id !in attestedIds }.keys.firstOrNull()
+        } else {
+            val newlyCompleted = objectives.filter { (id, done) ->
+                done && lastObjectiveSnapshot[id] != true && id !in attestedIds
+            }.keys
+            lastObjectiveSnapshot = objectives
+            _state.value.pendingCelebration ?: newlyCompleted.firstOrNull()
+        }
         _state.update {
             it.copy(
                 visible = true,
@@ -160,6 +189,7 @@ class RajabPrepViewModel(
                 shabanOpensOnGregorianLine = shabanOpensGregorianLine,
                 today = today,
                 khatmaReadCount = readCount,
+                khatmaLastPage = khatma.lastPage,
                 khatmaTodayNew = khatmaProgress.todayNew,
                 khatmaWirdTarget = khatmaProgress.target,
                 khatmaWirdDone = khatmaProgress.objectiveMet,
@@ -173,24 +203,21 @@ class RajabPrepViewModel(
                 salawatDone = salawatProgress.objectiveMet,
                 adhkarMorningDone = adhkarStore.isPeriodComplete(today, RajabAdhkarPeriod.Morning),
                 adhkarEveningDone = adhkarStore.isPeriodComplete(today, RajabAdhkarPeriod.Evening),
+                attestedWirdIds = attestedIds,
+                pendingCelebration = pendingCelebration,
             )
         }
-        autoAttestLinkedWirds(
-            khatmaDone = khatmaProgress.objectiveMet,
-            alBaqaraDone = alBaqaraProgress.objectiveMet,
-            salawatDone = salawatProgress.objectiveMet,
-        )
         loadCommunityCounts(today)
     }
 
-    private fun autoAttestLinkedWirds(
-        khatmaDone: Boolean,
-        alBaqaraDone: Boolean,
-        salawatDone: Boolean,
-    ) {
-        if (khatmaDone) attestWird(RajabWirdId.KhatmaWird, true)
-        if (alBaqaraDone) attestWird(RajabWirdId.AlBaqara, true)
-        if (salawatDone) attestWird(RajabWirdId.Salawat1000, true)
+    fun acknowledgeCelebration(wirdId: RajabWirdId) {
+        if (wirdId !in _state.value.attestedWirdIds) {
+            attestWird(wirdId, objectiveDone = true)
+        }
+    }
+
+    fun dismissCelebration() {
+        _state.update { it.copy(pendingCelebration = null) }
     }
 
     fun applyRajabKhatmaGoal() {
@@ -236,25 +263,30 @@ class RajabPrepViewModel(
         val prepMonth = _activePrepMonth.value
         if (attestationStore.isAttested(today, wirdId, prepMonth)) return
         attestationStore.attest(today, wirdId, prepMonth)
+        _state.update { it.copy(attestedWirdIds = it.attestedWirdIds + wirdId) }
         viewModelScope.launch {
-            publishCommunityOnce(today, wirdId, prepMonth)
-            refresh()
+            uploadWirdCompletionWithRetry(today, wirdId, prepMonth)
         }
     }
 
     fun isAttested(wirdId: RajabWirdId): Boolean =
-        attestationStore.isAttested(cairoToday, wirdId, _activePrepMonth.value)
+        wirdId in _state.value.attestedWirdIds
 
-    private suspend fun publishCommunityOnce(
+    private suspend fun uploadWirdCompletionWithRetry(
         today: LocalDate,
         wirdId: RajabWirdId,
         prepMonth: RajabPrepMonth,
     ) {
         if (attestationStore.communityPosted(today, wirdId, prepMonth)) return
         val dayKey = today.toString()
-        if (completionsClient.recordWirdCompletion(dayKey, wirdId)) {
-            attestationStore.markCommunityPosted(today, wirdId, prepMonth)
-            refreshCommunityCounts(today)
+        val backoffMs = listOf(0L, 2_000L, 8_000L, 30_000L)
+        for (wait in backoffMs) {
+            if (wait > 0) delay(wait)
+            if (completionsClient.recordWirdCompletion(dayKey, wirdId)) {
+                attestationStore.markCommunityPosted(today, wirdId, prepMonth)
+                refreshCommunityCounts(today)
+                return
+            }
         }
     }
 
@@ -279,4 +311,18 @@ class RajabPrepViewModel(
         }.toMap()
         _state.update { it.copy(communityCounts = counts) }
     }
+
+    private fun buildObjectiveMap(
+        khatmaDone: Boolean,
+        alBaqaraDone: Boolean,
+        salawatDone: Boolean,
+        adhkarMorningDone: Boolean,
+        adhkarEveningDone: Boolean,
+    ): Map<RajabWirdId, Boolean> = mapOf(
+        RajabWirdId.KhatmaWird to khatmaDone,
+        RajabWirdId.AlBaqara to alBaqaraDone,
+        RajabWirdId.Salawat1000 to salawatDone,
+        RajabWirdId.AdhkarMorning to adhkarMorningDone,
+        RajabWirdId.AdhkarEvening to adhkarEveningDone,
+    )
 }

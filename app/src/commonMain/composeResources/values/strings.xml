@@ -187,8 +187,8 @@
     <string name="challenges_reorder_title">ترتيب التحديات</string>
     <string name="challenges_reorder_save">حفظ</string>
     <string name="challenges_reorder_reset">استعادة الترتيب الافتراضي</string>
-    <string name="ramadan_prep_title">الاستعداد لرمضان</string>
-    <string name="ramadan_prep_subtitle">محاضرات ونصائح للاستعداد لشهر رمضان المبارك</string>
+    <string name="ramadan_prep_title">الاستعداد لرمضان وأعمال رجب وشعبان</string>
+    <string name="ramadan_prep_subtitle">فيديوهات الاستعداد وأوراد رجب وشعبان قبل رمضان</string>
     <string name="ramadan_prep_done">تم</string>
     <string name="ramadan_prep_offline_notice">تعرض نسخة محفوظة محلياً. سيتم التحديث عند توفر الاتصال.</string>
     <string name="ramadan_prep_empty_title">لا محتوى بعد</string>
@@ -207,6 +207,12 @@
     <string name="ramadan_prep_type_course">دورة</string>
     <string name="ramadan_prep_type_webpage">صفحة</string>
 
+    <string name="rajab_coach_step_challenges_tab">من الشاشة الرئيسية، اضغط «التحديات» للوصول إلى التحضير لرمضان وأعمال رجب وشعبان.</string>
+    <string name="rajab_coach_step_entry">من هنا تدخل «الاستعداد لرمضان وأعمال رجب وشعبان»، فيديوهات التحضير وأوراد رجب وشعبان اليومية.</string>
+    <string name="rajab_coach_step_works">قسم «أعمال رجب»، أربعة أوراد يومية (ختمة، البقرة، صلوات، أذكار). اضغط أي بطاقة لبدء الورد.</string>
+    <string name="rajab_wird_reward_title">بارك الله فيك، أتممت الورد</string>
+    <string name="rajab_wird_reward_close">متابعة</string>
+    <string name="rajab_wird_open_challenge">صفحة التحدي</string>
     <string name="rajab_works_section_title">أعمال رجب</string>
     <string name="rajab_works_section_subtitle">أربعة أوراد يومية للاستعداد لرمضان خلال شهر رجب</string>
     <string name="shaban_works_section_title">أعمال شعبان</string>
@@ -225,8 +231,9 @@
     <string name="rajab_adhkar_title">أذكار الصباح والمساء</string>
     <string name="rajab_adhkar_morning_short">الصباح</string>
     <string name="rajab_adhkar_evening_short">المساء</string>
+    <string name="rajab_adhkar_period_not_done">لم يتم</string>
     <string name="rajab_challenges_teaser_title">أعمال رجب</string>
-    <string name="rajab_challenges_teaser_body">أوراد يومية للاستعداد لرمضان — ابدأ من الاستعداد لرمضان</string>
+    <string name="rajab_challenges_teaser_body">أوراد يومية للاستعداد لرمضان، ابدأ من الاستعداد لرمضان وأعمال رجب وشعبان</string>
     <string name="rajab_adhkar_screen_title">أذكار الصباح والمساء</string>
     <string name="rajab_adhkar_tab_morning">الصباح</string>
     <string name="rajab_adhkar_tab_evening">المساء</string>
@@ -409,6 +416,10 @@
     <string name="albaqara_complete_lifetime">إجمالي المرات</string>
     <string name="albaqara_complete_close">العودة للتحدي</string>
     <string name="mushaf_reader_settings_cd">إعدادات المصحف</string>
+    <string name="mushaf_tap_turn_hint_next">اضغط على اليسار للصفحة التالية</string>
+    <string name="mushaf_tap_turn_hint_previous">اضغط على اليمين للصفحة السابقة</string>
+    <string name="mushaf_tap_turn_onboarding_title">قلّب الصفحات بالضغط</string>
+    <string name="mushaf_tap_turn_onboarding_got_it">فهمت</string>
     <string name="quran_mushaf_settings_entry">إعدادات المصحف</string>
 
     <string name="quran_back_cd">رجوع</string>
@@ -1735,8 +1746,8 @@
 
     <!-- Ramadan diary (يوميات رمضان) -->
     <string name="ramadan_title">يوميات رمضان</string>
-    <string name="ramadan_entry_title">يوميات رمضان</string>
-    <string name="ramadan_entry_body">برنامج يومك في رمضان — صلوات، أذكار، ختمة، وصدقة</string>
+    <string name="ramadan_entry_title">الاستعداد لرمضان وأعمال رجب وشعبان</string>
+    <string name="ramadan_entry_body">فيديوهات الاستعداد وأوراد رجب وشعبان اليومية، ثم يوميات رمضان في الشهر</string>
     <string name="ramadan_entry_prep_caption">يبدأ في رمضان · شوف فيديوهات الاستعداد</string>
     <string name="ramadan_today_header">اليوم %1$s من %2$s</string>
     <string name="ramadan_progress_title">برنامج النهارده</string>
@@ -1861,8 +1872,9 @@
     <string name="ramadan_community_opt_in">شارك في العداد المجتمعي</string>
     <string name="ramadan_teaser_badge">رمضان قرب</string>
     <string name="ramadan_teaser_caption_tomorrow">رمضان بكره إن شاء الله</string>
-    <string name="ramadan_teaser_caption_two">باقي يومين · جهّز نفسك</string>
-    <string name="ramadan_teaser_caption_many">باقي %1$s أيام · جهّز نفسك</string>
+    <string name="ramadan_teaser_caption_two">باقي يومان، جهّز نفسك</string>
+    <string name="ramadan_teaser_caption_with_prepare">%1$s، جهّز نفسك</string>
+    <string name="ramadan_teaser_caption_many">باقي %1$s أيام، جهّز نفسك</string>
     <string name="ramadan_teaser_prep_chip">شوف فيديوهات الاستعداد</string>
     <string name="ramadan_nav_history">سجل السنين</string>
     <string name="ramadan_history_title">سجل رمضان</string>

@@ -37,10 +37,12 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
+import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_evening_short
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_morning_short
+import tools.mo3ta.salo.generated.resources.rajab_adhkar_period_not_done
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_title
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_done
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_not_done
@@ -238,7 +240,7 @@ private fun PrepWorksSection(
                         } else {
                             "${state.khatmaReadCount.toArabicDigits()} / ${tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT.toArabicDigits()}"
                         },
-                        done = state.khatmaWirdDone,
+                        done = RajabWirdId.KhatmaWird in state.attestedWirdIds,
                         progress = if (state.khatmaWirdTarget > 0) {
                             state.khatmaTodayNew.toFloat() / state.khatmaWirdTarget
                         } else {
@@ -254,7 +256,7 @@ private fun PrepWorksSection(
                         } else {
                             stringResource(Res.string.rajab_albaqara_not_done)
                         },
-                        done = state.alBaqaraDone,
+                        done = RajabWirdId.AlBaqara in state.attestedWirdIds,
                         progress = if (state.alBaqaraDone) 1f else 0f,
                         enabled = true,
                         onClick = onOpenAlBaqara,
@@ -266,13 +268,14 @@ private fun PrepWorksSection(
                             state.salawatToday.toArabicDigits(),
                             RAJAB_SALAWAT_DAILY_TARGET.toArabicDigits(),
                         ),
-                        done = state.salawatDone,
+                        done = RajabWirdId.Salawat1000 in state.attestedWirdIds,
                         progress = state.salawatToday.toFloat() / RAJAB_SALAWAT_DAILY_TARGET,
                         enabled = true,
                         onClick = onOpenSalawat,
                     )
                     val morningShort = stringResource(Res.string.rajab_adhkar_morning_short)
                     val eveningShort = stringResource(Res.string.rajab_adhkar_evening_short)
+                    val periodNotDone = stringResource(Res.string.rajab_adhkar_period_not_done)
                     RajabWorkDeedCard(
                         title = stringResource(Res.string.rajab_adhkar_title),
                         subtitle = adhkarPeriodSubtitle(
@@ -280,8 +283,10 @@ private fun PrepWorksSection(
                             eveningShort,
                             state.adhkarMorningDone,
                             state.adhkarEveningDone,
+                            periodNotDone,
                         ),
-                        done = state.adhkarMorningDone && state.adhkarEveningDone,
+                        done = RajabWirdId.AdhkarMorning in state.attestedWirdIds &&
+                            RajabWirdId.AdhkarEvening in state.attestedWirdIds,
                         progress = (
                             (if (state.adhkarMorningDone) 1 else 0) +
                                 (if (state.adhkarEveningDone) 1 else 0)
@@ -346,14 +351,15 @@ private fun adhkarPeriodSubtitle(
     evening: String,
     morningDone: Boolean,
     eveningDone: Boolean,
+    periodNotDone: String,
 ): String = buildString {
     append(morning)
     append(' ')
-    append(if (morningDone) "✓" else "—")
+    append(if (morningDone) "✓" else periodNotDone)
     append("، ")
     append(evening)
     append(' ')
-    append(if (eveningDone) "✓" else "—")
+    append(if (eveningDone) "✓" else periodNotDone)
 }
 
 @Composable

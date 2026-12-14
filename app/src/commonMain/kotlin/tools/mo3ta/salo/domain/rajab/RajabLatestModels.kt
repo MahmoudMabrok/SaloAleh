@@ -8,7 +8,7 @@ data class RajabLatestCounts(
     val adhkarMasa: Int = 0,
 )
 
-/** Published `rajab/latest.json` (GitHub Pages / raw). */
+/** Published `rajab/latest.json` (mo3ta.top static mirror of GitHub Pages). */
 data class RajabLatestSnapshot(
     val generatedAt: String = "",
     val cairoDate: String = "",
