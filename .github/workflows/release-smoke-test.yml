@@ -11,7 +11,7 @@ on:
       - 'scripts/publish-pr-smoke-media.sh'
       - '.github/workflows/release-smoke-test.yml'
   push:
-    branches: [main]
+    branches: [main, 'cursor/release-smoke-ci-ae1a']
     paths:
       - 'app/**'
       - 'gradle/**'
