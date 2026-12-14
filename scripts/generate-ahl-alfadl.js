@@ -130,9 +130,11 @@ async function main() {
 
 if (require.main === module) {
   const { runCiScript } = require('./ci-script-lifecycle');
+  const { HARD_EXIT_MS } = require('./ci-script-timeouts');
   runCiScript('generate-ahl-alfadl', main, {
     admin: () => ciAdmin,
     db: () => (ciAdmin?.apps?.length ? ciAdmin.database() : null),
+    hardExitMs: HARD_EXIT_MS['generate-ahl-alfadl'],
   });
 }
 

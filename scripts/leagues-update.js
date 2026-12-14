@@ -2,6 +2,7 @@
 // Dispatched manually (~every 3h) via .github/workflows/leagues-update.yml.
 const admin = require('firebase-admin');
 const { runCiScript } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 const { extractRoundPlayers } = require('./round-results-utils');
 const {
   writeLiveStandings,
@@ -91,4 +92,8 @@ async function main() {
   console.log(`League live standings: ${leaguePaths.length} file(s) updated.`);
 }
 
-runCiScript('leagues-update', main, { admin, db: () => admin.database() });
+runCiScript('leagues-update', main, {
+  admin,
+  db: () => admin.database(),
+  hardExitMs: HARD_EXIT_MS['leagues-update'],
+});

@@ -355,6 +355,7 @@ module.exports = {
 
 if (require.main === module) {
   const { runCiScript } = require('./ci-script-lifecycle');
+  const { HARD_EXIT_MS } = require('./ci-script-timeouts');
   const mode = (process.env.RELEASE_NOTIFY_MODE || 'check').trim();
   if (mode === 'queue') {
     try {
@@ -373,5 +374,7 @@ if (require.main === module) {
       process.exit(1);
     }
   }
-  runCiScript('release-notify-play-live', () => runReleaseNotifyCheck());
+  runCiScript('release-notify-play-live', () => runReleaseNotifyCheck(), {
+    hardExitMs: HARD_EXIT_MS['release-notify-play-live'],
+  });
 }

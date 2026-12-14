@@ -10,6 +10,13 @@ const SCRIPTS_DIR = path.join(REPO_ROOT, 'scripts');
 /** Libraries that require firebase-admin lazily; not CI entry points. */
 const FIREBASE_ADMIN_LIB_ALLOWLIST = new Set(['firestore-utils.js']);
 
+/** Infrastructure files — not firebase cron entry points. */
+const RUNCI_GUARD_SKIP = new Set([
+  'check-ci-scripts.js',
+  'ci-script-lifecycle.js',
+  'ci-script-timeouts.js',
+]);
+
 function listWorkflowFiles() {
   return fs.readdirSync(WORKFLOWS_DIR).filter((f) => f.endsWith('.yml') || f.endsWith('.yaml'));
 }
@@ -74,6 +81,35 @@ function scriptMissingProcessExit(filePath) {
   return !/process\.exit\s*\(/.test(text) && !/runCiScript\s*\(/.test(text);
 }
 
+/** Each runCiScript( options object must name hardExitMs. */
+function runCiScriptCallsMissingHardExit(filePath) {
+  const text = fs.readFileSync(filePath, 'utf8');
+  if (!text.includes('runCiScript(')) return [];
+  const missing = [];
+  const parts = text.split('runCiScript(');
+  for (let i = 1; i < parts.length; i++) {
+    const rest = parts[i];
+    const end = rest.indexOf(');');
+    const chunk = end === -1 ? rest.slice(0, 1200) : rest.slice(0, end);
+    if (!/hardExitMs\s*:/.test(chunk)) {
+      const nameMatch = chunk.match(/^['"]([^'"]+)['"]/);
+      missing.push(nameMatch ? nameMatch[1] : `call#${i}`);
+    }
+  }
+  return missing;
+}
+
+/** armHardExitTimer used without an explicit millisecond budget. */
+function armHardExitTimerMissingMs(filePath) {
+  const text = fs.readFileSync(filePath, 'utf8');
+  if (!text.includes('armHardExitTimer(')) return [];
+  const bad = [];
+  const re = /armHardExitTimer\s*\(\s*['"][^'"]+['"]\s*\)/g;
+  let m;
+  while ((m = re.exec(text)) !== null) bad.push(m[0]);
+  return bad;
+}
+
 function main() {
   const errors = [];
 
@@ -90,6 +126,14 @@ function main() {
     const full = path.join(SCRIPTS_DIR, name);
     if (scriptUsesFirebaseAdmin(full) && scriptMissingProcessExit(full)) {
       errors.push(`scripts/${name}: uses firebase-admin but has no process.exit()`);
+    }
+    if (!RUNCI_GUARD_SKIP.has(name)) {
+      for (const call of runCiScriptCallsMissingHardExit(full)) {
+        errors.push(`scripts/${name}: runCiScript("${call}") missing hardExitMs`);
+      }
+      for (const call of armHardExitTimerMissingMs(full)) {
+        errors.push(`scripts/${name}: ${call} must pass hardExitMs (use HARD_EXIT_MS)`);
+      }
     }
   }
 
@@ -109,5 +153,7 @@ module.exports = {
   jobsMissingTimeout,
   scriptUsesFirebaseAdmin,
   scriptMissingProcessExit,
+  runCiScriptCallsMissingHardExit,
+  armHardExitTimerMissingMs,
   FIREBASE_ADMIN_LIB_ALLOWLIST,
 };

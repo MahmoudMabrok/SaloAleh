@@ -46,6 +46,7 @@
 
 const admin = require('firebase-admin');
 const { runCiScript } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 const { mirrorUsersDelete, mirrorRoundPlayersDelete } = require('./firestore-utils');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -251,5 +252,9 @@ async function main() {
 }
 
 if (require.main === module) {
-  runCiScript('delete-inactive-users', main, { admin, db: () => admin.database() });
+  runCiScript('delete-inactive-users', main, {
+    admin,
+    db: () => admin.database(),
+    hardExitMs: HARD_EXIT_MS['delete-inactive-users'],
+  });
 }
