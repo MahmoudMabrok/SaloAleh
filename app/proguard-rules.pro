@@ -52,3 +52,13 @@
 # Crash apology flow
 -keep class tools.mo3ta.salo.crash.** { *; }
 -keep class tools.mo3ta.salo.CrashActivity { *; }
+
+# Release-smoke instrumented / UiAutomator (androidTest shares this rules file when minified)
+-keep class androidx.test.** { *; }
+-keep class androidx.test.uiautomator.** { *; }
+-keep class org.junit.** { *; }
+-keep @org.junit.runner.RunWith class * { *; }
+-keepclassmembers class * {
+    @org.junit.Test <methods>;
+}
+-keep class tools.mo3ta.salo.smoke.** { *; }

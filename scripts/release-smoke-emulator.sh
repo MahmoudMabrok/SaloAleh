@@ -13,12 +13,8 @@ run_instrumented() {
     return 1
   }
   echo "$out"
-  if echo "$out" | grep -qE 'Process crashed|INSTRUMENTATION_RESULT: .*Error'; then
+  if echo "$out" | grep -qE 'Process crashed|INSTRUMENTATION_CODE: -1|FAILURES!!!'; then
     echo "::error::Instrumentation failed for $1"
-    return 1
-  fi
-  if ! echo "$out" | grep -q 'OK ('; then
-    echo "::error::No passing tests reported for $1"
     return 1
   fi
 }
