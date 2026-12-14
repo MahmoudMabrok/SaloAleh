@@ -6,6 +6,7 @@
 // Usage: node scripts/backfill-medal-counts.js
 
 const admin = require('firebase-admin');
+const { runCiScript } = require('./ci-script-lifecycle');
 const { MIRROR_ENABLED } = require('./firestore-utils');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -51,7 +52,7 @@ async function main() {
 
   if (uids.length === 0) {
     console.log('No medals to write — nothing to do.');
-    process.exit(0);
+    return;
   }
 
   const writes = {};
@@ -94,10 +95,6 @@ async function main() {
   }
 
   console.log('\nDone.');
-  process.exit(0);
 }
 
-main().catch(err => {
-  console.error('Fatal error:', err);
-  process.exit(1);
-});
+runCiScript('backfill-medal-counts', main, { admin, db });

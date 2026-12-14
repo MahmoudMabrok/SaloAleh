@@ -13,6 +13,7 @@ jobs:
   check-and-notify:
     name: Notify when production build is live
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:

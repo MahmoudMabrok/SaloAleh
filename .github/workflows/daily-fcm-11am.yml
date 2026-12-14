@@ -9,6 +9,7 @@ on:
 
 jobs:
   send:
+    timeout-minutes: 10
     uses: ./.github/workflows/send-fcm-broadcast.yml
     with:
       title: 'حرز الشيطان'

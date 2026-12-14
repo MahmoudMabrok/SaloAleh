@@ -1,6 +1,7 @@
 // Derive the current Cairo-day count and daily badge from the immutable score journal.
 // The client may append score events, but it cannot write todayCount or dailyBadge directly.
 const admin = require('firebase-admin');
+const { armHardExitTimer, shutdownFirebaseAdmin } = require('./ci-script-lifecycle');
 
 const DAILY_CAP = 35_000;
 const BADGES = [
@@ -94,6 +95,7 @@ async function main() {
 }
 
 if (require.main === module) {
+  const timer = armHardExitTimer('process-event-journal');
   let exitCode = 0;
   main()
     .catch(error => {
@@ -101,7 +103,8 @@ if (require.main === module) {
       exitCode = 1;
     })
     .finally(async () => {
-      if (admin.apps.length) await admin.app().delete();
+      clearTimeout(timer);
+      await shutdownFirebaseAdmin(admin, () => (admin.apps.length ? admin.database() : null));
       process.exit(exitCode);
     });
 }

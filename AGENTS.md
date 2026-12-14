@@ -22,3 +22,7 @@ Single-context repo — one `CONTEXT.md` + `docs/adr/` at root. See `docs/agents
 ### Challenge leaderboard
 
 Reusable Firebase leaderboard pattern for daily count challenges. See `docs/agents/challenge-leaderboard-skill.md`.
+
+### Workflows and CI scripts
+
+Every workflow job must set `timeout-minutes`. Every Node script run by CI that opens Firebase (`firebase-admin`), sockets, timers or DB connections must close them (`app.delete()` / `goOffline()`), call `process.exit(0)` on success and `process.exit(1)` on failure, and arm a hard safety timeout — use `scripts/ci-script-lifecycle.js` (`runCiScript`) rather than relying on the event loop draining. Policy is enforced by `scripts/check-ci-scripts.js` (see `.cursor/rules/workflows-and-scripts.mdc`).

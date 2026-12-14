@@ -9,6 +9,7 @@
 //   - $GITHUB_STEP_SUMMARY (when set): the Arabic markdown table + the JSON in a ```json block
 //   - stdout: the JSON between JSON_BEGIN / JSON_END markers (readable via job logs)
 const fs = require('fs');
+const { runCiScript } = require('./ci-script-lifecycle');
 const { buildRoundResults, extractRoundPlayers, renderRoundResultsMarkdown } = require('./round-results-utils');
 const { loadWeeklyHeroesContext } = require('./competition-heroes-load');
 
@@ -39,16 +40,18 @@ function roundKey() {
   }).format(new Date());
 }
 
+let ciAdmin;
+
 async function main() {
   const round = roundKey();
   console.log(`Round: ${round}`);
 
-  const admin = require('firebase-admin'); // lazy, so tests can require this file
-  admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
+  ciAdmin = require('firebase-admin'); // lazy, so tests can require this file
+  ciAdmin.initializeApp({
+    credential: ciAdmin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
     databaseURL: process.env.FIREBASE_DATABASE_URL,
   });
-  const db = admin.database();
+  const db = ciAdmin.database();
 
   // Reads only (.get()).
   const [playersSnap, totalSnap, countSnap] = await Promise.all([
@@ -91,11 +94,13 @@ async function main() {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
     console.log('Round results written to the job summary.');
   }
-  process.exit(0);
 }
 
 module.exports = { JSON_BEGIN, JSON_END, formatRoundResultsOutput };
 
 if (require.main === module) {
-  main().catch(err => { console.error(err); process.exit(1); });
+  runCiScript('write-round-results', main, {
+    admin: () => ciAdmin,
+    db: () => (ciAdmin?.apps?.length ? ciAdmin.database() : null),
+  });
 }

@@ -4,6 +4,7 @@
 // Usage: node scripts/update-referral-stats.js
 
 const admin = require('firebase-admin');
+const { runCiScript } = require('./ci-script-lifecycle');
 const { MIRROR_ENABLED } = require('./firestore-utils');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -18,7 +19,7 @@ async function main() {
   const codesSnap = await db.ref('mohamed_lovers/referral_codes').get();
   if (!codesSnap.exists()) {
     console.log('No referral codes found.');
-    process.exit(0);
+    return;
   }
 
   // Build code → uid mapping
@@ -36,7 +37,7 @@ async function main() {
   const usersSnap = await db.ref('mohamed_lovers/users').get();
   if (!usersSnap.exists()) {
     console.log('No users found.');
-    process.exit(0);
+    return;
   }
 
   const writes = {};
@@ -74,7 +75,7 @@ async function main() {
 
   if (updatedCount === 0) {
     console.log('No users with referrals found.');
-    process.exit(0);
+    return;
   }
 
   console.log(`Writing stats for ${updatedCount} referral codes...`);
@@ -112,10 +113,6 @@ async function main() {
   }
 
   console.log('\nDone.');
-  process.exit(0);
 }
 
-main().catch(err => {
-  console.error('Fatal error:', err);
-  process.exit(1);
-});
+runCiScript('update-referral-stats', main, { admin, db });

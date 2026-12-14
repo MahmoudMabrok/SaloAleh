@@ -2,6 +2,7 @@
 // Reads top players for the active round from Firebase RTDB and writes
 // them to the leaderboard node. Dispatched every ~30 min; detects isFinal automatically.
 const admin = require('firebase-admin');
+const { runCiScript } = require('./ci-script-lifecycle');
 const {
   BAQIYAT_CHALLENGE_ROOT,
   DHIKR_CHALLENGE_ROOT,
@@ -794,7 +795,6 @@ async function main() {
   // --- Ten Days of Dhul Hijjah leaderboard ---
   // await populateTenDaysLeaderboard(db);
 
-  process.exit(0);
 }
 
 // function isTenDaysPeriodActive(periodKey) {
@@ -947,4 +947,6 @@ async function main() {
 //   }
 // }
 
-main().catch(err => { console.error(err); process.exit(1); });
+if (require.main === module) {
+  runCiScript('populate-leaderboard', main, { admin, db: () => admin.database() });
+}

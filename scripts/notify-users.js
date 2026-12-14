@@ -86,6 +86,7 @@
  */
 
 const admin = require('firebase-admin');
+const { runCiScript } = require('./ci-script-lifecycle');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 const databaseURL = process.env.FIREBASE_DATABASE_URL;
@@ -199,7 +200,7 @@ async function main() {
 
   console.log('[notify-users] fetching users...');
   const usersSnap = await db.ref('mohamed_lovers/users').get();
-  if (!usersSnap.exists()) { console.log('[notify-users] no users found — exiting'); process.exit(0); }
+  if (!usersSnap.exists()) { console.log('[notify-users] no users found — exiting'); return; }
 
   const totalUsers = usersSnap.size;
   console.log(`[notify-users] loaded ${totalUsers} user(s)`);
@@ -359,7 +360,6 @@ async function main() {
   await notifyTenDaysUsers(db, today);
 
   console.log('[notify-users] ===== run end =====');
-  process.exit(0);
 }
 
 function isTenDaysPeriodActive(periodKey) {
@@ -481,4 +481,6 @@ async function notifyTenDaysUsers(db, today) {
   }
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+if (require.main === module) {
+  runCiScript('notify-users', main, { admin, db: () => admin.database() });
+}

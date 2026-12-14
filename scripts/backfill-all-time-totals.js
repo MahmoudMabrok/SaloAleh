@@ -3,6 +3,7 @@
 // Usage: CURRENT_ROUND=2026-07-10 node scripts/backfill-all-time-totals.js
 
 const admin = require('firebase-admin');
+const { runCiScript } = require('./ci-script-lifecycle');
 const { MIRROR_ENABLED } = require('./firestore-utils');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -63,7 +64,7 @@ async function main() {
 
   if (userCount === 0) {
     console.log('No users found — nothing to write.');
-    process.exit(0);
+    return;
   }
 
   const writes = {};
@@ -106,10 +107,6 @@ async function main() {
   }
 
   console.log('\nDone.');
-  process.exit(0);
 }
 
-main().catch(err => {
-  console.error('Fatal error:', err);
-  process.exit(1);
-});
+runCiScript('backfill-all-time-totals', main, { admin, db });

@@ -72,22 +72,24 @@ function writeSnapshotFiles(snapshot, outDir = OUTPUT_DIR) {
   return json;
 }
 
+let ciAdmin;
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
     console.log('Usage: node scripts/generate-ahl-alfadl.js [--dry-run] [--date YYYY-MM-DD]');
-    process.exit(0);
+    return;
   }
 
   const dateStr = args.date || cairoToday() || cairoDateStr();
   console.log(`Ahl Al-Fadl snapshot for ${dateStr}${args.dryRun ? ' (dry-run)' : ''}`);
 
-  const admin = require('firebase-admin');
-  admin.initializeApp({
+  ciAdmin = require('firebase-admin');
+  ciAdmin.initializeApp({
     credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
     databaseURL: process.env.FIREBASE_DATABASE_URL,
   });
-  const db = admin.database();
+  const db = ciAdmin.database();
 
   const codesSnap = await withRetry('read referral_codes', () => db.ref(`${MOHAMED_LOVERS_ROOT}/referral_codes`).get());
   const codeToUid = {};
@@ -119,18 +121,18 @@ async function main() {
     console.log('--- SNAPSHOT BEGIN ---');
     console.log(JSON.stringify(snapshot, null, 2));
     console.log('--- SNAPSHOT END ---');
-    process.exit(0);
+    return;
   }
 
   const json = writeSnapshotFiles(snapshot);
   console.log(`Wrote ahl-alfadl/latest.json (${json.length} bytes, covering ${dateStr})`);
-  process.exit(0);
 }
 
 if (require.main === module) {
-  main().catch((err) => {
-    console.error('FAILED — last valid snapshot left untouched:', err.message);
-    process.exit(1);
+  const { runCiScript } = require('./ci-script-lifecycle');
+  runCiScript('generate-ahl-alfadl', main, {
+    admin: () => ciAdmin,
+    db: () => (ciAdmin?.apps?.length ? ciAdmin.database() : null),
   });
 }
 

@@ -10,6 +10,7 @@
 // Finally writes the public top-10 summary of the closed round to round-results/
 // (see scripts/round-results-utils.js); the workflow commits that folder back to main.
 const admin = require('firebase-admin');
+const { runCiScript } = require('./ci-script-lifecycle');
 const { addDaysToDateKey, populateMohamedLoversRound } = require('./leaderboard-utils');
 const { awardWeeklyGroupChampion } = require('./group-stats-utils');
 const { MIRROR_ENABLED, mirrorAllTimeTotal, mirrorAchievements, mirrorUserAllTimeTotals } = require('./firestore-utils');
@@ -237,8 +238,8 @@ async function main() {
   const newRoundKey = addDaysToDateKey(closedRound, 7);
   console.log(`New round: ${newRoundKey}`);
   await populateMohamedLoversRound(db, admin, newRoundKey, false);
-
-  process.exit(0);
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+if (require.main === module) {
+  runCiScript('aggregate-all-time', main, { admin, db: () => admin.database() });
+}

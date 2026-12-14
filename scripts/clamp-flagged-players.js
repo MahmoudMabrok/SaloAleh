@@ -11,6 +11,7 @@
 // Evidence for each account lives in the DB export under docs/ and in the nightly
 // abnormal_users / paceFlags / badgeAdjustments nodes; re-check before applying.
 const admin = require('firebase-admin');
+const { armHardExitTimer, shutdownFirebaseAdmin } = require('./ci-script-lifecycle');
 const { PACE_DAILY_INCREMENT, addDaysToDateKey, cairoToday, roundDayNumber } = require('./leaderboard-utils');
 
 const APPLY = process.argv.includes('--apply');
@@ -149,6 +150,7 @@ async function main() {
   console.log(`Applied ${Object.keys(updates).length} update(s). Re-run without --apply to verify.`);
 }
 
+const timer = armHardExitTimer('clamp-flagged-players');
 let exitCode = 0;
 main()
   .catch((error) => {
@@ -156,6 +158,7 @@ main()
     exitCode = 1;
   })
   .finally(async () => {
-    if (admin.apps.length) await admin.app().delete();
+    clearTimeout(timer);
+    await shutdownFirebaseAdmin(admin, () => admin.database());
     process.exit(exitCode);
   });
