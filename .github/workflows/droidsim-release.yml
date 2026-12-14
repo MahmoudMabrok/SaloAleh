@@ -83,11 +83,30 @@ jobs:
           status=0
           wait "$pid" || status=$?
           trap - EXIT
-          if [[ "$status" != 124 ]] || grep -Eq 'FATAL EXCEPTION:|Fatal signal [0-9]+' "$log"; then
+          if [[ "$status" != 124 ]] || grep -Eq 'FATAL EXCEPTION:|Fatal signal [0-9]+|cmp=tools[.]mo3ta[.]salo/[.]CrashActivity' "$log"; then
             echo "::error::App crashed or exited early (APKSim status $status)."
             exit 1
           fi
           echo 'Release reached idle, produced a screenshot and survived 45 seconds.' >> "$GITHUB_STEP_SUMMARY"
+
+      # GlobalCrashHandler saves the exception before killing the process.
+      # DroidSim can report exit 0 in that case. Only extract crash fields.
+      - name: Recover SaloAleh crash details
+        if: failure()
+        shell: python
+        run: |
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          for path in (Path.home() / ".apksim/run/ci").rglob("salo_crash_reports.xml"):
+              raw = ET.parse(path).findtext("string[@name='pending_crash']")
+              if raw:
+                  report = json.loads(raw)
+                  fields = ("exceptionClass", "rootCause", "location", "stackSummary", "threadName")
+                  details = {key: report.get(key) for key in fields}
+                  Path("out/crash.json").write_text(json.dumps(details, indent=2))
+                  break
 
       - name: Save runtime diagnostics
         if: always()
