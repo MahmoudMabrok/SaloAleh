@@ -66,6 +66,8 @@ jobs:
 
       - name: Build previous release APK
         run: |
+          set -euo pipefail
+          chmod +x gradlew
           git checkout "${{ steps.prev.outputs.tag }}"
           ./gradlew :app:assembleRelease --no-daemon \
             -Pandroid.injected.signing.store.file="$SIGN_STORE" \
@@ -77,6 +79,8 @@ jobs:
 
       - name: Build release APK and instrumented tests
         run: |
+          set -euo pipefail
+          chmod +x gradlew
           ./gradlew :app:assembleRelease :app:assembleReleaseAndroidTest --no-daemon -PreleaseInstrumented=true \
             -Pandroid.injected.signing.store.file="$SIGN_STORE" \
             -Pandroid.injected.signing.store.password="$SIGN_STORE_PASSWORD" \

@@ -2,11 +2,10 @@ package tools.mo3ta.salo.smoke
 
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import java.io.File
-import org.junit.Assert.fail
-
 object SmokeTestSupport {
     const val PACKAGE = "tools.mo3ta.salo"
     private const val UI_TIMEOUT_MS = 15_000L
@@ -36,8 +35,9 @@ object SmokeTestSupport {
     }
 
     fun clickBottomNav(device: UiDevice, contentDescription: String) {
-        val tab = device.wait(Until.findObject(By.desc(contentDescription)), UI_TIMEOUT_MS)
-            ?: fail("Bottom nav tab not found: $contentDescription")
+        val tab = checkNotNull(
+            device.wait(Until.findObject(By.desc(contentDescription)), UI_TIMEOUT_MS),
+        ) { "Bottom nav tab not found: $contentDescription" }
         tab.click()
         device.waitForIdle()
     }
@@ -62,14 +62,14 @@ object SmokeTestSupport {
         if (fatalBlock >= 0) {
             val snippet = log.substring(fatalBlock).lineSequence().take(40).joinToString("\n")
             if (snippet.contains(PACKAGE)) {
-                fail("FATAL EXCEPTION in logcat:\n$snippet")
+                throw AssertionError("FATAL EXCEPTION in logcat:\n$snippet")
             }
         }
         if (log.contains("ANR in $PACKAGE")) {
-            fail("ANR for $PACKAGE in logcat")
+            throw AssertionError("ANR for $PACKAGE in logcat")
         }
         if (!isAppProcessRunning()) {
-            fail("App process is not running after smoke walk")
+            throw AssertionError("App process is not running after smoke walk")
         }
     }
 
@@ -78,9 +78,8 @@ object SmokeTestSupport {
         return out.isNotEmpty()
     }
 
-    private fun UiDevice.clickIfShown(selector: By): Boolean {
+    private fun UiDevice.clickIfShown(selector: BySelector): Boolean {
         val node = findObject(selector) ?: return false
-        if (!node.isEnabled) return false
         node.click()
         waitForIdle()
         return true
