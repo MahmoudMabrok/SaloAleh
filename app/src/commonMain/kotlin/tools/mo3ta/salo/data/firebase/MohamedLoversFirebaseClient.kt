@@ -1015,6 +1015,7 @@ class MohamedLoversFirebaseClient(
         const val STRICT_DATE_KEY = "dateKey"
         const val STRICT_CLEAN_DAYS_KEY = "cleanDays"
         const val APP_CONFIG_PATH = "app_config"
+        const val APP_CONFIG_FETCH_TIMEOUT_MS = 15_000L
         const val LATEST_VERSION_KEY = "latestVersion"
         const val MIN_SUPPORTED_VERSION_CODE_KEY = "minSupportedVersionCode"
         const val ROUND_SCORE_MASK_ENABLED_KEY = "roundScoreMaskEnabled"
