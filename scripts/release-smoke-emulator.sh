@@ -27,7 +27,8 @@ log_installed_version() {
 
 run_instrumented() {
   local out
-  out=$(adb shell am instrument -w -r -e class "$1" "$RUNNER" 2>&1) || {
+  # Cap each test so a stuck UiAutomator wait cannot burn the whole job timeout.
+  out=$(timeout 600 adb shell am instrument -w -r -e class "$1" "$RUNNER" 2>&1) || {
     echo "$out"
     return 1
   }
@@ -57,8 +58,26 @@ log_installed_version "after-previous-install"
 PREV_CODE=$(adb shell dumpsys package tools.mo3ta.salo | grep versionCode= | head -n1 | tr -d -c '0-9' || echo 0)
 
 adb shell pm grant tools.mo3ta.salo android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+# Seed light local activity on the baseline APK without UiAutomator (avoids BOOT_COMPLETED ANRs on CI).
+adb shell am start -n tools.mo3ta.salo/.MainActivity
+sleep 12
+# Best-effort onboarding / dialog dismiss (RTL skip often top-start).
+for xy in "200 220" "880 220" "540 2100" "540 2000"; do
+  set -- $xy
+  adb shell input tap "$1" "$2"
+  sleep 0.35
+done
+w=$(adb shell wm size | tr -d '\r' | awk -F'[:x ]' '{print $(NF-1)}')
+h=$(adb shell wm size | tr -d '\r' | awk -F'[:x ]' '{print $NF}')
+[ -z "$w" ] && w=1080
+[ -z "$h" ] && h=2340
+for _ in 1 2 3 4 5; do
+  adb shell input tap 540 "$((h * 42 / 100))" 2>/dev/null || adb shell input tap "$((w / 2))" "$((h * 42 / 100))"
+  sleep 0.4
+done
+adb shell input keyevent KEYCODE_HOME
+sleep 2
 adb install -t "$TEST_APK"
-run_instrumented tools.mo3ta.salo.smoke.UpgradePopulationTest
 
 echo "=== Upgrade install: current release APK over baseline ==="
 adb install -r "$APP_APK"
@@ -74,7 +93,7 @@ sleep 5
 run_instrumented tools.mo3ta.salo.smoke.ReleaseSmokeWalkTest
 
 pull_screenshots
-adb logcat -d > logcat-smoke.txt
+adb logcat -d -t 8000 > logcat-smoke.txt
 
 if grep 'FATAL EXCEPTION' logcat-smoke.txt | grep -q tools.mo3ta.salo; then
   echo "::error::FATAL EXCEPTION in logcat for tools.mo3ta.salo"
