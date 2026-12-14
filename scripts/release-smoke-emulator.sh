@@ -50,6 +50,16 @@ run_instrumented() {
   fi
 }
 
+disable_smoke_receivers() {
+  adb shell pm disable tools.mo3ta.salo/.notification.NotificationRescheduleReceiver 2>/dev/null || true
+  adb shell pm disable tools.mo3ta.salo/com.google.firebase.iid.FirebaseInstanceIdReceiver 2>/dev/null || true
+}
+
+enable_smoke_receivers() {
+  adb shell pm enable tools.mo3ta.salo/.notification.NotificationRescheduleReceiver 2>/dev/null || true
+  adb shell pm enable tools.mo3ta.salo/com.google.firebase.iid.FirebaseInstanceIdReceiver 2>/dev/null || true
+}
+
 pull_screenshots() {
   mkdir -p smoke-screenshots-out
   REMOTE=$(adb shell 'ls -d /sdcard/Android/data/tools.mo3ta.salo/files/smoke-screenshots 2>/dev/null' | tr -d '\r' || true)
