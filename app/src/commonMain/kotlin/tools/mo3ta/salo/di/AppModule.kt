@@ -20,6 +20,7 @@ import tools.mo3ta.salo.data.ghars.GharsChallengeFirebaseClient
 import tools.mo3ta.salo.data.ghars.GharsChallengeStore
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
+import tools.mo3ta.salo.data.quran.MushafTapTurnOnboardingStore
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
 import tools.mo3ta.salo.data.quran.QuranReadActivityStore
@@ -190,6 +191,7 @@ val appModule = module {
     single { KhatmaStore(get()) }
     single { QuranReadActivityStore(get()) }
     single { MushafReaderPreferences(get()) }
+    single { MushafTapTurnOnboardingStore(get()) }
     single { QuranChallengeFirebaseClient(get(), get()) }
     single { AlfHasanaChallengeStore(get()) }
     single { AlfHasanaChallengeFirebaseClient(get()) }

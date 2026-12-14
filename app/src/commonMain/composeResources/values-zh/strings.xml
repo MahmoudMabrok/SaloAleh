@@ -391,6 +391,9 @@
     <string name="albaqara_complete_lifetime">累计次数</string>
     <string name="albaqara_complete_close">返回挑战</string>
     <string name="mushaf_reader_settings_cd">古兰经页设置</string>
+    <string name="mushaf_tap_turn_hint_next">点按左侧翻到下一页</string>
+    <string name="mushaf_tap_turn_hint_previous">点按右侧翻到上一页</string>
+    <string name="mushaf_tap_turn_onboarding_got_it">知道了</string>
     <string name="quran_mushaf_settings_entry">古兰经页设置</string>
 
     <string name="quran_back_cd">返回</string>
@@ -1810,8 +1813,9 @@
     <string name="ramadan_community_opt_in">Join the community counter</string>
     <string name="ramadan_teaser_badge">Ramadan soon</string>
     <string name="ramadan_teaser_caption_tomorrow">Ramadan tomorrow, in sha Allah</string>
-    <string name="ramadan_teaser_caption_two">2 days left · get ready</string>
-    <string name="ramadan_teaser_caption_many">%1$s days left · get ready</string>
+    <string name="ramadan_teaser_caption_two">2 days left, get ready</string>
+    <string name="ramadan_teaser_caption_with_prepare">%1$s, get ready</string>
+    <string name="ramadan_teaser_caption_many">%1$s days left, get ready</string>
     <string name="ramadan_teaser_prep_chip">Watch prep videos</string>
     <string name="ramadan_nav_history">Year history</string>
     <string name="ramadan_history_title">Ramadan archive</string>

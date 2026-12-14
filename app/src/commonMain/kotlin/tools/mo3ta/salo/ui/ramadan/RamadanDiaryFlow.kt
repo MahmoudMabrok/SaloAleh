@@ -144,9 +144,11 @@ import tools.mo3ta.salo.generated.resources.ramadan_adhkar_link_istighfar
 import tools.mo3ta.salo.generated.resources.ramadan_community_chip
 import tools.mo3ta.salo.generated.resources.ramadan_nav_history
 import tools.mo3ta.salo.generated.resources.ramadan_teaser_badge
+import tools.mo3ta.salo.domain.ramadan.ramadanTeaserDaysLeftArabic
 import tools.mo3ta.salo.generated.resources.ramadan_teaser_caption_many
 import tools.mo3ta.salo.generated.resources.ramadan_teaser_caption_tomorrow
 import tools.mo3ta.salo.generated.resources.ramadan_teaser_caption_two
+import tools.mo3ta.salo.generated.resources.ramadan_teaser_caption_with_prepare
 import tools.mo3ta.salo.generated.resources.ramadan_teaser_prep_chip
 import org.jetbrains.compose.resources.StringResource
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
@@ -290,8 +292,8 @@ private fun ramadanTeaserCountdownLine(daysUntil: Int): String =
         1 -> stringResource(Res.string.ramadan_teaser_caption_tomorrow)
         2 -> stringResource(Res.string.ramadan_teaser_caption_two)
         else -> stringResource(
-            Res.string.ramadan_teaser_caption_many,
-            formatRamadanNumber(daysUntil),
+            Res.string.ramadan_teaser_caption_with_prepare,
+            ramadanTeaserDaysLeftArabic(daysUntil),
         )
     }
 

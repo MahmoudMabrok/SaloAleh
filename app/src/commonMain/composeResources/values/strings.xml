@@ -416,6 +416,9 @@
     <string name="albaqara_complete_lifetime">إجمالي المرات</string>
     <string name="albaqara_complete_close">العودة للتحدي</string>
     <string name="mushaf_reader_settings_cd">إعدادات المصحف</string>
+    <string name="mushaf_tap_turn_hint_next">اضغط على اليسار للصفحة التالية</string>
+    <string name="mushaf_tap_turn_hint_previous">اضغط على اليمين للصفحة السابقة</string>
+    <string name="mushaf_tap_turn_onboarding_got_it">فهمت</string>
     <string name="quran_mushaf_settings_entry">إعدادات المصحف</string>
 
     <string name="quran_back_cd">رجوع</string>
@@ -1868,8 +1871,9 @@
     <string name="ramadan_community_opt_in">شارك في العداد المجتمعي</string>
     <string name="ramadan_teaser_badge">رمضان قرب</string>
     <string name="ramadan_teaser_caption_tomorrow">رمضان بكره إن شاء الله</string>
-    <string name="ramadan_teaser_caption_two">باقي يومين · جهّز نفسك</string>
-    <string name="ramadan_teaser_caption_many">باقي %1$s أيام · جهّز نفسك</string>
+    <string name="ramadan_teaser_caption_two">باقي يومان، جهّز نفسك</string>
+    <string name="ramadan_teaser_caption_with_prepare">%1$s، جهّز نفسك</string>
+    <string name="ramadan_teaser_caption_many">باقي %1$s أيام، جهّز نفسك</string>
     <string name="ramadan_teaser_prep_chip">شوف فيديوهات الاستعداد</string>
     <string name="ramadan_nav_history">سجل السنين</string>
     <string name="ramadan_history_title">سجل رمضان</string>

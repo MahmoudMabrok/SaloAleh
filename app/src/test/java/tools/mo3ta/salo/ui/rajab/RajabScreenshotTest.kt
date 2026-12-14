@@ -83,6 +83,7 @@ import tools.mo3ta.salo.generated.resources.bottom_nav_challenges
 import tools.mo3ta.salo.generated.resources.bottom_nav_mohamed_lovers
 import tools.mo3ta.salo.generated.resources.bottom_nav_settings
 import tools.mo3ta.salo.generated.resources.challenges_title
+import tools.mo3ta.salo.generated.resources.ramadan_prep_title
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_screen_title
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_tab_evening
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_tab_morning
@@ -249,7 +250,7 @@ class RajabScreenshotTest {
         val rajab = demoRajabState()
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(
-                "الاستعداد لرمضان",
+                stringResource(Res.string.ramadan_prep_title),
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
                 color = RajabUiTheme.titleText(),
