@@ -1,14 +1,10 @@
 {
   "pending": {
-    "versionCode": 228,
-    "versionName": "5.2.1",
+    "versionCode": 229,
+    "versionName": "5.2.2",
     "playUrl": "https://play.google.com/store/apps/details?id=tools.mo3ta.salo",
-    "status": "notified",
-    "createdAt": "2026-12-14T10:48:56.086Z",
-    "notifiedAt": "2026-12-14T11:33:58.510Z",
-    "fcmMessageId": "projects/kamapp-3b3ac/messages/5391191042711658248",
-    "fcmTopic": "general",
-    "pushTitle": "إصدار جديد من صلوا عليه 🌙",
-    "pushBody": "حدّث التطبيق الآن من متجر Google Play (الإصدار 5.2.1)"
+    "status": "pending",
+    "createdAt": "2026-12-14T18:53:19.548Z",
+    "notifiedAt": null
   }
 }
