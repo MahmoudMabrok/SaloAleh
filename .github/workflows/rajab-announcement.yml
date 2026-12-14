@@ -1,7 +1,7 @@
 name: Rajab announcement
 
 # One-time (manual) Rajab season push to all users on topic `general`.
-# Default dry_run logs the UTF-8 payload without sending.
+# Dispatches send for real by default; set dry_run true to log the payload only.
 on:
   workflow_dispatch:
     inputs:
@@ -19,7 +19,7 @@ on:
         description: 'Build and log the FCM payload without sending'
         required: false
         type: boolean
-        default: true
+        default: false
 
 jobs:
   send:
