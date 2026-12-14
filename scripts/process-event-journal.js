@@ -2,6 +2,7 @@
 // The client may append score events, but it cannot write todayCount or dailyBadge directly.
 const admin = require('firebase-admin');
 const { armHardExitTimer, shutdownFirebaseAdmin } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 
 const DAILY_CAP = 35_000;
 const BADGES = [
@@ -95,7 +96,7 @@ async function main() {
 }
 
 if (require.main === module) {
-  const timer = armHardExitTimer('process-event-journal');
+  const timer = armHardExitTimer('process-event-journal', HARD_EXIT_MS['process-event-journal']);
   let exitCode = 0;
   main()
     .catch(error => {

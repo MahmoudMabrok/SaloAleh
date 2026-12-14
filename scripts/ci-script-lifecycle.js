@@ -44,6 +44,9 @@ async function shutdownFirebaseAdmin(admin, dbOrGetter) {
  * Replace in-main process.exit(0) with return so this finally path runs.
  */
 function runCiScript(scriptName, mainFn, { admin, db, hardExitMs } = {}) {
+  if (hardExitMs == null || !Number.isFinite(hardExitMs) || hardExitMs <= 0) {
+    throw new Error(`runCiScript("${scriptName}") requires a positive hardExitMs (see ci-script-timeouts.js)`);
+  }
   const timer = armHardExitTimer(scriptName, hardExitMs);
   let exitCode = 0;
   Promise.resolve()

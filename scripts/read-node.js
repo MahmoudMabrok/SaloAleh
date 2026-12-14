@@ -3,6 +3,7 @@
 // are allowed and large nodes are refused rather than dumped.
 const admin = require('firebase-admin');
 const { runCiScript } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 
 const MAX_BYTES = 20000;
 const path = (process.env.NODE_PATH_INPUT || '').trim().replace(/^\/+|\/+$/g, '');
@@ -34,4 +35,8 @@ async function main() {
   console.log(json ?? 'null');
 }
 
-runCiScript('read-node', main, { admin, db: () => admin.database() });
+runCiScript('read-node', main, {
+  admin,
+  db: () => admin.database(),
+  hardExitMs: HARD_EXIT_MS['read-node'],
+});

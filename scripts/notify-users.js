@@ -87,6 +87,7 @@
 
 const admin = require('firebase-admin');
 const { runCiScript } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 const databaseURL = process.env.FIREBASE_DATABASE_URL;
@@ -482,5 +483,9 @@ async function notifyTenDaysUsers(db, today) {
 }
 
 if (require.main === module) {
-  runCiScript('notify-users', main, { admin, db: () => admin.database() });
+  runCiScript('notify-users', main, {
+    admin,
+    db: () => admin.database(),
+    hardExitMs: HARD_EXIT_MS['notify-users'],
+  });
 }

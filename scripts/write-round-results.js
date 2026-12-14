@@ -10,6 +10,7 @@
 //   - stdout: the JSON between JSON_BEGIN / JSON_END markers (readable via job logs)
 const fs = require('fs');
 const { runCiScript } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 const { buildRoundResults, extractRoundPlayers, renderRoundResultsMarkdown } = require('./round-results-utils');
 const { loadWeeklyHeroesContext } = require('./competition-heroes-load');
 
@@ -102,5 +103,6 @@ if (require.main === module) {
   runCiScript('write-round-results', main, {
     admin: () => ciAdmin,
     db: () => (ciAdmin?.apps?.length ? ciAdmin.database() : null),
+    hardExitMs: HARD_EXIT_MS['write-round-results'],
   });
 }

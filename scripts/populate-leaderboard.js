@@ -3,6 +3,7 @@
 // them to the leaderboard node. Dispatched every ~30 min; detects isFinal automatically.
 const admin = require('firebase-admin');
 const { runCiScript } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 const {
   BAQIYAT_CHALLENGE_ROOT,
   DHIKR_CHALLENGE_ROOT,
@@ -948,5 +949,9 @@ async function main() {
 // }
 
 if (require.main === module) {
-  runCiScript('populate-leaderboard', main, { admin, db: () => admin.database() });
+  runCiScript('populate-leaderboard', main, {
+    admin,
+    db: () => admin.database(),
+    hardExitMs: HARD_EXIT_MS['populate-leaderboard'],
+  });
 }

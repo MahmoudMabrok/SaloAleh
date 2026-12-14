@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const admin = require('firebase-admin');
 const { runCiScript } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 const {
   RAJAB_FCM_TOPIC,
   RAJAB_NOTIF_TYPE,
@@ -138,5 +139,9 @@ async function main() {
 }
 
 if (require.main === module) {
-  runCiScript('rajab-hourly', main, { admin, db: () => (admin.apps.length ? admin.database() : null) });
+  runCiScript('rajab-hourly', main, {
+    admin,
+    db: () => (admin.apps.length ? admin.database() : null),
+    hardExitMs: HARD_EXIT_MS['rajab-hourly'],
+  });
 }

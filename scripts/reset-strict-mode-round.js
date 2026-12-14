@@ -8,6 +8,7 @@
 // auditable badgeAdjustment for each affected account.
 const admin = require('firebase-admin');
 const { armHardExitTimer, shutdownFirebaseAdmin } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 
 const APPLY = process.argv.includes('--apply');
 const databaseURL = process.env.FIREBASE_DATABASE_URL;
@@ -75,7 +76,7 @@ async function main() {
   console.log(`Hard reset applied to ${uids.length} restricted account(s).`);
 }
 
-const timer = armHardExitTimer('reset-strict-mode-round');
+const timer = armHardExitTimer('reset-strict-mode-round', HARD_EXIT_MS['reset-strict-mode-round']);
 let exitCode = 0;
 main()
   .catch((error) => {

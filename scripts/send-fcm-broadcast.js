@@ -1,5 +1,6 @@
 const admin = require('firebase-admin');
 const { runCiScript } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 
 const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
 const databaseURL = process.env.FIREBASE_DATABASE_URL;
@@ -33,4 +34,4 @@ async function main() {
   console.log(`[send-fcm-broadcast] sent topic=${topic} messageId=${messageId}`);
 }
 
-runCiScript('send-fcm-broadcast', main, { admin });
+runCiScript('send-fcm-broadcast', main, { admin, hardExitMs: HARD_EXIT_MS['send-fcm-broadcast'] });

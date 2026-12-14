@@ -9,6 +9,7 @@ const {
   jobsMissingTimeout,
   scriptUsesFirebaseAdmin,
   scriptMissingProcessExit,
+  runCiScriptCallsMissingHardExit,
 } = require('./check-ci-scripts');
 
 test('jobsMissingTimeout flags jobs without timeout-minutes', () => {
@@ -36,6 +37,23 @@ test('scriptUsesFirebaseAdmin ignores allowlisted lazy-import libraries', () => 
   const lib = path.join(dir, 'firestore-utils.js');
   fs.writeFileSync(lib, "const admin = require('firebase-admin');\n", 'utf8');
   assert.equal(scriptUsesFirebaseAdmin(lib), false);
+});
+
+test('runCiScriptCallsMissingHardExit flags calls without hardExitMs', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scr-'));
+  const file = path.join(dir, 'cron.js');
+  fs.writeFileSync(
+    file,
+    "const { runCiScript } = require('./ci-script-lifecycle');\nrunCiScript('foo', async () => {}, { admin: null });\n",
+    'utf8',
+  );
+  assert.deepEqual(runCiScriptCallsMissingHardExit(file), ['foo']);
+  fs.writeFileSync(
+    file,
+    "runCiScript('foo', async () => {}, { hardExitMs: 1 });\n",
+    'utf8',
+  );
+  assert.deepEqual(runCiScriptCallsMissingHardExit(file), []);
 });
 
 test('scriptMissingProcessExit detects absent exit', () => {

@@ -13,6 +13,7 @@
 
 const admin = require('firebase-admin');
 const { runCiScript } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 const { publishMinSupportedVersionCode } = require('./app-config-utils');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -27,4 +28,8 @@ async function main() {
   console.log('[set-min-supported-version] ===== run end =====');
 }
 
-runCiScript('set-min-supported-version', main, { admin, db: () => admin.database() });
+runCiScript('set-min-supported-version', main, {
+  admin,
+  db: () => admin.database(),
+  hardExitMs: HARD_EXIT_MS['set-min-supported-version'],
+});

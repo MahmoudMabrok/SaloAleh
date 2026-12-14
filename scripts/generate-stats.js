@@ -3,6 +3,7 @@
 // current numbers without any client-side Firebase credentials.
 const admin = require('firebase-admin');
 const { runCiScript } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 const fs    = require('fs');
 const path  = require('path');
 const {
@@ -1091,5 +1092,9 @@ async function aggregateAndCleanHawqalaChallenge(db) {
 }
 
 if (require.main === module) {
-  runCiScript('generate-stats', main, { admin, db: () => admin.database() });
+  runCiScript('generate-stats', main, {
+    admin,
+    db: () => admin.database(),
+    hardExitMs: HARD_EXIT_MS['generate-stats'],
+  });
 }

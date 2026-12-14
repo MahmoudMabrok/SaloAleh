@@ -5,6 +5,7 @@
 
 const admin = require('firebase-admin');
 const { runCiScript } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 const { MIRROR_ENABLED } = require('./firestore-utils');
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -115,4 +116,8 @@ async function main() {
   console.log('\nDone.');
 }
 
-runCiScript('update-referral-stats', main, { admin, db });
+runCiScript('update-referral-stats', main, {
+  admin,
+  db,
+  hardExitMs: HARD_EXIT_MS['update-referral-stats'],
+});

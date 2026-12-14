@@ -11,6 +11,7 @@
 // (see scripts/round-results-utils.js); the workflow commits that folder back to main.
 const admin = require('firebase-admin');
 const { runCiScript } = require('./ci-script-lifecycle');
+const { HARD_EXIT_MS } = require('./ci-script-timeouts');
 const { addDaysToDateKey, populateMohamedLoversRound } = require('./leaderboard-utils');
 const { awardWeeklyGroupChampion } = require('./group-stats-utils');
 const { MIRROR_ENABLED, mirrorAllTimeTotal, mirrorAchievements, mirrorUserAllTimeTotals } = require('./firestore-utils');
@@ -241,5 +242,9 @@ async function main() {
 }
 
 if (require.main === module) {
-  runCiScript('aggregate-all-time', main, { admin, db: () => admin.database() });
+  runCiScript('aggregate-all-time', main, {
+    admin,
+    db: () => admin.database(),
+    hardExitMs: HARD_EXIT_MS['aggregate-all-time'],
+  });
 }
