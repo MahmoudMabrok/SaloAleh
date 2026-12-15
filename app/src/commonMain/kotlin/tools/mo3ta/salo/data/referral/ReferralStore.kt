@@ -21,6 +21,31 @@ class ReferralStore(private val settings: Settings) {
     fun shouldApplyReferral(existingUserBeforeLaunch: Boolean): Boolean =
         !existingUserBeforeLaunch && !isReferralApplied() && !isFirstLaunchDone()
 
+    /**
+     * Whether marking first-launch-done must wait for the async Play install-
+     * referrer callback. On a fresh install that callback may return after the
+     * first composition effect; marking done first would strand (and then clear)
+     * a legitimate referral code. Existing users need no deferral — they are
+     * ineligible by snapshot regardless. Platforms without an install-referrer
+     * API never check the latch; there the entry/snapshot gates still apply.
+     */
+    fun shouldDeferFirstLaunchDone(existingUserBeforeLaunch: Boolean): Boolean =
+        !existingUserBeforeLaunch && !isInstallReferrerChecked()
+
+    /**
+     * Persisted (first-writer-wins) verdict on whether this install was fresh at
+     * its first launch. In-memory snapshots taken at different moments disagree
+     * once plumbing (uid/FCM token) lands between them, and never survive
+     * process death — a persisted verdict keeps both the Android entry point
+     * and `App` on the same answer for the life of the install.
+     */
+    fun freshInstallVerdict(existingUserBeforeLaunch: Boolean): Boolean {
+        settings.getBooleanOrNull(KEY_FRESH_INSTALL)?.let { return it }
+        val fresh = !existingUserBeforeLaunch
+        settings.putBoolean(KEY_FRESH_INSTALL, fresh)
+        return fresh
+    }
+
     fun isReferralApplied(): Boolean = settings.getBoolean(KEY_REFERRAL_APPLIED, false)
 
     fun markReferralApplied() = settings.putBoolean(KEY_REFERRAL_APPLIED, true)
@@ -57,6 +82,7 @@ class ReferralStore(private val settings: Settings) {
         const val KEY_PENDING_GROUP_INVITE = "pending_group_invite_code"
         const val KEY_INSTALL_REFERRER_CHECKED = "install_referrer_checked"
         const val KEY_FIRST_LAUNCH_DONE = "first_launch_done"
+        const val KEY_FRESH_INSTALL = "referral_fresh_install"
         const val REFERRAL_CODE_LENGTH = 8
     }
 }

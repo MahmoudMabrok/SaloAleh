@@ -76,6 +76,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Snapshot + persist the fresh-install verdict before anything async can
+        // create a uid (FCM token callback, first composition): the install-
+        // referrer callback reads the persisted verdict later, so it stays
+        // correct even if plumbing lands between snapshots or the process dies
+        // before the callback returns (#360).
+        val existingUserBeforeLaunch = sessionStore.hasExistingUserState()
+        referralStore.freshInstallVerdict(existingUserBeforeLaunch)
         configureSaloSystemBars()
         AndroidAppContext.setActivity(this)
 
@@ -120,9 +127,25 @@ class MainActivity : ComponentActivity() {
 
         val finalEngagementData = engagementData.copy(shouldReshowFcmAlert = shouldReshowFcmAlert)
 
-        InstallReferrerHelper.checkInstallReferrer(this, referralStore) { code ->
-            runOnUiThread { applyPendingGroupInvite(code) }
-        }
+        InstallReferrerHelper.checkInstallReferrer(
+            this,
+            referralStore,
+            onGroupInviteFromReferrer = { code ->
+                runOnUiThread { applyPendingGroupInvite(code) }
+            },
+            onReferralFromReferrer = { code ->
+                // Retrigger App's referral effect even if it already ran before
+                // this async callback returned; the effect itself re-checks
+                // eligibility against its own fresh-install snapshot (#360).
+                runOnUiThread {
+                    if (referralStore.freshInstallVerdict(existingUserBeforeLaunch) &&
+                        !referralStore.isReferralApplied()
+                    ) {
+                        referralCodeState.value = code
+                    }
+                }
+            },
+        )
         applyNotificationIntent(intent)
         openChallengeState.value = extractOpenChallengeFromIntent(intent)
         handleReferralIntent(intent)

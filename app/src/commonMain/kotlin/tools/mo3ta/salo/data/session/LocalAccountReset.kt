@@ -80,6 +80,7 @@ class LocalAccountReset(private val settings: Settings) {
             "eng_review_completed",
             "first_launch_done",
             "install_referrer_checked",
+            "referral_fresh_install",
         )
 
         val DEVICE_STRING_KEYS = listOf(
