@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
@@ -13,7 +14,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -35,7 +37,7 @@ import tools.mo3ta.salo.ui.components.MohamedLoversPalette
 @OptIn(ExperimentalTestApi::class)
 class ChallengesQuranCardNavigationTest {
 
-  private val hero = ChallengesQuranHeroState(
+    private val hero = ChallengesQuranHeroState(
         khatma = KhatmaUi(
             number = 2,
             days = 14,
@@ -68,59 +70,155 @@ class ChallengesQuranCardNavigationTest {
         hasFinishGoal = true,
     )
 
-    @Test
-    fun quranHeroCardBodyOpensChallenge() = runAndroidComposeUiTest<ComponentActivity> {
-        var opened = false
+    private class Recorder {
+        var quranCardClicks = 0
+        var quranMushafPage: Int? = null
+        var quranStreakClicks = 0
+        var baqaraCardClicks = 0
+        var baqaraMushafClicks = 0
+    }
+
+    @Composable
+    private fun HubUnderTest(
+        recorder: Recorder,
+        mode: ChallengesLayoutMode,
+        hasFinishGoal: Boolean = true,
+    ) {
         val snapshots = mapOf(
             ChallengeType.QURAN to ChallengeDailySnapshot(todayCount = 1, dailyGoal = 5),
         )
         val albaqara = ChallengeDailySnapshot()
-        setContent {
-            val callbacks = ChallengeHubCallbacks(
-                onOpenGhars = {},
-                onOpenZabad = {},
-                onOpenAlfHasana = {},
-                onOpenKalimat = {},
-                onOpenBaqiyat = {},
-                onOpenDhikr = {},
-                onOpenHawqala = {},
-                onOpenIstighfar = {},
-                onOpenAlBaqara = {},
-                onStreakClick = {},
+        val callbacks = ChallengeHubCallbacks(
+            onOpenGhars = {},
+            onOpenZabad = {},
+            onOpenAlfHasana = {},
+            onOpenKalimat = {},
+            onOpenBaqiyat = {},
+            onOpenDhikr = {},
+            onOpenHawqala = {},
+            onOpenIstighfar = {},
+            onOpenAlBaqara = { recorder.baqaraCardClicks++ },
+            onOpenAlBaqaraMushaf = { recorder.baqaraMushafClicks++ },
+            onStreakClick = {},
+        )
+        val cards = rememberChallengeHubCards(snapshots, albaqara, callbacks)
+        Box(
+            Modifier
+                .width(411.dp)
+                .height(1000.dp)
+                .background(MohamedLoversPalette.DeepBlue),
+        ) {
+            ChallengesHubContent(
+                layoutMode = mode,
+                showLayoutHint = false,
+                daySummary = ChallengesDaySummary(0, 0, 0, 10, 0),
+                quranHero = hero.copy(hasFinishGoal = hasFinishGoal),
+                albaqara = albaqara,
+                snapshots = snapshots,
+                listState = rememberLazyListState(),
+                onLayoutModeChange = {},
+                onDismissLayoutHint = {},
+                onQuranPrimaryAction = { page -> recorder.quranMushafPage = page },
+                onQuranCardClick = { recorder.quranCardClicks++ },
+                onQuranStreakClick = { recorder.quranStreakClicks++ },
+                onQuranEditAction = {},
+                quranStreak = 12,
+                header = {},
+                shortcuts = {},
+                ramadanCard = {},
+                albaqaraCard = cards.albaqara,
+                tasbihCards = cards.tasbih,
+                tahleelCards = cards.tahleel,
+                gridTiles = cards.gridTiles,
             )
-            val cards = rememberChallengeHubCards(snapshots, albaqara, callbacks)
-            Box(
-                Modifier
-                    .width(411.dp)
-                    .height(1000.dp)
-                    .background(MohamedLoversPalette.DeepBlue),
-            ) {
-                ChallengesHubContent(
-                    layoutMode = ChallengesLayoutMode.LIST,
-                    showLayoutHint = false,
-                    daySummary = ChallengesDaySummary(0, 0, 0, 10, 0),
-                    quranHero = hero,
-                    albaqara = albaqara,
-                    snapshots = snapshots,
-                    listState = rememberLazyListState(),
-                    onLayoutModeChange = {},
-                    onDismissLayoutHint = {},
-                    onQuranPrimaryAction = { opened = true },
-                    onQuranCardClick = { opened = true },
-                    onQuranEditAction = {},
-                    quranStreak = 0,
-                    header = {},
-                    shortcuts = {},
-                    ramadanCard = {},
-                    albaqaraCard = cards.albaqara,
-                    tasbihCards = cards.tasbih,
-                    tahleelCards = cards.tahleel,
-                    gridTiles = cards.gridTiles,
-                )
-            }
         }
+    }
+
+    @Test
+    fun quranHeroCardBodyOpensChallenge() = runAndroidComposeUiTest<ComponentActivity> {
+        val recorder = Recorder()
+        setContent { HubUnderTest(recorder, ChallengesLayoutMode.LIST) }
         waitForIdle()
         onNodeWithTag("challenges_quran_hero_body", useUnmergedTree = true).performClick()
-        assertTrue(opened)
+        assertEquals(1, recorder.quranCardClicks)
+        assertNull(recorder.quranMushafPage)
     }
+
+    @Test
+    fun quranContinueButtonOpensMushafAtContinuePageNotChallenge() =
+        runAndroidComposeUiTest<ComponentActivity> {
+            val recorder = Recorder()
+            setContent { HubUnderTest(recorder, ChallengesLayoutMode.LIST) }
+            waitForIdle()
+            onNodeWithTag("challenges_quran_continue_button", useUnmergedTree = true).performClick()
+            // Continue page is the hero's last read page (212).
+            assertEquals(212, recorder.quranMushafPage)
+            assertEquals(0, recorder.quranCardClicks)
+        }
+
+    @Test
+    fun quranGridContinueButtonOpensMushafAtContinuePageNotChallenge() =
+        runAndroidComposeUiTest<ComponentActivity> {
+            val recorder = Recorder()
+            setContent { HubUnderTest(recorder, ChallengesLayoutMode.GRID) }
+            waitForIdle()
+            onNodeWithTag("challenges_quran_continue_button", useUnmergedTree = true).performClick()
+            assertEquals(212, recorder.quranMushafPage)
+            assertEquals(0, recorder.quranCardClicks)
+        }
+
+    @Test
+    fun quranStreakPillOpensStreakDialogNotChallenge() = runAndroidComposeUiTest<ComponentActivity> {
+        val recorder = Recorder()
+        setContent { HubUnderTest(recorder, ChallengesLayoutMode.LIST) }
+        waitForIdle()
+        onNodeWithTag("challenges_quran_streak_pill", useUnmergedTree = true).performClick()
+        assertEquals(1, recorder.quranStreakClicks)
+        assertEquals(0, recorder.quranCardClicks)
+        assertNull(recorder.quranMushafPage)
+    }
+
+    @Test
+    fun baqaraMushafButtonOpensMushafNotChallenge() = runAndroidComposeUiTest<ComponentActivity> {
+        val recorder = Recorder()
+        setContent { HubUnderTest(recorder, ChallengesLayoutMode.LIST) }
+        waitForIdle()
+        onNodeWithTag("challenge_albaqara_mushaf_button", useUnmergedTree = true).performClick()
+        assertEquals(1, recorder.baqaraMushafClicks)
+        assertEquals(0, recorder.baqaraCardClicks)
+    }
+
+    @Test
+    fun baqaraCardBodyOpensChallengeNotMushaf() = runAndroidComposeUiTest<ComponentActivity> {
+        val recorder = Recorder()
+        setContent { HubUnderTest(recorder, ChallengesLayoutMode.LIST) }
+        waitForIdle()
+        onNodeWithTag("challenge_card_albaqara", useUnmergedTree = true).performClick()
+        assertEquals(1, recorder.baqaraCardClicks)
+        assertEquals(0, recorder.baqaraMushafClicks)
+    }
+
+    @Test
+    fun quranPrimaryButtonWithoutFinishGoalOpensChallengeNotMushaf() =
+        runAndroidComposeUiTest<ComponentActivity> {
+            val recorder = Recorder()
+            setContent { HubUnderTest(recorder, ChallengesLayoutMode.LIST, hasFinishGoal = false) }
+            waitForIdle()
+            // Without a finish goal the button is the set-goal CTA, not "continue".
+            onNodeWithTag("challenges_quran_continue_button", useUnmergedTree = true).performClick()
+            assertEquals(1, recorder.quranCardClicks)
+            assertNull(recorder.quranMushafPage)
+        }
+
+    @Test
+    fun quranGridStreakPillOpensStreakDialogNotChallenge() =
+        runAndroidComposeUiTest<ComponentActivity> {
+            val recorder = Recorder()
+            setContent { HubUnderTest(recorder, ChallengesLayoutMode.GRID) }
+            waitForIdle()
+            onNodeWithTag("challenges_quran_streak_pill", useUnmergedTree = true).performClick()
+            assertEquals(1, recorder.quranStreakClicks)
+            assertEquals(0, recorder.quranCardClicks)
+            assertNull(recorder.quranMushafPage)
+        }
 }

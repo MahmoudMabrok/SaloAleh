@@ -56,6 +56,7 @@ import tools.mo3ta.salo.generated.resources.albaqara_times
 import tools.mo3ta.salo.generated.resources.challenge_sheet_goal
 import tools.mo3ta.salo.generated.resources.challenge_sheet_lifetime
 import tools.mo3ta.salo.generated.resources.challenge_sheet_today
+import tools.mo3ta.salo.domain.ALBAQARA_MUSHAF_END_PAGE
 import tools.mo3ta.salo.domain.ALBAQARA_MUSHAF_START_PAGE
 import tools.mo3ta.salo.generated.resources.albaqara_add
 import tools.mo3ta.salo.generated.resources.albaqara_read_in_mushaf
@@ -369,13 +370,19 @@ fun AlBaqaraChallengeScreen(
     if (showMushaf) {
         QuranMushafReader(
             initialPage = mushafInitialPage,
-            alreadyCounted = viewModel.countedPagesToday(),
+            // Let the end page re-qualify in a Baqara session even if it was already
+            // credited to the Quran challenge today, so completion can celebrate.
+            // The ViewModel dedupes the Quran count; only the Baqara record is new.
+            alreadyCounted = viewModel.countedPagesToday() - ALBAQARA_MUSHAF_END_PAGE,
             onPageQualified = { page ->
-                viewModel.onMushafPageQualified(page)
-                analyticsManager.logAction(
-                    AppAnalytics.QURAN_PAGE_COUNTED,
-                    mapOf(AppAnalytics.PARAM_COUNT to page.toString()),
-                )
+                // Only log a Quran credit when the page was newly counted; a
+                // re-qualified end page (49) may only trigger the Baqara record.
+                if (viewModel.onMushafPageQualified(page)) {
+                    analyticsManager.logAction(
+                        AppAnalytics.QURAN_PAGE_COUNTED,
+                        mapOf(AppAnalytics.PARAM_COUNT to page.toString()),
+                    )
+                }
             },
             onClose = {
                 showMushaf = false

@@ -189,6 +189,8 @@ data class ChallengeHubCard(
     val snapshot: ChallengeDailySnapshot,
     val onClick: () -> Unit,
     val onStreakClick: (() -> Unit)? = null,
+    /** Inner action button (e.g. Baqara "المصحف"); falls back to [onClick] when null. */
+    val onMushafClick: (() -> Unit)? = null,
 ) {
     val hubId: String
         get() = when (kind) {
@@ -214,8 +216,10 @@ fun ChallengesHubContent(
     listState: LazyListState = rememberLazyListState(),
     onLayoutModeChange: (ChallengesLayoutMode) -> Unit,
     onDismissLayoutHint: () -> Unit,
-    onQuranPrimaryAction: () -> Unit,
+    /** "Continue from page X" button: opens the Mushaf at the given page. */
+    onQuranPrimaryAction: (Int) -> Unit,
     onQuranCardClick: () -> Unit,
+    onQuranStreakClick: () -> Unit = {},
     onQuranEditAction: () -> Unit,
     quranStreak: Int,
     header: @Composable () -> Unit,
@@ -275,6 +279,7 @@ fun ChallengesHubContent(
                                 quranStreak = quranStreak,
                                 onCardClick = onQuranCardClick,
                                 onPrimaryAction = onQuranPrimaryAction,
+                                onStreakClick = onQuranStreakClick,
                                 onEditAction = onQuranEditAction,
                                 modifier = Modifier.testTagChallenges("challenges_quran_hero"),
                             )
@@ -334,6 +339,7 @@ fun ChallengesHubContent(
                                 quranStreak = quranStreak,
                                 onCardClick = onQuranCardClick,
                                 onPrimaryAction = onQuranPrimaryAction,
+                                onStreakClick = onQuranStreakClick,
                                 modifier = Modifier.testTagChallenges("challenges_quran_hero"),
                             )
                         }
@@ -743,7 +749,8 @@ private fun QuranHeroCard(
     hero: ChallengesQuranHeroState,
     quranStreak: Int,
     onCardClick: () -> Unit,
-    onPrimaryAction: () -> Unit,
+    onPrimaryAction: (Int) -> Unit,
+    onStreakClick: () -> Unit,
     onEditAction: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -806,7 +813,7 @@ private fun QuranHeroCard(
                     )
                 }
                 if (quranStreak > 0) {
-                    HubGoldStreakPill(streak = quranStreak)
+                    HubGoldStreakPill(streak = quranStreak, onClick = onStreakClick)
                 }
             }
             if (hero.hasFinishGoal && wirdTarget > 0) {
@@ -885,7 +892,13 @@ private fun QuranHeroCard(
                         .height(44.dp)
                         .clip(RoundedCornerShape(15.dp))
                         .background(HubGoldButtonBrush)
-                        .clickable(onClick = onPrimaryAction),
+                        // Continue opens the Mushaf directly at the continue page.
+                        // Without a finish goal the button is the set-goal CTA, which
+                        // keeps opening the challenge (same destination as the card).
+                        .clickable(onClick = {
+                            if (hero.hasFinishGoal) onPrimaryAction(hero.continuePage) else onCardClick()
+                        })
+                        .testTagChallenges("challenges_quran_continue_button"),
                     contentAlignment = Alignment.Center,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -926,7 +939,8 @@ private fun QuranHeroGridCard(
     hero: ChallengesQuranHeroState,
     quranStreak: Int,
     onCardClick: () -> Unit,
-    onPrimaryAction: () -> Unit,
+    onPrimaryAction: (Int) -> Unit,
+    onStreakClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val phase2 = hero.phase2
@@ -987,7 +1001,7 @@ private fun QuranHeroGridCard(
                             fontWeight = FontWeight.Black,
                         )
                         if (quranStreak > 0) {
-                            HubGoldStreakPill(streak = quranStreak, compact = true)
+                            HubGoldStreakPill(streak = quranStreak, onClick = onStreakClick, compact = true)
                         }
                     }
                     KhatmaProgressBar(hero = hero, compact = true, modifier = Modifier.padding(top = 6.dp))
@@ -1001,7 +1015,8 @@ private fun QuranHeroGridCard(
                     .height(36.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(HubGoldButtonBrush)
-                    .clickable(onClick = onPrimaryAction),
+                    .clickable(onClick = { onPrimaryAction(hero.continuePage) })
+                    .testTagChallenges("challenges_quran_continue_button"),
                 contentAlignment = Alignment.Center,
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1106,12 +1121,15 @@ private fun ChallengesSectionHeader(
 }
 
 @Composable
-private fun HubGoldStreakPill(streak: Int, compact: Boolean = false) {
+private fun HubGoldStreakPill(streak: Int, onClick: (() -> Unit)? = null, compact: Boolean = false) {
+    val pillModifier = Modifier
+        .clip(RoundedCornerShape(20.dp))
+        .background(HubGoldButtonBrush)
+        .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+        .testTagChallenges("challenges_quran_streak_pill")
+        .padding(horizontal = 10.dp, vertical = if (compact) 2.dp else 3.dp)
     Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(HubGoldButtonBrush)
-            .padding(horizontal = 10.dp, vertical = if (compact) 2.dp else 3.dp),
+        modifier = pillModifier,
     ) {
         Text(
             text = "🔥 " + stringResource(Res.string.achievements_challenge_streak_days, streak.toArabicIndicDigits()),
@@ -1240,7 +1258,7 @@ private fun ChallengeCompactCard(
                 done = done,
                 inProgress = inProgress,
                 mushaf = albaqaraMode,
-                onClick = card.onClick,
+                onClick = if (albaqaraMode) (card.onMushafClick ?: card.onClick) else card.onClick,
             )
         }
     }
@@ -1339,6 +1357,7 @@ private fun CompactChallengeAction(
                     .clip(RoundedCornerShape(14.dp))
                     .background(HubGoldButtonBrush)
                     .clickable(onClick = onClick)
+                    .testTagChallenges("challenge_albaqara_mushaf_button")
                     .padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -1555,6 +1574,7 @@ fun rememberChallengeHubCards(
         accent = Color(0xFF6C7BE0),
         snapshot = albaqara,
         onClick = callbacks.onOpenAlBaqara,
+        onMushafClick = callbacks.onOpenAlBaqaraMushaf,
     )
     val tasbih = listOf(
         hubCard(ChallengeCardKind.GHARS, ChallengeType.GHARS, Res.string.challenge_ghars_title, Icons.Default.Forest, Color(0xFF4FB583), snap(ChallengeType.GHARS), callbacks),
@@ -1595,6 +1615,8 @@ data class ChallengeHubCallbacks(
     val onOpenHawqala: () -> Unit,
     val onOpenIstighfar: () -> Unit,
     val onOpenAlBaqara: () -> Unit,
+    /** Baqara card's inner "المصحف" button: opens the Mushaf at Al-Baqara directly. */
+    val onOpenAlBaqaraMushaf: () -> Unit = {},
     val onStreakClick: (ChallengeType) -> Unit,
 )
 

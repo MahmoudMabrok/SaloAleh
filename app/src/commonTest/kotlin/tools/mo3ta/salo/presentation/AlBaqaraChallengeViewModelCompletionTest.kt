@@ -68,6 +68,48 @@ class AlBaqaraChallengeViewModelCompletionTest {
     }
 
     @Test
+    fun alreadyCountedEndPage_stillCelebratesWhenBaqaraSessionReachesIt() {
+        val vm = viewModel()
+        // Page 49 was already credited to the Quran challenge earlier today
+        // (e.g. via the Quran challenge's own Mushaf entry, no Baqara session).
+        assertTrue(vm.onMushafPageQualified(ALBAQARA_MUSHAF_END_PAGE))
+        assertEquals(1, vm.state.value.quranTodayCount)
+        assertEquals(0, vm.state.value.todayCount)
+        assertFalse(vm.state.value.showCompletionCelebration)
+
+        // A Baqara Mushaf session that dwells on the end page again must still
+        // record the reading and celebrate — without double-counting the page.
+        vm.onMushafReaderOpened()
+        assertFalse(vm.onMushafPageQualified(ALBAQARA_MUSHAF_END_PAGE))
+        assertEquals(1, vm.state.value.quranTodayCount)
+        assertEquals(1, vm.state.value.todayCount)
+        assertTrue(vm.state.value.showCompletionCelebration)
+        assertTrue(vm.state.value.dismissMushafReader)
+    }
+
+    @Test
+    fun secondCompletionSameDay_celebratesAgain() {
+        val vm = viewModel()
+        vm.onMushafReaderOpened()
+        vm.onMushafPageQualified(ALBAQARA_MUSHAF_END_PAGE)
+        assertEquals(1, vm.state.value.todayCount)
+        assertTrue(vm.state.value.showCompletionCelebration)
+
+        // Completion auto-closed the reader; dismissing the celebration and
+        // reading Baqara again in a new session the same day must celebrate again.
+        vm.onMushafDismissConsumed()
+        vm.onCompletionCelebrationDismissed()
+        assertFalse(vm.state.value.showCompletionCelebration)
+
+        vm.onMushafReaderOpened()
+        vm.onMushafPageQualified(ALBAQARA_MUSHAF_END_PAGE)
+        assertEquals(2, vm.state.value.todayCount)
+        assertEquals(1, vm.state.value.quranTodayCount)
+        assertTrue(vm.state.value.showCompletionCelebration)
+        assertTrue(vm.state.value.dismissMushafReader)
+    }
+
+    @Test
     fun manualAfterAutoComplete_sameSession_doesNotDoubleCount() {
         val vm = viewModel()
         vm.onMushafReaderOpened()
