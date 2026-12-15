@@ -102,6 +102,7 @@ class RajabPrepViewModel(
                 dailyGoalStore.progressEvents,
                 khatmaStore.progressEvents,
                 alBaqaraStore.progressEvents,
+                adhkarStore.progressEvents,
             ).collect { refresh() }
         }
     }

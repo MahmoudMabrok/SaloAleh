@@ -5,16 +5,20 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeStore
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.quran.KhatmaStore
+import tools.mo3ta.salo.data.rajab.RajabAdhkarCatalog
+import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
 import tools.mo3ta.salo.data.rajab.RajabAdhkarStore
 import tools.mo3ta.salo.data.rajab.RajabLatestRepository
 import tools.mo3ta.salo.data.rajab.RajabLatestStore
@@ -95,6 +99,55 @@ class RajabPrepViewModelAttestTest {
         viewModel.onScreenEntered()
         assertEquals(null, viewModel.state.value.pendingCelebration)
     }
+
+    @Test
+    fun completingAdhkarWird_reachesAppLevelViewModelWithoutLeavingTheScreen() = runTest {
+        val settings = MapSettings()
+        // Koin stores are `single` across the app, so the app-level reward-overlay
+        // ViewModel and the adhkar screen's counter write to the same adhkar store.
+        val adhkarStore = RajabAdhkarStore(settings)
+        val attestationStore = RajabWirdAttestationStore(settings)
+        val latestRepository = RajabLatestRepository(FailingRajabLatestRemote(), RajabLatestStore(settings))
+
+        val appViewModel = prepViewModel(settings, adhkarStore, attestationStore, latestRepository)
+        val today = appViewModel.state.value.today
+        if (!appViewModel.state.value.visible) return@runTest
+        advanceUntilIdle()
+
+        // The app-level VM has been alive since startup; its baseline is seeded with
+        // everything incomplete (no khatma, salawat below the target, no adhkar).
+        assertFalse(appViewModel.state.value.adhkarMorningDone)
+        assertEquals(null, appViewModel.state.value.pendingCelebration)
+
+        // Finish the morning adhkar through the shared store — exactly what the
+        // adhkar screen's counter does. The app-level VM that owns the reward
+        // overlay must hear about it via the store's progress event and celebrate
+        // while the user is still on the adhkar screen, not only after leaving it.
+        for (item in RajabAdhkarCatalog.forPeriod(RajabAdhkarPeriod.Morning)) {
+            repeat(item.targetCount) { adhkarStore.increment(today, item.id) }
+        }
+        advanceUntilIdle()
+
+        assertTrue(appViewModel.state.value.adhkarMorningDone)
+        // Not attested yet, so the one-time completion celebration is pending on the
+        // app-level VM that owns the reward overlay.
+        assertEquals(RajabWirdId.AdhkarMorning, appViewModel.state.value.pendingCelebration)
+    }
+
+    private fun prepViewModel(
+        settings: MapSettings,
+        adhkarStore: RajabAdhkarStore,
+        attestationStore: RajabWirdAttestationStore,
+        latestRepository: RajabLatestRepository,
+    ): RajabPrepViewModel = RajabPrepViewModel(
+        khatmaStore = KhatmaStore(settings),
+        alBaqaraStore = AlBaqaraChallengeStore(settings),
+        dailyGoalStore = DailyGoalStore(settings),
+        adhkarStore = adhkarStore,
+        attestationStore = attestationStore,
+        completionsClient = RecordingCompletionsWriter(),
+        latestRepository = latestRepository,
+    )
 
     private class RecordingCompletionsWriter : RajabWirdCompletionsWriter {
         val calls = mutableListOf<Pair<String, RajabWirdId>>()

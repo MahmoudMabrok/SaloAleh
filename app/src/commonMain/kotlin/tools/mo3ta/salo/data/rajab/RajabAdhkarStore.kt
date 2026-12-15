@@ -1,9 +1,20 @@
 package tools.mo3ta.salo.data.rajab
 
 import com.russhwolf.settings.Settings
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.datetime.LocalDate
 
 class RajabAdhkarStore(private val settings: Settings) {
+
+    private val _progressEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+    /** Emits when today's adhkār progress changes (Rajab morning/evening wird share this store). */
+    val progressEvents: SharedFlow<Unit> = _progressEvents.asSharedFlow()
+
+    private fun notifyProgressChanged() {
+        _progressEvents.tryEmit(Unit)
+    }
 
     fun count(today: LocalDate, itemId: String): Int {
         val dateKey = today.toString()
@@ -21,6 +32,7 @@ class RajabAdhkarStore(private val settings: Settings) {
         }
         val next = settings.getInt(keyCount(itemId), 0) + 1
         settings.putInt(keyCount(itemId), next)
+        notifyProgressChanged()
         return next
     }
 
