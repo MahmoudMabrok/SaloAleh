@@ -1,15 +1,23 @@
 {
-  "generatedAt": "2026-12-15T19:00:28.852Z",
+  "generatedAt": "2026-12-15T20:00:29.091Z",
   "cairoDate": "2026-12-15",
   "counts": {
-    "khatmaWird": 3,
-    "baqara": 3,
-    "salawat1000": 11,
-    "adhkarSabah": 5,
-    "adhkarMasa": 3
+    "khatmaWird": 5,
+    "baqara": 5,
+    "salawat1000": 12,
+    "adhkarSabah": 7,
+    "adhkarMasa": 4
   },
   "finishers": {
     "khatmaWird": [
+      {
+        "name": "يونس",
+        "country": "EG"
+      },
+      {
+        "name": "الحمد لله ❤️",
+        "country": "EG"
+      },
       {
         "name": "محمود",
         "country": "EG"
@@ -25,6 +33,14 @@
     ],
     "baqara": [
       {
+        "name": "يونس",
+        "country": "EG"
+      },
+      {
+        "name": "بسملة",
+        "country": "EG"
+      },
+      {
         "name": "ماجده ابراهيم دسوقي",
         "country": "EG"
       },
@@ -38,6 +54,10 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "الحمد لله ❤️",
+        "country": "EG"
+      },
       {
         "name": "محمود",
         "country": "EG"
@@ -85,6 +105,14 @@
     ],
     "adhkarSabah": [
       {
+        "name": "اللهم بارك لنا ف رجب",
+        "country": "SA"
+      },
+      {
+        "name": "الحمد لله ❤️",
+        "country": "EG"
+      },
+      {
         "name": "أم عبدالله",
         "country": "EG"
       },
@@ -107,6 +135,10 @@
     ],
     "adhkarMasa": [
       {
+        "name": "اللهم بارك لنا ف رجب",
+        "country": "SA"
+      },
+      {
         "name": "محمود",
         "country": "EG"
       },
@@ -121,6 +153,14 @@
     ]
   },
   "khatmaFinishers": [
+    {
+      "name": "يونس",
+      "country": "EG"
+    },
+    {
+      "name": "الحمد لله ❤️",
+      "country": "EG"
+    },
     {
       "name": "محمود",
       "country": "EG"
