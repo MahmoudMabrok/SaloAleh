@@ -1,17 +1,22 @@
 {
-  "generatedAt": "2026-12-15T01:00:33.401Z",
+  "generatedAt": "2026-12-15T02:00:31.869Z",
   "cairoDate": "2026-12-15",
   "counts": {
     "khatmaWird": 0,
     "baqara": 0,
-    "salawat1000": 0,
+    "salawat1000": 1,
     "adhkarSabah": 0,
     "adhkarMasa": 0
   },
   "finishers": {
     "khatmaWird": [],
     "baqara": [],
-    "salawat1000": [],
+    "salawat1000": [
+      {
+        "name": "ايه",
+        "country": "EG"
+      }
+    ],
     "adhkarSabah": [],
     "adhkarMasa": []
   },
