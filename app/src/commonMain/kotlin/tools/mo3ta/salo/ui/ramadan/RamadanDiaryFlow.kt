@@ -2,8 +2,15 @@
 
 package tools.mo3ta.salo.ui.ramadan
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
@@ -60,8 +68,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -90,6 +98,7 @@ import tools.mo3ta.salo.generated.resources.ramadan_eid_share
 import tools.mo3ta.salo.generated.resources.ramadan_entry_body
 import tools.mo3ta.salo.generated.resources.ramadan_entry_prep_caption
 import tools.mo3ta.salo.generated.resources.ramadan_entry_title
+import tools.mo3ta.salo.generated.resources.ramadan_entry_title_ramadan
 import tools.mo3ta.salo.domain.ramadan.opensRamadanPrepOnEntryTap
 import tools.mo3ta.salo.generated.resources.ramadan_footer_note
 import tools.mo3ta.salo.generated.resources.ramadan_good_deeds_section
@@ -154,6 +163,7 @@ import org.jetbrains.compose.resources.StringResource
 import tools.mo3ta.salo.presentation.ramadan.RamadanDiaryViewModel
 import tools.mo3ta.salo.presentation.ramadan.coreDeedDone
 import tools.mo3ta.salo.ui.PlatformBackHandler
+import tools.mo3ta.salo.ui.areSystemAnimationsEnabled
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -211,52 +221,145 @@ fun RamadanChallengesEntryCard(
     val muted = opensRamadanPrepOnEntryTap(sectionPhase)
     val teaser = muted && teaserDaysUntil != null
     val onOpen = if (muted) onOpenPrep else onOpenDiary
-    Card(
+    val shape = RoundedCornerShape(16.dp)
+    val shineMotion = ramadanEntryShineMotion(
+        animationsEnabled = areSystemAnimationsEnabled(),
+    )
+    val borderAlpha = 0.55f + shineMotion.glowAlpha * 0.5f
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .testTag(RajabWorksCoachTags.ENTRY_CARD)
-            .graphicsLayer { alpha = if (muted && !teaser) 0.62f else if (muted) 0.82f else 1f }
-            .clickable(onClick = onOpen),
-        colors = CardDefaults.cardColors(
-            containerColor = if (muted) {
-                RamadanPalette.Forest.copy(alpha = 0.85f)
-            } else {
-                RamadanPalette.Forest
-            },
-        ),
-        shape = RoundedCornerShape(16.dp),
+            .clickable(onClick = onOpen)
+            .clip(shape)
+            .border(1.5.dp, RamadanPalette.Gold.copy(alpha = borderAlpha), shape),
     ) {
-        Row(
-            Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        // Emerald diagonal wash.
+        Box(
+            Modifier
+                .matchParentSize()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            RamadanPalette.ForestLight,
+                            RamadanPalette.Forest,
+                            RamadanPalette.ForestDeep,
+                        ),
+                    ),
+                ),
+        )
+        RamadanEntryShine(progress = shineMotion.shineProgress)
+        // Inner cream frame — the royal double border.
+        Box(
+            Modifier
+                .matchParentSize()
+                .padding(5.dp)
+                .border(
+                    0.75.dp,
+                    RamadanPalette.Cream.copy(alpha = 0.45f),
+                    RoundedCornerShape(12.dp),
+                ),
+        )
+        RamadanEntryContent(muted = muted, teaser = teaser, teaserDaysUntil = teaserDaysUntil)
+    }
+}
+
+private data class RamadanEntryShineMotion(
+    val glowAlpha: Float,
+    val shineProgress: Float,
+)
+
+@Composable
+private fun ramadanEntryShineMotion(animationsEnabled: Boolean): RamadanEntryShineMotion {
+    // Always read both animates so the transition state is unconditionally remembered.
+    val infiniteTransition = rememberInfiniteTransition(label = "ramadan_entry_shine")
+    val glowAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.38f,
+        targetValue = 0.8f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+    )
+    val shineProgress by infiniteTransition.animateFloat(
+        initialValue = -0.35f,
+        targetValue = 1.35f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(3000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+    )
+    if (!animationsEnabled) {
+        // Static resting look (e.g. screenshots, reduce-motion).
+        return RamadanEntryShineMotion(
+            glowAlpha = 0.59f,
+            shineProgress = 0.5f,
+        )
+    }
+    return RamadanEntryShineMotion(glowAlpha = glowAlpha, shineProgress = shineProgress)
+}
+
+@Composable
+private fun RamadanEntryContent(
+    muted: Boolean,
+    teaser: Boolean,
+    teaserDaysUntil: Int?,
+) {
+    Row(
+        Modifier.padding(18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        // Ringed crescent medallion.
+        Box(
+            Modifier
+                .size(58.dp)
+                .border(
+                    1.5.dp,
+                    RamadanPalette.Gold,
+                    CircleShape,
+                )
+                .padding(3.dp)
+                .border(
+                    0.75.dp,
+                    RamadanPalette.Cream.copy(alpha = 0.5f),
+                    CircleShape,
+                ),
+            contentAlignment = Alignment.Center,
         ) {
             Text(
                 "☪",
                 fontSize = 28.sp,
-                color = RamadanPalette.Gold.copy(alpha = if (muted) 0.75f else 1f),
+                color = RamadanPalette.Gold,
             )
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(Res.string.ramadan_entry_title),
-                    color = RamadanPalette.Cream.copy(alpha = if (muted) 0.88f else 1f),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
-                )
-                Text(
-                    if (teaser) {
-                        ramadanTeaserCountdownLine(teaserDaysUntil!!)
-                    } else {
-                        stringResource(
-                            if (muted) Res.string.ramadan_entry_prep_caption else Res.string.ramadan_entry_body,
-                        )
-                    },
-                    color = RamadanPalette.Cream.copy(alpha = if (muted) 0.65f else 0.75f),
-                    fontSize = if (muted) 11.sp else 13.sp,
-                    lineHeight = if (muted) 16.sp else 18.sp,
-                )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(
+                    if (muted) Res.string.ramadan_entry_title else Res.string.ramadan_entry_title_ramadan,
+                ),
+                color = RamadanPalette.Cream,
+                fontWeight = FontWeight.Bold,
+                fontSize = 17.sp,
+            )
+            Text(
                 if (teaser) {
-                    Spacer(Modifier.height(6.dp))
+                    ramadanTeaserCountdownLine(teaserDaysUntil!!)
+                } else {
+                    stringResource(
+                        if (muted) Res.string.ramadan_entry_prep_caption else Res.string.ramadan_entry_body,
+                    )
+                },
+                color = RamadanPalette.Cream.copy(alpha = 0.75f),
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            )
+            if (teaser) {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Surface(color = RamadanPalette.Gold, shape = RoundedCornerShape(8.dp)) {
                         Text(
                             stringResource(Res.string.ramadan_teaser_badge),
@@ -266,24 +369,58 @@ fun RamadanChallengesEntryCard(
                             color = RamadanPalette.ForestDeep,
                         )
                     }
-                    Spacer(Modifier.height(6.dp))
                     Surface(
-                        color = RamadanPalette.Cream.copy(alpha = 0.12f),
+                        color = Color.Transparent,
                         shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, RamadanPalette.Gold.copy(alpha = 0.45f)),
+                        border = BorderStroke(1.dp, RamadanPalette.Cream.copy(alpha = 0.55f)),
                     ) {
                         Text(
                             stringResource(Res.string.ramadan_teaser_prep_chip),
                             Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            fontSize = 10.sp,
+                            fontSize = 10.5.sp,
                             fontWeight = FontWeight.Medium,
-                            color = RamadanPalette.Gold.copy(alpha = 0.92f),
+                            color = RamadanPalette.Cream.copy(alpha = 0.92f),
                         )
                     }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = RamadanPalette.Cream.copy(alpha = 0.92f),
+                        modifier = Modifier.size(22.dp),
+                    )
                 }
             }
         }
     }
+}
+
+/**
+ * Diagonal light sweep that runs across the card surface, making it feel shiny.
+ * `progress` runs from -0.35 to 1.35 so the band starts and ends fully off-card.
+ */
+@Composable
+private fun RamadanEntryShine(progress: Float) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .drawBehind {
+                val bandWidth = size.width * 0.35f
+                val bandLeft = progress * size.width - bandWidth
+                drawRect(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            RamadanPalette.Cream.copy(alpha = 0.05f),
+                            RamadanPalette.Cream.copy(alpha = 0.16f),
+                            RamadanPalette.Gold.copy(alpha = 0.12f),
+                            Color.Transparent,
+                        ),
+                        start = Offset(bandLeft, -size.height * 0.35f),
+                        end = Offset(bandLeft + bandWidth, size.height * 1.35f),
+                    ),
+                )
+            },
+    )
 }
 
 @Composable

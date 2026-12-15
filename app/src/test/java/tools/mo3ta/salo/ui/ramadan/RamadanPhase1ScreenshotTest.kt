@@ -221,7 +221,7 @@ class RamadanPhase1ScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithText("برنامج يومك في رمضان", substring = true).assertIsDisplayed()
+        onNodeWithText("أعمال رمضان", substring = true).assertIsDisplayed()
         captureToRepo(activity, "challenges-entry-active")
     }
 
