@@ -1702,6 +1702,7 @@
 
     <string name="ramadan_title">رمضان ڈائری</string>
     <string name="ramadan_entry_title">رمضان کی تیاری اور اعمال رجب وشعبان</string>
+    <string name="ramadan_entry_title_ramadan">رمضان کے اعمال</string>
     <string name="ramadan_entry_body">تیاری کی ویڈیوز اور رجب وشعبان کے یومیہ اوراد؛ ماہ رمضان میں ڈائری</string>
     <string name="ramadan_entry_prep_caption">رمضان میں شروع · تیاری کی ویڈیوز دیکھیں</string>
     <string name="ramadan_today_header">Day %1$s of %2$s</string>

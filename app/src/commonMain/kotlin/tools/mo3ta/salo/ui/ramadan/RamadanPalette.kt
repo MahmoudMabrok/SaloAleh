@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 internal object RamadanPalette {
     val Forest = Color(0xFF0E3820)
+    val ForestLight = Color(0xFF205238)
     val ForestDeep = Color(0xFF0A2816)
     val Cream = Color(0xFFFAF6EC)
     val Card = Color(0xFFFFFFFF)

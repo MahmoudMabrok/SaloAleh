@@ -1702,6 +1702,7 @@
 
     <string name="ramadan_title">斋月日记</string>
     <string name="ramadan_entry_title">斋月备战与赖哲卜、舍尔邦功课</string>
+    <string name="ramadan_entry_title_ramadan">斋月功课</string>
     <string name="ramadan_entry_body">备战视频与赖哲卜、舍尔邦每日功课；斋月期间打开斋月日记</string>
     <string name="ramadan_entry_prep_caption">斋月开始 · 观看备战视频</string>
     <string name="ramadan_today_header">Day %1$s of %2$s</string>

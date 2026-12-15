@@ -1760,6 +1760,7 @@
     <!-- Ramadan diary (يوميات رمضان) -->
     <string name="ramadan_title">يوميات رمضان</string>
     <string name="ramadan_entry_title">الاستعداد لرمضان وأعمال رجب وشعبان</string>
+    <string name="ramadan_entry_title_ramadan">أعمال رمضان</string>
     <string name="ramadan_entry_body">فيديوهات الاستعداد وأوراد رجب وشعبان اليومية، ثم يوميات رمضان في الشهر</string>
     <string name="ramadan_entry_prep_caption">يبدأ في رمضان · شوف فيديوهات الاستعداد</string>
     <string name="ramadan_today_header">اليوم %1$s من %2$s</string>
