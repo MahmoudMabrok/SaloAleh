@@ -9,7 +9,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +26,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
 import tools.mo3ta.salo.generated.resources.Res
-import tools.mo3ta.salo.generated.resources.mushaf_reader_settings_cd
 import tools.mo3ta.salo.generated.resources.quran_mushaf_settings_entry
 
 @Composable
@@ -42,27 +40,6 @@ private fun MushafChallengeSettingsSheetHost(
             paperIsDark = paperIsDark,
         )
     }
-}
-
-@Composable
-actual fun MushafChallengeSettingsIcon(modifier: Modifier) {
-    val prefs: MushafReaderPreferences = koinInject()
-    var showSheet by remember { mutableStateOf(false) }
-    IconButton(
-        onClick = { showSheet = true },
-        modifier = modifier.testTag("quran_challenge_mushaf_settings"),
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Settings,
-            contentDescription = stringResource(Res.string.mushaf_reader_settings_cd),
-            tint = QuranColors.Ink,
-        )
-    }
-    MushafChallengeSettingsSheetHost(
-        showSheet = showSheet,
-        onDismiss = { showSheet = false },
-        paperIsDark = prefs.darkPaper,
-    )
 }
 
 @Composable

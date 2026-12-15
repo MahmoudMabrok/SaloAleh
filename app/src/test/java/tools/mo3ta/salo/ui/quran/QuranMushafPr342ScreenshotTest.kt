@@ -135,7 +135,6 @@ class QuranMushafPr342ScreenshotTest {
                             }
                             Spacer(Modifier.weight(1f))
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                MushafChallengeSettingsIcon()
                                 Surface(
                                     onClick = {},
                                     shape = CircleShape,
@@ -161,7 +160,7 @@ class QuranMushafPr342ScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithTag("quran_challenge_mushaf_settings").assertIsDisplayed()
+        assert(onAllNodesWithContentDescription("إعدادات المصحف").fetchSemanticsNodes().isEmpty())
         onNodeWithTag("quran_challenge_mushaf_settings_row").assertIsDisplayed()
         captureDecor("quran-challenge-screen.png")
     }

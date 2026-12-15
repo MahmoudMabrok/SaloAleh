@@ -85,7 +85,6 @@ import tools.mo3ta.salo.ui.quran.KhatmaReadFromPositionSheet
 import tools.mo3ta.salo.ui.quran.KhatmaPageMap
 import tools.mo3ta.salo.ui.quran.ManualQuranSheet
 import tools.mo3ta.salo.ui.quran.MushafStatus
-import tools.mo3ta.salo.ui.quran.MushafChallengeSettingsIcon
 import tools.mo3ta.salo.ui.quran.MushafChallengeSettingsRow
 import tools.mo3ta.salo.ui.quran.QuranMushafReader
 import tools.mo3ta.salo.ui.quran.mushafReaderAvailable
@@ -194,9 +193,6 @@ fun QuranChallengeScreen(
                 }
                 Spacer(Modifier.weight(1f))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (mushafReaderAvailable) {
-                        MushafChallengeSettingsIcon()
-                    }
                     Surface(
                         onClick = { viewModel.onLeaderboardOpened() },
                         shape = CircleShape,
