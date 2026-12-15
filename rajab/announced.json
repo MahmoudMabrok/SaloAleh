@@ -58,43 +58,9 @@
     "khatmaWird:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-15": 1797364830296,
     "salawat1000:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-15": 1797364830296
   },
-  "namesSentThisHour": [
-    "اللهم بارك لنا ف رجب",
-    "الحمد لله ❤️",
-    "اللهم بارك لنا ف رجب",
-    "يونس",
-    "بسملة",
-    "الحمد لله ❤️",
-    "يونس",
-    "الحمد لله ❤️"
-  ],
-  "namesSentByWird": {
-    "adhkarMasa": [
-      "اللهم بارك لنا ف رجب"
-    ],
-    "adhkarSabah": [
-      "الحمد لله ❤️",
-      "اللهم بارك لنا ف رجب"
-    ],
-    "baqara": [
-      "يونس",
-      "بسملة"
-    ],
-    "khatmaWird": [
-      "الحمد لله ❤️",
-      "يونس"
-    ],
-    "salawat1000": [
-      "الحمد لله ❤️"
-    ]
-  },
-  "wirdFcmSentThisHour": {
-    "adhkarMasa": true,
-    "adhkarSabah": true,
-    "baqara": true,
-    "khatmaWird": true,
-    "salawat1000": true
-  },
-  "namesSentHourKey": "2026-12-15T22",
-  "updatedAt": "2026-12-15T20:00:29.091Z"
+  "namesSentThisHour": [],
+  "namesSentByWird": {},
+  "wirdFcmSentThisHour": {},
+  "namesSentHourKey": "2026-12-15T23",
+  "updatedAt": "2026-12-15T21:00:28.891Z"
 }
