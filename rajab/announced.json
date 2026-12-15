@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-15T17",
+  "lastFcmHourKey": "2026-12-15T18",
   "ledger": {
     "baqara:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-14": 1797257571379,
     "baqara:6a2b3c5e2d42da31b5925978684244e12f8bac3e762b393450f4d2573671c8c0:2026-12-14": 1797260445302,
@@ -42,29 +42,26 @@
     "salawat1000:498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07:2026-12-15": 1797343239227,
     "adhkarSabah:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-15": 1797346847101,
     "baqara:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-15": 1797346847101,
-    "salawat1000:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-15": 1797346847101
+    "salawat1000:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-15": 1797346847101,
+    "adhkarMasa:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-15": 1797350446864,
+    "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2026-12-15": 1797350446864
   },
   "namesSentThisHour": [
     "وأغفر لأبــي 🤍🤲🏼",
-    "ماجده ابراهيم دسوقي",
-    "ماجده ابراهيم دسوقي"
+    "اللهم أشفي والدي"
   ],
   "namesSentByWird": {
-    "adhkarSabah": [
+    "adhkarMasa": [
       "وأغفر لأبــي 🤍🤲🏼"
     ],
-    "baqara": [
-      "ماجده ابراهيم دسوقي"
-    ],
     "salawat1000": [
-      "ماجده ابراهيم دسوقي"
+      "اللهم أشفي والدي"
     ]
   },
   "wirdFcmSentThisHour": {
-    "adhkarSabah": true,
-    "baqara": true,
+    "adhkarMasa": true,
     "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-15T17",
-  "updatedAt": "2026-12-15T15:00:46.185Z"
+  "namesSentHourKey": "2026-12-15T18",
+  "updatedAt": "2026-12-15T16:00:45.891Z"
 }
