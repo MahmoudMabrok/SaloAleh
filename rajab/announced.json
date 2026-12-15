@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-15T10",
+  "lastFcmHourKey": "2026-12-15T11",
   "ledger": {
     "baqara:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-14": 1797257571379,
     "baqara:6a2b3c5e2d42da31b5925978684244e12f8bac3e762b393450f4d2573671c8c0:2026-12-14": 1797260445302,
@@ -32,26 +32,20 @@
     "salawat1000:4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93:2026-12-15": 1797318039328,
     "adhkarSabah:4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93:2026-12-15": 1797321646965,
     "adhkarSabah:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-15": 1797321646965,
-    "khatmaWird:4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93:2026-12-15": 1797321646965
+    "khatmaWird:4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93:2026-12-15": 1797321646965,
+    "khatmaWird:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-15": 1797325231160
   },
   "namesSentThisHour": [
-    "امة الله",
-    "محمود",
-    "امة الله"
+    "ايه"
   ],
   "namesSentByWird": {
-    "adhkarSabah": [
-      "امة الله",
-      "محمود"
-    ],
     "khatmaWird": [
-      "امة الله"
+      "ايه"
     ]
   },
   "wirdFcmSentThisHour": {
-    "adhkarSabah": true,
     "khatmaWird": true
   },
-  "namesSentHourKey": "2026-12-15T10",
-  "updatedAt": "2026-12-15T08:00:44.535Z"
+  "namesSentHourKey": "2026-12-15T11",
+  "updatedAt": "2026-12-15T09:00:30.113Z"
 }
