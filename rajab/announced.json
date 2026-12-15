@@ -26,17 +26,9 @@
     "baqara:17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153:2026-12-14": 1797282029084,
     "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-15": 1797300032985
   },
-  "namesSentThisHour": [
-    "ايه"
-  ],
-  "namesSentByWird": {
-    "salawat1000": [
-      "ايه"
-    ]
-  },
-  "wirdFcmSentThisHour": {
-    "salawat1000": true
-  },
-  "namesSentHourKey": "2026-12-15T04",
-  "updatedAt": "2026-12-15T02:00:31.869Z"
+  "namesSentThisHour": [],
+  "namesSentByWird": {},
+  "wirdFcmSentThisHour": {},
+  "namesSentHourKey": "2026-12-15T05",
+  "updatedAt": "2026-12-15T03:00:33.772Z"
 }
