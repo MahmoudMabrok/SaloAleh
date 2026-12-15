@@ -46,22 +46,9 @@
     "adhkarMasa:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-15": 1797350446864,
     "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2026-12-15": 1797350446864
   },
-  "namesSentThisHour": [
-    "وأغفر لأبــي 🤍🤲🏼",
-    "اللهم أشفي والدي"
-  ],
-  "namesSentByWird": {
-    "adhkarMasa": [
-      "وأغفر لأبــي 🤍🤲🏼"
-    ],
-    "salawat1000": [
-      "اللهم أشفي والدي"
-    ]
-  },
-  "wirdFcmSentThisHour": {
-    "adhkarMasa": true,
-    "salawat1000": true
-  },
-  "namesSentHourKey": "2026-12-15T18",
-  "updatedAt": "2026-12-15T16:00:45.891Z"
+  "namesSentThisHour": [],
+  "namesSentByWird": {},
+  "wirdFcmSentThisHour": {},
+  "namesSentHourKey": "2026-12-15T19",
+  "updatedAt": "2026-12-15T17:00:29.611Z"
 }
