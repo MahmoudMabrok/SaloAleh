@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-15T17:00:29.611Z",
+  "generatedAt": "2026-12-15T18:00:26.045Z",
   "cairoDate": "2026-12-15",
   "counts": {
     "khatmaWird": 3,
     "baqara": 3,
-    "salawat1000": 9,
-    "adhkarSabah": 4,
+    "salawat1000": 10,
+    "adhkarSabah": 5,
     "adhkarMasa": 2
   },
   "finishers": {
@@ -38,6 +38,10 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "اللهم بارك لنا ف رجب",
+        "country": "SA"
+      },
       {
         "name": "اللهم أشفي والدي",
         "country": "LY"
@@ -76,6 +80,10 @@
       }
     ],
     "adhkarSabah": [
+      {
+        "name": "أم عبدالله",
+        "country": "EG"
+      },
       {
         "name": "وأغفر لأبــي 🤍🤲🏼",
         "country": "EG"
