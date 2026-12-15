@@ -41,6 +41,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import tools.mo3ta.salo.domain.ALBAQARA_MUSHAF_START_PAGE
 import tools.mo3ta.salo.domain.Achievement
 import tools.mo3ta.salo.domain.EngagementData
 import tools.mo3ta.salo.domain.ExternalCountsGate
@@ -329,8 +330,14 @@ fun App(
                 showIstighfarChallenge -> showIstighfarChallenge = false
                 showZabadChallenge -> showZabadChallenge = false
                 showGharsChallenge -> showGharsChallenge = false
-                showQuranChallenge -> showQuranChallenge = false
-                showAlBaqaraChallenge -> showAlBaqaraChallenge = false
+                showQuranChallenge -> {
+                    showQuranChallenge = false
+                    quranLaunchMushafPage = null
+                }
+                showAlBaqaraChallenge -> {
+                    showAlBaqaraChallenge = false
+                    alBaqaraLaunchMushafPage = null
+                }
                 showAlfHasanaChallenge -> showAlfHasanaChallenge = false
                 showKalimatChallenge -> showKalimatChallenge = false
                 showHawqalaChallenge -> showHawqalaChallenge = false
@@ -652,8 +659,22 @@ fun App(
                                     onOpenIstighfarChallenge = { showIstighfarChallenge = true },
                                     onOpenZabadChallenge = { showZabadChallenge = true },
                                     onOpenGharsChallenge = { showGharsChallenge = true },
-                                    onOpenQuranChallenge = { showQuranChallenge = true },
-                                    onOpenAlBaqaraChallenge = { showAlBaqaraChallenge = true },
+                                    onOpenQuranChallenge = {
+                                        quranLaunchMushafPage = null
+                                        showQuranChallenge = true
+                                    },
+                                    onOpenQuranMushafAtPage = { page ->
+                                        quranLaunchMushafPage = page
+                                        showQuranChallenge = true
+                                    },
+                                    onOpenAlBaqaraChallenge = {
+                                        alBaqaraLaunchMushafPage = null
+                                        showAlBaqaraChallenge = true
+                                    },
+                                    onOpenAlBaqaraMushaf = {
+                                        alBaqaraLaunchMushafPage = ALBAQARA_MUSHAF_START_PAGE
+                                        showAlBaqaraChallenge = true
+                                    },
                                     onOpenAlfHasanaChallenge = { showAlfHasanaChallenge = true },
                                     onOpenKalimatChallenge = { showKalimatChallenge = true },
                                     onOpenHawqalaChallenge = { showHawqalaChallenge = true },
@@ -1010,10 +1031,14 @@ fun App(
                             openChallengeLeaderboard = true
                         }
                         NotificationAction.OPEN_QURAN_CHALLENGE -> {
+                            quranLaunchMushafPage = null
                             showQuranChallenge = true
                             openChallengeLeaderboard = true
                         }
-                        NotificationAction.OPEN_QURAN_KHATMA -> showQuranChallenge = true
+                        NotificationAction.OPEN_QURAN_KHATMA -> {
+                            quranLaunchMushafPage = null
+                            showQuranChallenge = true
+                        }
                         NotificationAction.OPEN_ZABAD_CHALLENGE -> {
                             showZabadChallenge = true
                             openChallengeLeaderboard = true

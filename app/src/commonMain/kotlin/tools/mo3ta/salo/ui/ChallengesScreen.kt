@@ -119,7 +119,9 @@ fun ChallengesScreen(
     onOpenZabadChallenge: () -> Unit,
     onOpenGharsChallenge: () -> Unit,
     onOpenQuranChallenge: () -> Unit,
+    onOpenQuranMushafAtPage: (Int) -> Unit = {},
     onOpenAlBaqaraChallenge: () -> Unit,
+    onOpenAlBaqaraMushaf: () -> Unit = {},
     onOpenAlfHasanaChallenge: () -> Unit,
     onOpenKalimatChallenge: () -> Unit,
     onOpenHawqalaChallenge: () -> Unit,
@@ -206,6 +208,17 @@ fun ChallengesScreen(
                 analyticsManager.logAction(AppAnalytics.OPEN_ALBAQARA_CHALLENGE, mapOf(AppAnalytics.PARAM_SOURCE to "challenges"))
                 onOpenAlBaqaraChallenge()
             },
+            onOpenAlBaqaraMushaf = {
+                analyticsManager.logAction(
+                    AppAnalytics.ALBAQARA_OPEN_MUSHAF,
+                    mapOf(AppAnalytics.PARAM_SOURCE to "challenges_card"),
+                )
+                analyticsManager.logAction(
+                    AppAnalytics.OPEN_MUSHAF,
+                    mapOf(AppAnalytics.PARAM_SOURCE to "challenges_albaqara_card"),
+                )
+                onOpenAlBaqaraMushaf()
+            },
             onStreakClick = { freezeChallenge = it },
         )
     }
@@ -232,10 +245,10 @@ fun ChallengesScreen(
         onLayoutModeChange = viewModel::setLayoutMode,
         onDismissLayoutHint = viewModel::dismissLayoutHint,
         hubOrder = hubOrder,
-        onQuranPrimaryAction = {
-            analyticsManager.logAction(AppAnalytics.OPEN_QURAN_CHALLENGE, mapOf(AppAnalytics.PARAM_SOURCE to "challenges"))
-            onOpenQuranChallenge()
-        },
+        // No OPEN_MUSHAF log here: QuranChallengeScreen logs it when the reader
+        // actually opens (after its readiness guard).
+        onQuranPrimaryAction = { page -> onOpenQuranMushafAtPage(page) },
+        onQuranStreakClick = { freezeChallenge = ChallengeType.QURAN },
         onQuranCardClick = {
             analyticsManager.logAction(
                 AppAnalytics.OPEN_QURAN_CHALLENGE,

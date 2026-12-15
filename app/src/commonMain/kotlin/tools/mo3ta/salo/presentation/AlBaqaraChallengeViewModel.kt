@@ -155,6 +155,10 @@ class AlBaqaraChallengeViewModel(
     }
 
     fun onMushafDismissConsumed() {
+        // Auto-completion closes the reader without onMushafReaderClosed(), so
+        // refresh the manual-before-mushaf baseline here; otherwise a second
+        // completed reading later today would be wrongly suppressed.
+        todayCountAtLastMushafClose = store.todayCount(today())
         _state.update { it.copy(dismissMushafReader = false) }
     }
 
@@ -245,14 +249,20 @@ class AlBaqaraChallengeViewModel(
     /**
      * A Mushaf page held on screen long enough to qualify. Credits the Quran challenge and
      * advances the local khatma — same rules as [QuranChallengeViewModel.onMushafPageQualified].
+     * Returns true when the page was newly credited to the Quran challenge today.
      */
-    fun onMushafPageQualified(page: Int) {
+    fun onMushafPageQualified(page: Int): Boolean {
         val today = today()
-        val updated = quranStore.countRenderedPage(today, page) ?: return
-        touchQuranRead()
-        khatmaStore.markPages(today, listOf(page))
-        maybeRecordQuranWin(today, updated)
-        _state.update { it.copy(quranTodayCount = updated) }
+        // A page already credited to the Quran challenge today (duplicate) must not
+        // double-count, but it must not block the Baqara completion check below:
+        // reaching the end page in a Baqara session still records + celebrates.
+        val updated = quranStore.countRenderedPage(today, page)
+        if (updated != null) {
+            touchQuranRead()
+            khatmaStore.markPages(today, listOf(page))
+            maybeRecordQuranWin(today, updated)
+            _state.update { it.copy(quranTodayCount = updated) }
+        }
 
         val suppressAuto = store.todayCount(today) > todayCountAtLastMushafClose
         if (
@@ -265,6 +275,7 @@ class AlBaqaraChallengeViewModel(
         ) {
             recordBaqaraReading(showCelebration = true, closeMushaf = true)
         }
+        return updated != null
     }
 
     /** Flush Quran-day progress after closing the in-app Mushaf from this screen. */
