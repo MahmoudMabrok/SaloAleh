@@ -38,22 +38,9 @@
     "baqara:e19303d494c8e6a893a37f219f3904e30e34353905f8dae559af8f781401e59e:2026-12-15": 1797332441393,
     "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-15": 1797332441393
   },
-  "namesSentThisHour": [
-    "فاطمة من المغرب",
-    "يونس"
-  ],
-  "namesSentByWird": {
-    "baqara": [
-      "فاطمة من المغرب"
-    ],
-    "salawat1000": [
-      "يونس"
-    ]
-  },
-  "wirdFcmSentThisHour": {
-    "baqara": true,
-    "salawat1000": true
-  },
-  "namesSentHourKey": "2026-12-15T13",
-  "updatedAt": "2026-12-15T11:00:40.281Z"
+  "namesSentThisHour": [],
+  "namesSentByWird": {},
+  "wirdFcmSentThisHour": {},
+  "namesSentHourKey": "2026-12-15T14",
+  "updatedAt": "2026-12-15T12:00:36.417Z"
 }
