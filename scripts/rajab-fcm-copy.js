@@ -45,6 +45,19 @@ function titleVerb(total) {
   return completVerb(total);
 }
 
+/**
+ * Completion verb + object pronoun for the wird in the body; the title already
+ * names it, so the body must not repeat the phrase. `khatmaSeason` is feminine
+ * (ختمة القرآن), the daily phrases are masculine (ورد). In the plural the
+ * alif fariqah after waw al-jama'ah drops before the pronoun (أتمّوه).
+ */
+function completionVerbWithObject(total, announceKey) {
+  const pronoun = announceKey === 'khatmaSeason' ? 'ها' : 'ه';
+  if (total === 1) return `أتمّ${pronoun}`;
+  if (total === 2) return `أتمّا${pronoun}`;
+  return `أتمّو${pronoun}`;
+}
+
 function shareRewardPhrase(total) {
   if (total === 1) return 'شاركه';
   if (total === 2) return 'شاركهما';
@@ -77,10 +90,9 @@ function formatRajabWirdFcm(announceKey, names) {
     return { title: '', body: '', rajabWirdWire: null };
   }
   const who = formatWhoClause(unique);
-  const verb = completVerb(total);
   const share = shareRewardPhrase(total);
   const title = `${titleVerb(total)} ${phrase} اليوم 🌙`;
-  const body = `${who} ${verb} ${phrase}. ${share} الأجر وابدأ وردك الآن`;
+  const body = `${who} ${completionVerbWithObject(total, announceKey)}. ${share} الأجر وابدأ وردك الآن`;
   return {
     title,
     body,
