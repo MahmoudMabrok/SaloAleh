@@ -171,7 +171,8 @@ describe('rajab hourly utils', () => {
     });
     assert.equal(first.sendFcm, true);
     assert.equal(first.messages.length, 1);
-    assert.match(first.messages[0].body, /ورد سورة البقرة/);
+    assert.match(first.messages[0].title, /ورد سورة البقرة/);
+    assert.match(first.messages[0].body, /نور أتمّه\./);
     const rerun = planRajabHourlyRun({
       lastFcmHourKey: first.lastFcmHourKey,
       ledger: first.ledger,
