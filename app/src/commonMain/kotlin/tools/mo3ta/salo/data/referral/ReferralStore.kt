@@ -11,6 +11,16 @@ class ReferralStore(private val settings: Settings) {
         return code
     }
 
+    /**
+     * Whether a referral code arriving on this launch may still be attributed.
+     * [existingUserBeforeLaunch] must be snapshotted before this install first
+     * creates a uid — an already-existing user tapping a referral link is never
+     * counted as referred, even when the tap cold-starts the first launch that
+     * has this gate ([isFirstLaunchDone] still false).
+     */
+    fun shouldApplyReferral(existingUserBeforeLaunch: Boolean): Boolean =
+        !existingUserBeforeLaunch && !isReferralApplied() && !isFirstLaunchDone()
+
     fun isReferralApplied(): Boolean = settings.getBoolean(KEY_REFERRAL_APPLIED, false)
 
     fun markReferralApplied() = settings.putBoolean(KEY_REFERRAL_APPLIED, true)

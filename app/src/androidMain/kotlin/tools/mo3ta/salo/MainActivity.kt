@@ -290,7 +290,8 @@ class MainActivity : ComponentActivity() {
             uri.path == "/refer"
         if (isCustomScheme || isWebLink) {
             val code = uri.getQueryParameter("code")?.takeIf { it.isNotBlank() } ?: return
-            if (!referralStore.isReferralApplied()) {
+            // An already-existing user tapping a referral link is not a referral.
+            if (!referralStore.isReferralApplied() && !sessionStore.hasExistingUserState()) {
                 referralStore.savePendingReferralCode(code)
                 referralCodeState.value = code
             }

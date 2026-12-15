@@ -223,6 +223,9 @@ fun App(
         val analyticsManager = koinInject<AnalyticsManager>()
         val sessionStoreApp = koinInject<MohamedLoversSessionStore>()
         val onboardingStore = koinInject<OnboardingStore>()
+        // Snapshotted before anything below creates a uid in composition; the
+        // referral gate relies on this to tell a fresh install from an already-
+        // existing user tapping a referral link.
         val isFreshInstall = remember { !sessionStoreApp.hasExistingUserState() }
         var openLeaderboardSheet by remember { mutableStateOf(false) }
         var showOnboarding by remember {
@@ -393,7 +396,7 @@ fun App(
             val code = referralCode
                 ?: referralStore.getPendingReferralCode()
                 ?: run { referralStore.markFirstLaunchDone(); return@LaunchedEffect }
-            if (referralStore.isReferralApplied() || referralStore.isFirstLaunchDone()) {
+            if (!referralStore.shouldApplyReferral(existingUserBeforeLaunch = !isFreshInstall)) {
                 referralStore.clearPendingReferralCode()
                 referralStore.markFirstLaunchDone()
                 return@LaunchedEffect

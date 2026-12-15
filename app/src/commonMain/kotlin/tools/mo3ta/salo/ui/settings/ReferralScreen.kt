@@ -47,6 +47,7 @@ import org.koin.compose.koinInject
 import tools.mo3ta.salo.data.firebase.MohamedLoversFirebaseApi
 import tools.mo3ta.salo.data.referral.ReferralStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
+import tools.mo3ta.salo.domain.ReferralLink
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.*
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
@@ -235,7 +236,7 @@ fun ReferralScreen(
                     .clip(RoundedCornerShape(12.dp))
                     .background(MohamedLoversPalette.GoldHighlight)
                     .clickable {
-                        val link = "https://kamapp-3b3ac.web.app/refer?code=$referralCode"
+                        val link = ReferralLink.webUrl(referralCode)
                         shareText("$shareBody\n$link")
                     }
                     .padding(vertical = 14.dp),

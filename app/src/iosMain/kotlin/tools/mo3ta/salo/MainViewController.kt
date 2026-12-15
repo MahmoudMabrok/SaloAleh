@@ -67,7 +67,8 @@ fun handleReferralUrl(urlString: String) {
 
     val koin = KoinPlatformTools.defaultContext().getOrNull() ?: return
     val referralStore = koin.get<ReferralStore>()
-    if (!referralStore.isReferralApplied()) {
+    // An already-existing user tapping a referral link is not a referral.
+    if (!referralStore.isReferralApplied() && !koin.get<MohamedLoversSessionStore>().hasExistingUserState()) {
         referralStore.savePendingReferralCode(code)
     }
 }

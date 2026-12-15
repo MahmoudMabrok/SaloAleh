@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
@@ -15,16 +16,19 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import tools.mo3ta.salo.data.firebase.MohamedLoversFirebaseApi
+import tools.mo3ta.salo.data.referral.ReferralStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
+import tools.mo3ta.salo.domain.ReferralLink
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.formatRajabWirdDateLine
 import tools.mo3ta.salo.domain.rajab.hijriWeekdayLabelArabic
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.rajab_share_app_label
-import tools.mo3ta.salo.generated.resources.play_store_link
 import tools.mo3ta.salo.generated.resources.rajab_wird_badge_adhkar_evening
 import tools.mo3ta.salo.generated.resources.rajab_wird_badge_adhkar_morning
 import tools.mo3ta.salo.generated.resources.rajab_wird_badge_albaqara
@@ -74,13 +78,13 @@ fun rajabWirdTitle(wirdId: RajabWirdId, today: LocalDate): String {
 }
 
 @Composable
-fun rajabWirdShareMessage(badge: String, storeUrl: String, sharerName: String?): String {
+fun rajabWirdShareMessage(badge: String, link: String, sharerName: String?): String {
     val appLabel = stringResource(Res.string.rajab_share_app_label)
     if (sharerName.isNullOrBlank()) {
-        return stringResource(Res.string.rajab_wird_share_text, badge, appLabel, storeUrl)
+        return stringResource(Res.string.rajab_wird_share_text, badge, appLabel, link)
     }
     val embedded = embedDisplayNameForShare(sharerName)
-    return stringResource(Res.string.rajab_wird_share_text_named, embedded, badge, appLabel, storeUrl)
+    return stringResource(Res.string.rajab_wird_share_text_named, embedded, badge, appLabel, link)
 }
 
 @Composable
@@ -90,14 +94,22 @@ fun rememberRajabWirdShareAction(
     attested: Boolean,
 ): () -> Unit {
     val sessionStore: MohamedLoversSessionStore = koinInject()
+    val referralStore: ReferralStore = koinInject()
+    val firebaseApi: MohamedLoversFirebaseApi = koinInject()
+    val scope = rememberCoroutineScope()
     val sharerName = sessionStore.shareableDisplayName()
+    val referralCode = remember { referralStore.getOrCreateReferralCode(sessionStore.getOrCreateUid()) }
+    // Register on open (like ReferralScreen) so the code resolves long before
+    // any recipient installs; the tap below retries if this write failed.
+    LaunchedEffect(referralCode) {
+        firebaseApi.writeReferralCode(sessionStore.getOrCreateUid(), referralCode)
+    }
 
     val badge = rajabWirdBadgeLabel(wirdId)
     val title = rajabWirdTitle(wirdId, today)
     val dateLine = formatRajabWirdDateLine(today)
     val hexBand = rajabWirdHexBandLabel(wirdId)
-    val storeUrl = stringResource(Res.string.play_store_link)
-    val shareMessage = rajabWirdShareMessage(badge, storeUrl, sharerName)
+    val shareMessage = rajabWirdShareMessage(badge, ReferralLink.webUrl(referralCode), sharerName)
 
     var capturing by remember { mutableStateOf(false) }
     val graphicsLayer = rememberGraphicsLayer()
@@ -133,7 +145,11 @@ fun rememberRajabWirdShareAction(
         }
     }
 
-    return { capturing = true }
+    return {
+        // Register the code server-side so an install from this link resolves to the sharer.
+        scope.launch { firebaseApi.writeReferralCode(sessionStore.getOrCreateUid(), referralCode) }
+        capturing = true
+    }
 }
 
 @Composable
