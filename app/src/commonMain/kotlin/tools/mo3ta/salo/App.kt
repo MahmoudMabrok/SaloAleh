@@ -367,6 +367,12 @@ fun App(
             mutableStateOf(settings.getBoolean("takbeer_announcement_shown", false))
         }
         val referralStore = koinInject<ReferralStore>()
+        // Persisted fresh-install verdict — the referral gate must agree with
+        // the platform entry point even if plumbing landed between snapshots
+        // or the process died before the install-referrer callback returned.
+        val wasFreshInstall = remember {
+            referralStore.freshInstallVerdict(sessionStoreApp.hasExistingUserState())
+        }
         val firebaseApi = koinInject<MohamedLoversFirebaseApi>()
         LaunchedEffect(Unit) { analyticsManager.setUserId(sessionStoreApp.getOrCreateUid()) }
         val opensCounterRepository = koinInject<OpensCounterRepository>()
@@ -395,8 +401,15 @@ fun App(
         LaunchedEffect(referralCode) {
             val code = referralCode
                 ?: referralStore.getPendingReferralCode()
-                ?: run { referralStore.markFirstLaunchDone(); return@LaunchedEffect }
-            if (!referralStore.shouldApplyReferral(existingUserBeforeLaunch = !isFreshInstall)) {
+                ?: run {
+                    // A fresh install's Play referrer may not have returned yet;
+                    // marking done now would strand its pending code (#360).
+                    if (!referralStore.shouldDeferFirstLaunchDone(existingUserBeforeLaunch = !wasFreshInstall)) {
+                        referralStore.markFirstLaunchDone()
+                    }
+                    return@LaunchedEffect
+                }
+            if (!referralStore.shouldApplyReferral(existingUserBeforeLaunch = !wasFreshInstall)) {
                 referralStore.clearPendingReferralCode()
                 referralStore.markFirstLaunchDone()
                 return@LaunchedEffect

@@ -11,6 +11,7 @@ object InstallReferrerHelper {
         context: Context,
         referralStore: ReferralStore,
         onGroupInviteFromReferrer: (String) -> Unit = {},
+        onReferralFromReferrer: (String) -> Unit = {},
     ) {
         if (referralStore.isInstallReferrerChecked()) return
 
@@ -32,6 +33,7 @@ object InstallReferrerHelper {
                         val code = InstallReferrerParser.extractReferralCode(referrer)
                         if (code != null && referralStore.getPendingReferralCode() == null) {
                             referralStore.savePendingReferralCode(code)
+                            onReferralFromReferrer(code)
                         }
                     }
                 } catch (_: Exception) {
