@@ -288,7 +288,7 @@ private fun RajabDetailProgressPanel(label: String, progress: Float) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RajabDetailScaffold(
+internal fun RajabDetailScaffold(
     title: String,
     onBack: () -> Unit,
     content: @Composable () -> Unit,

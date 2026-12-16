@@ -6,7 +6,7 @@ const RAJAB_NOTIF_TYPE = 'rajab_khatma_completion_batch';
 const RAJAB_NOTIF_ACTION = 'open_ramadan_prep_rajab';
 const { formatRajabWirdFcm } = require('./rajab-fcm-copy');
 
-const COUNT_TYPES = ['khatmaWird', 'baqara', 'salawat1000', 'adhkarSabah', 'adhkarMasa'];
+const COUNT_TYPES = ['khatmaWird', 'baqara', 'salawat1000', 'adhkarSabah', 'adhkarMasa', 'sadaqah', 'silatRahim'];
 /** Whole-khatma (season) completion — distinct from daily [khatmaWird]. */
 const KHATMA_SEASON_TYPE = 'khatma';
 /** Hourly FCM announce key for season khatma (not the RTDB `khatma` type string). */
@@ -49,7 +49,7 @@ function canonicalDailyType(type, periodKey) {
   return null;
 }
 
-/** Type used for hourly celebration FCM (all five daily wirds + season khatma). */
+/** Type used for hourly celebration FCM (all six daily wirds + season khatma). */
 function canonicalAnnounceType(type, periodKey) {
   const raw = typeof type === 'string' ? type.trim() : '';
   if (raw === KHATMA_SEASON_TYPE && isKhatmaSeasonPeriod(periodKey)) return KHATMA_SEASON_ANNOUNCE;

@@ -62,5 +62,17 @@ class RajabCompletionTypesTest {
         assertEquals(RajabCompletionTypes.SALAWAT_1000, RajabWirdId.Salawat1000.rtdbType)
         assertEquals(RajabCompletionTypes.ADHKAR_SABAH, RajabWirdId.AdhkarMorning.rtdbType)
         assertEquals(RajabCompletionTypes.ADHKAR_MASA, RajabWirdId.AdhkarEvening.rtdbType)
+        assertEquals(RajabCompletionTypes.SADAQAH, RajabWirdId.Sadaqah.rtdbType)
+        assertEquals(RajabCompletionTypes.SILAT_RAHIM, RajabWirdId.SilatRahim.rtdbType)
+    }
+
+    @Test
+    fun canonicalDailyType_coversDeedWirds() {
+        assertEquals(RajabCompletionTypes.SADAQAH, RajabCompletionTypes.canonicalDailyType("sadaqah", "2026-12-14"))
+        assertEquals(RajabCompletionTypes.SILAT_RAHIM, RajabCompletionTypes.canonicalDailyType("silatRahim", "2026-12-14"))
+        assertEquals(
+            RajabCompletionTypes.SADAQAH,
+            RajabCompletionTypes.canonicalTypeForAnnounce("sadaqah", "2026-12-14"),
+        )
     }
 }

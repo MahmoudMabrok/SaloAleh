@@ -42,6 +42,8 @@ import tools.mo3ta.salo.generated.resources.rajab_finishers_sheet_title_adhkar_m
 import tools.mo3ta.salo.generated.resources.rajab_finishers_sheet_title_albaqara
 import tools.mo3ta.salo.generated.resources.rajab_finishers_sheet_title_khatma
 import tools.mo3ta.salo.generated.resources.rajab_finishers_sheet_title_salawat
+import tools.mo3ta.salo.generated.resources.rajab_finishers_sheet_title_sadaqah
+import tools.mo3ta.salo.generated.resources.rajab_finishers_sheet_title_silat_rahim
 import androidx.compose.material3.Surface
 import tools.mo3ta.salo.generated.resources.rajab_finishers_adhkar_evening_inline
 import tools.mo3ta.salo.generated.resources.rajab_finishers_adhkar_morning_inline
@@ -143,6 +145,8 @@ fun rajabFinishersSheetTitleRes(wirdId: RajabWirdId): org.jetbrains.compose.reso
         RajabWirdId.Salawat1000 -> Res.string.rajab_finishers_sheet_title_salawat
         RajabWirdId.AdhkarMorning -> Res.string.rajab_finishers_sheet_title_adhkar_morning
         RajabWirdId.AdhkarEvening -> Res.string.rajab_finishers_sheet_title_adhkar_evening
+        RajabWirdId.Sadaqah -> Res.string.rajab_finishers_sheet_title_sadaqah
+        RajabWirdId.SilatRahim -> Res.string.rajab_finishers_sheet_title_silat_rahim
     }
 
 /** Static pane for Robolectric captures (ModalBottomSheet often paints blank). */

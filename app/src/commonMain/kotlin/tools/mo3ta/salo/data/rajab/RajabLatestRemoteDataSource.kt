@@ -28,6 +28,8 @@ internal data class RajabLatestCountsDto(
     val salawat1000: Int = 0,
     val adhkarSabah: Int = 0,
     val adhkarMasa: Int = 0,
+    val sadaqah: Int = 0,
+    val silatRahim: Int = 0,
 ) {
     fun toDomain() = RajabLatestCounts(
         khatmaWird = khatmaWird.coerceAtLeast(0),
@@ -35,6 +37,8 @@ internal data class RajabLatestCountsDto(
         salawat1000 = salawat1000.coerceAtLeast(0),
         adhkarSabah = adhkarSabah.coerceAtLeast(0),
         adhkarMasa = adhkarMasa.coerceAtLeast(0),
+        sadaqah = sadaqah.coerceAtLeast(0),
+        silatRahim = silatRahim.coerceAtLeast(0),
     )
 }
 
@@ -94,6 +98,8 @@ internal fun RajabLatestSnapshot.toDto(): RajabLatestSnapshotDto {
             salawat1000 = counts.salawat1000,
             adhkarSabah = counts.adhkarSabah,
             adhkarMasa = counts.adhkarMasa,
+            sadaqah = counts.sadaqah,
+            silatRahim = counts.silatRahim,
         ),
         finishers = finishersDto,
         khatmaFinishers = legacyKhatma,
