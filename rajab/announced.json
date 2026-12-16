@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-16T14",
+  "lastFcmHourKey": "2026-12-16T17",
   "ledger": {
     "baqara:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-14": 1797257571379,
     "baqara:6a2b3c5e2d42da31b5925978684244e12f8bac3e762b393450f4d2573671c8c0:2026-12-14": 1797260445302,
@@ -72,40 +72,41 @@
     "khatmaWird:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-16": 1797424285657,
     "salawat1000:498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07:2026-12-16": 1797424285657,
     "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-16": 1797424285657,
-    "silatRahim:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-16": 1797424285657
+    "silatRahim:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-16": 1797424285657,
+    "baqara:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-16": 1797436362369,
+    "khatmaWird:7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9:2026-12-16": 1797436362369,
+    "sadaqah:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-16": 1797436362369,
+    "sadaqah:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-16": 1797436362369,
+    "salawat1000:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-16": 1797436362369
   },
   "namesSentThisHour": [
-    "اللهم بارك لنا ف رجب",
-    "ايه",
-    "يونس",
-    "يونس",
-    "اسماء",
-    "يونس",
+    "ماجده ابراهيم دسوقي",
+    "نور\") 🌷",
+    "الحمد لله ❤️",
+    "وأغفر لأبــي 🤍🤲🏼",
     "محمود"
   ],
   "namesSentByWird": {
-    "adhkarSabah": [
-      "اللهم بارك لنا ف رجب",
-      "ايه",
-      "يونس"
+    "baqara": [
+      "ماجده ابراهيم دسوقي"
     ],
     "khatmaWird": [
-      "يونس"
+      "نور\") 🌷"
+    ],
+    "sadaqah": [
+      "الحمد لله ❤️",
+      "وأغفر لأبــي 🤍🤲🏼"
     ],
     "salawat1000": [
-      "اسماء",
-      "يونس"
-    ],
-    "silatRahim": [
       "محمود"
     ]
   },
   "wirdFcmSentThisHour": {
-    "adhkarSabah": true,
+    "baqara": true,
     "khatmaWird": true,
-    "salawat1000": true,
-    "silatRahim": true
+    "sadaqah": true,
+    "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-16T14",
-  "updatedAt": "2026-12-16T12:31:24.648Z"
+  "namesSentHourKey": "2026-12-16T17",
+  "updatedAt": "2026-12-16T15:52:41.245Z"
 }
