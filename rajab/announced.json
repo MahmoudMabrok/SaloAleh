@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-16T11",
+  "lastFcmHourKey": "2026-12-16T14",
   "ledger": {
     "baqara:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-14": 1797257571379,
     "baqara:6a2b3c5e2d42da31b5925978684244e12f8bac3e762b393450f4d2573671c8c0:2026-12-14": 1797260445302,
@@ -65,33 +65,47 @@
     "adhkarSabah:4d0b1943e69de24f9279909a8fbb68bb2f2098628d6ba648861292ea3fb2cac3:2026-12-16": 1797412232968,
     "adhkarSabah:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-16": 1797412232968,
     "baqara:4d0b1943e69de24f9279909a8fbb68bb2f2098628d6ba648861292ea3fb2cac3:2026-12-16": 1797412232968,
-    "khatmaWird:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-16": 1797412232968
+    "khatmaWird:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-16": 1797412232968,
+    "adhkarSabah:17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153:2026-12-16": 1797424285657,
+    "adhkarSabah:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-16": 1797424285657,
+    "adhkarSabah:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-16": 1797424285657,
+    "khatmaWird:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-16": 1797424285657,
+    "salawat1000:498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07:2026-12-16": 1797424285657,
+    "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-16": 1797424285657,
+    "silatRahim:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-16": 1797424285657
   },
   "namesSentThisHour": [
-    "امة الله",
-    "وصية الرسول  ﷺ",
-    "محمود",
-    "وصية الرسول  ﷺ",
-    "ايه"
+    "اللهم بارك لنا ف رجب",
+    "ايه",
+    "يونس",
+    "يونس",
+    "اسماء",
+    "يونس",
+    "محمود"
   ],
   "namesSentByWird": {
     "adhkarSabah": [
-      "امة الله",
-      "وصية الرسول  ﷺ",
-      "محمود"
-    ],
-    "baqara": [
-      "وصية الرسول  ﷺ"
+      "اللهم بارك لنا ف رجب",
+      "ايه",
+      "يونس"
     ],
     "khatmaWird": [
-      "ايه"
+      "يونس"
+    ],
+    "salawat1000": [
+      "اسماء",
+      "يونس"
+    ],
+    "silatRahim": [
+      "محمود"
     ]
   },
   "wirdFcmSentThisHour": {
     "adhkarSabah": true,
-    "baqara": true,
-    "khatmaWird": true
+    "khatmaWird": true,
+    "salawat1000": true,
+    "silatRahim": true
   },
-  "namesSentHourKey": "2026-12-16T11",
-  "updatedAt": "2026-12-16T09:10:31.973Z"
+  "namesSentHourKey": "2026-12-16T14",
+  "updatedAt": "2026-12-16T12:31:24.648Z"
 }
