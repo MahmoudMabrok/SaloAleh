@@ -69,6 +69,38 @@ class RajabPrepViewModelAttestTest {
     }
 
     @Test
+    fun attestDeed_attestsInRequestedMonth_andCallsUpload_withoutCelebration() = runTest {
+        val settings = MapSettings()
+        val attestationStore = RajabWirdAttestationStore(settings)
+        val uploads = RecordingCompletionsWriter()
+        val latestRepo = RajabLatestRepository(FailingRajabLatestRemote(), RajabLatestStore(settings))
+        val viewModel = RajabPrepViewModel(
+            khatmaStore = KhatmaStore(settings),
+            alBaqaraStore = AlBaqaraChallengeStore(settings),
+            dailyGoalStore = DailyGoalStore(settings),
+            adhkarStore = RajabAdhkarStore(settings),
+            attestationStore = attestationStore,
+            completionsClient = uploads,
+            latestRepository = latestRepo,
+        )
+
+        // Deeds share the UI state for both months — the detail screen passes the
+        // active prep month explicitly, so attest against Shaban while Rajab is active.
+        viewModel.attestDeed(RajabWirdId.Sadaqah, RajabPrepMonth.Shaban)
+
+        assertTrue(RajabWirdId.Sadaqah in viewModel.state.value.attestedWirdIds)
+        assertTrue(attestationStore.isAttested(viewModel.state.value.today, RajabWirdId.Sadaqah, RajabPrepMonth.Shaban))
+        assertFalse(attestationStore.isAttested(viewModel.state.value.today, RajabWirdId.Sadaqah, RajabPrepMonth.Rajab))
+        assertEquals(1, uploads.calls.size)
+        assertEquals(RajabWirdId.Sadaqah, uploads.calls.single().second)
+        // Deeds are excluded from the objective map — no celebration may fire for them.
+        assertEquals(null, viewModel.state.value.pendingCelebration)
+        // Idempotent: a second attestation must not re-upload.
+        viewModel.attestDeed(RajabWirdId.Sadaqah, RajabPrepMonth.Shaban)
+        assertEquals(1, uploads.calls.size)
+    }
+
+    @Test
     fun salawatGoalReached_triggersCelebrationOnce_thenAttestsOnAcknowledge() = runTest {
         val settings = MapSettings()
         val dailyGoalStore = DailyGoalStore(settings)

@@ -6,6 +6,8 @@ data class RajabLatestCounts(
     val salawat1000: Int = 0,
     val adhkarSabah: Int = 0,
     val adhkarMasa: Int = 0,
+    val sadaqah: Int = 0,
+    val silatRahim: Int = 0,
 )
 
 /** Published `rajab/latest.json` (mo3ta.top static mirror of GitHub Pages). */
@@ -21,6 +23,8 @@ data class RajabLatestSnapshot(
         RajabWirdId.Salawat1000 -> counts.salawat1000
         RajabWirdId.AdhkarMorning -> counts.adhkarSabah
         RajabWirdId.AdhkarEvening -> counts.adhkarMasa
+        RajabWirdId.Sadaqah -> counts.sadaqah
+        RajabWirdId.SilatRahim -> counts.silatRahim
     }
 }
 

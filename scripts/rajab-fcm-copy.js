@@ -7,6 +7,8 @@ const WIRD_FCM_PHRASE = {
   salawat1000: 'ورد ألف صلاة على النبي ﷺ',
   adhkarSabah: 'ورد أذكار الصباح',
   adhkarMasa: 'ورد أذكار المساء',
+  sadaqah: 'ورد الصدقة',
+  silatRahim: 'ورد صلة الرحم',
   khatmaSeason: 'ختمة القرآن في رجب',
 };
 
@@ -17,6 +19,8 @@ const ANNOUNCE_TO_RAJAB_WIRE = {
   salawat1000: 'salawat_1000',
   adhkarSabah: 'adhkar_morning',
   adhkarMasa: 'adhkar_evening',
+  sadaqah: 'sadaqah',
+  silatRahim: 'silat_rahim',
   khatmaSeason: 'khatma_wird',
 };
 

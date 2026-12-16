@@ -275,6 +275,20 @@ class RajabPrepViewModel(
     fun isAttested(wirdId: RajabWirdId): Boolean =
         wirdId in _state.value.attestedWirdIds
 
+    /**
+     * One-tap self-attestation for a deed wird that has no underlying progress store
+     * (الصدقة، صلة الرحم). Attesting is itself the completion, so no goal / celebration.
+     */
+    fun attestDeed(wirdId: RajabWirdId, prepMonth: RajabPrepMonth) {
+        val today = cairoToday
+        if (attestationStore.isAttested(today, wirdId, prepMonth)) return
+        attestationStore.attest(today, wirdId, prepMonth)
+        _state.update { it.copy(attestedWirdIds = it.attestedWirdIds + wirdId) }
+        viewModelScope.launch {
+            uploadWirdCompletionWithRetry(today, wirdId, prepMonth)
+        }
+    }
+
     private suspend fun uploadWirdCompletionWithRetry(
         today: LocalDate,
         wirdId: RajabWirdId,

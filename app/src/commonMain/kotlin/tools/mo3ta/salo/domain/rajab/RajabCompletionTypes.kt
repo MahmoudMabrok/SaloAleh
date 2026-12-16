@@ -8,6 +8,8 @@ object RajabCompletionTypes {
     const val SALAWAT_1000 = "salawat1000"
     const val ADHKAR_SABAH = "adhkarSabah"
     const val ADHKAR_MASA = "adhkarMasa"
+    const val SADAQAH = "sadaqah"
+    const val SILAT_RAHIM = "silatRahim"
 
     val dailyCountTypes: List<String> = listOf(
         KHATMA_WIRD,
@@ -15,6 +17,8 @@ object RajabCompletionTypes {
         SALAWAT_1000,
         ADHKAR_SABAH,
         ADHKAR_MASA,
+        SADAQAH,
+        SILAT_RAHIM,
     )
 
     private val legacyAliases: Map<String, String> = mapOf(

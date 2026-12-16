@@ -8,6 +8,11 @@ class RajabNavigator {
     var openAlBaqaraDetail: () -> Unit = {}
     var openSalawatDetail: () -> Unit = {}
     var openAdhkar: () -> Unit = {}
+    var openSadaqahDetail: () -> Unit = {}
+    var openSilatRahimDetail: () -> Unit = {}
+
+    /** Pre-selects a deed tab on the combined Sadaqah / Silat al-Rahm detail screen. */
+    var pendingDeedTab: DeedTab? = null
 
     /** Consumed by [tools.mo3ta.salo.ui.rajab.RajabAdhkarScreen] when opened from a push. */
     var pendingAdhkarPeriod: RajabAdhkarPeriod? = null
@@ -24,9 +29,13 @@ class RajabNavigator {
                 pendingAdhkarPeriod = RajabAdhkarPeriod.Evening
                 openAdhkar()
             }
+            RajabWirdId.Sadaqah -> openSadaqahDetail()
+            RajabWirdId.SilatRahim -> openSilatRahimDetail()
             RajabWirdId.KhatmaWird,
             null,
             -> openKhatmaDetail()
         }
     }
+
+    enum class DeedTab { Sadaqah, SilatRahim }
 }

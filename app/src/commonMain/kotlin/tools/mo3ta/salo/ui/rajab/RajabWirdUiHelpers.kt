@@ -34,6 +34,8 @@ import tools.mo3ta.salo.generated.resources.rajab_wird_badge_adhkar_morning
 import tools.mo3ta.salo.generated.resources.rajab_wird_badge_albaqara
 import tools.mo3ta.salo.generated.resources.rajab_wird_badge_khatma
 import tools.mo3ta.salo.generated.resources.rajab_wird_badge_salawat
+import tools.mo3ta.salo.generated.resources.rajab_wird_badge_sadaqah
+import tools.mo3ta.salo.generated.resources.rajab_wird_badge_silat_rahim
 import tools.mo3ta.salo.generated.resources.rajab_wird_hexband_khatma
 import tools.mo3ta.salo.generated.resources.rajab_wird_hexband_today
 import tools.mo3ta.salo.generated.resources.rajab_wird_share_text
@@ -43,6 +45,8 @@ import tools.mo3ta.salo.generated.resources.rajab_wird_title_adhkar_morning
 import tools.mo3ta.salo.generated.resources.rajab_wird_title_albaqara
 import tools.mo3ta.salo.generated.resources.rajab_wird_title_khatma
 import tools.mo3ta.salo.generated.resources.rajab_wird_title_salawat
+import tools.mo3ta.salo.generated.resources.rajab_wird_title_sadaqah
+import tools.mo3ta.salo.generated.resources.rajab_wird_title_silat_rahim
 import tools.mo3ta.salo.ui.components.DailyWirdShareCard
 import tools.mo3ta.salo.ui.shareBitmap
 
@@ -53,6 +57,8 @@ fun rajabWirdBadgeLabel(wirdId: RajabWirdId): String = when (wirdId) {
     RajabWirdId.Salawat1000 -> stringResource(Res.string.rajab_wird_badge_salawat)
     RajabWirdId.AdhkarMorning -> stringResource(Res.string.rajab_wird_badge_adhkar_morning)
     RajabWirdId.AdhkarEvening -> stringResource(Res.string.rajab_wird_badge_adhkar_evening)
+    RajabWirdId.Sadaqah -> stringResource(Res.string.rajab_wird_badge_sadaqah)
+    RajabWirdId.SilatRahim -> stringResource(Res.string.rajab_wird_badge_silat_rahim)
 }
 
 @Composable
@@ -62,6 +68,8 @@ fun rajabWirdHexBandLabel(wirdId: RajabWirdId): String = when (wirdId) {
     RajabWirdId.Salawat1000,
     RajabWirdId.AdhkarMorning,
     RajabWirdId.AdhkarEvening,
+    RajabWirdId.Sadaqah,
+    RajabWirdId.SilatRahim,
     -> stringResource(Res.string.rajab_wird_hexband_today)
 }
 
@@ -74,6 +82,8 @@ fun rajabWirdTitle(wirdId: RajabWirdId, today: LocalDate): String {
         RajabWirdId.Salawat1000 -> stringResource(Res.string.rajab_wird_title_salawat, weekdayDate)
         RajabWirdId.AdhkarMorning -> stringResource(Res.string.rajab_wird_title_adhkar_morning, weekdayDate)
         RajabWirdId.AdhkarEvening -> stringResource(Res.string.rajab_wird_title_adhkar_evening, weekdayDate)
+        RajabWirdId.Sadaqah -> stringResource(Res.string.rajab_wird_title_sadaqah, weekdayDate)
+        RajabWirdId.SilatRahim -> stringResource(Res.string.rajab_wird_title_silat_rahim, weekdayDate)
     }
 }
 

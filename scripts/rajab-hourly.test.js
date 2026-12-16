@@ -81,6 +81,44 @@ describe('rajab hourly utils', () => {
     assert.equal(counts.salawat1000, 0);
   });
 
+  it('counts deed types (sadaqah/silatRahim) per date and ignores stale dates', () => {
+    const rows = [
+      { type: 'sadaqah', periodKey: '2026-12-13', uid: 'a', name: 'x', country: 'EG', at: 1 },
+      { type: 'sadaqah', periodKey: '2026-12-14', uid: 'b', name: 'y', country: 'EG', at: 1 },
+      { type: 'silatRahim', periodKey: '2026-12-13', uid: 'c', name: 'z', country: 'SA', at: 2 },
+    ];
+    const counts = countCompletionsForDate(rows, '2026-12-13');
+    assert.equal(counts.sadaqah, 1);
+    assert.equal(counts.silatRahim, 1);
+    const { finishers } = buildFinishersSnapshot(rows, '2026-12-13');
+    assert.equal(finishers.sadaqah.length, 1);
+    assert.equal(finishers.silatRahim[0].country, 'SA');
+  });
+
+  it('plan announces deed wirds with deep-link wire', () => {
+    const uid = 's'.repeat(64);
+    const date = '2026-12-13';
+    const rows = [
+      { type: 'sadaqah', periodKey: date, uid, name: 'نور', country: 'EG', at: 1 },
+      { type: 'silatRahim', periodKey: date, uid: 't'.repeat(64), name: 'منى', country: 'SA', at: 1 },
+    ];
+    const plan = planRajabHourlyRun({
+      lastFcmHourKey: null,
+      ledger: {},
+      namesSentThisHour: [],
+      rows,
+      hourKey: '2026-12-13T10',
+      cairoDate: date,
+    });
+    assert.equal(plan.sendFcm, true);
+    const wires = plan.messages.map((m) => m.rajabWirdWire);
+    assert.ok(wires.includes('sadaqah'));
+    assert.ok(wires.includes('silat_rahim'));
+    const keys = Object.keys(plan.ledger);
+    assert.ok(keys.includes(`${'sadaqah'}:${uid}:${date}`));
+    assert.match(plan.messages.find((m) => m.rajabWirdWire === 'sadaqah').title, /ورد الصدقة/);
+  });
+
   it('formatRajabBatchBody caps names and adds وN آخرين', () => {
     const names = ['أ', 'ب', 'ج', 'د', 'ه', 'و'];
     const { body, omitted } = formatRajabBatchBody(names, RAJAB_NAME_CAP);

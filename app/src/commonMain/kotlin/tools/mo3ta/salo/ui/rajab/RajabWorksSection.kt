@@ -53,6 +53,10 @@ import tools.mo3ta.salo.generated.resources.rajab_adhkar_title
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_done
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_not_done
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
+import tools.mo3ta.salo.generated.resources.rajab_deed_subtitle_done
+import tools.mo3ta.salo.generated.resources.rajab_deed_subtitle_pending
+import tools.mo3ta.salo.generated.resources.rajab_sadaqah_title
+import tools.mo3ta.salo.generated.resources.rajab_silat_rahim_title
 import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_rajab_goal_cta
 import tools.mo3ta.salo.generated.resources.rajab_khatma_title
@@ -81,6 +85,8 @@ fun RajabWorksSection(
     onOpenAlBaqara: () -> Unit,
     onOpenSalawat: () -> Unit,
     onOpenAdhkar: () -> Unit,
+    onOpenSadaqah: () -> Unit,
+    onOpenSilatRahim: () -> Unit,
     onApplyRajabKhatmaGoal: () -> Unit,
     showRajabKhatmaCta: Boolean,
     modifier: Modifier = Modifier,
@@ -97,6 +103,8 @@ fun RajabWorksSection(
         onOpenAlBaqara = onOpenAlBaqara,
         onOpenSalawat = onOpenSalawat,
         onOpenAdhkar = onOpenAdhkar,
+        onOpenSadaqah = onOpenSadaqah,
+        onOpenSilatRahim = onOpenSilatRahim,
         showKhatmaCta = showRajabKhatmaCta,
         khatmaPagesPreview = state.khatmaRajabPagesPreview,
         khatmaGoalIsSeasonEnd = state.khatmaGoalIsRajabEnd,
@@ -112,6 +120,8 @@ fun ShabanWorksSection(
     onOpenAlBaqara: () -> Unit,
     onOpenSalawat: () -> Unit,
     onOpenAdhkar: () -> Unit,
+    onOpenSadaqah: () -> Unit,
+    onOpenSilatRahim: () -> Unit,
     onApplyShabanKhatmaGoal: () -> Unit,
     showShabanKhatmaCta: Boolean,
     modifier: Modifier = Modifier,
@@ -139,6 +149,8 @@ fun ShabanWorksSection(
         onOpenAlBaqara = onOpenAlBaqara,
         onOpenSalawat = onOpenSalawat,
         onOpenAdhkar = onOpenAdhkar,
+        onOpenSadaqah = onOpenSadaqah,
+        onOpenSilatRahim = onOpenSilatRahim,
         showKhatmaCta = showShabanKhatmaCta,
         khatmaPagesPreview = state.khatmaShabanPagesPreview,
         khatmaGoalIsSeasonEnd = state.khatmaGoalIsShabanEnd,
@@ -160,6 +172,8 @@ private fun PrepWorksSection(
     onOpenAlBaqara: () -> Unit,
     onOpenSalawat: () -> Unit,
     onOpenAdhkar: () -> Unit,
+    onOpenSadaqah: () -> Unit,
+    onOpenSilatRahim: () -> Unit,
     showKhatmaCta: Boolean,
     khatmaPagesPreview: Int?,
     khatmaGoalIsSeasonEnd: Boolean,
@@ -234,6 +248,8 @@ private fun PrepWorksSection(
                     LockedRajabDeedRow(title = stringResource(Res.string.rajab_albaqara_title))
                     LockedRajabDeedRow(title = stringResource(Res.string.rajab_salawat_title))
                     LockedRajabDeedRow(title = stringResource(Res.string.rajab_adhkar_title))
+                    LockedRajabDeedRow(title = stringResource(Res.string.rajab_sadaqah_title))
+                    LockedRajabDeedRow(title = stringResource(Res.string.rajab_silat_rahim_title))
                 } else {
                     RajabWorkDeedCard(
                         title = khatmaTitle,
@@ -308,6 +324,28 @@ private fun PrepWorksSection(
                             ) / 2f,
                         enabled = true,
                         onClick = onOpenAdhkar,
+                    )
+                    val deedPending = stringResource(Res.string.rajab_deed_subtitle_pending)
+                    val deedDone = stringResource(Res.string.rajab_deed_subtitle_done)
+                    RajabWorkDeedCard(
+                        title = stringResource(Res.string.rajab_sadaqah_title),
+                        finishers = state.communityFinishers.forWird(RajabWirdId.Sadaqah),
+                        wirdId = RajabWirdId.Sadaqah,
+                        subtitle = if (RajabWirdId.Sadaqah in state.attestedWirdIds) deedDone else deedPending,
+                        done = RajabWirdId.Sadaqah in state.attestedWirdIds,
+                        progress = if (RajabWirdId.Sadaqah in state.attestedWirdIds) 1f else 0f,
+                        enabled = true,
+                        onClick = onOpenSadaqah,
+                    )
+                    RajabWorkDeedCard(
+                        title = stringResource(Res.string.rajab_silat_rahim_title),
+                        finishers = state.communityFinishers.forWird(RajabWirdId.SilatRahim),
+                        wirdId = RajabWirdId.SilatRahim,
+                        subtitle = if (RajabWirdId.SilatRahim in state.attestedWirdIds) deedDone else deedPending,
+                        done = RajabWirdId.SilatRahim in state.attestedWirdIds,
+                        progress = if (RajabWirdId.SilatRahim in state.attestedWirdIds) 1f else 0f,
+                        enabled = true,
+                        onClick = onOpenSilatRahim,
                     )
                 }
             }
