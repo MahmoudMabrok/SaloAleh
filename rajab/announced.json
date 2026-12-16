@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-15T22",
+  "lastFcmHourKey": "2026-12-16T03",
   "ledger": {
     "baqara:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-14": 1797257571379,
     "baqara:6a2b3c5e2d42da31b5925978684244e12f8bac3e762b393450f4d2573671c8c0:2026-12-14": 1797260445302,
@@ -56,11 +56,26 @@
     "baqara:c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e:2026-12-15": 1797364830296,
     "khatmaWird:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-15": 1797364830296,
     "khatmaWird:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-15": 1797364830296,
-    "salawat1000:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-15": 1797364830296
+    "salawat1000:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-15": 1797364830296,
+    "adhkarMasa:c3d62114876eecbd7c119a14847e5c8f74b16527b6b484ff0a59f04f66056ced:2026-12-16": 1797382841476,
+    "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-16": 1797382841476
   },
-  "namesSentThisHour": [],
-  "namesSentByWird": {},
-  "wirdFcmSentThisHour": {},
-  "namesSentHourKey": "2026-12-16T02",
-  "updatedAt": "2026-12-16T00:00:32.126Z"
+  "namesSentThisHour": [
+    "نورة",
+    "ايه"
+  ],
+  "namesSentByWird": {
+    "adhkarMasa": [
+      "نورة"
+    ],
+    "salawat1000": [
+      "ايه"
+    ]
+  },
+  "wirdFcmSentThisHour": {
+    "adhkarMasa": true,
+    "salawat1000": true
+  },
+  "namesSentHourKey": "2026-12-16T03",
+  "updatedAt": "2026-12-16T01:00:40.335Z"
 }
