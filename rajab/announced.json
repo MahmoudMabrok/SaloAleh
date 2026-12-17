@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-17T13",
+  "lastFcmHourKey": "2026-12-17T17",
   "ledger": {
     "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-15": 1797300032985,
     "baqara:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-15": 1797314437829,
@@ -73,47 +73,38 @@
     "salawat1000:4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93:2026-12-17": 1797508710562,
     "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-17": 1797508710562,
     "salawat1000:64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec:2026-12-17": 1797508710562,
-    "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-17": 1797508710562
+    "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-17": 1797508710562,
+    "adhkarSabah:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-17": 1797520782176,
+    "khatmaWird:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-17": 1797520782176,
+    "sadaqah:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-17": 1797520782176,
+    "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2026-12-17": 1797520782176
   },
   "namesSentThisHour": [
-    "ربي اغفر  لي",
-    "ربي اغفر  لي",
-    "ايه",
-    "ايه",
-    "يونس",
-    "امة الله",
-    "يونس",
-    "توتو",
-    "ربي اغفر  لي"
+    "الحمد لله ❤️",
+    "الحمد لله ❤️",
+    "الحمد لله ❤️",
+    "اللهم أشفي والدي"
   ],
   "namesSentByWird": {
     "adhkarSabah": [
-      "ربي اغفر  لي"
-    ],
-    "baqara": [
-      "ربي اغفر  لي"
-    ],
-    "khatmaSeason": [
-      "ايه"
+      "الحمد لله ❤️"
     ],
     "khatmaWird": [
-      "ايه",
-      "يونس"
+      "الحمد لله ❤️"
+    ],
+    "sadaqah": [
+      "الحمد لله ❤️"
     ],
     "salawat1000": [
-      "امة الله",
-      "يونس",
-      "توتو",
-      "ربي اغفر  لي"
+      "اللهم أشفي والدي"
     ]
   },
   "wirdFcmSentThisHour": {
     "adhkarSabah": true,
-    "baqara": true,
-    "khatmaSeason": true,
     "khatmaWird": true,
+    "sadaqah": true,
     "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-17T13",
-  "updatedAt": "2026-12-17T11:58:29.491Z"
+  "namesSentHourKey": "2026-12-17T17",
+  "updatedAt": "2026-12-17T15:19:41.034Z"
 }
