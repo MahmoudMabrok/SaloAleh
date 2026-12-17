@@ -34,7 +34,7 @@
       "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
       "name": "الصاوى",
       "flag": "EG",
-      "score": 579,
+      "score": 593,
       "rank": 4,
       "zone": "promotion"
     },
@@ -55,18 +55,18 @@
       "zone": "safe"
     },
     {
-      "uid": "d524daa8967d263d4aa4ffc79c2c1f72f62b735daffdf678826c8726448b55b4",
-      "name": "8b55b4",
+      "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
+      "name": "انجي",
       "flag": "EG",
-      "score": 350,
+      "score": 375,
       "rank": 7,
       "zone": "safe"
     },
     {
-      "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
-      "name": "انجي",
+      "uid": "d524daa8967d263d4aa4ffc79c2c1f72f62b735daffdf678826c8726448b55b4",
+      "name": "8b55b4",
       "flag": "EG",
-      "score": 175,
+      "score": 350,
       "rank": 8,
       "zone": "safe"
     },
