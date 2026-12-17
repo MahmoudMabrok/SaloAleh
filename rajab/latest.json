@@ -1,134 +1,23 @@
 {
-  "generatedAt": "2026-12-17T18:40:21.255Z",
-  "cairoDate": "2026-12-17",
+  "generatedAt": "2026-12-17T22:01:33.927Z",
+  "cairoDate": "2026-12-18",
   "counts": {
-    "khatmaWird": 4,
-    "baqara": 3,
-    "salawat1000": 10,
-    "adhkarSabah": 3,
+    "khatmaWird": 0,
+    "baqara": 0,
+    "salawat1000": 0,
+    "adhkarSabah": 0,
     "adhkarMasa": 0,
-    "sadaqah": 1,
-    "silatRahim": 1
+    "sadaqah": 0,
+    "silatRahim": 0
   },
   "finishers": {
-    "khatmaWird": [
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      },
-      {
-        "name": "امة الله",
-        "country": "TN"
-      }
-    ],
-    "baqara": [
-      {
-        "name": "بسملة",
-        "country": "EG"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "ربي اغفر  لي",
-        "country": "TN"
-      }
-    ],
-    "salawat1000": [
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "نورهان",
-        "country": "EG"
-      },
-      {
-        "name": "سوسو",
-        "country": "EG"
-      },
-      {
-        "name": "اللهم أشفي والدي",
-        "country": "LY"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "ربي اغفر  لي",
-        "country": "TN"
-      },
-      {
-        "name": "توتو",
-        "country": "EG"
-      },
-      {
-        "name": "امة الله",
-        "country": "TN"
-      },
-      {
-        "name": "MF1979",
-        "country": "SA"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      }
-    ],
-    "adhkarSabah": [
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "ربي اغفر  لي",
-        "country": "TN"
-      },
-      {
-        "name": "محمود",
-        "country": "EG"
-      }
-    ],
+    "khatmaWird": [],
+    "baqara": [],
+    "salawat1000": [],
+    "adhkarSabah": [],
     "adhkarMasa": [],
-    "sadaqah": [
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      }
-    ],
-    "silatRahim": [
-      {
-        "name": "يونس",
-        "country": "EG"
-      }
-    ]
+    "sadaqah": [],
+    "silatRahim": []
   },
-  "khatmaFinishers": [
-    {
-      "name": "الحمد لله ❤️",
-      "country": "EG"
-    },
-    {
-      "name": "يونس",
-      "country": "EG"
-    },
-    {
-      "name": "ايه",
-      "country": "EG"
-    },
-    {
-      "name": "امة الله",
-      "country": "TN"
-    }
-  ]
+  "khatmaFinishers": []
 }
