@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-17T10",
+  "lastFcmHourKey": "2026-12-17T13",
   "ledger": {
     "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-15": 1797300032985,
     "baqara:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-15": 1797314437829,
@@ -64,29 +64,56 @@
     "salawat1000:a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba:2026-12-17": 1797484602297,
     "adhkarSabah:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-17": 1797496661595,
     "khatmaWird:4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93:2026-12-17": 1797496661595,
-    "silatRahim:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-17": 1797496661595
+    "silatRahim:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-17": 1797496661595,
+    "adhkarSabah:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-17": 1797508710562,
+    "baqara:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-17": 1797508710562,
+    "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
+    "khatmaWird:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-17": 1797508710562,
+    "khatmaWird:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-17": 1797508710562,
+    "salawat1000:4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93:2026-12-17": 1797508710562,
+    "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-17": 1797508710562,
+    "salawat1000:64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec:2026-12-17": 1797508710562,
+    "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-17": 1797508710562
   },
   "namesSentThisHour": [
-    "محمود",
+    "ربي اغفر  لي",
+    "ربي اغفر  لي",
+    "ايه",
+    "ايه",
+    "يونس",
     "امة الله",
-    "يونس"
+    "يونس",
+    "توتو",
+    "ربي اغفر  لي"
   ],
   "namesSentByWird": {
     "adhkarSabah": [
-      "محمود"
+      "ربي اغفر  لي"
+    ],
+    "baqara": [
+      "ربي اغفر  لي"
+    ],
+    "khatmaSeason": [
+      "ايه"
     ],
     "khatmaWird": [
-      "امة الله"
-    ],
-    "silatRahim": [
+      "ايه",
       "يونس"
+    ],
+    "salawat1000": [
+      "امة الله",
+      "يونس",
+      "توتو",
+      "ربي اغفر  لي"
     ]
   },
   "wirdFcmSentThisHour": {
     "adhkarSabah": true,
+    "baqara": true,
+    "khatmaSeason": true,
     "khatmaWird": true,
-    "silatRahim": true
+    "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-17T10",
-  "updatedAt": "2026-12-17T08:37:40.692Z"
+  "namesSentHourKey": "2026-12-17T13",
+  "updatedAt": "2026-12-17T11:58:29.491Z"
 }
