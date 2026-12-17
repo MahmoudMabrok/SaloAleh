@@ -55,11 +55,19 @@
       "zone": "safe"
     },
     {
+      "uid": "291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0",
+      "name": "كريمة",
+      "flag": "DZ",
+      "score": 200,
+      "rank": 7,
+      "zone": "safe"
+    },
+    {
       "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
       "name": "انجي",
       "flag": "EG",
       "score": 175,
-      "rank": 7,
+      "rank": 8,
       "zone": "safe"
     },
     {
@@ -67,7 +75,7 @@
       "name": "hgj",
       "flag": "EG",
       "score": 160,
-      "rank": 8,
+      "rank": 9,
       "zone": "safe"
     },
     {
@@ -75,7 +83,7 @@
       "name": "ياسمين",
       "flag": "EG",
       "score": 121,
-      "rank": 9,
+      "rank": 10,
       "zone": "safe"
     },
     {
@@ -83,19 +91,12 @@
       "name": "248703",
       "flag": "MA",
       "score": 36,
-      "rank": 10,
+      "rank": 11,
       "zone": "safe"
     },
     {
       "uid": "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64",
       "name": "81FB64",
-      "score": 0,
-      "rank": 11,
-      "zone": "safe"
-    },
-    {
-      "uid": "291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0",
-      "name": "1C9BE0",
       "score": 0,
       "rank": 12,
       "zone": "safe"
