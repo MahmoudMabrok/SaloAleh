@@ -10,7 +10,7 @@
       "uid": "64e85794876b1e8aba43a2a0c0558031a141f6004ff2f20cab748290d7ee3255",
       "name": "اميره",
       "flag": "SO",
-      "score": 2334,
+      "score": 2373,
       "rank": 1,
       "zone": "promotion"
     },
@@ -23,18 +23,18 @@
       "zone": "promotion"
     },
     {
-      "uid": "c61ab182bc794cc572bc447fba13410b63f1d075e7731f49bd1fc5b06a07660e",
-      "name": "حبيبي يا رسول الله",
+      "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
+      "name": "الصاوى",
       "flag": "EG",
-      "score": 605,
+      "score": 634,
       "rank": 3,
       "zone": "promotion"
     },
     {
-      "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
-      "name": "الصاوى",
+      "uid": "c61ab182bc794cc572bc447fba13410b63f1d075e7731f49bd1fc5b06a07660e",
+      "name": "حبيبي يا رسول الله",
       "flag": "EG",
-      "score": 593,
+      "score": 605,
       "rank": 4,
       "zone": "promotion"
     },
@@ -79,18 +79,18 @@
       "zone": "safe"
     },
     {
-      "uid": "6b4a83c051ba8e34f813ee2c75c916320c59fb165425366d28136f0bf1b146c9",
-      "name": "ياسمين",
-      "flag": "EG",
-      "score": 121,
+      "uid": "34d891a2bb8d445cf73dbdef4ef7b7a620a05ecb05759ff90ba4693705248703",
+      "name": "248703",
+      "flag": "ES",
+      "score": 158,
       "rank": 10,
       "zone": "safe"
     },
     {
-      "uid": "34d891a2bb8d445cf73dbdef4ef7b7a620a05ecb05759ff90ba4693705248703",
-      "name": "248703",
-      "flag": "MA",
-      "score": 36,
+      "uid": "6b4a83c051ba8e34f813ee2c75c916320c59fb165425366d28136f0bf1b146c9",
+      "name": "ياسمين",
+      "flag": "EG",
+      "score": 121,
       "rank": 11,
       "zone": "safe"
     },
