@@ -1340,6 +1340,14 @@
     "d45c946e4dd7f16ab937084909bc96edb007904cb6281c5e70fc1092da2f20e7": {
       "tier": "baraka",
       "divisionId": "baraka-0"
+    },
+    "1984ba30ebedffa2fd3c75c70176abd668862d8b536e7a4227f6b4909b02b687": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
     }
   },
   "initialSeedRound": "2026-12-04",
