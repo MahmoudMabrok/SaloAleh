@@ -22,36 +22,76 @@ jobs:
         run: npm install firebase-admin
         working-directory: scripts
 
-      # The أهل الذكر snapshot MUST run before generate-stats.js: it reads the
-      # per-challenge day nodes at their freshest (end of Cairo day), and that
-      # script deletes them afterwards. Also before it re-stamps
+      # Snapshot steps are isolated from each other and from generate-stats.js:
+      # continue-on-error keeps the job alive so a broken snapshot never blocks
+      # yesterdayTotalScore or the stats/ commit. Failures are surfaced after the
+      # push (see "Fail if snapshot steps failed").
+      #
+      # When they succeed, أهل الذكر must still run before generate-stats.js: it
+      # reads the per-challenge day nodes at their freshest (end of Cairo day), and
+      # generate-stats deletes them afterwards. generate-stats also re-stamps
       # yesterdayTotalScore — the salawat streak ledger derives today's activity
-      # from totalCount - yesterdayTotalScore. The same script then broadcasts
-      # each exact 7/30/90 milestone to every subscriber of topic "general"
-      # (the all-users topic), naming the people who reached it. A same-day
-      # re-run does not broadcast those names again.
+      # from totalCount - yesterdayTotalScore. أهل الذكر then broadcasts each exact
+      # 7/30/90 milestone to topic "general"; a same-day re-run does not repeat.
       - name: Generate ahl-adhikr snapshot
+        id: ahl-adhikr
+        continue-on-error: true
         run: node scripts/generate-ahl-adhikr.js
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
 
       - name: Generate ahl-alfadl snapshot
+        id: ahl-alfadl
+        continue-on-error: true
         run: node scripts/generate-ahl-alfadl.js
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
 
       - name: Generate daily stats
+        id: generate-stats
         run: node scripts/generate-stats.js
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
 
       - name: Commit and push
+        if: steps.generate-stats.outcome == 'success'
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add stats/ ahl-adhikr/ ahl-alfadl/
-          git diff --staged --quiet || git commit -m "chore: update landing page stats [skip ci]"
-          git push
+          if git diff --staged --quiet; then
+            echo "No landing-page data changes to commit."
+          else
+            git commit -m "chore: update landing page stats [skip ci]"
+          fi
+          # Other scheduled bots also commit to main; rebase and retry on non-fast-forward.
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin main
+            if git push origin HEAD:main; then
+              echo "Pushed landing-page data (attempt $attempt)."
+              exit 0
+            fi
+            echo "Push failed (attempt $attempt/3); retrying."
+            sleep $((attempt * 5))
+          done
+          echo "Failed to push landing-page data after 3 attempts." >&2
+          exit 1
+
+      - name: Fail if snapshot steps failed
+        if: always()
+        run: |
+          set -euo pipefail
+          failed=0
+          if [ "${{ steps.ahl-adhikr.outcome }}" = "failure" ]; then
+            echo "::error::generate-ahl-adhikr.js failed (stats were still generated if generate-stats succeeded)"
+            failed=1
+          fi
+          if [ "${{ steps.ahl-alfadl.outcome }}" = "failure" ]; then
+            echo "::error::generate-ahl-alfadl.js failed (stats were still generated if generate-stats succeeded)"
+            failed=1
+          fi
+          exit "$failed"
