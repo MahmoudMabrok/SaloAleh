@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-18T14:46:27.356Z",
+  "generatedAt": "2026-12-18T18:07:30.218Z",
   "cairoDate": "2026-12-18",
   "counts": {
     "khatmaWird": 2,
-    "baqara": 8,
-    "salawat1000": 9,
+    "baqara": 10,
+    "salawat1000": 13,
     "adhkarSabah": 4,
-    "adhkarMasa": 0,
-    "sadaqah": 0,
+    "adhkarMasa": 2,
+    "sadaqah": 1,
     "silatRahim": 1
   },
   "finishers": {
@@ -22,6 +22,14 @@
       }
     ],
     "baqara": [
+      {
+        "name": "يونس",
+        "country": "EG"
+      },
+      {
+        "name": "سعيدة",
+        "country": "MA"
+      },
       {
         "name": "بسملة",
         "country": "EG"
@@ -56,6 +64,22 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "نورة",
+        "country": "MA"
+      },
+      {
+        "name": "بسملة",
+        "country": "EG"
+      },
+      {
+        "name": "الحمد لله ❤️",
+        "country": "EG"
+      },
+      {
+        "name": "سهير",
+        "country": "EG"
+      },
       {
         "name": "نور\") 🌷",
         "country": "EG"
@@ -111,8 +135,22 @@
         "country": "EG"
       }
     ],
-    "adhkarMasa": [],
-    "sadaqah": [],
+    "adhkarMasa": [
+      {
+        "name": "يونس",
+        "country": "EG"
+      },
+      {
+        "name": "نورهان 🌧️💗",
+        "country": "EG"
+      }
+    ],
+    "sadaqah": [
+      {
+        "name": "سعيدة",
+        "country": "MA"
+      }
+    ],
     "silatRahim": [
       {
         "name": "محمود",
