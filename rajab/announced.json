@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-17T20",
+  "lastFcmHourKey": "2026-12-18T03",
   "ledger": {
     "adhkarMasa:c3d62114876eecbd7c119a14847e5c8f74b16527b6b484ff0a59f04f66056ced:2026-12-16": 1797382841476,
     "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-16": 1797382841476,
@@ -49,11 +49,23 @@
     "baqara:c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e:2026-12-17": 1797532822430,
     "salawat1000:03d2f122be1d19da9fc791edbbeb27157f404a7988c5234c79cee257909b1d0e:2026-12-17": 1797532822430,
     "salawat1000:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-17": 1797532822430,
-    "salawat1000:c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf:2026-12-17": 1797532822430
+    "salawat1000:c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf:2026-12-17": 1797532822430,
+    "salawat1000:64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec:2026-12-18": 1797556954773,
+    "salawat1000:c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf:2026-12-18": 1797556954773
   },
-  "namesSentThisHour": [],
-  "namesSentByWird": {},
-  "wirdFcmSentThisHour": {},
-  "namesSentHourKey": "2026-12-18T24",
-  "updatedAt": "2026-12-17T22:01:33.927Z"
+  "namesSentThisHour": [
+    "توتو",
+    "نورهان"
+  ],
+  "namesSentByWird": {
+    "salawat1000": [
+      "توتو",
+      "نورهان"
+    ]
+  },
+  "wirdFcmSentThisHour": {
+    "salawat1000": true
+  },
+  "namesSentHourKey": "2026-12-18T03",
+  "updatedAt": "2026-12-18T01:22:33.390Z"
 }
