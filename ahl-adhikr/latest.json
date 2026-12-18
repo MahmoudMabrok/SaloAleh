@@ -1,256 +1,180 @@
 {
-  "generatedAt": "2026-12-13T12:00:00Z",
-  "date": "2026-12-13",
+  "generatedAt": "2026-12-18T12:00:00Z",
+  "date": "2026-12-18",
   "source": "firebase-rtdb",
   "challenges": {
     "dhikr": {
       "7_days": [
         {
-          "id": "842C93",
-          "name": "امة الله",
-          "streak": 27,
-          "countryCode": "TN"
-        },
-        {
-          "id": "1A4560",
-          "name": "عايدة المغربى",
-          "streak": 24,
-          "countryCode": "EG"
-        },
-        {
-          "id": "35F34C",
-          "name": "MK",
-          "streak": 21,
-          "countryCode": "EG"
-        },
-        {
           "id": "FDCB3E",
-          "name": "🤎",
-          "streak": 21,
+          "name": "بسملة",
+          "streak": 26,
           "countryCode": "EG"
         },
         {
-          "id": "45657B",
-          "name": "اللهم أشفي والدي",
-          "streak": 8,
-          "countryCode": "LY"
-        }
-      ],
-      "30_days": [
-        {
-          "id": "F9240C",
-          "name": "سهير",
-          "streak": 44,
-          "countryCode": "EG"
-        },
-        {
-          "id": "2FD00B",
-          "name": "محمود",
-          "streak": 37,
-          "countryCode": "EG"
-        },
-        {
-          "id": "9849A8",
-          "name": "ايه",
-          "streak": 35,
-          "countryCode": "EG"
-        },
-        {
-          "id": "08E153",
-          "name": "اللهم بارك لنا ف رجب",
-          "streak": 31,
-          "countryCode": "SA",
-          "isSupporter": true
-        }
-      ],
-      "60_days": [
-        {
-          "id": "C84F24",
-          "name": "ماجده ابراهيم دسوقي",
-          "streak": 62,
-          "countryCode": "EG"
-        }
-      ],
-      "90_days": [
-        {
-          "id": "4184C9",
-          "name": "الحمد لله ❤️",
-          "streak": 134,
-          "countryCode": "EG"
-        }
-      ]
-    },
-    "baqiyat": {
-      "7_days": [
-        {
-          "id": "2D8012",
-          "name": "دعوة بظهر الغيب",
-          "streak": 29,
-          "countryCode": "EG"
-        },
-        {
-          "id": "842C93",
-          "name": "امة الله",
-          "streak": 27,
-          "countryCode": "TN"
-        },
-        {
-          "id": "2FD00B",
-          "name": "محمود",
-          "streak": 25,
-          "countryCode": "EG"
-        },
-        {
-          "id": "1A4560",
-          "name": "عايدة المغربى",
-          "streak": 24,
-          "countryCode": "EG"
-        },
-        {
-          "id": "35F34C",
-          "name": "MK",
-          "streak": 18,
-          "countryCode": "EG"
-        }
-      ],
-      "30_days": [
-        {
-          "id": "F9240C",
-          "name": "سهير",
-          "streak": 43,
-          "countryCode": "EG"
-        },
-        {
-          "id": "08E153",
-          "name": "اللهم بارك لنا ف رجب",
-          "streak": 31,
-          "countryCode": "SA",
-          "isSupporter": true
-        }
-      ],
-      "60_days": [],
-      "90_days": [
-        {
-          "id": "4184C9",
-          "name": "الحمد لله ❤️",
-          "streak": 90,
-          "countryCode": "EG"
-        }
-      ]
-    },
-    "istighfar": {
-      "7_days": [
-        {
-          "id": "842C93",
-          "name": "امة الله",
-          "streak": 27,
-          "countryCode": "TN"
-        },
-        {
-          "id": "1A4560",
-          "name": "عايدة المغربى",
-          "streak": 25,
-          "countryCode": "EG"
-        },
-        {
-          "id": "2FD00B",
-          "name": "محمود",
-          "streak": 25,
-          "countryCode": "EG"
-        },
-        {
-          "id": "FDCB3E",
-          "name": "🤎",
+          "id": "01E59E",
+          "name": "فاطمة من المغرب",
           "streak": 23,
-          "countryCode": "EG"
+          "countryCode": "MA"
         },
         {
-          "id": "35F34C",
-          "name": "MK",
-          "streak": 21,
+          "id": "F80305",
+          "name": "يونس",
+          "streak": 10,
           "countryCode": "EG"
         },
         {
           "id": "089972",
           "name": "وأغفر لأبــي 🤍🤲🏼",
-          "streak": 7,
+          "streak": 9,
           "countryCode": "EG"
         }
       ],
       "30_days": [
         {
-          "id": "C1DED9",
-          "name": "نور\") 🌷",
-          "streak": 38,
-          "countryCode": "EG"
-        },
-        {
-          "id": "9849A8",
-          "name": "ايه",
-          "streak": 35,
-          "countryCode": "EG"
-        },
-        {
-          "id": "08E153",
-          "name": "اللهم بارك لنا ف رجب",
-          "streak": 31,
-          "countryCode": "SA",
-          "isSupporter": true
-        },
-        {
-          "id": "2D8012",
-          "name": "دعوة بظهر الغيب",
-          "streak": 31,
-          "countryCode": "EG"
-        }
-      ],
-      "60_days": [
-        {
           "id": "F9240C",
           "name": "سهير",
-          "streak": 79,
-          "countryCode": "EG"
-        },
-        {
-          "id": "C84F24",
-          "name": "ماجده ابراهيم دسوقي",
-          "streak": 60,
-          "countryCode": "EG"
-        }
-      ],
-      "90_days": [
-        {
-          "id": "4184C9",
-          "name": "الحمد لله ❤️",
-          "streak": 95,
-          "countryCode": "EG"
-        }
-      ]
-    },
-    "zabad": {
-      "7_days": [
-        {
-          "id": "9849A8",
-          "name": "ايه",
-          "streak": 29,
+          "streak": 49,
           "countryCode": "EG"
         },
         {
           "id": "2FD00B",
           "name": "محمود",
-          "streak": 26,
+          "streak": 41,
           "countryCode": "EG"
         },
         {
-          "id": "35F34C",
-          "name": "MK",
+          "id": "9849A8",
+          "name": "ايه",
+          "streak": 40,
+          "countryCode": "EG"
+        },
+        {
+          "id": "08E153",
+          "name": "اللهم بارك لنا ف رجب",
+          "streak": 36,
+          "countryCode": "SA",
+          "isSupporter": true
+        }
+      ],
+      "60_days": [],
+      "90_days": []
+    },
+    "baqiyat": {
+      "7_days": [
+        {
+          "id": "2FD00B",
+          "name": "محمود",
+          "streak": 29,
+          "countryCode": "EG"
+        },
+        {
+          "id": "01E59E",
+          "name": "فاطمة من المغرب",
           "streak": 21,
+          "countryCode": "MA"
+        },
+        {
+          "id": "F80305",
+          "name": "يونس",
+          "streak": 10,
+          "countryCode": "EG"
+        }
+      ],
+      "30_days": [
+        {
+          "id": "F9240C",
+          "name": "سهير",
+          "streak": 48,
+          "countryCode": "EG"
+        },
+        {
+          "id": "08E153",
+          "name": "اللهم بارك لنا ف رجب",
+          "streak": 36,
+          "countryCode": "SA",
+          "isSupporter": true
+        }
+      ],
+      "60_days": [],
+      "90_days": []
+    },
+    "istighfar": {
+      "7_days": [
+        {
+          "id": "2FD00B",
+          "name": "محمود",
+          "streak": 29,
           "countryCode": "EG"
         },
         {
           "id": "FDCB3E",
-          "name": "🤎",
-          "streak": 14,
+          "name": "بسملة",
+          "streak": 28,
+          "countryCode": "EG"
+        },
+        {
+          "id": "01E59E",
+          "name": "فاطمة من المغرب",
+          "streak": 24,
+          "countryCode": "MA"
+        },
+        {
+          "id": "089972",
+          "name": "وأغفر لأبــي 🤍🤲🏼",
+          "streak": 11,
+          "countryCode": "EG"
+        },
+        {
+          "id": "F80305",
+          "name": "يونس",
+          "streak": 10,
+          "countryCode": "EG"
+        }
+      ],
+      "30_days": [
+        {
+          "id": "9849A8",
+          "name": "ايه",
+          "streak": 40,
+          "countryCode": "EG"
+        },
+        {
+          "id": "08E153",
+          "name": "اللهم بارك لنا ف رجب",
+          "streak": 36,
+          "countryCode": "SA",
+          "isSupporter": true
+        }
+      ],
+      "60_days": [
+        {
+          "id": "F9240C",
+          "name": "سهير",
+          "streak": 84,
+          "countryCode": "EG"
+        }
+      ],
+      "90_days": []
+    },
+    "zabad": {
+      "7_days": [
+        {
+          "id": "01E59E",
+          "name": "فاطمة من المغرب",
+          "streak": 29,
+          "countryCode": "MA"
+        },
+        {
+          "id": "FDCB3E",
+          "name": "بسملة",
+          "streak": 19,
+          "countryCode": "EG"
+        },
+        {
+          "id": "F80305",
+          "name": "يونس",
+          "streak": 10,
           "countryCode": "EG"
         }
       ],
@@ -258,36 +182,23 @@
         {
           "id": "08E153",
           "name": "اللهم بارك لنا ف رجب",
-          "streak": 31,
+          "streak": 36,
           "countryCode": "SA",
           "isSupporter": true
         },
         {
-          "id": "2D8012",
-          "name": "دعوة بظهر الغيب",
-          "streak": 31,
+          "id": "2FD00B",
+          "name": "محمود",
+          "streak": 30,
           "countryCode": "EG"
         }
       ],
-      "60_days": [
-        {
-          "id": "4184C9",
-          "name": "الحمد لله ❤️",
-          "streak": 89,
-          "countryCode": "EG"
-        },
-        {
-          "id": "C84F24",
-          "name": "ماجده ابراهيم دسوقي",
-          "streak": 62,
-          "countryCode": "EG"
-        }
-      ],
+      "60_days": [],
       "90_days": [
         {
           "id": "F9240C",
           "name": "سهير",
-          "streak": 90,
+          "streak": 95,
           "countryCode": "EG"
         }
       ]
@@ -295,28 +206,46 @@
     "quran": {
       "7_days": [
         {
-          "id": "08E153",
-          "name": "اللهم بارك لنا ف رجب",
-          "streak": 26,
-          "countryCode": "SA",
-          "isSupporter": true
+          "id": "2FD00B",
+          "name": "محمود",
+          "streak": 14,
+          "countryCode": "EG"
         },
         {
-          "id": "9849A8",
-          "name": "ايه",
+          "id": "089972",
+          "name": "وأغفر لأبــي 🤍🤲🏼",
           "streak": 10,
           "countryCode": "EG"
-        }
-      ],
-      "30_days": [],
-      "60_days": [
+        },
         {
-          "id": "4184C9",
-          "name": "الحمد لله ❤️",
-          "streak": 86,
+          "id": "F80305",
+          "name": "يونس",
+          "streak": 10,
+          "countryCode": "EG"
+        },
+        {
+          "id": "BAFC7D",
+          "name": "ذات النقاب 🥷🏼",
+          "streak": 7,
+          "countryCode": "EG"
+        },
+        {
+          "id": "F9240C",
+          "name": "سهير",
+          "streak": 7,
           "countryCode": "EG"
         }
       ],
+      "30_days": [
+        {
+          "id": "08E153",
+          "name": "اللهم بارك لنا ف رجب",
+          "streak": 30,
+          "countryCode": "SA",
+          "isSupporter": true
+        }
+      ],
+      "60_days": [],
       "90_days": []
     },
     "ghars": {
@@ -324,72 +253,54 @@
         {
           "id": "1A4560",
           "name": "عايدة المغربى",
-          "streak": 26,
+          "streak": 29,
           "countryCode": "EG"
-        },
-        {
-          "id": "35F34C",
-          "name": "MK",
-          "streak": 21,
-          "countryCode": "EG"
-        },
-        {
-          "id": "FDCB3E",
-          "name": "🤎",
-          "streak": 19,
-          "countryCode": "EG"
-        },
-        {
-          "id": "45657B",
-          "name": "اللهم أشفي والدي",
-          "streak": 9,
-          "countryCode": "LY"
         },
         {
           "id": "089972",
           "name": "وأغفر لأبــي 🤍🤲🏼",
-          "streak": 7,
+          "streak": 11,
+          "countryCode": "EG"
+        },
+        {
+          "id": "F80305",
+          "name": "يونس",
+          "streak": 10,
           "countryCode": "EG"
         }
       ],
       "30_days": [
         {
-          "id": "4184C9",
-          "name": "الحمد لله ❤️",
-          "streak": 58,
-          "countryCode": "EG"
-        },
-        {
           "id": "2FD00B",
           "name": "محمود",
-          "streak": 38,
+          "streak": 42,
           "countryCode": "EG"
         },
         {
           "id": "08E153",
           "name": "اللهم بارك لنا ف رجب",
-          "streak": 31,
+          "streak": 36,
           "countryCode": "SA",
           "isSupporter": true
         },
         {
-          "id": "2D8012",
-          "name": "ادعولي بظهر الغيب",
-          "streak": 30,
-          "countryCode": "EG"
+          "id": "01E59E",
+          "name": "فاطمة من المغرب",
+          "streak": 32,
+          "countryCode": "MA"
         }
       ],
       "60_days": [
         {
           "id": "F9240C",
           "name": "سهير",
-          "streak": 73,
+          "streak": 78,
           "countryCode": "EG"
         },
         {
           "id": "C84F24",
           "name": "ماجده ابراهيم دسوقي",
-          "streak": 60,
+          "streak": 65,
           "countryCode": "EG"
         }
       ],
@@ -400,103 +311,72 @@
         {
           "id": "2FD00B",
           "name": "محمود",
-          "streak": 25,
+          "streak": 29,
           "countryCode": "EG"
         },
         {
-          "id": "1A4560",
-          "name": "عايدة المغربى",
-          "streak": 24,
+          "id": "F80305",
+          "name": "يونس",
+          "streak": 10,
           "countryCode": "EG"
         },
         {
-          "id": "35F34C",
-          "name": "MK",
-          "streak": 20,
+          "id": "FDCB3E",
+          "name": "بسملة",
+          "streak": 10,
           "countryCode": "EG"
         },
         {
-          "id": "45657B",
-          "name": "اللهم أشفي والدي",
-          "streak": 8,
-          "countryCode": "LY"
+          "id": "089972",
+          "name": "وأغفر لأبــي 🤍🤲🏼",
+          "streak": 9,
+          "countryCode": "EG"
         }
       ],
       "30_days": [
         {
-          "id": "C84F24",
-          "name": "ماجده ابراهيم دسوقي",
-          "streak": 58,
-          "countryCode": "EG"
-        },
-        {
           "id": "08E153",
           "name": "اللهم بارك لنا ف رجب",
-          "streak": 31,
+          "streak": 36,
           "countryCode": "SA",
           "isSupporter": true
-        },
-        {
-          "id": "2D8012",
-          "name": "جمال",
-          "streak": 30,
-          "countryCode": "EG"
         }
       ],
       "60_days": [],
-      "90_days": [
-        {
-          "id": "4184C9",
-          "name": "الحمد لله ❤️",
-          "streak": 140,
-          "countryCode": "EG"
-        },
-        {
-          "id": "F9240C",
-          "name": "سهير",
-          "streak": 96,
-          "countryCode": "EG"
-        }
-      ]
+      "90_days": []
     },
     "kalimat": {
       "7_days": [
         {
-          "id": "842C93",
-          "name": "امة الله",
-          "streak": 27,
-          "countryCode": "TN"
-        },
-        {
           "id": "2FD00B",
           "name": "محمود",
-          "streak": 25,
+          "streak": 29,
           "countryCode": "EG"
         },
         {
-          "id": "1A4560",
-          "name": "عايدة المغربى",
-          "streak": 23,
+          "id": "01E59E",
+          "name": "فاطمة من المغرب",
+          "streak": 22,
+          "countryCode": "MA"
+        },
+        {
+          "id": "F80305",
+          "name": "يونس",
+          "streak": 10,
           "countryCode": "EG"
         },
         {
-          "id": "35F34C",
-          "name": "MK",
-          "streak": 17,
+          "id": "089972",
+          "name": "وأغفر لأبــي 🤍🤲🏼",
+          "streak": 7,
           "countryCode": "EG"
         }
       ],
       "30_days": [
         {
-          "id": "C84F24",
-          "name": "ماجده ابراهيم دسوقي",
-          "streak": 32,
-          "countryCode": "EG"
-        },
-        {
           "id": "08E153",
           "name": "اللهم بارك لنا ف رجب",
-          "streak": 30,
+          "streak": 35,
           "countryCode": "SA",
           "isSupporter": true
         }
@@ -504,15 +384,9 @@
       "60_days": [],
       "90_days": [
         {
-          "id": "4184C9",
-          "name": "الحمد لله ❤️",
-          "streak": 95,
-          "countryCode": "EG"
-        },
-        {
           "id": "F9240C",
           "name": "سهير",
-          "streak": 95,
+          "streak": 100,
           "countryCode": "EG"
         }
       ]
@@ -520,122 +394,103 @@
     "hawqala": {
       "7_days": [
         {
-          "id": "9849A8",
-          "name": "ايه",
-          "streak": 28,
-          "countryCode": "EG"
-        },
-        {
           "id": "2FD00B",
           "name": "محمود",
-          "streak": 25,
+          "streak": 29,
           "countryCode": "EG"
         },
         {
-          "id": "1A4560",
-          "name": "عايدة المغربى",
-          "streak": 23,
-          "countryCode": "EG"
+          "id": "01E59E",
+          "name": "فاطمة من المغرب",
+          "streak": 22,
+          "countryCode": "MA"
         },
         {
-          "id": "35F34C",
-          "name": "MK",
-          "streak": 18,
+          "id": "F80305",
+          "name": "يونس",
+          "streak": 10,
           "countryCode": "EG"
         }
       ],
       "30_days": [
         {
-          "id": "C84F24",
-          "name": "ماجده ابراهيم دسوقي",
-          "streak": 33,
-          "countryCode": "EG"
-        },
-        {
           "id": "08E153",
           "name": "اللهم بارك لنا ف رجب",
-          "streak": 31,
+          "streak": 36,
           "countryCode": "SA",
           "isSupporter": true
-        },
-        {
-          "id": "2D8012",
-          "name": "ادعولي بظهر الغيب",
-          "streak": 30,
-          "countryCode": "EG"
         }
       ],
       "60_days": [
         {
           "id": "F9240C",
           "name": "سهير",
-          "streak": 80,
+          "streak": 85,
           "countryCode": "EG"
         }
       ],
-      "90_days": [
-        {
-          "id": "4184C9",
-          "name": "الحمد لله ❤️",
-          "streak": 90,
-          "countryCode": "EG"
-        }
-      ]
+      "90_days": []
     },
     "salawat": {
       "7_days": [
         {
-          "id": "842C93",
-          "name": "امة الله",
-          "streak": 28,
-          "countryCode": "TN"
-        },
-        {
-          "id": "FDCB3E",
-          "name": "🤎",
-          "streak": 28,
-          "countryCode": "EG"
-        },
-        {
           "id": "089972",
           "name": "وأغفر لأبــي 🤍🤲🏼",
-          "streak": 23,
+          "streak": 28,
           "countryCode": "EG"
         },
         {
           "id": "CE558B",
-          "name": "رحمك الله ابى🥲",
-          "streak": 22,
+          "name": "اللهم اغفر لأبى 💔H",
+          "streak": 26,
           "countryCode": "EG"
         },
         {
           "id": "35F34C",
           "name": "MK",
-          "streak": 18,
+          "streak": 21,
           "countryCode": "EG"
         },
         {
           "id": "B146C9",
           "name": "ياسمين",
-          "streak": 15,
+          "streak": 16,
           "countryCode": "EG"
         },
         {
           "id": "45657B",
           "name": "اللهم أشفي والدي",
-          "streak": 10,
+          "streak": 14,
           "countryCode": "LY"
-        },
-        {
-          "id": "EE3255",
-          "name": "اميره",
-          "streak": 10,
-          "countryCode": "SO"
         },
         {
           "id": "BA9418",
           "name": "اللهم صلِّ على محمد♡",
-          "streak": 9,
+          "streak": 13,
+          "countryCode": "EG"
+        },
+        {
+          "id": "EE3255",
+          "name": "اميره",
+          "streak": 13,
+          "countryCode": "SO"
+        },
+        {
+          "id": "07660E",
+          "name": "حبيبي يا رسول الله",
+          "streak": 8,
+          "countryCode": "EG"
+        },
+        {
+          "id": "A84B07",
+          "name": "اسماء",
+          "streak": 8,
+          "countryCode": "EG"
+        },
+        {
+          "id": "BAFC7D",
+          "name": "ذات النقاب 🥷🏼",
+          "streak": 7,
           "countryCode": "EG"
         }
       ],
@@ -643,7 +498,7 @@
         {
           "id": "E091EC",
           "name": "توتو",
-          "streak": 49,
+          "streak": 54,
           "countryCode": "EG"
         },
         {
@@ -655,28 +510,46 @@
         {
           "id": "9849A8",
           "name": "ايه",
-          "streak": 36,
+          "streak": 41,
           "countryCode": "EG"
         },
         {
           "id": "08E153",
           "name": "اللهم بارك لنا ف رجب",
-          "streak": 31,
+          "streak": 36,
           "countryCode": "SA",
           "isSupporter": true
         },
         {
           "id": "2D8012",
           "name": "ادعولي بظهر الغيب",
-          "streak": 31,
+          "streak": 34,
           "countryCode": "EG"
+        },
+        {
+          "id": "01E59E",
+          "name": "فاطمة من المغرب",
+          "streak": 33,
+          "countryCode": "MA"
+        },
+        {
+          "id": "FDCB3E",
+          "name": "بسملة",
+          "streak": 33,
+          "countryCode": "EG"
+        },
+        {
+          "id": "842C93",
+          "name": "امة الله",
+          "streak": 32,
+          "countryCode": "TN"
         }
       ],
       "60_days": [
         {
           "id": "C1DED9",
           "name": "نور\") 🌷",
-          "streak": 82,
+          "streak": 87,
           "countryCode": "EG"
         }
       ],
@@ -684,49 +557,49 @@
         {
           "id": "2FD00B",
           "name": "محمود",
-          "streak": 150,
+          "streak": 155,
           "countryCode": "EG"
         },
         {
           "id": "4184C9",
           "name": "الحمد لله ❤️",
-          "streak": 149,
+          "streak": 154,
           "countryCode": "EG"
         },
         {
           "id": "F80305",
           "name": "يونس",
-          "streak": 149,
+          "streak": 154,
           "countryCode": "EG"
         },
         {
           "id": "F706BA",
           "name": "MF1979",
-          "streak": 148,
+          "streak": 153,
           "countryCode": "SA"
         },
         {
           "id": "F9240C",
           "name": "سهير",
-          "streak": 137,
+          "streak": 142,
           "countryCode": "EG"
         },
         {
           "id": "9078C6",
           "name": "محب سيدنا محمد",
-          "streak": 130,
+          "streak": 132,
           "countryCode": "EG"
         },
         {
           "id": "C84F24",
           "name": "ماجده ابراهيم دسوقي",
-          "streak": 103,
+          "streak": 108,
           "countryCode": "EG"
         },
         {
           "id": "1A4560",
           "name": "عايدة المغربى",
-          "streak": 92,
+          "streak": 95,
           "countryCode": "EG"
         }
       ]
