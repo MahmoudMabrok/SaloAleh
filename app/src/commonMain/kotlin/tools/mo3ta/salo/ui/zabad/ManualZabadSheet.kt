@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,10 +47,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.CHALLENGE_MANUAL_DAILY_CAP
+import tools.mo3ta.salo.domain.ManualEntryCap
 import tools.mo3ta.salo.ui.ghars.arefRuqaaFamily
 import tools.mo3ta.salo.ui.ghars.ibmPlexArabicFamily
 import tools.mo3ta.salo.generated.resources.Res
-import tools.mo3ta.salo.generated.resources.manual_challenge_cap_error
+import tools.mo3ta.salo.ui.components.ManualEntryCapErrorBanner
+import tools.mo3ta.salo.ui.components.rememberManualEntrySheetSession
 import tools.mo3ta.salo.generated.resources.manual_mode_add
 import tools.mo3ta.salo.generated.resources.manual_mode_subtract
 import tools.mo3ta.salo.generated.resources.manual_subtract_hint
@@ -70,21 +73,25 @@ internal fun ManualZabadSheet(
     onSubmit: (Int) -> Unit,
     onSubtract: (Int) -> Unit = {},
 ) {
+    val sheetSession = rememberManualEntrySheetSession(isOpen)
     if (!isOpen) return
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var customText by remember { mutableStateOf("") }
-    var witnessChecked by remember { mutableStateOf(false) }
-    var isSubtractMode by remember { mutableStateOf(false) }
+    key(sheetSession) {
+        val safeRemaining = remaining.coerceAtLeast(0)
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        var customText by remember { mutableStateOf("") }
+        var witnessChecked by remember { mutableStateOf(false) }
+        var isSubtractMode by remember { mutableStateOf(false) }
 
-    val effectiveCount = customText.toIntOrNull() ?: 0
-    // Front-end cap: a manual batch that would exceed the day's remaining allowance is rejected.
-    // The cap only applies when adding — a correction can subtract any amount.
-    val exceedsCap = !isSubtractMode && effectiveCount > remaining
-    // In subtract (correction) mode there is nothing to witness — the gate is just a positive amount.
-    val canSubmit = effectiveCount > 0 && (isSubtractMode || (witnessChecked && !exceedsCap))
+        val effectiveCount = ManualEntryCap.resolveCount(null, customText)
+        val capError = if (isSubtractMode) {
+            ManualEntryCap.Error.None
+        } else {
+            ManualEntryCap.validateAdd(effectiveCount, safeRemaining, CHALLENGE_MANUAL_DAILY_CAP)
+        }
+        val canSubmit = effectiveCount > 0 && (isSubtractMode || (witnessChecked && capError == ManualEntryCap.Error.None))
 
-    ModalBottomSheet(
+        ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = ZabadColors.Cream,
@@ -179,7 +186,7 @@ internal fun ManualZabadSheet(
                 OutlinedTextField(
                     value = customText,
                     onValueChange = { raw ->
-                        customText = raw.filter { it.isDigit() }
+                        customText = ManualEntryCap.filterCountDigits(raw)
                     },
                     placeholder = {
                         Text(
@@ -206,17 +213,11 @@ internal fun ManualZabadSheet(
                 )
             }
 
-            // Daily manual-entry cap error — shown only when the entry exceeds the limit
-            if (exceedsCap) {
-                Text(
-                    text = stringResource(Res.string.manual_challenge_cap_error, CHALLENGE_MANUAL_DAILY_CAP),
-                    color = Color(0xFFDC503C),
-                    fontSize = 12.sp,
-                    fontFamily = ibmPlexArabicFamily(),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                )
-            }
+            ManualEntryCapErrorBanner(
+                capError = capError,
+                remaining = safeRemaining,
+                absoluteDailyCap = CHALLENGE_MANUAL_DAILY_CAP,
+            )
 
             if (isSubtractMode) {
                 // Correction hint — replaces the witness gate when subtracting.
@@ -368,6 +369,7 @@ internal fun ManualZabadSheet(
 
             Spacer(Modifier.height(8.dp))
         }
+    }
     }
 }
 

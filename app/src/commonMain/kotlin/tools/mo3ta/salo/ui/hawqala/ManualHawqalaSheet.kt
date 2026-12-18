@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,10 +45,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.CHALLENGE_MANUAL_DAILY_CAP
+import tools.mo3ta.salo.domain.ManualEntryCap
 import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.ui.components.ManualEntryCapErrorBanner
+import tools.mo3ta.salo.ui.components.rememberManualEntrySheetSession
 import tools.mo3ta.salo.generated.resources.hawqala_reward_hadith
 import tools.mo3ta.salo.generated.resources.hawqala_reward_hadith_ref
-import tools.mo3ta.salo.generated.resources.manual_challenge_cap_error
 import tools.mo3ta.salo.generated.resources.manual_hawqala_count
 import tools.mo3ta.salo.generated.resources.manual_hawqala_enter_count
 import tools.mo3ta.salo.generated.resources.manual_hawqala_submit
@@ -68,18 +71,25 @@ internal fun ManualHawqalaSheet(
     onSubmit: (Int) -> Unit,
     onSubtract: (Int) -> Unit = {},
 ) {
+    val sheetSession = rememberManualEntrySheetSession(isOpen)
     if (!isOpen) return
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var customText by remember { mutableStateOf("") }
-    var witnessChecked by remember { mutableStateOf(false) }
-    var isSubtractMode by remember { mutableStateOf(false) }
+    key(sheetSession) {
+        val safeRemaining = remaining.coerceAtLeast(0)
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        var customText by remember { mutableStateOf("") }
+        var witnessChecked by remember { mutableStateOf(false) }
+        var isSubtractMode by remember { mutableStateOf(false) }
 
-    val effectiveCount = customText.toIntOrNull() ?: 0
-    val exceedsCap = !isSubtractMode && effectiveCount > remaining
-    val canSubmit = effectiveCount > 0 && (isSubtractMode || (witnessChecked && !exceedsCap))
+        val effectiveCount = ManualEntryCap.resolveCount(null, customText)
+        val capError = if (isSubtractMode) {
+            ManualEntryCap.Error.None
+        } else {
+            ManualEntryCap.validateAdd(effectiveCount, safeRemaining, CHALLENGE_MANUAL_DAILY_CAP)
+        }
+        val canSubmit = effectiveCount > 0 && (isSubtractMode || (witnessChecked && capError == ManualEntryCap.Error.None))
 
-    ModalBottomSheet(
+        ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = HawqalaColors.Cream,
@@ -170,7 +180,7 @@ internal fun ManualHawqalaSheet(
                 Spacer(Modifier.width(10.dp))
                 OutlinedTextField(
                     value = customText,
-                    onValueChange = { raw -> customText = raw.filter { it.isDigit() } },
+                    onValueChange = { raw -> customText = ManualEntryCap.filterCountDigits(raw) },
                     placeholder = {
                         Text(
                             stringResource(Res.string.manual_hawqala_enter_count),
@@ -196,15 +206,11 @@ internal fun ManualHawqalaSheet(
                 )
             }
 
-            if (exceedsCap) {
-                Text(
-                    text = stringResource(Res.string.manual_challenge_cap_error, CHALLENGE_MANUAL_DAILY_CAP),
-                    color = Color(0xFFDC503C),
-                    fontSize = 12.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                )
-            }
+            ManualEntryCapErrorBanner(
+                capError = capError,
+                remaining = safeRemaining,
+                absoluteDailyCap = CHALLENGE_MANUAL_DAILY_CAP,
+            )
 
             if (isSubtractMode) {
                 Text(
@@ -308,6 +314,7 @@ internal fun ManualHawqalaSheet(
 
             Spacer(Modifier.height(8.dp))
         }
+    }
     }
 }
 

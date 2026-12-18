@@ -585,7 +585,12 @@ class MohamedLoversViewModel(
     fun showManualSalawatSheet() {
         val today = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
         if (state.value.isStrictMode) {
-            _state.update { it.copy(showManualSalawatSheet = true) }
+            _state.update {
+                it.copy(
+                    showManualSalawatSheet = true,
+                    manualRemaining = manualRemainingNow(today).coerceAtLeast(0),
+                )
+            }
             val roundKey = state.value.roundKey ?: return
             viewModelScope.launch {
                 // Quarantined: the allowance comes from the server ledger, never the local one.

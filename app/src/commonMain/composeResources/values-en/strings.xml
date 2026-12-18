@@ -383,7 +383,8 @@
     <string name="manual_dhikr_enter_count">Enter count</string>
     <string name="manual_dhikr_witness">I testify that this count is true and accurate, and that Allah is aware of my intention</string>
     <string name="manual_dhikr_submit">✦ Log Dhikr ✦</string>
-    <string name="manual_challenge_cap_error">You can\'t add more than %1$d manually per day</string>
+    <string name="manual_challenge_cap_error">You can\'t add more than %1$s manually per day</string>
+    <string name="manual_challenge_allowance_exhausted">You\'ve used today\'s manual-entry allowance, nothing more can be added today</string>
 
     <!-- Istighfar Challenge Screen -->
     <string name="istighfar_title">Istighfar</string>
