@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,6 +46,9 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.data.quran.parseMushafPage
 import tools.mo3ta.salo.domain.CHALLENGE_MANUAL_DAILY_CAP
+import tools.mo3ta.salo.domain.ManualEntryCap
+import tools.mo3ta.salo.ui.components.ManualEntryCapErrorBanner
+import tools.mo3ta.salo.ui.components.rememberManualEntrySheetSession
 import tools.mo3ta.salo.domain.pagesForCount
 import tools.mo3ta.salo.domain.pagesForRange
 import tools.mo3ta.salo.domain.planKhatmaLog
@@ -61,7 +65,6 @@ import tools.mo3ta.salo.generated.resources.khatma_preview_new
 import tools.mo3ta.salo.generated.resources.khatma_range_invalid
 import tools.mo3ta.salo.generated.resources.khatma_subtract_keeps
 import tools.mo3ta.salo.generated.resources.khatma_to_page
-import tools.mo3ta.salo.generated.resources.manual_challenge_cap_error
 import tools.mo3ta.salo.generated.resources.manual_mode_subtract
 import tools.mo3ta.salo.generated.resources.manual_quran_count
 import tools.mo3ta.salo.generated.resources.manual_quran_enter_count
@@ -92,27 +95,30 @@ internal fun ManualQuranSheet(
     onSubmitPages: (List<Int>) -> Unit,
     onSubtract: (Int) -> Unit = {},
 ) {
+    val sheetSession = rememberManualEntrySheetSession(isOpen)
     if (!isOpen) return
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    key(sheetSession) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = QuranColors.Cream,
-        dragHandle = null,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-    ) {
-        ManualQuranSheetContent(
-            remaining = remaining,
-            lastPage = lastPage,
-            readPages = readPages,
-            witnessChecked = false,
-            onDismiss = onDismiss,
-            onSubmitPages = onSubmitPages,
-            onSubtract = onSubtract,
-        )
-        Spacer(Modifier.height(8.dp))
+        ModalBottomSheet(
+            onDismissRequest = onDismiss,
+            sheetState = sheetState,
+            containerColor = QuranColors.Cream,
+            dragHandle = null,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        ) {
+            ManualQuranSheetContent(
+                remaining = remaining,
+                lastPage = lastPage,
+                readPages = readPages,
+                witnessChecked = false,
+                onDismiss = onDismiss,
+                onSubmitPages = onSubmitPages,
+                onSubtract = onSubtract,
+            )
+            Spacer(Modifier.height(8.dp))
+        }
     }
 }
 
@@ -345,6 +351,7 @@ internal fun ManualQuranSheetContent(
     onSubmitPages: (List<Int>) -> Unit,
     onSubtract: (Int) -> Unit,
 ) {
+    val safeRemaining = remaining.coerceAtLeast(0)
     var mode by remember { mutableStateOf(initialMode) }
     var fromText by remember { mutableStateOf(initialFrom) }
     var toText by remember { mutableStateOf(initialTo) }
@@ -362,11 +369,14 @@ internal fun ManualQuranSheetContent(
         ManualQuranLogMode.Count -> countPages
         ManualQuranLogMode.Subtract -> emptyList()
     }
-    val plan = planKhatmaLog(requested, readPages, remaining)
-    val exceedsCap = mode != ManualQuranLogMode.Subtract && requested.size > remaining
+    val plan = planKhatmaLog(requested, readPages, safeRemaining)
+    val capError = when (mode) {
+        ManualQuranLogMode.Subtract -> ManualEntryCap.Error.None
+        else -> ManualEntryCap.validateAdd(requested.size, safeRemaining, CHALLENGE_MANUAL_DAILY_CAP)
+    }
     val canSubmit = when (mode) {
         ManualQuranLogMode.Subtract -> count > 0
-        else -> witness && plan.challengeCount > 0
+        else -> witness && plan.challengeCount > 0 && capError == ManualEntryCap.Error.None
     }
     Column(
         modifier = Modifier
@@ -399,7 +409,11 @@ internal fun ManualQuranSheetContent(
         if (mode != ManualQuranLogMode.Subtract && plan.challengeCount > 0) {
             PreviewCard(plan.challengeCount, plan.newForKhatma, plan.alreadyRead, readPages.size, readPages.size + plan.newForKhatma)
         }
-        if (exceedsCap) Note(stringResource(Res.string.manual_challenge_cap_error, CHALLENGE_MANUAL_DAILY_CAP), Color(0xFFDC503C))
+        ManualEntryCapErrorBanner(
+            capError = capError,
+            remaining = safeRemaining,
+            absoluteDailyCap = CHALLENGE_MANUAL_DAILY_CAP,
+        )
         if (mode != ManualQuranLogMode.Subtract) WitnessRow(checked = witness, onToggle = { witness = !witness })
         KhatmaPrimaryButton(
             label = stringResource(if (mode == ManualQuranLogMode.Subtract) Res.string.manual_subtract_submit else Res.string.khatma_log_submit, plan.challengeCount.coerceAtLeast(count)),

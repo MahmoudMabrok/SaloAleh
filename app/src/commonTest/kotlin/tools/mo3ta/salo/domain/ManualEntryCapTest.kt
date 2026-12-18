@@ -2,7 +2,6 @@ package tools.mo3ta.salo.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 
 class ManualEntryCapTest {
 
@@ -70,6 +69,6 @@ class ManualEntryCapTest {
             ManualEntryCap.Error.AllowanceExhausted,
             ManualEntryCap.validateAdd(10, remaining = -5, cap),
         )
-        assertFalse(ManualEntryCap.validateAdd(0, remaining = -5, cap) != ManualEntryCap.Error.None)
+        assertEquals(ManualEntryCap.Error.None, ManualEntryCap.validateAdd(0, remaining = -5, cap))
     }
 }

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,10 +31,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,7 +55,26 @@ import tools.mo3ta.salo.domain.ManualEntryCap
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.*
 
-internal const val MANUAL_SALAWAT_CAP_ERROR_TEST_TAG = "manual_salawat_cap_error"
+internal const val MANUAL_SALAWAT_CAP_ERROR_TEST_TAG = MANUAL_ENTRY_CAP_ERROR_TEST_TAG
+
+internal const val MANUAL_SALAWAT_SHEET_BODY_TEST_TAG = "manual_salawat_sheet_body"
+
+@Composable
+internal fun ManualSalawatSheetScreenshotHost(
+    remaining: Int,
+    initialCustomText: String = "",
+    initialSelectedPreset: Int? = null,
+) {
+    ManualSalawatSheetContent(
+        onDismiss = {},
+        onSubmit = {},
+        onSubtract = {},
+        remaining = remaining.coerceAtLeast(0),
+        renderForScreenshot = true,
+        initialCustomText = initialCustomText,
+        initialSelectedPreset = initialSelectedPreset,
+    )
+}
 
 private val PRESET_COUNTS = listOf(33, 100, 300, 500, 1000)
 
@@ -68,10 +87,7 @@ internal fun ManualSalawatSheet(
     onSubtract: (Int) -> Unit = {},
     remaining: Int = MOHAMED_LOVERS_MANUAL_DAILY_CAP,
 ) {
-    var sheetSession by remember { mutableIntStateOf(0) }
-    LaunchedEffect(isOpen) {
-        if (isOpen) sheetSession++
-    }
+    val sheetSession = rememberManualEntrySheetSession(isOpen)
     if (!isOpen) return
 
     key(sheetSession) {
@@ -86,15 +102,18 @@ internal fun ManualSalawatSheet(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun ManualSalawatSheetContent(
+internal fun ManualSalawatSheetContent(
     onDismiss: () -> Unit,
     onSubmit: (Int) -> Unit,
     onSubtract: (Int) -> Unit,
     remaining: Int,
+    renderForScreenshot: Boolean = false,
+    initialCustomText: String = "",
+    initialSelectedPreset: Int? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var selectedPreset by remember { mutableStateOf<Int?>(null) }
-    var customText by remember { mutableStateOf("") }
+    var selectedPreset by remember { mutableStateOf(initialSelectedPreset) }
+    var customText by remember { mutableStateOf(initialCustomText) }
     var witnessChecked by remember { mutableStateOf(false) }
     var isSubtractMode by remember { mutableStateOf(false) }
 
@@ -107,12 +126,7 @@ private fun ManualSalawatSheetContent(
     // In subtract (correction) mode there is nothing to witness — the gate is just a positive amount.
     val canSubmit = effectiveCount > 0 && (isSubtractMode || (witnessChecked && capError == ManualEntryCap.Error.None))
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MohamedLoversPalette.SkyTop,
-        dragHandle = null,
-    ) {
+    val sheetBody = @Composable {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -250,36 +264,13 @@ private fun ManualSalawatSheetContent(
                 )
             }
 
-            when (capError) {
-                ManualEntryCap.Error.AllowanceExhausted -> {
-                    Text(
-                        text = stringResource(Res.string.manual_challenge_allowance_exhausted),
-                        color = Color(0xFFDC503C),
-                        fontSize = 12.sp,
-                        fontFamily = MohamedLoversFonts.body,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 4.dp)
-                            .testTag(MANUAL_SALAWAT_CAP_ERROR_TEST_TAG),
-                    )
-                }
-                ManualEntryCap.Error.ExceedsRemaining -> {
-                    val limit = ManualEntryCap.exceedsMessageLimit(remaining, MOHAMED_LOVERS_MANUAL_DAILY_CAP)
-                    Text(
-                        text = stringResource(Res.string.manual_challenge_cap_error, limit),
-                        color = Color(0xFFDC503C),
-                        fontSize = 12.sp,
-                        fontFamily = MohamedLoversFonts.body,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 4.dp)
-                            .testTag(MANUAL_SALAWAT_CAP_ERROR_TEST_TAG),
-                    )
-                }
-                ManualEntryCap.Error.None -> Unit
-            }
+            ManualEntryCapErrorBanner(
+                capError = capError,
+                remaining = remaining,
+                absoluteDailyCap = MOHAMED_LOVERS_MANUAL_DAILY_CAP,
+                testTag = MANUAL_SALAWAT_CAP_ERROR_TEST_TAG,
+                fontFamily = MohamedLoversFonts.body,
+            )
 
             if (isSubtractMode) {
                 // Correction hint — replaces the witness gate when subtracting.
@@ -440,6 +431,28 @@ private fun ManualSalawatSheetContent(
             }
 
             Spacer(Modifier.height(8.dp))
+        }
+    }
+
+    if (renderForScreenshot) {
+        Box(
+            Modifier
+                .widthIn(max = 411.dp)
+                .fillMaxWidth()
+                .heightIn(min = 720.dp)
+                .background(MohamedLoversPalette.SkyTop)
+                .testTag(MANUAL_SALAWAT_SHEET_BODY_TEST_TAG),
+        ) {
+            sheetBody()
+        }
+    } else {
+        ModalBottomSheet(
+            onDismissRequest = onDismiss,
+            sheetState = sheetState,
+            containerColor = MohamedLoversPalette.SkyTop,
+            dragHandle = null,
+        ) {
+            sheetBody()
         }
     }
 }
