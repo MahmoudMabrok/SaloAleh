@@ -86,7 +86,7 @@ async function main() {
 
   ciAdmin = require('firebase-admin');
   ciAdmin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
+    credential: ciAdmin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
     databaseURL: process.env.FIREBASE_DATABASE_URL,
   });
   const db = ciAdmin.database();

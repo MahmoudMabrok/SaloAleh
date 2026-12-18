@@ -115,6 +115,27 @@ function armHardExitTimerMissingMs(filePath) {
   return bad;
 }
 
+/** Lazy ciAdmin scripts must not reference bare `admin.*` (ReferenceError at runtime). */
+function scriptLazyCiAdminBareAdminRefs(filePath) {
+  const text = fs.readFileSync(filePath, 'utf8');
+  const hasTopLevelAdmin =
+    /(?:^|\n)\s*(?:const|let|var)\s+admin\s*=\s*require\s*\(\s*['"]firebase-admin['"]\s*\)/.test(text);
+  const usesLazyCiAdmin =
+    /\blet\s+ciAdmin\b/.test(text) ||
+    /ciAdmin\s*=\s*require\s*\(\s*['"]firebase-admin['"]\s*\)/.test(text);
+  if (!usesLazyCiAdmin || hasTopLevelAdmin) return [];
+
+  const bad = [];
+  const adminApiRe = /\badmin\.(credential|database|firestore|messaging|initializeApp|apps)\b/;
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    if (adminApiRe.test(lines[i])) {
+      bad.push(`line ${i + 1}: ${lines[i].trim()}`);
+    }
+  }
+  return bad;
+}
+
 function main() {
   const errors = [];
 
@@ -140,6 +161,9 @@ function main() {
         errors.push(`scripts/${name}: ${call} must pass hardExitMs (use HARD_EXIT_MS)`);
       }
     }
+    for (const ref of scriptLazyCiAdminBareAdminRefs(full)) {
+      errors.push(`scripts/${name}: lazy ciAdmin script uses undefined admin — ${ref}`);
+    }
   }
 
   if (errors.length) {
@@ -160,5 +184,6 @@ module.exports = {
   scriptMissingProcessExit,
   runCiScriptCallsMissingHardExit,
   armHardExitTimerMissingMs,
+  scriptLazyCiAdminBareAdminRefs,
   FIREBASE_ADMIN_LIB_ALLOWLIST,
 };
