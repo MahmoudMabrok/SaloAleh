@@ -10,6 +10,7 @@ const {
   scriptUsesFirebaseAdmin,
   scriptMissingProcessExit,
   runCiScriptCallsMissingHardExit,
+  scriptLazyCiAdminBareAdminRefs,
 } = require('./check-ci-scripts');
 
 test('jobsMissingTimeout flags jobs without timeout-minutes', () => {
@@ -86,6 +87,33 @@ test('runCiScriptCallsMissingHardExit flags calls without hardExitMs', () => {
     'utf8',
   );
   assert.deepEqual(runCiScriptCallsMissingHardExit(file), []);
+});
+
+test('scriptLazyCiAdminBareAdminRefs flags admin.credential without top-level admin', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scr-'));
+  const file = path.join(dir, 'lazy.js');
+  fs.writeFileSync(
+    file,
+    `let ciAdmin;
+async function main() {
+  ciAdmin = require('firebase-admin');
+  ciAdmin.initializeApp({
+    credential: admin.credential.cert({}),
+  });
+}
+`,
+    'utf8',
+  );
+  assert.equal(scriptLazyCiAdminBareAdminRefs(file).length, 1);
+  fs.writeFileSync(
+    file,
+    `const admin = require('firebase-admin');
+let ciAdmin;
+ciAdmin = admin;
+`,
+    'utf8',
+  );
+  assert.deepEqual(scriptLazyCiAdminBareAdminRefs(file), []);
 });
 
 test('scriptMissingProcessExit detects absent exit', () => {
