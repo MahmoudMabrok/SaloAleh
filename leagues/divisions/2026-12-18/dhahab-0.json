@@ -42,7 +42,7 @@
       "uid": "d524daa8967d263d4aa4ffc79c2c1f72f62b735daffdf678826c8726448b55b4",
       "name": "8b55b4",
       "flag": "EG",
-      "score": 502,
+      "score": 550,
       "rank": 5,
       "zone": "safe"
     },
@@ -71,11 +71,19 @@
       "zone": "safe"
     },
     {
+      "uid": "6c724568060aeb96c0f0af4c79180bd5cceb373df09e4e5134cb7b1041d2ef84",
+      "name": "نورهان 🌧️💗",
+      "flag": "EG",
+      "score": 261,
+      "rank": 9,
+      "zone": "safe"
+    },
+    {
       "uid": "597d34b959d8e0d29664d50c10c0b49980c947637d13c80463b512bbd12adcc1",
       "name": "منه الله محمد",
       "flag": "EG",
-      "score": 200,
-      "rank": 9,
+      "score": 204,
+      "rank": 10,
       "zone": "safe"
     },
     {
@@ -83,7 +91,7 @@
       "name": "hgj",
       "flag": "EG",
       "score": 160,
-      "rank": 10,
+      "rank": 11,
       "zone": "safe"
     },
     {
@@ -91,7 +99,7 @@
       "name": "248703",
       "flag": "ES",
       "score": 158,
-      "rank": 11,
+      "rank": 12,
       "zone": "safe"
     },
     {
@@ -99,7 +107,7 @@
       "name": "ياسمين",
       "flag": "EG",
       "score": 121,
-      "rank": 12,
+      "rank": 13,
       "zone": "safe"
     },
     {
@@ -107,33 +115,26 @@
       "name": "إسراء",
       "flag": "EG",
       "score": 12,
-      "rank": 13,
+      "rank": 14,
       "zone": "safe"
     },
     {
       "uid": "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64",
       "name": "81FB64",
       "score": 0,
-      "rank": 14,
+      "rank": 15,
       "zone": "safe"
     },
     {
       "uid": "4417e6bba6510459a1ef4dfdd372e7c1ac277f9da00de1d1f56ceef9fdeade24",
       "name": "EADE24",
       "score": 0,
-      "rank": 15,
+      "rank": 16,
       "zone": "safe"
     },
     {
       "uid": "6983584c3923761b43517b657e56a25d8064199be5677e94d8b676f7e91f72ff",
       "name": "1F72FF",
-      "score": 0,
-      "rank": 16,
-      "zone": "safe"
-    },
-    {
-      "uid": "6c724568060aeb96c0f0af4c79180bd5cceb373df09e4e5134cb7b1041d2ef84",
-      "name": "D2EF84",
       "score": 0,
       "rank": 17,
       "zone": "safe"

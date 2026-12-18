@@ -10,7 +10,7 @@
       "uid": "c3d62114876eecbd7c119a14847e5c8f74b16527b6b484ff0a59f04f66056ced",
       "name": "نورة",
       "flag": "MA",
-      "score": 382,
+      "score": 546,
       "rank": 1,
       "zone": "promotion"
     },
@@ -31,18 +31,18 @@
       "zone": "promotion"
     },
     {
-      "uid": "80570a5c1b4619670d48d52ae05fdb87393a817958149af0d37fd671e0ba9418",
-      "name": "اللهم صلِّ على محمد♡",
+      "uid": "c4a89bd89cd6e0fc0362d1ee7bd638d30a9137467b5cb844bab3f327a9eb4598",
+      "name": "عباد الله في الأرض",
       "flag": "EG",
-      "score": 33,
+      "score": 147,
       "rank": 4,
       "zone": "promotion"
     },
     {
-      "uid": "c4a89bd89cd6e0fc0362d1ee7bd638d30a9137467b5cb844bab3f327a9eb4598",
-      "name": "عباد الله في الأرض",
+      "uid": "80570a5c1b4619670d48d52ae05fdb87393a817958149af0d37fd671e0ba9418",
+      "name": "اللهم صلِّ على محمد♡",
       "flag": "EG",
-      "score": 26,
+      "score": 71,
       "rank": 5,
       "zone": "safe"
     },
