@@ -39,11 +39,19 @@
       "zone": "promotion"
     },
     {
+      "uid": "d524daa8967d263d4aa4ffc79c2c1f72f62b735daffdf678826c8726448b55b4",
+      "name": "8b55b4",
+      "flag": "EG",
+      "score": 502,
+      "rank": 5,
+      "zone": "safe"
+    },
+    {
       "uid": "291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0",
       "name": "كريمة",
       "flag": "DZ",
       "score": 500,
-      "rank": 5,
+      "rank": 6,
       "zone": "safe"
     },
     {
@@ -51,7 +59,7 @@
       "name": "ام مريم",
       "flag": "EG",
       "score": 399,
-      "rank": 6,
+      "rank": 7,
       "zone": "safe"
     },
     {
@@ -59,15 +67,15 @@
       "name": "انجي",
       "flag": "EG",
       "score": 375,
-      "rank": 7,
+      "rank": 8,
       "zone": "safe"
     },
     {
-      "uid": "d524daa8967d263d4aa4ffc79c2c1f72f62b735daffdf678826c8726448b55b4",
-      "name": "8b55b4",
+      "uid": "597d34b959d8e0d29664d50c10c0b49980c947637d13c80463b512bbd12adcc1",
+      "name": "منه الله محمد",
       "flag": "EG",
-      "score": 350,
-      "rank": 8,
+      "score": 200,
+      "rank": 9,
       "zone": "safe"
     },
     {
@@ -75,7 +83,7 @@
       "name": "hgj",
       "flag": "EG",
       "score": 160,
-      "rank": 9,
+      "rank": 10,
       "zone": "safe"
     },
     {
@@ -83,7 +91,7 @@
       "name": "248703",
       "flag": "ES",
       "score": 158,
-      "rank": 10,
+      "rank": 11,
       "zone": "safe"
     },
     {
@@ -91,7 +99,7 @@
       "name": "ياسمين",
       "flag": "EG",
       "score": 121,
-      "rank": 11,
+      "rank": 12,
       "zone": "safe"
     },
     {
@@ -99,26 +107,19 @@
       "name": "إسراء",
       "flag": "EG",
       "score": 12,
-      "rank": 12,
+      "rank": 13,
       "zone": "safe"
     },
     {
       "uid": "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64",
       "name": "81FB64",
       "score": 0,
-      "rank": 13,
+      "rank": 14,
       "zone": "safe"
     },
     {
       "uid": "4417e6bba6510459a1ef4dfdd372e7c1ac277f9da00de1d1f56ceef9fdeade24",
       "name": "EADE24",
-      "score": 0,
-      "rank": 14,
-      "zone": "safe"
-    },
-    {
-      "uid": "597d34b959d8e0d29664d50c10c0b49980c947637d13c80463b512bbd12adcc1",
-      "name": "2ADCC1",
       "score": 0,
       "rank": 15,
       "zone": "safe"
