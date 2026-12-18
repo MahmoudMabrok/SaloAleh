@@ -23,11 +23,19 @@
       "zone": "promotion"
     },
     {
+      "uid": "291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0",
+      "name": "كريمة",
+      "flag": "DZ",
+      "score": 990,
+      "rank": 3,
+      "zone": "promotion"
+    },
+    {
       "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
       "name": "الصاوى",
       "flag": "EG",
       "score": 634,
-      "rank": 3,
+      "rank": 4,
       "zone": "promotion"
     },
     {
@@ -35,22 +43,14 @@
       "name": "حبيبي يا رسول الله",
       "flag": "EG",
       "score": 605,
-      "rank": 4,
-      "zone": "promotion"
+      "rank": 5,
+      "zone": "safe"
     },
     {
       "uid": "d524daa8967d263d4aa4ffc79c2c1f72f62b735daffdf678826c8726448b55b4",
       "name": "8b55b4",
       "flag": "EG",
       "score": 550,
-      "rank": 5,
-      "zone": "safe"
-    },
-    {
-      "uid": "291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0",
-      "name": "كريمة",
-      "flag": "DZ",
-      "score": 500,
       "rank": 6,
       "zone": "safe"
     },
@@ -111,44 +111,45 @@
       "zone": "safe"
     },
     {
+      "uid": "85fef473d51cf8a279c8c020a11710801cc74787d2aa2ff60496697ef11f5316",
+      "name": "اسد",
+      "flag": "LY",
+      "score": 18,
+      "rank": 14,
+      "zone": "safe"
+    },
+    {
       "uid": "8958396e236b6314547f73a6ab3988a2d8bb539760dea77d5af86bfa8e252167",
       "name": "إسراء",
       "flag": "EG",
       "score": 12,
-      "rank": 14,
+      "rank": 15,
       "zone": "safe"
     },
     {
       "uid": "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64",
       "name": "81FB64",
       "score": 0,
-      "rank": 15,
+      "rank": 16,
       "zone": "safe"
     },
     {
       "uid": "4417e6bba6510459a1ef4dfdd372e7c1ac277f9da00de1d1f56ceef9fdeade24",
       "name": "EADE24",
       "score": 0,
-      "rank": 16,
+      "rank": 17,
       "zone": "safe"
     },
     {
       "uid": "6983584c3923761b43517b657e56a25d8064199be5677e94d8b676f7e91f72ff",
       "name": "1F72FF",
       "score": 0,
-      "rank": 17,
+      "rank": 18,
       "zone": "safe"
     },
     {
       "uid": "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a",
       "name": "B65F2A",
-      "score": 0,
-      "rank": 18,
-      "zone": "safe"
-    },
-    {
-      "uid": "85fef473d51cf8a279c8c020a11710801cc74787d2aa2ff60496697ef11f5316",
-      "name": "1F5316",
       "score": 0,
       "rank": 19,
       "zone": "relegation"
