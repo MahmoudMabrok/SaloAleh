@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.withTimeout
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import tools.mo3ta.salo.analytics.AnalyticsManager
@@ -114,8 +115,10 @@ class MohamedLoversFirebaseClient(
     override suspend fun fetchAppConfig(): Result<AppUpdateConfig?> {
         log.d { "fetchAppConfig" }
         return runCatching {
-            val snapshot = Firebase.database.reference("$ROOT_PATH/$APP_CONFIG_PATH")
-                .valueEvents.first()
+            val snapshot = withTimeout(APP_CONFIG_FETCH_TIMEOUT_MS) {
+                Firebase.database.reference("$ROOT_PATH/$APP_CONFIG_PATH")
+                    .valueEvents.first()
+            }
             if (!snapshot.exists) return@runCatching null
             val map = snapshot.value as? Map<*, *> ?: return@runCatching null
             val latest = map[LATEST_VERSION_KEY] as? String
@@ -1012,6 +1015,7 @@ class MohamedLoversFirebaseClient(
         const val STRICT_DATE_KEY = "dateKey"
         const val STRICT_CLEAN_DAYS_KEY = "cleanDays"
         const val APP_CONFIG_PATH = "app_config"
+        const val APP_CONFIG_FETCH_TIMEOUT_MS = 15_000L
         const val LATEST_VERSION_KEY = "latestVersion"
         const val MIN_SUPPORTED_VERSION_CODE_KEY = "minSupportedVersionCode"
         const val ROUND_SCORE_MASK_ENABLED_KEY = "roundScoreMaskEnabled"
