@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-19T16",
+  "lastFcmHourKey": "2026-12-19T19",
   "ledger": {
     "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-17": 1797484602297,
     "salawat1000:a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba:2026-12-17": 1797484602297,
@@ -83,46 +83,26 @@
     "baqara:498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07:2026-12-19": 1797689631590,
     "khatmaWird:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-19": 1797689631590,
     "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-19": 1797689631590,
-    "silatRahim:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-19": 1797689631590
+    "silatRahim:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-19": 1797689631590,
+    "baqara:cdce4123f312be08233b080bae08047aa229827940f9715601e820d482d513e8:2026-12-19": 1797701682555,
+    "salawat1000:c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e:2026-12-19": 1797701682555
   },
   "namesSentThisHour": [
-    "يونس",
-    "يونس",
-    "🤍🪻 Yosra",
-    "اسماء",
-    "يونس",
-    "يونس",
-    "يونس"
+    "d513e8",
+    "بسملة"
   ],
   "namesSentByWird": {
-    "adhkarMasa": [
-      "يونس"
-    ],
-    "adhkarSabah": [
-      "يونس"
-    ],
     "baqara": [
-      "🤍🪻 Yosra",
-      "اسماء"
-    ],
-    "khatmaWird": [
-      "يونس"
+      "d513e8"
     ],
     "salawat1000": [
-      "يونس"
-    ],
-    "silatRahim": [
-      "يونس"
+      "بسملة"
     ]
   },
   "wirdFcmSentThisHour": {
-    "adhkarMasa": true,
-    "adhkarSabah": true,
     "baqara": true,
-    "khatmaWird": true,
-    "salawat1000": true,
-    "silatRahim": true
+    "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-19T16",
-  "updatedAt": "2026-12-19T14:13:50.376Z"
+  "namesSentHourKey": "2026-12-19T19",
+  "updatedAt": "2026-12-19T17:34:41.566Z"
 }
