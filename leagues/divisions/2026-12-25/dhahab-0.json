@@ -7,11 +7,19 @@
   "relegateCount": 3,
   "members": [
     {
+      "uid": "6b4a83c051ba8e34f813ee2c75c916320c59fb165425366d28136f0bf1b146c9",
+      "name": "ياسمين",
+      "flag": "EG",
+      "score": 2058,
+      "rank": 1,
+      "zone": "promotion"
+    },
+    {
       "uid": "c3d62114876eecbd7c119a14847e5c8f74b16527b6b484ff0a59f04f66056ced",
       "name": "نورة",
       "flag": "MA",
       "score": 1000,
-      "rank": 1,
+      "rank": 2,
       "zone": "promotion"
     },
     {
@@ -19,7 +27,7 @@
       "name": "حبيبي يا رسول الله",
       "flag": "EG",
       "score": 240,
-      "rank": 2,
+      "rank": 3,
       "zone": "promotion"
     },
     {
@@ -27,76 +35,69 @@
       "name": "إسراء",
       "flag": "EG",
       "score": 122,
-      "rank": 3,
-      "zone": "promotion"
+      "rank": 4,
+      "zone": "safe"
     },
     {
       "uid": "6c724568060aeb96c0f0af4c79180bd5cceb373df09e4e5134cb7b1041d2ef84",
       "name": "نورهان 🌧️💗",
       "flag": "EG",
       "score": 40,
-      "rank": 4,
+      "rank": 5,
       "zone": "safe"
     },
     {
       "uid": "0f77cff8e0f74b2ff7f45aa29ddac147fdcad9c169c38e83f97c81f382558192",
       "name": "558192",
       "score": 0,
-      "rank": 5,
+      "rank": 6,
       "zone": "safe"
     },
     {
       "uid": "275916fdc1bb2ab8266a6aa2bfe57b60cdf66b7ccb6752a9930cad3e77ce558b",
       "name": "CE558B",
       "score": 0,
-      "rank": 6,
+      "rank": 7,
       "zone": "safe"
     },
     {
       "uid": "34d891a2bb8d445cf73dbdef4ef7b7a620a05ecb05759ff90ba4693705248703",
       "name": "248703",
       "score": 0,
-      "rank": 7,
+      "rank": 8,
       "zone": "safe"
     },
     {
       "uid": "3622480b43b3f61c8b9e91f13e7b089ba8611a1f2df81d107779e7f838c87adf",
       "name": "C87ADF",
       "score": 0,
-      "rank": 8,
+      "rank": 9,
       "zone": "safe"
     },
     {
       "uid": "597d34b959d8e0d29664d50c10c0b49980c947637d13c80463b512bbd12adcc1",
       "name": "2ADCC1",
       "score": 0,
-      "rank": 9,
+      "rank": 10,
       "zone": "safe"
     },
     {
       "uid": "59b41ed397fe83b8799523a2bf0aa04fff7191c0207f6d144a16b99a6fb7992c",
       "name": "B7992C",
       "score": 0,
-      "rank": 10,
+      "rank": 11,
       "zone": "safe"
     },
     {
       "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
       "name": "74856A",
       "score": 0,
-      "rank": 11,
+      "rank": 12,
       "zone": "safe"
     },
     {
       "uid": "69af189b65a0850e2da90c80577ff1d7151b0dfcbd9549abf4ff471e985fe774",
       "name": "5FE774",
-      "score": 0,
-      "rank": 12,
-      "zone": "safe"
-    },
-    {
-      "uid": "6b4a83c051ba8e34f813ee2c75c916320c59fb165425366d28136f0bf1b146c9",
-      "name": "B146C9",
       "score": 0,
       "rank": 13,
       "zone": "safe"

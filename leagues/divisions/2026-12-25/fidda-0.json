@@ -15,58 +15,61 @@
       "zone": "promotion"
     },
     {
+      "uid": "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a",
+      "name": "زهراء",
+      "flag": "EG",
+      "score": 270,
+      "rank": 2,
+      "zone": "promotion"
+    },
+    {
       "uid": "6983584c3923761b43517b657e56a25d8064199be5677e94d8b676f7e91f72ff",
       "name": "أمة الله",
       "flag": "EG",
       "score": 100,
-      "rank": 2,
-      "zone": "promotion"
+      "rank": 3,
+      "zone": "safe"
+    },
+    {
+      "uid": "4d0b1943e69de24f9279909a8fbb68bb2f2098628d6ba648861292ea3fb2cac3",
+      "name": "وصية الرسول  ﷺ",
+      "flag": "EG",
+      "score": 75,
+      "rank": 4,
+      "zone": "safe"
+    },
+    {
+      "uid": "80570a5c1b4619670d48d52ae05fdb87393a817958149af0d37fd671e0ba9418",
+      "name": "اللهم صلِّ على محمد♡",
+      "flag": "EG",
+      "score": 1,
+      "rank": 5,
+      "zone": "safe"
     },
     {
       "uid": "02e511908f5d8ed6ac8c7652babec1d6bc4e1750d4b111c8a05ecf9c0ae118d9",
       "name": "E118D9",
       "score": 0,
-      "rank": 3,
+      "rank": 6,
       "zone": "safe"
     },
     {
       "uid": "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64",
       "name": "81FB64",
       "score": 0,
-      "rank": 4,
+      "rank": 7,
       "zone": "safe"
     },
     {
       "uid": "4417e6bba6510459a1ef4dfdd372e7c1ac277f9da00de1d1f56ceef9fdeade24",
       "name": "EADE24",
       "score": 0,
-      "rank": 5,
-      "zone": "safe"
-    },
-    {
-      "uid": "4d0b1943e69de24f9279909a8fbb68bb2f2098628d6ba648861292ea3fb2cac3",
-      "name": "B2CAC3",
-      "score": 0,
-      "rank": 6,
-      "zone": "safe"
-    },
-    {
-      "uid": "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a",
-      "name": "B65F2A",
-      "score": 0,
-      "rank": 7,
+      "rank": 8,
       "zone": "safe"
     },
     {
       "uid": "7b85959a8f58db8b6980a3a6614f8e96d1eee9ca7a764cd9ac927d05cb91acfc",
       "name": "91ACFC",
-      "score": 0,
-      "rank": 8,
-      "zone": "safe"
-    },
-    {
-      "uid": "80570a5c1b4619670d48d52ae05fdb87393a817958149af0d37fd671e0ba9418",
-      "name": "BA9418",
       "score": 0,
       "rank": 9,
       "zone": "safe"
