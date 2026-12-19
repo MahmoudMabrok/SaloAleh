@@ -1428,6 +1428,22 @@
     "f1f6eb16470420b6dd4709632f23af700bf36abc7fcac301fc4a7d6cb09204af": {
       "tier": "fadaa",
       "divisionId": "fadaa-0"
+    },
+    "420a0c26730f21f71887bd97f9aecaf802c9e18c807411b41eb74b540689ea09": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "471b92c2de9aab5d33bbf3928740ace1426d38c0c9f547c3e5f8cd2a73ec19c6": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "db91565f28b3ad8ca829248b84c729ff5d86af0b08a2abe3290ea46f83eea562": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "ffbb1c9a70e84066b3ec8239cdc06437e7aebfc3775211ae1660c3fa0bbdcf42": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
     }
   },
   "initialSeedRound": "2026-12-04",
