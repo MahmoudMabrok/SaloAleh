@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-19T00:49:41.733Z",
+  "generatedAt": "2026-12-19T04:10:27.987Z",
   "cairoDate": "2026-12-19",
   "counts": {
     "khatmaWird": 0,
     "baqara": 0,
-    "salawat1000": 1,
+    "salawat1000": 2,
     "adhkarSabah": 0,
     "adhkarMasa": 0,
     "sadaqah": 0,
@@ -14,6 +14,10 @@
     "khatmaWird": [],
     "baqara": [],
     "salawat1000": [
+      {
+        "name": "اللهم أشفي والدي",
+        "country": "LY"
+      },
       {
         "name": "نورهان",
         "country": "EG"

@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-19T02",
+  "lastFcmHourKey": "2026-12-19T06",
   "ledger": {
     "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-17": 1797484602297,
     "salawat1000:a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba:2026-12-17": 1797484602297,
@@ -65,19 +65,20 @@
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
     "sadaqah:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-18": 1797629317051,
     "salawat1000:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-18": 1797629317051,
-    "salawat1000:c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf:2026-12-19": 1797641383193
+    "salawat1000:c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf:2026-12-19": 1797641383193,
+    "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2026-12-19": 1797653429061
   },
   "namesSentThisHour": [
-    "نورهان"
+    "اللهم أشفي والدي"
   ],
   "namesSentByWird": {
     "salawat1000": [
-      "نورهان"
+      "اللهم أشفي والدي"
     ]
   },
   "wirdFcmSentThisHour": {
     "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-19T02",
-  "updatedAt": "2026-12-19T00:49:41.733Z"
+  "namesSentHourKey": "2026-12-19T06",
+  "updatedAt": "2026-12-19T04:10:27.987Z"
 }
