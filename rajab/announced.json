@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-19T09",
+  "lastFcmHourKey": "2026-12-19T12",
   "ledger": {
     "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-17": 1797484602297,
     "salawat1000:a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba:2026-12-17": 1797484602297,
@@ -72,28 +72,28 @@
     "baqara:d6bfb51ae1a4f941af7656eb5df0caba97e795abbec72c4ac6f7ede5ea3b7ccd:2026-12-19": 1797665516508,
     "salawat1000:64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec:2026-12-19": 1797665516508,
     "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-19": 1797665516508,
-    "salawat1000:a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba:2026-12-19": 1797665516508
+    "salawat1000:a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba:2026-12-19": 1797665516508,
+    "adhkarSabah:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-19": 1797677551743,
+    "baqara:ae0626fec0fd50accfb3c7ba5a25050490a9d906c5c9d555c410357b37ef1777:2026-12-19": 1797677551743,
+    "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-19": 1797677551743,
+    "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2026-12-19": 1797677551743
   },
   "namesSentThisHour": [
-    "اللهم بارك لنا ف رجب",
-    "ذاكرة لله🌷",
-    "ام چويرية",
-    "توتو",
-    "ذاكرة لله🌷",
-    "MF1979"
+    "ايه",
+    "جودي",
+    "ايه",
+    "سهير"
   ],
   "namesSentByWird": {
     "adhkarSabah": [
-      "اللهم بارك لنا ف رجب",
-      "ذاكرة لله🌷"
+      "ايه"
     ],
     "baqara": [
-      "ام چويرية"
+      "جودي"
     ],
     "salawat1000": [
-      "توتو",
-      "ذاكرة لله🌷",
-      "MF1979"
+      "ايه",
+      "سهير"
     ]
   },
   "wirdFcmSentThisHour": {
@@ -101,6 +101,6 @@
     "baqara": true,
     "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-19T09",
-  "updatedAt": "2026-12-19T07:31:55.421Z"
+  "namesSentHourKey": "2026-12-19T12",
+  "updatedAt": "2026-12-19T10:52:30.706Z"
 }

@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-19T07:31:55.421Z",
+  "generatedAt": "2026-12-19T10:52:30.706Z",
   "cairoDate": "2026-12-19",
   "counts": {
     "khatmaWird": 0,
-    "baqara": 1,
-    "salawat1000": 5,
-    "adhkarSabah": 2,
+    "baqara": 2,
+    "salawat1000": 7,
+    "adhkarSabah": 3,
     "adhkarMasa": 0,
     "sadaqah": 0,
     "silatRahim": 0
@@ -14,11 +14,23 @@
     "khatmaWird": [],
     "baqara": [
       {
+        "name": "جودي",
+        "country": "SA"
+      },
+      {
         "name": "ام چويرية",
         "country": "EG"
       }
     ],
     "salawat1000": [
+      {
+        "name": "ايه",
+        "country": "EG"
+      },
+      {
+        "name": "سهير",
+        "country": "EG"
+      },
       {
         "name": "توتو",
         "country": "EG"
@@ -41,6 +53,10 @@
       }
     ],
     "adhkarSabah": [
+      {
+        "name": "ايه",
+        "country": "EG"
+      },
       {
         "name": "ذاكرة لله🌷",
         "country": "TN"
