@@ -15,36 +15,37 @@
       "zone": "promotion"
     },
     {
+      "uid": "6983584c3923761b43517b657e56a25d8064199be5677e94d8b676f7e91f72ff",
+      "name": "أمة الله",
+      "flag": "EG",
+      "score": 100,
+      "rank": 2,
+      "zone": "promotion"
+    },
+    {
       "uid": "02e511908f5d8ed6ac8c7652babec1d6bc4e1750d4b111c8a05ecf9c0ae118d9",
       "name": "E118D9",
       "score": 0,
-      "rank": 2,
-      "zone": "promotion"
+      "rank": 3,
+      "zone": "safe"
     },
     {
       "uid": "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64",
       "name": "81FB64",
       "score": 0,
-      "rank": 3,
+      "rank": 4,
       "zone": "safe"
     },
     {
       "uid": "4417e6bba6510459a1ef4dfdd372e7c1ac277f9da00de1d1f56ceef9fdeade24",
       "name": "EADE24",
       "score": 0,
-      "rank": 4,
+      "rank": 5,
       "zone": "safe"
     },
     {
       "uid": "4d0b1943e69de24f9279909a8fbb68bb2f2098628d6ba648861292ea3fb2cac3",
       "name": "B2CAC3",
-      "score": 0,
-      "rank": 5,
-      "zone": "safe"
-    },
-    {
-      "uid": "6983584c3923761b43517b657e56a25d8064199be5677e94d8b676f7e91f72ff",
-      "name": "1F72FF",
       "score": 0,
       "rank": 6,
       "zone": "safe"
