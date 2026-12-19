@@ -1,18 +1,31 @@
 {
-  "generatedAt": "2026-12-19T10:52:30.706Z",
+  "generatedAt": "2026-12-19T14:13:50.376Z",
   "cairoDate": "2026-12-19",
   "counts": {
-    "khatmaWird": 0,
-    "baqara": 2,
-    "salawat1000": 7,
-    "adhkarSabah": 3,
-    "adhkarMasa": 0,
+    "khatmaWird": 1,
+    "baqara": 4,
+    "salawat1000": 8,
+    "adhkarSabah": 4,
+    "adhkarMasa": 1,
     "sadaqah": 0,
-    "silatRahim": 0
+    "silatRahim": 1
   },
   "finishers": {
-    "khatmaWird": [],
+    "khatmaWird": [
+      {
+        "name": "يونس",
+        "country": "EG"
+      }
+    ],
     "baqara": [
+      {
+        "name": "اسماء",
+        "country": "EG"
+      },
+      {
+        "name": "🤍🪻 Yosra",
+        "country": "SD"
+      },
       {
         "name": "جودي",
         "country": "SA"
@@ -23,6 +36,10 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "يونس",
+        "country": "EG"
+      },
       {
         "name": "ايه",
         "country": "EG"
@@ -54,6 +71,10 @@
     ],
     "adhkarSabah": [
       {
+        "name": "يونس",
+        "country": "EG"
+      },
+      {
         "name": "ايه",
         "country": "EG"
       },
@@ -66,9 +87,24 @@
         "country": "SA"
       }
     ],
-    "adhkarMasa": [],
+    "adhkarMasa": [
+      {
+        "name": "يونس",
+        "country": "EG"
+      }
+    ],
     "sadaqah": [],
-    "silatRahim": []
+    "silatRahim": [
+      {
+        "name": "يونس",
+        "country": "EG"
+      }
+    ]
   },
-  "khatmaFinishers": []
+  "khatmaFinishers": [
+    {
+      "name": "يونس",
+      "country": "EG"
+    }
+  ]
 }

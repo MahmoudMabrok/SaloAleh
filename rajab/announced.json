@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-19T12",
+  "lastFcmHourKey": "2026-12-19T16",
   "ledger": {
     "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-17": 1797484602297,
     "salawat1000:a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba:2026-12-17": 1797484602297,
@@ -76,31 +76,53 @@
     "adhkarSabah:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-19": 1797677551743,
     "baqara:ae0626fec0fd50accfb3c7ba5a25050490a9d906c5c9d555c410357b37ef1777:2026-12-19": 1797677551743,
     "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-19": 1797677551743,
-    "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2026-12-19": 1797677551743
+    "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2026-12-19": 1797677551743,
+    "adhkarMasa:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-19": 1797689631590,
+    "adhkarSabah:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-19": 1797689631590,
+    "baqara:294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08:2026-12-19": 1797689631590,
+    "baqara:498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07:2026-12-19": 1797689631590,
+    "khatmaWird:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-19": 1797689631590,
+    "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-19": 1797689631590,
+    "silatRahim:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-19": 1797689631590
   },
   "namesSentThisHour": [
-    "ايه",
-    "جودي",
-    "ايه",
-    "سهير"
+    "يونس",
+    "يونس",
+    "🤍🪻 Yosra",
+    "اسماء",
+    "يونس",
+    "يونس",
+    "يونس"
   ],
   "namesSentByWird": {
+    "adhkarMasa": [
+      "يونس"
+    ],
     "adhkarSabah": [
-      "ايه"
+      "يونس"
     ],
     "baqara": [
-      "جودي"
+      "🤍🪻 Yosra",
+      "اسماء"
+    ],
+    "khatmaWird": [
+      "يونس"
     ],
     "salawat1000": [
-      "ايه",
-      "سهير"
+      "يونس"
+    ],
+    "silatRahim": [
+      "يونس"
     ]
   },
   "wirdFcmSentThisHour": {
+    "adhkarMasa": true,
     "adhkarSabah": true,
     "baqara": true,
-    "salawat1000": true
+    "khatmaWird": true,
+    "salawat1000": true,
+    "silatRahim": true
   },
-  "namesSentHourKey": "2026-12-19T12",
-  "updatedAt": "2026-12-19T10:52:30.706Z"
+  "namesSentHourKey": "2026-12-19T16",
+  "updatedAt": "2026-12-19T14:13:50.376Z"
 }
