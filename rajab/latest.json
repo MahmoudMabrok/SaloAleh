@@ -1,199 +1,28 @@
 {
-  "generatedAt": "2026-12-18T21:28:35.969Z",
-  "cairoDate": "2026-12-18",
+  "generatedAt": "2026-12-19T00:49:41.733Z",
+  "cairoDate": "2026-12-19",
   "counts": {
-    "khatmaWird": 2,
-    "baqara": 11,
-    "salawat1000": 14,
-    "adhkarSabah": 5,
-    "adhkarMasa": 5,
-    "sadaqah": 2,
-    "silatRahim": 1
+    "khatmaWird": 0,
+    "baqara": 0,
+    "salawat1000": 1,
+    "adhkarSabah": 0,
+    "adhkarMasa": 0,
+    "sadaqah": 0,
+    "silatRahim": 0
   },
   "finishers": {
-    "khatmaWird": [
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "رحمك الله ابى🥲",
-        "country": "EG"
-      }
-    ],
-    "baqara": [
-      {
-        "name": "ام چويرية",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "سعيدة",
-        "country": "MA"
-      },
-      {
-        "name": "بسملة",
-        "country": "EG"
-      },
-      {
-        "name": "ذات النقاب 🥷🏼",
-        "country": "EG"
-      },
-      {
-        "name": "🤍🪻 Yosra",
-        "country": "SD"
-      },
-      {
-        "name": "مصطفى",
-        "country": "SD"
-      },
-      {
-        "name": "اللهم بارك لنا ف رجب",
-        "country": "SA"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "وأغفر لأبــي 🤍🤲🏼",
-        "country": "EG"
-      },
-      {
-        "name": "رحمك الله ابى🥲",
-        "country": "EG"
-      }
-    ],
+    "khatmaWird": [],
+    "baqara": [],
     "salawat1000": [
-      {
-        "name": "وأغفر لأبــي 🤍🤲🏼",
-        "country": "EG"
-      },
-      {
-        "name": "نورة",
-        "country": "MA"
-      },
-      {
-        "name": "بسملة",
-        "country": "EG"
-      },
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "سهير",
-        "country": "EG"
-      },
-      {
-        "name": "نور\") 🌷",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "ذاكرة لله",
-        "country": "TN"
-      },
-      {
-        "name": "ام چويرية",
-        "country": "EG"
-      },
-      {
-        "name": "MF1979",
-        "country": "SA"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      },
       {
         "name": "نورهان",
         "country": "EG"
-      },
-      {
-        "name": "توتو",
-        "country": "EG"
       }
     ],
-    "adhkarSabah": [
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "نورهان 🌧️💗",
-        "country": "EG"
-      },
-      {
-        "name": "محمود",
-        "country": "EG"
-      },
-      {
-        "name": "وأغفر لأبــي 🤍🤲🏼",
-        "country": "EG"
-      }
-    ],
-    "adhkarMasa": [
-      {
-        "name": "وأغفر لأبــي 🤍🤲🏼",
-        "country": "EG"
-      },
-      {
-        "name": "اللهم بارك لنا ف رجب",
-        "country": "SA"
-      },
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "نورهان 🌧️💗",
-        "country": "EG"
-      }
-    ],
-    "sadaqah": [
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "سعيدة",
-        "country": "MA"
-      }
-    ],
-    "silatRahim": [
-      {
-        "name": "محمود",
-        "country": "EG"
-      }
-    ]
+    "adhkarSabah": [],
+    "adhkarMasa": [],
+    "sadaqah": [],
+    "silatRahim": []
   },
-  "khatmaFinishers": [
-    {
-      "name": "يونس",
-      "country": "EG"
-    },
-    {
-      "name": "رحمك الله ابى🥲",
-      "country": "EG"
-    }
-  ]
+  "khatmaFinishers": []
 }
