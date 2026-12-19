@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-19T19",
+  "lastFcmHourKey": "2026-12-19T22",
   "ledger": {
     "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-17": 1797484602297,
     "salawat1000:a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba:2026-12-17": 1797484602297,
@@ -85,24 +85,62 @@
     "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-19": 1797689631590,
     "silatRahim:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-19": 1797689631590,
     "baqara:cdce4123f312be08233b080bae08047aa229827940f9715601e820d482d513e8:2026-12-19": 1797701682555,
-    "salawat1000:c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e:2026-12-19": 1797701682555
+    "salawat1000:c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e:2026-12-19": 1797701682555,
+    "adhkarMasa:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-19": 1797713733179,
+    "adhkarSabah:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-19": 1797713733179,
+    "baqara:0f106f9a1d1241b8f1b705bfd979c84968536e1afb2824d0d32771731b078c70:2026-12-19": 1797713733179,
+    "khatmaWird:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-19": 1797713733179,
+    "sadaqah:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-19": 1797713733179,
+    "sadaqah:498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07:2026-12-19": 1797713733179,
+    "salawat1000:6b4a83c051ba8e34f813ee2c75c916320c59fb165425366d28136f0bf1b146c9:2026-12-19": 1797713733179,
+    "salawat1000:9d5d3c3b88c70d19543bc88ae8247ef3804f0e86c511f0a689a285124e293466:2026-12-19": 1797713733179,
+    "silatRahim:498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07:2026-12-19": 1797713733179
   },
   "namesSentThisHour": [
-    "d513e8",
-    "بسملة"
+    "الحمد لله ❤️",
+    "الحمد لله ❤️",
+    "ام چويرية",
+    "الحمد لله ❤️",
+    "الحمد لله ❤️",
+    "اسماء",
+    "ياسمين",
+    "ام نور",
+    "اسماء"
   ],
   "namesSentByWird": {
+    "adhkarMasa": [
+      "الحمد لله ❤️"
+    ],
+    "adhkarSabah": [
+      "الحمد لله ❤️"
+    ],
     "baqara": [
-      "d513e8"
+      "ام چويرية"
+    ],
+    "khatmaWird": [
+      "الحمد لله ❤️"
+    ],
+    "sadaqah": [
+      "الحمد لله ❤️",
+      "اسماء"
     ],
     "salawat1000": [
-      "بسملة"
+      "ياسمين",
+      "ام نور"
+    ],
+    "silatRahim": [
+      "اسماء"
     ]
   },
   "wirdFcmSentThisHour": {
+    "adhkarMasa": true,
+    "adhkarSabah": true,
     "baqara": true,
-    "salawat1000": true
+    "khatmaWird": true,
+    "sadaqah": true,
+    "salawat1000": true,
+    "silatRahim": true
   },
-  "namesSentHourKey": "2026-12-19T19",
-  "updatedAt": "2026-12-19T17:34:41.566Z"
+  "namesSentHourKey": "2026-12-19T22",
+  "updatedAt": "2026-12-19T20:55:32.079Z"
 }
