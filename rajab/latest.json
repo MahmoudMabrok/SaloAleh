@@ -1,19 +1,36 @@
 {
-  "generatedAt": "2026-12-19T04:10:27.987Z",
+  "generatedAt": "2026-12-19T07:31:55.421Z",
   "cairoDate": "2026-12-19",
   "counts": {
     "khatmaWird": 0,
-    "baqara": 0,
-    "salawat1000": 2,
-    "adhkarSabah": 0,
+    "baqara": 1,
+    "salawat1000": 5,
+    "adhkarSabah": 2,
     "adhkarMasa": 0,
     "sadaqah": 0,
     "silatRahim": 0
   },
   "finishers": {
     "khatmaWird": [],
-    "baqara": [],
+    "baqara": [
+      {
+        "name": "ام چويرية",
+        "country": "EG"
+      }
+    ],
     "salawat1000": [
+      {
+        "name": "توتو",
+        "country": "EG"
+      },
+      {
+        "name": "ذاكرة لله🌷",
+        "country": "TN"
+      },
+      {
+        "name": "MF1979",
+        "country": "SA"
+      },
       {
         "name": "اللهم أشفي والدي",
         "country": "LY"
@@ -23,7 +40,16 @@
         "country": "EG"
       }
     ],
-    "adhkarSabah": [],
+    "adhkarSabah": [
+      {
+        "name": "ذاكرة لله🌷",
+        "country": "TN"
+      },
+      {
+        "name": "اللهم بارك لنا ف رجب",
+        "country": "SA"
+      }
+    ],
     "adhkarMasa": [],
     "sadaqah": [],
     "silatRahim": []
