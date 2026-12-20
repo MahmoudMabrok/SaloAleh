@@ -10,7 +10,7 @@
       "uid": "8da818017f4684fdba51aa4e57c70bb232d9dbfd3f73a3b4848c154a29bafc7d",
       "name": "ذات النقاب 🥷🏼",
       "flag": "EG",
-      "score": 293,
+      "score": 1820,
       "rank": 1,
       "zone": "promotion"
     },
@@ -39,65 +39,66 @@
       "zone": "safe"
     },
     {
+      "uid": "e54e215998489d8c842a5ef7044503ecf605c5a34ea49e573f679c4d30d75aca",
+      "name": "فاطمه محمد",
+      "flag": "EG",
+      "score": 10,
+      "rank": 5,
+      "zone": "safe"
+    },
+    {
       "uid": "80570a5c1b4619670d48d52ae05fdb87393a817958149af0d37fd671e0ba9418",
       "name": "اللهم صلِّ على محمد♡",
       "flag": "EG",
       "score": 2,
-      "rank": 5,
+      "rank": 6,
       "zone": "safe"
     },
     {
       "uid": "02e511908f5d8ed6ac8c7652babec1d6bc4e1750d4b111c8a05ecf9c0ae118d9",
       "name": "E118D9",
       "score": 0,
-      "rank": 6,
+      "rank": 7,
       "zone": "safe"
     },
     {
       "uid": "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64",
       "name": "81FB64",
       "score": 0,
-      "rank": 7,
+      "rank": 8,
       "zone": "safe"
     },
     {
       "uid": "4417e6bba6510459a1ef4dfdd372e7c1ac277f9da00de1d1f56ceef9fdeade24",
       "name": "EADE24",
       "score": 0,
-      "rank": 8,
+      "rank": 9,
       "zone": "safe"
     },
     {
       "uid": "7b85959a8f58db8b6980a3a6614f8e96d1eee9ca7a764cd9ac927d05cb91acfc",
       "name": "91ACFC",
       "score": 0,
-      "rank": 9,
+      "rank": 10,
       "zone": "safe"
     },
     {
       "uid": "9116451108bb1c79a8ab38df6ac4e289dbd2be33d797bec73549f600eb68e32e",
       "name": "68E32E",
       "score": 0,
-      "rank": 10,
+      "rank": 11,
       "zone": "safe"
     },
     {
       "uid": "c1f262089fed8952b9515ea221b4ff8417abaf0d329966358b39a53b72135496",
       "name": "135496",
       "score": 0,
-      "rank": 11,
-      "zone": "safe"
-    },
-    {
-      "uid": "e477222c0701dd0f1939150e456079f547c978120b2eaf3977fbcfb14349a880",
-      "name": "49A880",
-      "score": 0,
       "rank": 12,
       "zone": "relegation"
     },
     {
-      "uid": "e54e215998489d8c842a5ef7044503ecf605c5a34ea49e573f679c4d30d75aca",
-      "name": "D75ACA",
+      "uid": "e477222c0701dd0f1939150e456079f547c978120b2eaf3977fbcfb14349a880",
+      "name": "49A880",
       "score": 0,
       "rank": 13,
       "zone": "relegation"
