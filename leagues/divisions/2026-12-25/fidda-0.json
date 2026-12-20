@@ -23,18 +23,18 @@
       "zone": "promotion"
     },
     {
-      "uid": "6983584c3923761b43517b657e56a25d8064199be5677e94d8b676f7e91f72ff",
-      "name": "أمة الله",
+      "uid": "4d0b1943e69de24f9279909a8fbb68bb2f2098628d6ba648861292ea3fb2cac3",
+      "name": "وصية الرسول  ﷺ",
       "flag": "EG",
-      "score": 100,
+      "score": 170,
       "rank": 3,
       "zone": "safe"
     },
     {
-      "uid": "4d0b1943e69de24f9279909a8fbb68bb2f2098628d6ba648861292ea3fb2cac3",
-      "name": "وصية الرسول  ﷺ",
+      "uid": "6983584c3923761b43517b657e56a25d8064199be5677e94d8b676f7e91f72ff",
+      "name": "أمة الله",
       "flag": "EG",
-      "score": 75,
+      "score": 100,
       "rank": 4,
       "zone": "safe"
     },
