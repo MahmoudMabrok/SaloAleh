@@ -66,6 +66,8 @@ internal fun KhatmaHomeCard(
     onOpenHistory: () -> Unit,
     onStartNext: () -> Unit,
     onOpenGoalSheet: () -> Unit = {},
+    onOpenLastPage: (Int) -> Unit = {},
+    onOpenFirstUnread: (Int) -> Unit = {},
     challengeTodayCount: Int? = null,
     logVisible: Boolean = true,
     modifier: Modifier = Modifier,
@@ -163,10 +165,17 @@ internal fun KhatmaHomeCard(
                 }
                 khatma.lastPage?.let { page ->
                     val place = MushafPageIndex.place(page)
+                    val openLast = mushafReady && page in 1..KHATMA_PAGE_COUNT
                     KhatmaPosTile(
                         label = stringResource(Res.string.khatma_last_page_label),
                         value = stringResource(Res.string.khatma_page_place, place.surahName, page),
                         span = 2,
+                        onClick = if (openLast) {
+                            { onOpenLastPage(page) }
+                        } else {
+                            null
+                        },
+                        testTag = if (openLast) KhatmaLastPageTileTag else null,
                     )
                 } ?: KhatmaPosTile(
                     label = stringResource(Res.string.khatma_last_page_label),
@@ -175,11 +184,18 @@ internal fun KhatmaHomeCard(
                 )
                 khatma.firstUnread?.let { page ->
                     val place = MushafPageIndex.place(page)
+                    val openUnread = mushafReady && page in 1..KHATMA_PAGE_COUNT
                     KhatmaPosTile(
                         label = stringResource(Res.string.khatma_first_unread_label),
                         value = stringResource(Res.string.khatma_page_place, place.surahName, page),
                         valueColor = QuranColors.FirstUnread,
                         span = 2,
+                        onClick = if (openUnread) {
+                            { onOpenFirstUnread(page) }
+                        } else {
+                            null
+                        },
+                        testTag = if (openUnread) KhatmaFirstUnreadTileTag else null,
                     )
                 }
             }

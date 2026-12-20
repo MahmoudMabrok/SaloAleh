@@ -49,6 +49,7 @@ import tools.mo3ta.salo.ui.components.ChallengeCountSheet
 import tools.mo3ta.salo.ui.components.ChallengeSheetAction
 import tools.mo3ta.salo.ui.components.creamChallengeSheet
 import tools.mo3ta.salo.domain.ChallengeType
+import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
 import tools.mo3ta.salo.analytics.AnalyticsManager
 import tools.mo3ta.salo.analytics.AppAnalytics
 import tools.mo3ta.salo.generated.resources.Res
@@ -240,6 +241,12 @@ fun QuranChallengeScreen(
                     onOpenHistory = { showKhatmaHistory = true },
                     onStartNext = { viewModel.startNewKhatma() },
                     onOpenGoalSheet = { showKhatmaGoalSheet = true },
+                    onOpenLastPage = { page ->
+                        openMushaf(page.coerceIn(1, KHATMA_PAGE_COUNT))
+                    },
+                    onOpenFirstUnread = { page ->
+                        openMushaf(page.coerceIn(1, KHATMA_PAGE_COUNT))
+                    },
                     phase2Section = {
                         KhatmaPhase2Section(
                             phase2 = state.khatma.phase2,

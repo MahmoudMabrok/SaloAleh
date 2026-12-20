@@ -2,6 +2,7 @@ package tools.mo3ta.salo.ui.quran
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +44,9 @@ import tools.mo3ta.salo.generated.resources.khatma_daily_pages_unit
 import tools.mo3ta.salo.generated.resources.khatma_juz_strip_center
 import tools.mo3ta.salo.generated.resources.khatma_juz_strip_end
 import tools.mo3ta.salo.generated.resources.khatma_juz_strip_start
+
+internal const val KhatmaLastPageTileTag = "khatma_tile_last_page"
+internal const val KhatmaFirstUnreadTileTag = "khatma_tile_first_unread"
 
 @Composable
 internal fun KhatmaGoldPill(text: String, modifier: Modifier = Modifier) {
@@ -61,16 +67,39 @@ internal fun KhatmaPosTile(
     valueColor: Color = QuranColors.Ink,
     span: Int = 1,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    testTag: String? = null,
 ) {
     val widthMod = if (span == 2) Modifier.fillMaxWidth() else modifier
-    Column(
+    val shape = RoundedCornerShape(12.dp)
+    val interactive = onClick != null
+    Row(
         modifier = widthMod
-            .clip(RoundedCornerShape(12.dp))
+            .clip(shape)
+            .then(
+                if (interactive) {
+                    Modifier.clickable(onClick = onClick!!)
+                } else {
+                    Modifier
+                },
+            )
             .background(QuranColors.PosTile)
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             .padding(horizontal = 9.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = label, color = QuranColors.Muted, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
-        Text(text = value, color = valueColor, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = label, color = QuranColors.Muted, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
+            Text(text = value, color = valueColor, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+        if (interactive) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = QuranColors.Muted.copy(alpha = 0.65f),
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }
 
