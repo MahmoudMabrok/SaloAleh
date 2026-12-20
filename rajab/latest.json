@@ -1,154 +1,23 @@
 {
-  "generatedAt": "2026-12-20T20:22:35.063Z",
-  "cairoDate": "2026-12-20",
+  "generatedAt": "2026-12-20T23:43:37.228Z",
+  "cairoDate": "2026-12-21",
   "counts": {
-    "khatmaWird": 1,
-    "baqara": 6,
-    "salawat1000": 13,
-    "adhkarSabah": 5,
+    "khatmaWird": 0,
+    "baqara": 0,
+    "salawat1000": 0,
+    "adhkarSabah": 0,
     "adhkarMasa": 0,
-    "sadaqah": 3,
-    "silatRahim": 2
+    "sadaqah": 0,
+    "silatRahim": 0
   },
   "finishers": {
-    "khatmaWird": [
-      {
-        "name": "يونس",
-        "country": "EG"
-      }
-    ],
-    "baqara": [
-      {
-        "name": "اسماء",
-        "country": "EG"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      },
-      {
-        "name": "🤍🪻 Yosra",
-        "country": "SD"
-      },
-      {
-        "name": "ادعوا لابي بالرحمه💔",
-        "country": "EG"
-      }
-    ],
-    "salawat1000": [
-      {
-        "name": "اسماء",
-        "country": "EG"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "محمود",
-        "country": "EG"
-      },
-      {
-        "name": "8b55b4",
-        "country": "EG"
-      },
-      {
-        "name": "ذات النقاب 🥷🏼",
-        "country": "EG"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      },
-      {
-        "name": "ام نور",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "نورهان",
-        "country": "EG"
-      },
-      {
-        "name": "ذاكرة لله🌷",
-        "country": "TN"
-      },
-      {
-        "name": "سلفيه وأفتخر",
-        "country": "EG"
-      },
-      {
-        "name": "سهير",
-        "country": "EG"
-      },
-      {
-        "name": "اللهم أشفي والدي",
-        "country": "LY"
-      }
-    ],
-    "adhkarSabah": [
-      {
-        "name": "نورهان",
-        "country": "EG"
-      },
-      {
-        "name": "نور\") 🌷",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "محمود",
-        "country": "EG"
-      },
-      {
-        "name": "ذاكرة لله🌷",
-        "country": "TN"
-      }
-    ],
+    "khatmaWird": [],
+    "baqara": [],
+    "salawat1000": [],
+    "adhkarSabah": [],
     "adhkarMasa": [],
-    "sadaqah": [
-      {
-        "name": "ذات النقاب 🥷🏼",
-        "country": "EG"
-      },
-      {
-        "name": "نورهان",
-        "country": "EG"
-      },
-      {
-        "name": "علي عبد الرحمن",
-        "country": "SA"
-      }
-    ],
-    "silatRahim": [
-      {
-        "name": "ذات النقاب 🥷🏼",
-        "country": "EG"
-      },
-      {
-        "name": "نورهان",
-        "country": "EG"
-      }
-    ]
+    "sadaqah": [],
+    "silatRahim": []
   },
-  "khatmaFinishers": [
-    {
-      "name": "يونس",
-      "country": "EG"
-    }
-  ]
+  "khatmaFinishers": []
 }
