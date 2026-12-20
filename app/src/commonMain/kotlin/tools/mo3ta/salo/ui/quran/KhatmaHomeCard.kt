@@ -222,6 +222,7 @@ internal fun KhatmaHomeCard(
             KhatmaJuzProgressStrip(khatma.pages, modifier = Modifier.padding(top = 12.dp))
         }
         phase2Section()
+        KhatmaDailyPagesLogSection(log = khatma.dailyPagesLog)
         Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             if (khatma.isComplete) {
                 KhatmaPrimaryButton(

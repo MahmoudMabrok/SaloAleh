@@ -503,6 +503,12 @@
     <string name="khatma_daily_challenge_label">صفحات النهارده (التحدي)</string>
     <string name="khatma_daily_new_label">منهم جديد في الختمة</string>
     <string name="khatma_daily_pages_unit">صفحة</string>
+    <string name="khatma_daily_pages_log_title">سجل الصفحات المقروءة</string>
+    <string name="khatma_daily_pages_log_subtitle">صفحات جديدة في ختمتك يوم بيوم</string>
+    <string name="khatma_daily_pages_log_empty">لم تُسجَّل صفحات جديدة بعد، اقرأ وستظهر هنا كل يوم</string>
+    <string name="khatma_pulse_stat_active">أيام نشطة</string>
+    <string name="khatma_pulse_stat_average">متوسط القراءة</string>
+    <string name="khatma_pulse_stat_best">أفضل يوم</string>
     <string name="khatma_progress_big">%1$d</string>
     <string name="khatma_progress_of">من %1$d صفحة</string>
     <string name="khatma_juz_label">الجزء</string>

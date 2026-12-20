@@ -7,11 +7,13 @@ import tools.mo3ta.salo.domain.CHALLENGE_MANUAL_DAILY_CAP
 import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
 import tools.mo3ta.salo.domain.QURAN_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.QuranLeaderboardEntry
+import tools.mo3ta.salo.domain.buildKhatmaDailyPagesLog
 import tools.mo3ta.salo.domain.firstUnreadPage
 import tools.mo3ta.salo.domain.khatmaDays
 import tools.mo3ta.salo.domain.khatmaPace
 import tools.mo3ta.salo.domain.ratioLabel
 import tools.mo3ta.salo.domain.unreadBehindLast
+import tools.mo3ta.salo.domain.KhatmaDailyPagesLogModel
 
 data class QuranChallengeUiState(
     val dateKey: String = "",
@@ -70,6 +72,11 @@ data class KhatmaUi(
     val phase2: KhatmaPhase2Ui = KhatmaPhase2Ui(),
     val missedBehind: Int = 0,
     val todayNewForKhatma: Int = 0,
+    val dailyPagesLog: KhatmaDailyPagesLogModel = buildKhatmaDailyPagesLog(
+        dailyNewPages = emptyMap(),
+        today = LocalDate(1970, 1, 1),
+        khatmaStart = LocalDate(1970, 1, 1),
+    ),
 )
 
 fun KhatmaStore.toKhatmaUi(today: LocalDate): KhatmaUi {
@@ -120,5 +127,12 @@ fun KhatmaStore.toKhatmaUi(today: LocalDate): KhatmaUi {
         missedBehind = unreadBehindLast(current.pages, current.lastPage),
         todayNewForKhatma = todayNewCount(today),
     )
-    return ui.copy(phase2 = phase2Ui(ui, today))
+    val phase2 = phase2Ui(ui, today)
+    val dailyPagesLog = buildKhatmaDailyPagesLog(
+        dailyNewPages = dailyLog(current.number),
+        today = today,
+        khatmaStart = current.start,
+        dailyGoal = phase2.dailyWirdTarget,
+    )
+    return ui.copy(phase2 = phase2, dailyPagesLog = dailyPagesLog)
 }
