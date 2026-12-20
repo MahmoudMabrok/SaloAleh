@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-19T22",
+  "lastFcmHourKey": "2026-12-20T08",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "salawat1000:64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec:2026-12-18": 1797556954773,
@@ -72,11 +72,50 @@
     "sadaqah:498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07:2026-12-19": 1797713733179,
     "salawat1000:6b4a83c051ba8e34f813ee2c75c916320c59fb165425366d28136f0bf1b146c9:2026-12-19": 1797713733179,
     "salawat1000:9d5d3c3b88c70d19543bc88ae8247ef3804f0e86c511f0a689a285124e293466:2026-12-19": 1797713733179,
-    "silatRahim:498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07:2026-12-19": 1797713733179
+    "silatRahim:498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07:2026-12-19": 1797713733179,
+    "adhkarSabah:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-20": 1797749914527,
+    "baqara:294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08:2026-12-20": 1797749914527,
+    "baqara:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-20": 1797749914527,
+    "sadaqah:3f400620d297de4e78d4bbfe75f673a5421d129c5ffd6aacd0f4d06fba32ecde:2026-12-20": 1797749914527,
+    "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-20": 1797749914527,
+    "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2026-12-20": 1797749914527,
+    "salawat1000:988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6:2026-12-20": 1797749914527,
+    "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2026-12-20": 1797749914527
   },
-  "namesSentThisHour": [],
-  "namesSentByWird": {},
-  "wirdFcmSentThisHour": {},
-  "namesSentHourKey": "2026-12-20T05",
-  "updatedAt": "2026-12-20T03:37:40.380Z"
+  "namesSentThisHour": [
+    "ذاكرة لله🌷",
+    "🤍🪻 Yosra",
+    "ادعوا لابي بالرحمه💔",
+    "علي عبد الرحمن",
+    "ذاكرة لله🌷",
+    "اللهم أشفي والدي",
+    "سلفيه وأفتخر",
+    "سهير"
+  ],
+  "namesSentByWird": {
+    "adhkarSabah": [
+      "ذاكرة لله🌷"
+    ],
+    "baqara": [
+      "🤍🪻 Yosra",
+      "ادعوا لابي بالرحمه💔"
+    ],
+    "sadaqah": [
+      "علي عبد الرحمن"
+    ],
+    "salawat1000": [
+      "ذاكرة لله🌷",
+      "اللهم أشفي والدي",
+      "سلفيه وأفتخر",
+      "سهير"
+    ]
+  },
+  "wirdFcmSentThisHour": {
+    "adhkarSabah": true,
+    "baqara": true,
+    "sadaqah": true,
+    "salawat1000": true
+  },
+  "namesSentHourKey": "2026-12-20T08",
+  "updatedAt": "2026-12-20T06:58:33.600Z"
 }
