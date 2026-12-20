@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-20T15",
+  "lastFcmHourKey": "2026-12-20T19",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "salawat1000:64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec:2026-12-18": 1797556954773,
@@ -94,47 +94,35 @@
     "salawat1000:8da818017f4684fdba51aa4e57c70bb232d9dbfd3f73a3b4848c154a29bafc7d:2026-12-20": 1797774053766,
     "salawat1000:9d5d3c3b88c70d19543bc88ae8247ef3804f0e86c511f0a689a285124e293466:2026-12-20": 1797774053766,
     "silatRahim:8da818017f4684fdba51aa4e57c70bb232d9dbfd3f73a3b4848c154a29bafc7d:2026-12-20": 1797774053766,
-    "silatRahim:c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf:2026-12-20": 1797774053766
+    "silatRahim:c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf:2026-12-20": 1797774053766,
+    "baqara:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-20": 1797786091462,
+    "baqara:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-20": 1797786091462,
+    "khatmaWird:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-20": 1797786091462,
+    "salawat1000:d524daa8967d263d4aa4ffc79c2c1f72f62b735daffdf678826c8726448b55b4:2026-12-20": 1797786091462
   },
   "namesSentThisHour": [
-    "نورهان",
-    "ايه",
-    "ذات النقاب 🥷🏼",
-    "نورهان",
-    "ايه",
-    "ذات النقاب 🥷🏼",
-    "ام نور",
-    "ذات النقاب 🥷🏼",
-    "نورهان"
+    "ماجده ابراهيم دسوقي",
+    "يونس",
+    "يونس",
+    "8b55b4"
   ],
   "namesSentByWird": {
-    "adhkarSabah": [
-      "نورهان"
-    ],
     "baqara": [
-      "ايه"
+      "ماجده ابراهيم دسوقي",
+      "يونس"
     ],
-    "sadaqah": [
-      "ذات النقاب 🥷🏼",
-      "نورهان"
+    "khatmaWird": [
+      "يونس"
     ],
     "salawat1000": [
-      "ايه",
-      "ذات النقاب 🥷🏼",
-      "ام نور"
-    ],
-    "silatRahim": [
-      "ذات النقاب 🥷🏼",
-      "نورهان"
+      "8b55b4"
     ]
   },
   "wirdFcmSentThisHour": {
-    "adhkarSabah": true,
     "baqara": true,
-    "sadaqah": true,
-    "salawat1000": true,
-    "silatRahim": true
+    "khatmaWird": true,
+    "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-20T15",
-  "updatedAt": "2026-12-20T13:40:52.470Z"
+  "namesSentHourKey": "2026-12-20T19",
+  "updatedAt": "2026-12-20T17:01:30.514Z"
 }
