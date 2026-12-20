@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-20T12",
+  "lastFcmHourKey": "2026-12-20T15",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "salawat1000:64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec:2026-12-18": 1797556954773,
@@ -85,30 +85,56 @@
     "adhkarSabah:7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9:2026-12-20": 1797761975618,
     "adhkarSabah:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-20": 1797761975618,
     "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-20": 1797761975618,
-    "salawat1000:c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf:2026-12-20": 1797761975618
+    "salawat1000:c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf:2026-12-20": 1797761975618,
+    "adhkarSabah:c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf:2026-12-20": 1797774053766,
+    "baqara:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-20": 1797774053766,
+    "sadaqah:8da818017f4684fdba51aa4e57c70bb232d9dbfd3f73a3b4848c154a29bafc7d:2026-12-20": 1797774053766,
+    "sadaqah:c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf:2026-12-20": 1797774053766,
+    "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-20": 1797774053766,
+    "salawat1000:8da818017f4684fdba51aa4e57c70bb232d9dbfd3f73a3b4848c154a29bafc7d:2026-12-20": 1797774053766,
+    "salawat1000:9d5d3c3b88c70d19543bc88ae8247ef3804f0e86c511f0a689a285124e293466:2026-12-20": 1797774053766,
+    "silatRahim:8da818017f4684fdba51aa4e57c70bb232d9dbfd3f73a3b4848c154a29bafc7d:2026-12-20": 1797774053766,
+    "silatRahim:c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf:2026-12-20": 1797774053766
   },
   "namesSentThisHour": [
-    "يونس",
-    "نور\") 🌷",
-    "محمود",
-    "يونس",
+    "نورهان",
+    "ايه",
+    "ذات النقاب 🥷🏼",
+    "نورهان",
+    "ايه",
+    "ذات النقاب 🥷🏼",
+    "ام نور",
+    "ذات النقاب 🥷🏼",
     "نورهان"
   ],
   "namesSentByWird": {
     "adhkarSabah": [
-      "يونس",
-      "نور\") 🌷",
-      "محمود"
+      "نورهان"
+    ],
+    "baqara": [
+      "ايه"
+    ],
+    "sadaqah": [
+      "ذات النقاب 🥷🏼",
+      "نورهان"
     ],
     "salawat1000": [
-      "يونس",
+      "ايه",
+      "ذات النقاب 🥷🏼",
+      "ام نور"
+    ],
+    "silatRahim": [
+      "ذات النقاب 🥷🏼",
       "نورهان"
     ]
   },
   "wirdFcmSentThisHour": {
     "adhkarSabah": true,
-    "salawat1000": true
+    "baqara": true,
+    "sadaqah": true,
+    "salawat1000": true,
+    "silatRahim": true
   },
-  "namesSentHourKey": "2026-12-20T12",
-  "updatedAt": "2026-12-20T10:19:34.549Z"
+  "namesSentHourKey": "2026-12-20T15",
+  "updatedAt": "2026-12-20T13:40:52.470Z"
 }
