@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,6 +62,13 @@ import tools.mo3ta.salo.generated.resources.rajab_salawat_title
 import tools.mo3ta.salo.presentation.RajabPrepViewModel
 import tools.mo3ta.salo.ui.components.DailyWirdCompletionCard
 
+object RajabDetailTags {
+    const val KHATMA_SCREEN = "rajab_khatma_detail_screen"
+    const val ALBAQARA_SCREEN = "rajab_albaqara_detail_screen"
+    const val OPEN_CHALLENGE = "rajab_wird_open_challenge_button"
+    const val CONTINUE_MUSHAF = "rajab_wird_continue_mushaf_button"
+}
+
 @Composable
 fun RajabKhatmaDetailScreen(
     onBack: () -> Unit,
@@ -75,7 +83,11 @@ fun RajabKhatmaDetailScreen(
     val attestedKhatma = RajabWirdId.KhatmaWird in state.attestedWirdIds
     val shareAction = rememberRajabWirdShareAction(RajabWirdId.KhatmaWird, today, attestedKhatma)
     val sharerName = rememberRajabWirdSharerDisplayName()
-    RajabDetailScaffold(title = stringResource(Res.string.rajab_khatma_title), onBack = onBack) {
+    RajabDetailScaffold(
+        title = stringResource(Res.string.rajab_khatma_title),
+        onBack = onBack,
+        screenTestTag = RajabDetailTags.KHATMA_SCREEN,
+    ) {
         DailyWirdCompletionCard(
             badgeLabel = rajabWirdBadgeLabel(RajabWirdId.KhatmaWird),
             title = rajabWirdTitle(RajabWirdId.KhatmaWird, today),
@@ -164,7 +176,11 @@ fun RajabAlBaqaraDetailScreen(
     val attestedAlBaqara = RajabWirdId.AlBaqara in state.attestedWirdIds
     val shareAction = rememberRajabWirdShareAction(RajabWirdId.AlBaqara, state.today, attestedAlBaqara)
     val sharerName = rememberRajabWirdSharerDisplayName()
-    RajabDetailScaffold(title = stringResource(Res.string.rajab_albaqara_title), onBack = onBack) {
+    RajabDetailScaffold(
+        title = stringResource(Res.string.rajab_albaqara_title),
+        onBack = onBack,
+        screenTestTag = RajabDetailTags.ALBAQARA_SCREEN,
+    ) {
         DailyWirdCompletionCard(
             badgeLabel = rajabWirdBadgeLabel(RajabWirdId.AlBaqara),
             title = rajabWirdTitle(RajabWirdId.AlBaqara, state.today),
@@ -235,7 +251,9 @@ private fun RajabWirdReadingActions(
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedButton(
             onClick = onOpenChallenge,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(RajabDetailTags.OPEN_CHALLENGE),
             shape = RoundedCornerShape(14.dp),
         ) {
             Text(
@@ -247,7 +265,9 @@ private fun RajabWirdReadingActions(
         if (mushafEnabled) {
             OutlinedButton(
                 onClick = onContinueMushaf,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(RajabDetailTags.CONTINUE_MUSHAF),
                 shape = RoundedCornerShape(14.dp),
             ) {
                 Text(
@@ -291,10 +311,13 @@ private fun RajabDetailProgressPanel(label: String, progress: Float) {
 internal fun RajabDetailScaffold(
     title: String,
     onBack: () -> Unit,
+    screenTestTag: String? = null,
     content: @Composable () -> Unit,
 ) {
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .then(if (screenTestTag != null) Modifier.testTag(screenTestTag) else Modifier),
         containerColor = RajabUiTheme.pageBackground(),
         topBar = {
             TopAppBar(

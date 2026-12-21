@@ -505,11 +505,13 @@ fun App(
                 onBack = { showRajabKhatmaDetail = false },
                 onOpenQuranChallenge = {
                     showRajabKhatmaDetail = false
+                    showRamadanPrep = false
                     quranLaunchMushafPage = null
                     showQuranChallenge = true
                 },
                 onOpenMushafAtPage = { page ->
                     showRajabKhatmaDetail = false
+                    showRamadanPrep = false
                     quranLaunchMushafPage = page
                     showQuranChallenge = true
                 },
@@ -518,11 +520,13 @@ fun App(
                 onBack = { showRajabAlBaqaraDetail = false },
                 onOpenAlBaqaraChallenge = {
                     showRajabAlBaqaraDetail = false
+                    showRamadanPrep = false
                     alBaqaraLaunchMushafPage = null
                     showAlBaqaraChallenge = true
                 },
                 onOpenMushafAtPage = { page ->
                     showRajabAlBaqaraDetail = false
+                    showRamadanPrep = false
                     alBaqaraLaunchMushafPage = page
                     showAlBaqaraChallenge = true
                 },
@@ -531,6 +535,7 @@ fun App(
                 onBack = { showRajabSalawatDetail = false },
                 onOpenMainSalawat = {
                     showRajabSalawatDetail = false
+                    showRamadanPrep = false
                     selectedTab = SaloTab.MohamedLovers
                 },
             )
