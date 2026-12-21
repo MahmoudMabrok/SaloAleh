@@ -10,7 +10,7 @@
       "uid": "5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305",
       "name": "يونس",
       "flag": "EG",
-      "score": 44228,
+      "score": 46230,
       "rank": 1,
       "zone": "promotion"
     },
@@ -26,7 +26,7 @@
       "uid": "c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c",
       "name": "سهير",
       "flag": "EG",
-      "score": 30472,
+      "score": 31473,
       "rank": 3,
       "zone": "promotion"
     },
@@ -34,7 +34,7 @@
       "uid": "187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8",
       "name": "ايه",
       "flag": "EG",
-      "score": 9720,
+      "score": 12028,
       "rank": 4,
       "zone": "promotion"
     },
@@ -74,7 +74,7 @@
       "uid": "a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba",
       "name": "MF1979",
       "flag": "SA",
-      "score": 3625,
+      "score": 3674,
       "rank": 9,
       "zone": "safe"
     },
@@ -82,8 +82,16 @@
       "uid": "cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b",
       "name": "محمود",
       "flag": "EG",
-      "score": 3108,
+      "score": 3619,
       "rank": 10,
+      "zone": "safe"
+    },
+    {
+      "uid": "64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec",
+      "name": "توتو",
+      "flag": "EG",
+      "score": 3051,
+      "rank": 11,
       "zone": "safe"
     },
     {
@@ -91,14 +99,6 @@
       "name": "ام احمد",
       "flag": "EG",
       "score": 2712,
-      "rank": 11,
-      "zone": "safe"
-    },
-    {
-      "uid": "64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec",
-      "name": "توتو",
-      "flag": "EG",
-      "score": 1729,
       "rank": 12,
       "zone": "safe"
     },
@@ -114,8 +114,16 @@
       "uid": "7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9",
       "name": "نور\") 🌷",
       "flag": "EG",
-      "score": 721,
+      "score": 728,
       "rank": 14,
+      "zone": "safe"
+    },
+    {
+      "uid": "e19303d494c8e6a893a37f219f3904e30e34353905f8dae559af8f781401e59e",
+      "name": "فاطمة من المغرب",
+      "flag": "MA",
+      "score": 595,
+      "rank": 15,
       "zone": "safe"
     },
     {
@@ -123,14 +131,6 @@
       "name": "كريمة",
       "flag": "DZ",
       "score": 483,
-      "rank": 15,
-      "zone": "safe"
-    },
-    {
-      "uid": "76626e020a7d45932223ba5eeee768bb507287201287313a7110c1d34c9078c6",
-      "name": "محب سيدنا محمد",
-      "flag": "EG",
-      "score": 427,
       "rank": 16,
       "zone": "safe"
     },
@@ -138,32 +138,40 @@
       "uid": "54c07329b0bd693bf2fd0811131cbdf5b57ce178fda5243a394e7cd2f8a713a1",
       "name": "فطومى",
       "flag": "EG",
-      "score": 405,
+      "score": 439,
       "rank": 17,
       "zone": "safe"
     },
     {
-      "uid": "e19303d494c8e6a893a37f219f3904e30e34353905f8dae559af8f781401e59e",
-      "name": "فاطمة من المغرب",
-      "flag": "MA",
-      "score": 325,
-      "rank": 18,
-      "zone": "safe"
-    },
-    {
-      "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
-      "name": "الصاوى",
+      "uid": "76626e020a7d45932223ba5eeee768bb507287201287313a7110c1d34c9078c6",
+      "name": "محب سيدنا محمد",
       "flag": "EG",
-      "score": 311,
-      "rank": 19,
+      "score": 427,
+      "rank": 18,
       "zone": "safe"
     },
     {
       "uid": "ed5768c38a647a64430e1a785165a151217bbc0885f181892edd7081c02d8012",
       "name": "ادعولي بظهر الغيب",
       "flag": "EG",
-      "score": 284,
+      "score": 396,
+      "rank": 19,
+      "zone": "safe"
+    },
+    {
+      "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
+      "name": "الصاوى",
+      "flag": "EG",
+      "score": 355,
       "rank": 20,
+      "zone": "safe"
+    },
+    {
+      "uid": "379839d8c1d8da1cf2c7c259eeb6723923dc29e05b11b7d01fed282a911a4560",
+      "name": "عايدة المغربى",
+      "flag": "EG",
+      "score": 200,
+      "rank": 21,
       "zone": "safe"
     },
     {
@@ -171,14 +179,6 @@
       "name": "اللهم بارك لنا ف رجب",
       "flag": "SA",
       "score": 113,
-      "rank": 21,
-      "zone": "safe"
-    },
-    {
-      "uid": "379839d8c1d8da1cf2c7c259eeb6723923dc29e05b11b7d01fed282a911a4560",
-      "name": "عايدة المغربى",
-      "flag": "EG",
-      "score": 52,
       "rank": 22,
       "zone": "safe"
     },
