@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-21T03:04:25.032Z",
+  "generatedAt": "2026-12-21T06:25:30.642Z",
   "cairoDate": "2026-12-21",
   "counts": {
     "khatmaWird": 0,
     "baqara": 0,
-    "salawat1000": 0,
+    "salawat1000": 4,
     "adhkarSabah": 0,
     "adhkarMasa": 0,
     "sadaqah": 0,
@@ -13,7 +13,24 @@
   "finishers": {
     "khatmaWird": [],
     "baqara": [],
-    "salawat1000": [],
+    "salawat1000": [
+      {
+        "name": "اللهم أشفي والدي",
+        "country": "LY"
+      },
+      {
+        "name": "يونس",
+        "country": "EG"
+      },
+      {
+        "name": "MF1979",
+        "country": "SA"
+      },
+      {
+        "name": "وصية الرسول",
+        "country": "EG"
+      }
+    ],
     "adhkarSabah": [],
     "adhkarMasa": [],
     "sadaqah": [],
