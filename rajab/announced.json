@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-21T08",
+  "lastFcmHourKey": "2026-12-21T11",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -66,25 +66,32 @@
     "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-21": 1797834331830,
     "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2026-12-21": 1797834331830,
     "salawat1000:a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba:2026-12-21": 1797834331830,
-    "salawat1000:c91d77115cb7bd78748a7ea11268ce438ec805a26ab866bb056818c80e803711:2026-12-21": 1797834331830
+    "salawat1000:c91d77115cb7bd78748a7ea11268ce438ec805a26ab866bb056818c80e803711:2026-12-21": 1797834331830,
+    "adhkarSabah:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-21": 1797846399749,
+    "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-21": 1797846399749,
+    "salawat1000:64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec:2026-12-21": 1797846399749,
+    "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2026-12-21": 1797846399749
   },
   "namesSentThisHour": [
-    "يونس",
-    "اللهم أشفي والدي",
-    "MF1979",
-    "وصية الرسول"
+    "ايه",
+    "ايه",
+    "توتو",
+    "سهير"
   ],
   "namesSentByWird": {
+    "adhkarSabah": [
+      "ايه"
+    ],
     "salawat1000": [
-      "يونس",
-      "اللهم أشفي والدي",
-      "MF1979",
-      "وصية الرسول"
+      "ايه",
+      "توتو",
+      "سهير"
     ]
   },
   "wirdFcmSentThisHour": {
+    "adhkarSabah": true,
     "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-21T08",
-  "updatedAt": "2026-12-21T06:25:30.642Z"
+  "namesSentHourKey": "2026-12-21T11",
+  "updatedAt": "2026-12-21T09:46:38.617Z"
 }
