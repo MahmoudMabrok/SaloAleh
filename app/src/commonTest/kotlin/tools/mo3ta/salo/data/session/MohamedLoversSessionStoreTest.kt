@@ -298,7 +298,10 @@ class MohamedLoversSessionStoreTest {
     @Test
     fun syncDailyPushFromRemote_adoptsTheServerTotalAfterAReinstall() {
         // Local ledger is empty (fresh install), the server already recorded 18k for the day.
-        assertEquals(18_000, store.syncDailyPushFromRemote(d1, 18_000))
+        assertEquals(
+            18_000,
+            store.syncDailyPushFromRemote(d1, 18_000, currentYesterdayBaseline = 0),
+        )
         assertEquals(MOHAMED_LOVERS_DAILY_PUSH_CAP - 18_000, store.dailyPushRemaining(d1))
     }
 
@@ -306,8 +309,50 @@ class MohamedLoversSessionStoreTest {
     fun syncDailyPushFromRemote_keepsTheLocalLedgerWhenItIsAhead() {
         // A round rollover zeroes the server-side day total mid-day; the local ledger must win.
         store.recordDailyPush(d1, 20_000)
-        assertEquals(20_000, store.syncDailyPushFromRemote(d1, 0))
+        assertEquals(
+            20_000,
+            store.syncDailyPushFromRemote(d1, 0, currentYesterdayBaseline = 0),
+        )
         assertEquals(MOHAMED_LOVERS_DAILY_PUSH_CAP - 20_000, store.dailyPushRemaining(d1))
+    }
+
+    @Test
+    fun syncDailyPushFromRemote_lowersAnInflatedLedgerWhenTheBaselineIsRefreshed() {
+        // Stale yesterdayTotalScore made the server day total look like 35k; ledger adopted it.
+        store.saveDailyBaseline(d1, yesterdayTotalScore = 0, atMs = 1L)
+        assertEquals(
+            MOHAMED_LOVERS_DAILY_PUSH_CAP,
+            store.syncDailyPushFromRemote(
+                d1,
+                serverDayTotal = MOHAMED_LOVERS_DAILY_PUSH_CAP,
+                previousYesterdayBaseline = 0,
+                currentYesterdayBaseline = 0,
+            ),
+        )
+        // Cron catches up: baseline jumps, today's true server delta is only 19_999.
+        val reconciled = store.syncDailyPushFromRemote(
+            d1,
+            serverDayTotal = 19_999,
+            previousYesterdayBaseline = 0,
+            currentYesterdayBaseline = 12_000,
+        )
+        assertEquals(19_999, reconciled)
+        assertEquals(MOHAMED_LOVERS_DAILY_PUSH_CAP - 19_999, store.dailyPushRemaining(d1))
+    }
+
+    @Test
+    fun syncDailyPushFromRemote_doesNotLowerLedgerWhenServerLagsWithoutABaselineRefresh() {
+        store.recordDailyPush(d1, 8_000)
+        store.saveDailyBaseline(d1, yesterdayTotalScore = 5_000, atMs = 1L)
+        assertEquals(
+            8_000,
+            store.syncDailyPushFromRemote(
+                d1,
+                serverDayTotal = 6_000,
+                previousYesterdayBaseline = 5_000,
+                currentYesterdayBaseline = 5_000,
+            ),
+        )
     }
 
     @Test

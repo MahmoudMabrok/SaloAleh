@@ -58,6 +58,7 @@ import tools.mo3ta.salo.domain.MOHAMED_LOVERS_DAILY_PUSH_CAP
 import tools.mo3ta.salo.domain.SalawatDailyCap
 import tools.mo3ta.salo.domain.SalawatManualCap
 import tools.mo3ta.salo.domain.StrictModeInfo
+import co.touchlab.kermit.Logger
 import tools.mo3ta.salo.domain.buildMohamedLoversDisplayTag
 import tools.mo3ta.salo.ui.getAppVersion
 import tools.mo3ta.salo.ui.getAppVersionCode
@@ -80,6 +81,8 @@ class MohamedLoversViewModel(
     private val roundScoreMaskGate: RoundScoreMaskGate,
     private val startTimers: Boolean = true,
 ) : ViewModel() {
+
+    private val log = Logger.withTag("MohamedLoversVM")
 
     private val _state = MutableStateFlow(MohamedLoversUiState())
     val state: StateFlow<MohamedLoversUiState> = _state.asStateFlow()
@@ -320,9 +323,11 @@ class MohamedLoversViewModel(
         _state.update {
             it.copy(
                 sessionClicks = pending.clickCount,
-                todayCount = rawTaps,
+                // A milestone flush runs asynchronously; let it publish the clamped day total so a
+                // cap discard cannot be overwritten by this tap's pre-flush count.
+                todayCount = if (badgeDelta.crossedMilestone) it.todayCount else rawTaps,
                 error = null,
-                dailyGoalProgress = rawTaps,
+                dailyGoalProgress = if (badgeDelta.crossedMilestone) it.dailyGoalProgress else rawTaps,
                 dailyGoalJustCompleted = !wasComplete && isNowComplete,
                 milestoneThreshold = badgeDelta.milestoneThreshold ?: it.milestoneThreshold,
                 milestoneBadgeKey = badgeDelta.milestoneBadgeKey ?: it.milestoneBadgeKey,
@@ -422,7 +427,11 @@ class MohamedLoversViewModel(
                 // Last gate before the network write: whatever is pending is clamped to what is
                 // left of the day's cap, and the published day count is clamped to the cap too so
                 // the daily leaderboard can never rank a score the player was not allowed to push.
+                val pushUsedBefore = sessionStore.dailyPushUsed(today)
                 val allowance = sessionStore.dailyPushRemaining(today)
+                val serverDayBeforeFlush = remoteSelfPlayer?.let { player ->
+                    SalawatDailyCap.serverDayTotal(player.totalCount, player.yesterdayTotalScore)
+                } ?: sessionStore.lastServerDayTotal(today)
                 val result = repository.flushPendingSession(
                     countryCode = state.value.countryCode,
                     todayCount = dailyGoalStore.todayProgress(today).coerceAtMost(MOHAMED_LOVERS_DAILY_PUSH_CAP),
@@ -431,20 +440,33 @@ class MohamedLoversViewModel(
                 val flush = result.getOrNull()
                 if (flush != null && flush.pushed > 0) sessionStore.recordDailyPush(today, flush.pushed)
                 val cappedTodayCount = if (flush != null && flush.discarded > 0) {
-                    // "Reset the local number to match the remote one": the discarded salawat never
-                    // scored, so today's local count is pulled back to the cap as well, keeping the
-                    // self row, the badge and the published daily count on the same number.
-                    dailyGoalStore.clampTodayProgress(today, MOHAMED_LOVERS_DAILY_PUSH_CAP)
+                    // Discarded salawat never scored — align today's local count with what the server
+                    // already holds for the Cairo day plus anything this flush actually pushed.
+                    val serverAccepted = (serverDayBeforeFlush ?: pushUsedBefore) + flush.pushed
+                    dailyGoalStore.clampTodayProgress(
+                        today,
+                        serverAccepted.coerceAtMost(MOHAMED_LOVERS_DAILY_PUSH_CAP),
+                    )
                 } else null
+                if (flush != null && flush.discarded > 0) {
+                    val requested = flush.pushed + flush.discarded
+                    log.w {
+                        "Daily push cap discard: requested=$requested pushed=${flush.pushed} " +
+                            "discarded=${flush.discarded} allowanceBefore=$allowance " +
+                            "pushUsedBefore=$pushUsedBefore pushUsedAfter=${sessionStore.dailyPushUsed(today)} " +
+                            "serverDayDeltaBefore=$serverDayBeforeFlush"
+                    }
+                }
                 val latestPending = repository.getPendingSession(roundKey)
                 inFlightFlush = 0
+                val syncedToday = cappedTodayCount ?: dailyGoalStore.todayProgress(today)
 
                 _state.update {
                     it.copy(
                         isSavingSession = false,
                         sessionClicks = latestPending.clickCount,
-                        todayCount = cappedTodayCount ?: it.todayCount,
-                        dailyGoalProgress = cappedTodayCount ?: it.dailyGoalProgress,
+                        todayCount = syncedToday,
+                        dailyGoalProgress = syncedToday,
                         dailyCapDiscarded = flush?.discarded?.takeIf { d -> d > 0 } ?: it.dailyCapDiscarded,
                         error = result.exceptionOrNull()?.message
                             ?.takeIf { msg -> msg.isNotBlank() }
@@ -1384,14 +1406,19 @@ class MohamedLoversViewModel(
     private fun reconcileFromSelfPlayer(player: MohamedLoversPlayer?) {
         if (player == null) return
         val today = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
+        val previousBaseline = sessionStore.dailyBaseline(today)
+        val serverDayTotal = SalawatDailyCap.serverDayTotal(player.totalCount, player.yesterdayTotalScore)
         sessionStore.saveDailyBaseline(
             today = today,
             yesterdayTotalScore = player.yesterdayTotalScore,
             atMs = Clock.System.now().toEpochMilliseconds(),
         )
+        sessionStore.saveLastServerDayTotal(today, serverDayTotal)
         sessionStore.syncDailyPushFromRemote(
             today = today,
-            serverDayTotal = SalawatDailyCap.serverDayTotal(player.totalCount, player.yesterdayTotalScore),
+            serverDayTotal = serverDayTotal,
+            previousYesterdayBaseline = previousBaseline,
+            currentYesterdayBaseline = player.yesterdayTotalScore,
         )
         reconcileDailyBadge(player, today)
     }

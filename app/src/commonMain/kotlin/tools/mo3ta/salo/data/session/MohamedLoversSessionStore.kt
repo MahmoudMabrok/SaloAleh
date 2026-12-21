@@ -269,16 +269,26 @@ class MohamedLoversSessionStore(private val settings: Settings) {
 
     /**
      * Reconcile today's push ledger with [serverDayTotal] — the day total derived from the player
-     * node (`totalCount - yesterdayTotalScore`). Takes the **higher** of the two, exactly like
-     * [syncManualUsedFromRemote]: a reinstall (local 0) adopts what the server already recorded for
-     * the day, while a local push the server snapshot has not caught up with — or a round rollover,
-     * which zeroes the server-side day total mid-day — never hands out a fresh allowance.
+     * node (`totalCount - yesterdayTotalScore`). Uses [SalawatDailyCap.reconcilePushedToday]: a
+     * reinstall (local 0) adopts what the server already recorded for the day, a round rollover
+     * (server day total zeroed mid-day) keeps the local ledger, and a refreshed
+     * [currentYesterdayBaseline] may lower an inflated ledger when the baseline catches up.
      * Returns the reconciled amount.
      */
-    fun syncDailyPushFromRemote(today: LocalDate, serverDayTotal: Int): Int {
+    fun syncDailyPushFromRemote(
+        today: LocalDate,
+        serverDayTotal: Int,
+        previousYesterdayBaseline: Int? = null,
+        currentYesterdayBaseline: Int,
+    ): Int {
         ensurePushToday(today)
         val used = settings.getInt(KEY_PUSH_USED, 0)
-        val reconciled = maxOf(used, serverDayTotal.coerceAtLeast(0))
+        val reconciled = SalawatDailyCap.reconcilePushedToday(
+            localPushed = used,
+            serverDayTotal = serverDayTotal,
+            previousYesterdayBaseline = previousYesterdayBaseline,
+            currentYesterdayBaseline = currentYesterdayBaseline,
+        )
         if (reconciled != used) settings.putInt(KEY_PUSH_USED, reconciled)
         return reconciled
     }
@@ -308,6 +318,21 @@ class MohamedLoversSessionStore(private val settings: Settings) {
         return settings.getLong(KEY_PUSH_BASELINE_AT, 0L)
     }
 
+    /**
+     * Last server-derived day total observed from a self-player snapshot on [today]. Used when
+     * aligning today's local count after a cap discard if the in-memory player is momentarily unset.
+     */
+    fun saveLastServerDayTotal(today: LocalDate, serverDayTotal: Int) {
+        ensurePushToday(today)
+        settings.putInt(KEY_PUSH_SERVER_DAY, serverDayTotal.coerceAtLeast(0))
+    }
+
+    fun lastServerDayTotal(today: LocalDate): Int? {
+        if (settings.getStringOrNull(KEY_PUSH_DATE) != today.toString()) return null
+        if (!settings.hasKey(KEY_PUSH_SERVER_DAY)) return null
+        return settings.getInt(KEY_PUSH_SERVER_DAY, 0)
+    }
+
     /** Rolls the push ledger onto [today], clearing the previous day's usage and stale baseline. */
     private fun ensurePushToday(today: LocalDate) {
         val date = today.toString()
@@ -316,6 +341,7 @@ class MohamedLoversSessionStore(private val settings: Settings) {
         settings.putInt(KEY_PUSH_USED, 0)
         settings.remove(KEY_PUSH_BASELINE)
         settings.remove(KEY_PUSH_BASELINE_AT)
+        settings.remove(KEY_PUSH_SERVER_DAY)
     }
 
     fun getNickname(): String? = settings.getStringOrNull(KEY_NICKNAME)?.takeIf { it.isNotBlank() }
@@ -422,6 +448,7 @@ class MohamedLoversSessionStore(private val settings: Settings) {
         const val KEY_PUSH_USED = "ml_push_used"
         const val KEY_PUSH_BASELINE = "ml_push_baseline"
         const val KEY_PUSH_BASELINE_AT = "ml_push_baseline_at"
+        const val KEY_PUSH_SERVER_DAY = "ml_push_server_day"
         const val KEY_NICKNAME = "user_nickname"
         const val KEY_NICKNAME_ENABLED = "nickname_enabled"
         const val KEY_NICKNAME_ANNOUNCEMENT_SHOWN = "nickname_announcement_shown"
