@@ -346,6 +346,7 @@ class ChallengesRedesignScreenshotTest {
                         onQuranCardClick = {},
                         onQuranEditAction = {},
                         quranStreak = 42,
+                        quranFreezeRemaining = 3,
                         header = {
                             ChallengesHubHeaderRow(
                                 title = "التحديات",

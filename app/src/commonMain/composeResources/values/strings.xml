@@ -151,6 +151,10 @@
     <string name="challenges_card_fraction">%1$s / %2$s</string>
     <string name="challenges_card_progress_em">%1$s من %2$s اليوم</string>
     <string name="challenges_card_remaining_short">باقي %1$s</string>
+    <string name="challenges_card_freeze_zero">❄️ ٠ تجميد</string>
+    <string name="challenges_card_freeze_one">❄️ يوم تجميد</string>
+    <string name="challenges_card_freeze_two">❄️ يوما تجميد</string>
+    <string name="challenges_card_freeze_many">❄️ %1$s أيام تجميد</string>
     <string name="challenges_grid_community_today_label">المجتمع اليوم</string>
     <string name="challenges_grid_community_lifetime_label">الكلي</string>
     <string name="challenges_community_placeholder">—</string>

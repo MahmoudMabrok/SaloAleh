@@ -222,6 +222,7 @@ fun ChallengesHubContent(
     onQuranStreakClick: () -> Unit = {},
     onQuranEditAction: () -> Unit,
     quranStreak: Int,
+    quranFreezeRemaining: Int,
     header: @Composable () -> Unit,
     shortcuts: @Composable () -> Unit,
     ramadanCard: @Composable () -> Unit,
@@ -277,6 +278,7 @@ fun ChallengesHubContent(
                             QuranHeroCard(
                                 hero = quranHero,
                                 quranStreak = quranStreak,
+                                quranFreezeRemaining = quranFreezeRemaining,
                                 onCardClick = onQuranCardClick,
                                 onPrimaryAction = onQuranPrimaryAction,
                                 onStreakClick = onQuranStreakClick,
@@ -337,6 +339,7 @@ fun ChallengesHubContent(
                             QuranHeroGridCard(
                                 hero = quranHero,
                                 quranStreak = quranStreak,
+                                quranFreezeRemaining = quranFreezeRemaining,
                                 onCardClick = onQuranCardClick,
                                 onPrimaryAction = onQuranPrimaryAction,
                                 onStreakClick = onQuranStreakClick,
@@ -748,6 +751,7 @@ internal fun quranSectionProgress(
 private fun QuranHeroCard(
     hero: ChallengesQuranHeroState,
     quranStreak: Int,
+    quranFreezeRemaining: Int,
     onCardClick: () -> Unit,
     onPrimaryAction: (Int) -> Unit,
     onStreakClick: () -> Unit,
@@ -801,6 +805,14 @@ private fun QuranHeroCard(
                         fontSize = 18.sp,
                         lineHeight = 22.sp,
                     )
+                    HubCardStreakFreezeRow(
+                        streak = quranStreak,
+                        freezeRemaining = quranFreezeRemaining,
+                        onStreakClick = onStreakClick,
+                        compact = false,
+                        goldStreak = true,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
                     Text(
                         text = stringResource(
                             Res.string.challenges_quran_khatma_subtitle,
@@ -810,10 +822,8 @@ private fun QuranHeroCard(
                         color = HubGlow.copy(alpha = 0.75f),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(top = 4.dp),
                     )
-                }
-                if (quranStreak > 0) {
-                    HubGoldStreakPill(streak = quranStreak, onClick = onStreakClick)
                 }
             }
             if (hero.hasFinishGoal && wirdTarget > 0) {
@@ -938,6 +948,7 @@ private fun QuranHeroCard(
 private fun QuranHeroGridCard(
     hero: ChallengesQuranHeroState,
     quranStreak: Int,
+    quranFreezeRemaining: Int,
     onCardClick: () -> Unit,
     onPrimaryAction: (Int) -> Unit,
     onStreakClick: () -> Unit,
@@ -993,17 +1004,21 @@ private fun QuranHeroGridCard(
                     }
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = stringResource(Res.string.challenges_quran_hero_title),
-                            color = Color.White,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Black,
-                        )
-                        if (quranStreak > 0) {
-                            HubGoldStreakPill(streak = quranStreak, onClick = onStreakClick, compact = true)
-                        }
-                    }
+                    Text(
+                        text = stringResource(Res.string.challenges_quran_hero_title),
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    HubCardStreakFreezeRow(
+                        streak = quranStreak,
+                        freezeRemaining = quranFreezeRemaining,
+                        onStreakClick = onStreakClick,
+                        compact = true,
+                        goldStreak = true,
+                        modifier = Modifier.padding(top = 5.dp),
+                    )
                     KhatmaProgressBar(hero = hero, compact = true, modifier = Modifier.padding(top = 6.dp))
                 }
             }
@@ -1121,7 +1136,7 @@ private fun ChallengesSectionHeader(
 }
 
 @Composable
-private fun HubGoldStreakPill(streak: Int, onClick: (() -> Unit)? = null, compact: Boolean = false) {
+internal fun HubGoldStreakPill(streak: Int, onClick: (() -> Unit)? = null, compact: Boolean = false) {
     val pillModifier = Modifier
         .clip(RoundedCornerShape(20.dp))
         .background(HubGoldButtonBrush)
@@ -1141,7 +1156,7 @@ private fun HubGoldStreakPill(streak: Int, onClick: (() -> Unit)? = null, compac
 }
 
 @Composable
-private fun HubSoftStreakPill(streak: Int, onClick: (() -> Unit)?, compact: Boolean = false) {
+internal fun HubSoftStreakPill(streak: Int, onClick: (() -> Unit)?, compact: Boolean = false) {
     val modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
     Surface(
         modifier = modifier,
@@ -1224,8 +1239,19 @@ private fun ChallengeCompactCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (!albaqaraMode && snap.streak > 0) {
-                        HubSoftStreakPill(streak = snap.streak, onClick = card.onStreakClick)
+                    if (albaqaraMode) {
+                        HubFreezeRemainingPill(
+                            freezeRemaining = snap.freezeRemaining,
+                            onClick = card.onStreakClick,
+                            compact = false,
+                        )
+                    } else {
+                        HubCardStreakFreezeRow(
+                            streak = snap.streak,
+                            freezeRemaining = snap.freezeRemaining,
+                            onStreakClick = card.onStreakClick,
+                            compact = false,
+                        )
                     }
                 }
                 ChallengeStatusLine(snap = snap, done = done, inProgress = inProgress, albaqaraMode = albaqaraMode)
@@ -1466,33 +1492,26 @@ private fun ChallengeGridTile(card: ChallengeHubCard, modifier: Modifier = Modif
                 .background(bg)
                 .padding(horizontal = 10.dp, vertical = 11.dp),
         ) {
-            Row(
+            Text(
+                text = stringResource(card.titleRes),
+                color = HubGlow,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2,
+                overflow = TextOverflow.Clip,
+                textAlign = TextAlign.Start,
+                lineHeight = 17.sp,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            HubCardStreakFreezeRow(
+                streak = snap.streak,
+                freezeRemaining = snap.freezeRemaining,
+                onStreakClick = card.onStreakClick,
+                compact = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 34.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Text(
-                    text = stringResource(card.titleRes),
-                    color = HubGlow,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Start,
-                    lineHeight = 17.sp,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 6.dp),
-                )
-                if (snap.streak > 0) {
-                    HubSoftStreakPill(
-                        streak = snap.streak,
-                        onClick = card.onStreakClick,
-                        compact = true,
-                    )
-                }
-            }
+                    .padding(top = 5.dp),
+            )
             Spacer(Modifier.weight(1f))
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -1575,6 +1594,11 @@ fun rememberChallengeHubCards(
         snapshot = albaqara,
         onClick = callbacks.onOpenAlBaqara,
         onMushafClick = callbacks.onOpenAlBaqaraMushaf,
+        onStreakClick = if (albaqara.streak > 0) {
+            { callbacks.onStreakClick(ChallengeType.QURAN) }
+        } else {
+            null
+        },
     )
     val tasbih = listOf(
         hubCard(ChallengeCardKind.GHARS, ChallengeType.GHARS, Res.string.challenge_ghars_title, Icons.Default.Forest, Color(0xFF4FB583), snap(ChallengeType.GHARS), callbacks),

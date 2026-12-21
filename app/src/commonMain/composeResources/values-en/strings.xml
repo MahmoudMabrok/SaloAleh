@@ -151,6 +151,10 @@
     <string name="challenges_card_fraction">%1$s / %2$s</string>
     <string name="challenges_card_progress_em">%1$s of %2$s today</string>
     <string name="challenges_card_remaining_short">%1$s left</string>
+    <string name="challenges_card_freeze_zero">❄️ 0 freeze</string>
+    <string name="challenges_card_freeze_one">❄️ 1 freeze day</string>
+    <string name="challenges_card_freeze_two">❄️ 2 freeze days</string>
+    <string name="challenges_card_freeze_many">❄️ %1$s freeze days</string>
     <string name="challenges_grid_community_today_label">Community today</string>
     <string name="challenges_grid_community_lifetime_label">All-time</string>
     <string name="challenges_community_placeholder">—</string>

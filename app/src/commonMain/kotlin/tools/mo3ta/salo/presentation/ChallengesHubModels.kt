@@ -10,6 +10,8 @@ data class ChallengeDailySnapshot(
     /** Community all-time sum (RTDB challenge root), when [communityTotalsKnown]. */
     val lifetimeTotal: Int = 0,
     val streak: Int = 0,
+    /** Remaining streak-freeze days in the current absence window ([ChallengeBadgeStore]). */
+    val freezeRemaining: Int = 0,
     /** False until a successful RTDB read or a same-day cache hydrate (grid shows placeholder). */
     val communityTotalsKnown: Boolean = false,
 ) {

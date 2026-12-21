@@ -339,7 +339,7 @@ class ChallengesViewModel(
     fun freezeChallengeStreak(challenge: ChallengeType, days: Int) {
         val today = Clock.System.todayIn(cairoZone)
         challengeBadgeStore.activateFreeze(challenge, days, today)
-        _streaks.value = challengeBadgeStore.getCurrentStreaks(today)
+        refreshHubLocalProgress()
     }
 
     private fun refreshLocalSnapshots(today: kotlinx.datetime.LocalDate) {
@@ -348,6 +348,9 @@ class ChallengesViewModel(
         val streakMap = _streaks.value
         val commKnown = communityTotalsKnown
 
+        fun freezeRemaining(type: ChallengeType): Int =
+            challengeBadgeStore.snapshot(type, today).freezeRemaining
+
         _challengeSnapshots.value = mapOf(
             ChallengeType.DHIKR to snapshot(
                 dhikrStore.todayCount(today),
@@ -355,6 +358,7 @@ class ChallengesViewModel(
                 totals.dhikr,
                 overall.dhikr,
                 streakMap[ChallengeType.DHIKR] ?: 0,
+                freezeRemaining(ChallengeType.DHIKR),
                 commKnown,
             ),
             ChallengeType.BAQIYAT to snapshot(
@@ -363,6 +367,7 @@ class ChallengesViewModel(
                 totals.baqiyat,
                 overall.baqiyat,
                 streakMap[ChallengeType.BAQIYAT] ?: 0,
+                freezeRemaining(ChallengeType.BAQIYAT),
                 commKnown,
             ),
             ChallengeType.ISTIGHFAR to snapshot(
@@ -371,6 +376,7 @@ class ChallengesViewModel(
                 totals.istighfar,
                 overall.istighfar,
                 streakMap[ChallengeType.ISTIGHFAR] ?: 0,
+                freezeRemaining(ChallengeType.ISTIGHFAR),
                 commKnown,
             ),
             ChallengeType.ZABAD to snapshot(
@@ -379,6 +385,7 @@ class ChallengesViewModel(
                 totals.zabad,
                 overall.zabad,
                 streakMap[ChallengeType.ZABAD] ?: 0,
+                freezeRemaining(ChallengeType.ZABAD),
                 commKnown,
             ),
             ChallengeType.GHARS to snapshot(
@@ -387,6 +394,7 @@ class ChallengesViewModel(
                 totals.ghars,
                 overall.ghars,
                 streakMap[ChallengeType.GHARS] ?: 0,
+                freezeRemaining(ChallengeType.GHARS),
                 commKnown,
             ),
             ChallengeType.QURAN to snapshot(
@@ -395,6 +403,7 @@ class ChallengesViewModel(
                 totals.quran,
                 overall.quran,
                 streakMap[ChallengeType.QURAN] ?: 0,
+                freezeRemaining(ChallengeType.QURAN),
                 commKnown,
             ),
             ChallengeType.ALF_HASANA to snapshot(
@@ -403,6 +412,7 @@ class ChallengesViewModel(
                 totals.alfHasana,
                 overall.alfHasana,
                 streakMap[ChallengeType.ALF_HASANA] ?: 0,
+                freezeRemaining(ChallengeType.ALF_HASANA),
                 commKnown,
             ),
             ChallengeType.KALIMAT to snapshot(
@@ -411,6 +421,7 @@ class ChallengesViewModel(
                 totals.kalimat,
                 overall.kalimat,
                 streakMap[ChallengeType.KALIMAT] ?: 0,
+                freezeRemaining(ChallengeType.KALIMAT),
                 commKnown,
             ),
             ChallengeType.HAWQALA to snapshot(
@@ -419,16 +430,19 @@ class ChallengesViewModel(
                 totals.hawqala,
                 overall.hawqala,
                 streakMap[ChallengeType.HAWQALA] ?: 0,
+                freezeRemaining(ChallengeType.HAWQALA),
                 commKnown,
             ),
         )
 
+        val quranStreakSnap = challengeBadgeStore.snapshot(ChallengeType.QURAN, today)
         _albaqaraSnapshot.value = snapshot(
             alBaqaraStore.todayCount(today),
             ALBAQARA_CHALLENGE_DAILY_GOAL,
             totals.albaqara,
             overall.albaqara,
-            streak = 0,
+            streak = quranStreakSnap.currentStreak,
+            freezeRemaining = quranStreakSnap.freezeRemaining,
             communityTotalsKnown = commKnown,
         )
 
@@ -483,6 +497,7 @@ class ChallengesViewModel(
         communityToday: Int,
         lifetimeTotal: Int,
         streak: Int,
+        freezeRemaining: Int,
         communityTotalsKnown: Boolean,
     ) = ChallengeDailySnapshot(
         todayCount = todayCount,
@@ -490,6 +505,7 @@ class ChallengesViewModel(
         communityToday = communityToday,
         lifetimeTotal = lifetimeTotal,
         streak = streak,
+        freezeRemaining = freezeRemaining,
         communityTotalsKnown = communityTotalsKnown,
     )
 
