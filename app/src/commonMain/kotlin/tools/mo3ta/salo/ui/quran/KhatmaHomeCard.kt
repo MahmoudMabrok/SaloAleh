@@ -222,7 +222,6 @@ internal fun KhatmaHomeCard(
             KhatmaJuzProgressStrip(khatma.pages, modifier = Modifier.padding(top = 12.dp))
         }
         phase2Section()
-        KhatmaDailyPagesLogSection(log = khatma.dailyPagesLog)
         Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             if (khatma.isComplete) {
                 KhatmaPrimaryButton(
@@ -274,6 +273,10 @@ internal fun KhatmaHomeCard(
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        )
+        KhatmaDailyPagesLogSection(
+            log = khatma.dailyPagesLog,
+            modifier = Modifier.padding(top = 12.dp),
         )
     }
 }

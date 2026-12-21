@@ -51,7 +51,6 @@ internal fun KhatmaDailyPagesLogSection(
         modifier = modifier
             .fillMaxWidth()
             .testTag(KhatmaDailyPagesLogSectionTag)
-            .padding(top = 12.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(QuranColors.PosTile)
             .padding(horizontal = 12.dp, vertical = 11.dp),

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -128,10 +130,11 @@ class KhatmaDailyPagesLogScreenshotTest {
     fun homeCard_includesDailyPagesLog() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Box(
+                Column(
                     Modifier
                         .width(411.dp)
                         .background(QuranColors.Cream)
+                        .verticalScroll(rememberScrollState())
                         .padding(12.dp),
                 ) {
                     KhatmaHomeCard(
