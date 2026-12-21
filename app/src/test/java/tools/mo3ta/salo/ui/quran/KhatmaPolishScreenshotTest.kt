@@ -58,7 +58,9 @@ import tools.mo3ta.salo.presentation.KhatmaHistoryUi
 import tools.mo3ta.salo.presentation.KhatmaUi
 import tools.mo3ta.salo.ui.components.ChallengeCountSheet
 import tools.mo3ta.salo.ui.components.ChallengeSheetAction
+import tools.mo3ta.salo.ui.PrMediaScreenshotPaths
 import tools.mo3ta.salo.ui.components.creamChallengeSheet
+import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h1400dp-xhdpi")
@@ -99,6 +101,55 @@ class KhatmaPolishScreenshotTest {
         fastestDays = 42,
         averageDaysLabel = "54",
     )
+
+    private val screenshotFixtureKhatma = KhatmaUi(
+        number = 1,
+        start = LocalDate(2026, 12, 1),
+        days = 20,
+        readCount = 125,
+        remaining = KHATMA_PAGE_COUNT - 125,
+        percent = 20,
+        lastPage = 107,
+        juz = 6,
+        hizb = 11,
+        surahName = "المائدة",
+        firstUnread = 103,
+        isComplete = false,
+        pages = buildSet { addAll(1..102); add(107); addAll(108..125) },
+        todayNewForKhatma = 2,
+    )
+
+    @Test
+    fun pageTiles_tappable_snapshot() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .background(QuranColors.Cream)
+                        .padding(12.dp),
+                ) {
+                    KhatmaHomeCard(
+                        khatma = screenshotFixtureKhatma,
+                        mushafReady = true,
+                        challengeTodayCount = 5,
+                        onReadFromPosition = {},
+                        onContinueLast = {},
+                        onLog = {},
+                        onOpenMap = {},
+                        onOpenHistory = {},
+                        onStartNext = {},
+                        onOpenLastPage = {},
+                        onOpenFirstUnread = {},
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("آخر صفحة وصلتلها", substring = true).assertIsDisplayed()
+        onNodeWithText("أول صفحة مش مقروءة", substring = true).assertIsDisplayed()
+        savePrMediaScreenshot(activity, "khatma-current-page-tiles.png")
+    }
 
     @Test
     fun mainCard_snapshot() = runAndroidComposeUiTest<ComponentActivity> {
@@ -331,6 +382,18 @@ private fun saveScreenshot(activity: ComponentActivity?, name: String) {
         view.draw(Canvas(bitmap))
         File("build/screenshots/khatma/polish/$name.png")
             .apply { parentFile?.mkdirs() }
+            .outputStream()
+            .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}
+
+private fun savePrMediaScreenshot(activity: ComponentActivity?, fileName: String) {
+    runCatching {
+        val view = activity!!.window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        PrMediaScreenshotPaths.outputDir()
+            .resolve(fileName)
             .outputStream()
             .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
