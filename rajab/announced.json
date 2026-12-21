@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-21T11",
+  "lastFcmHourKey": "2026-12-21T15",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -70,28 +70,20 @@
     "adhkarSabah:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-21": 1797846399749,
     "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-21": 1797846399749,
     "salawat1000:64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec:2026-12-21": 1797846399749,
-    "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2026-12-21": 1797846399749
+    "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2026-12-21": 1797846399749,
+    "khatmaWird:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-21": 1797858465614
   },
   "namesSentThisHour": [
-    "ايه",
-    "ايه",
-    "توتو",
-    "سهير"
+    "يونس"
   ],
   "namesSentByWird": {
-    "adhkarSabah": [
-      "ايه"
-    ],
-    "salawat1000": [
-      "ايه",
-      "توتو",
-      "سهير"
+    "khatmaWird": [
+      "يونس"
     ]
   },
   "wirdFcmSentThisHour": {
-    "adhkarSabah": true,
-    "salawat1000": true
+    "khatmaWird": true
   },
-  "namesSentHourKey": "2026-12-21T11",
-  "updatedAt": "2026-12-21T09:46:38.617Z"
+  "namesSentHourKey": "2026-12-21T15",
+  "updatedAt": "2026-12-21T13:07:44.535Z"
 }
