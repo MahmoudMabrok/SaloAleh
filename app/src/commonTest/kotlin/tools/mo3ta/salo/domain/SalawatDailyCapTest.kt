@@ -60,6 +60,19 @@ class SalawatDailyCapTest {
     }
 
     @Test
+    fun reconcilePushedToday_resets_to_zero_when_baseline_catches_up_and_server_day_total_is_zero() {
+        assertEquals(
+            0,
+            SalawatDailyCap.reconcilePushedToday(
+                localPushed = MOHAMED_LOVERS_DAILY_PUSH_CAP,
+                serverDayTotal = 0,
+                previousYesterdayBaseline = 0,
+                currentYesterdayBaseline = MOHAMED_LOVERS_DAILY_PUSH_CAP,
+            ),
+        )
+    }
+
+    @Test
     fun reconcilePushedToday_keeps_local_when_server_day_total_is_zeroed_at_round_rollover() {
         assertEquals(
             20_000,

@@ -341,6 +341,31 @@ class MohamedLoversSessionStoreTest {
     }
 
     @Test
+    fun syncDailyPushFromRemote_resetsLedgerWhenBaselineCatchesUpWithZeroServerDayTotal() {
+        store.saveDailyBaseline(d1, yesterdayTotalScore = 0, atMs = 1L)
+        assertEquals(
+            MOHAMED_LOVERS_DAILY_PUSH_CAP,
+            store.syncDailyPushFromRemote(
+                d1,
+                serverDayTotal = MOHAMED_LOVERS_DAILY_PUSH_CAP,
+                previousYesterdayBaseline = 0,
+                currentYesterdayBaseline = 0,
+            ),
+        )
+        // Cron stamps yesterdayTotalScore up to totalCount — today's server delta is 0.
+        assertEquals(
+            0,
+            store.syncDailyPushFromRemote(
+                d1,
+                serverDayTotal = 0,
+                previousYesterdayBaseline = 0,
+                currentYesterdayBaseline = MOHAMED_LOVERS_DAILY_PUSH_CAP,
+            ),
+        )
+        assertEquals(MOHAMED_LOVERS_DAILY_PUSH_CAP, store.dailyPushRemaining(d1))
+    }
+
+    @Test
     fun syncDailyPushFromRemote_doesNotLowerLedgerWhenServerLagsWithoutABaselineRefresh() {
         store.recordDailyPush(d1, 8_000)
         store.saveDailyBaseline(d1, yesterdayTotalScore = 5_000, atMs = 1L)

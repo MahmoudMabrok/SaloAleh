@@ -65,10 +65,10 @@ object SalawatDailyCap {
         val local = localPushed.coerceAtLeast(0)
         val server = serverDayTotal.coerceAtLeast(0)
         if (local == 0) return server
-        if (server == 0 && local > 0) return local
         val baselineRefreshed = previousYesterdayBaseline != null &&
             currentYesterdayBaseline > previousYesterdayBaseline
         if (baselineRefreshed && server < local) return server
+        if (server == 0 && local > 0) return local
         return maxOf(local, server)
     }
 }
