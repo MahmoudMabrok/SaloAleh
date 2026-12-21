@@ -10,7 +10,7 @@
       "uid": "6b4a83c051ba8e34f813ee2c75c916320c59fb165425366d28136f0bf1b146c9",
       "name": "ياسمين",
       "flag": "EG",
-      "score": 2281,
+      "score": 2283,
       "rank": 1,
       "zone": "promotion"
     },
@@ -31,11 +31,19 @@
       "zone": "promotion"
     },
     {
+      "uid": "6c724568060aeb96c0f0af4c79180bd5cceb373df09e4e5134cb7b1041d2ef84",
+      "name": "نورهان 🌧️💗",
+      "flag": "EG",
+      "score": 620,
+      "rank": 4,
+      "zone": "safe"
+    },
+    {
       "uid": "c61ab182bc794cc572bc447fba13410b63f1d075e7731f49bd1fc5b06a07660e",
       "name": "حبيبي يا رسول الله",
       "flag": "EG",
       "score": 241,
-      "rank": 4,
+      "rank": 5,
       "zone": "safe"
     },
     {
@@ -43,7 +51,7 @@
       "name": "محب الرسول",
       "flag": "DZ",
       "score": 200,
-      "rank": 5,
+      "rank": 6,
       "zone": "safe"
     },
     {
@@ -51,7 +59,7 @@
       "name": "إسراء",
       "flag": "EG",
       "score": 180,
-      "rank": 6,
+      "rank": 7,
       "zone": "safe"
     },
     {
@@ -59,7 +67,7 @@
       "name": "248703",
       "flag": "ES",
       "score": 136,
-      "rank": 7,
+      "rank": 8,
       "zone": "safe"
     },
     {
@@ -67,14 +75,6 @@
       "name": "طريق النور 🌸🌱",
       "flag": "IQ",
       "score": 100,
-      "rank": 8,
-      "zone": "safe"
-    },
-    {
-      "uid": "6c724568060aeb96c0f0af4c79180bd5cceb373df09e4e5134cb7b1041d2ef84",
-      "name": "نورهان 🌧️💗",
-      "flag": "EG",
-      "score": 40,
       "rank": 9,
       "zone": "safe"
     },
