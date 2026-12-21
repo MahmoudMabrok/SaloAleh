@@ -149,6 +149,10 @@
     <string name="challenges_card_fraction">%1$s / %2$s</string>
     <string name="challenges_card_progress_em">آج %2$s میں سے %1$s</string>
     <string name="challenges_card_remaining_short">باقی %1$s</string>
+    <string name="challenges_card_freeze_zero">❄️ ٠ منجمد</string>
+    <string name="challenges_card_freeze_one">❄️ ایک منجمد دن</string>
+    <string name="challenges_card_freeze_two">❄️ دو منجمد دن</string>
+    <string name="challenges_card_freeze_many">❄️ %1$s منجمد دن</string>
     <string name="challenges_grid_community_today_label">آج کمیونٹی</string>
     <string name="challenges_grid_community_lifetime_label">کل</string>
     <string name="challenges_community_placeholder">—</string>

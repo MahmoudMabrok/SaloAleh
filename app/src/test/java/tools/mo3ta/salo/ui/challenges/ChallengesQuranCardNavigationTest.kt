@@ -123,6 +123,7 @@ class ChallengesQuranCardNavigationTest {
                 onQuranStreakClick = { recorder.quranStreakClicks++ },
                 onQuranEditAction = {},
                 quranStreak = 12,
+                quranFreezeRemaining = 2,
                 header = {},
                 shortcuts = {},
                 ramadanCard = {},

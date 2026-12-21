@@ -149,6 +149,10 @@
     <string name="challenges_card_fraction">%1$s / %2$s</string>
     <string name="challenges_card_progress_em">今日 %1$s / %2$s</string>
     <string name="challenges_card_remaining_short">剩余 %1$s</string>
+    <string name="challenges_card_freeze_zero">❄️ 0 冻结</string>
+    <string name="challenges_card_freeze_one">❄️ 1 冻结日</string>
+    <string name="challenges_card_freeze_two">❄️ 2 冻结日</string>
+    <string name="challenges_card_freeze_many">❄️ %1$s 冻结日</string>
     <string name="challenges_grid_community_today_label">今日社区</string>
     <string name="challenges_grid_community_lifetime_label">累计</string>
     <string name="challenges_community_placeholder">—</string>

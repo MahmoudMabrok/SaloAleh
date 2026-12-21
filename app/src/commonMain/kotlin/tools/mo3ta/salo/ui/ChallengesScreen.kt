@@ -146,7 +146,9 @@ fun ChallengesScreen(
     val snapshots by viewModel.challengeSnapshots.collectAsState()
     var showKhatmaGoalSheet by remember { mutableStateOf(false) }
     var showKhatmaWirdEdit by remember { mutableStateOf(false) }
-    val quranStreak = snapshots[ChallengeType.QURAN]?.streak ?: 0
+    val quranSnap = snapshots[ChallengeType.QURAN]
+    val quranStreak = quranSnap?.streak ?: 0
+    val quranFreezeRemaining = quranSnap?.freezeRemaining ?: 0
     val albaqaraSnapshot by viewModel.albaqaraSnapshot.collectAsState()
     val weeklyGoalStore: WeeklyGoalStore = koinInject()
     var goalChallenge by remember { mutableStateOf<ChallengeType?>(null) }
@@ -264,6 +266,7 @@ fun ChallengesScreen(
             }
         },
         quranStreak = quranStreak,
+        quranFreezeRemaining = quranFreezeRemaining,
         header = {
             ChallengesHubHeaderRow(
                 title = stringResource(Res.string.challenges_title),
