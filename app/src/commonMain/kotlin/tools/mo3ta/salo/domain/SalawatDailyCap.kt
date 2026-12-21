@@ -21,7 +21,10 @@ const val MOHAMED_LOVERS_DAILY_PUSH_CAP = 35_000
  *   reinstall (which wipes the local ledger) but resets at a Friday 19:00 round rollover.
  *
  * Taking the **higher** of the two covers both holes: the local ledger carries the day across a
- * round rollover, the server total carries it across a reinstall.
+ * round rollover, the server total carries it across a reinstall. When the nightly cron **refreshes**
+ * `yesterdayTotalScore` upward mid-day, the server-derived day total drops; [reconcilePushedToday]
+ * then adopts the lower server value so a stale baseline cannot pin the ledger high for the rest
+ * of the day.
  */
 object SalawatDailyCap {
 
@@ -46,4 +49,26 @@ object SalawatDailyCap {
      */
     fun allowedPush(requested: Int, pushedToday: Int, cap: Int = DAILY_CAP): Int =
         requested.coerceAtLeast(0).coerceAtMost(remaining(pushedToday, cap))
+
+    /**
+     * Merges the local push ledger with [serverDayTotal] from a self-player snapshot. Normally takes
+     * the higher of the two; lowers the ledger when [currentYesterdayBaseline] rose since
+     * [previousYesterdayBaseline] (a refreshed nightly baseline) and the server day total is now
+     * below the stored ledger.
+     */
+    fun reconcilePushedToday(
+        localPushed: Int,
+        serverDayTotal: Int,
+        previousYesterdayBaseline: Int?,
+        currentYesterdayBaseline: Int,
+    ): Int {
+        val local = localPushed.coerceAtLeast(0)
+        val server = serverDayTotal.coerceAtLeast(0)
+        if (local == 0) return server
+        val baselineRefreshed = previousYesterdayBaseline != null &&
+            currentYesterdayBaseline > previousYesterdayBaseline
+        if (baselineRefreshed && server < local) return server
+        if (server == 0 && local > 0) return local
+        return maxOf(local, server)
+    }
 }

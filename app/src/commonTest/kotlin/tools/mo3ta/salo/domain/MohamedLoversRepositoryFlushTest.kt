@@ -137,7 +137,7 @@ class MohamedLoversRepositoryFlushTest {
     @Test
     fun flush_pushes_only_the_allowance_and_discards_the_rest() = runTest {
         val store = MohamedLoversSessionStore(MapSettings())
-        store.incrementPendingClick("R1", 30_000)
+        store.incrementPendingClick("R1", 40_000)
         val (repo, fake) = buildRepo(sessionStore = store)
 
         val result = repo.flushPendingSession("EG", allowance = MOHAMED_LOVERS_DAILY_PUSH_CAP)
