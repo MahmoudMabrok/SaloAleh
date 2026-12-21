@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-21T13:07:44.535Z",
+  "generatedAt": "2026-12-21T16:28:28.290Z",
   "cairoDate": "2026-12-21",
   "counts": {
     "khatmaWird": 1,
-    "baqara": 0,
-    "salawat1000": 7,
-    "adhkarSabah": 1,
+    "baqara": 1,
+    "salawat1000": 9,
+    "adhkarSabah": 3,
     "adhkarMasa": 0,
     "sadaqah": 0,
     "silatRahim": 0
@@ -17,8 +17,21 @@
         "country": "EG"
       }
     ],
-    "baqara": [],
+    "baqara": [
+      {
+        "name": "ماجده ابراهيم دسوقي",
+        "country": "EG"
+      }
+    ],
     "salawat1000": [
+      {
+        "name": "سدرة المنتهى",
+        "country": "EG"
+      },
+      {
+        "name": "ذاكرة لله🌷",
+        "country": "TN"
+      },
       {
         "name": "ايه",
         "country": "EG"
@@ -49,6 +62,14 @@
       }
     ],
     "adhkarSabah": [
+      {
+        "name": "ذاكرة لله🌷",
+        "country": "TN"
+      },
+      {
+        "name": "محب الرسول",
+        "country": "EG"
+      },
       {
         "name": "ايه",
         "country": "EG"
