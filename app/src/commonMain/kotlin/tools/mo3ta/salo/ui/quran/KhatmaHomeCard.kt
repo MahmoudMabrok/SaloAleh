@@ -274,5 +274,9 @@ internal fun KhatmaHomeCard(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         )
+        KhatmaDailyPagesLogSection(
+            log = khatma.dailyPagesLog,
+            modifier = Modifier.padding(top = 12.dp),
+        )
     }
 }

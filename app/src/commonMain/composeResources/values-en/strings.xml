@@ -503,6 +503,12 @@
     <string name="khatma_daily_challenge_label">Today\'s pages (challenge)</string>
     <string name="khatma_daily_new_label">New for the khatma</string>
     <string name="khatma_daily_pages_unit">pages</string>
+    <string name="khatma_daily_pages_log_title">Daily pages read log</string>
+    <string name="khatma_daily_pages_log_subtitle">New khatma pages day by day</string>
+    <string name="khatma_daily_pages_log_empty">No new pages logged yet — read and each day will appear here</string>
+    <string name="khatma_pulse_stat_active">Active days</string>
+    <string name="khatma_pulse_stat_average">Daily average</string>
+    <string name="khatma_pulse_stat_best">Best day</string>
     <string name="khatma_progress_big">%1$d</string>
     <string name="khatma_progress_of">of %1$d pages</string>
     <string name="khatma_juz_label">Juz</string>

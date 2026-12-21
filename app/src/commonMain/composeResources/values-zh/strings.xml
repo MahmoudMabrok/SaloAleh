@@ -478,6 +478,12 @@
     <string name="khatma_daily_challenge_label">今日页数（挑战）</string>
     <string name="khatma_daily_new_label">通读新增</string>
     <string name="khatma_daily_pages_unit">页</string>
+    <string name="khatma_daily_pages_log_title">每日阅读页数记录</string>
+    <string name="khatma_daily_pages_log_subtitle">通读每日新增页数</string>
+    <string name="khatma_daily_pages_log_empty">尚无新页记录，阅读后每日会显示在此</string>
+    <string name="khatma_pulse_stat_active">活跃天数</string>
+    <string name="khatma_pulse_stat_average">日均</string>
+    <string name="khatma_pulse_stat_best">最佳一天</string>
     <string name="khatma_progress_big">%1$d</string>
     <string name="khatma_progress_of">共 %1$d 页</string>
     <string name="khatma_juz_label">卷</string>
