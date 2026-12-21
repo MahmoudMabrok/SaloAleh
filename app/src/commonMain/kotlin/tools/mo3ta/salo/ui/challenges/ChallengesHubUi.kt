@@ -805,6 +805,14 @@ private fun QuranHeroCard(
                         fontSize = 18.sp,
                         lineHeight = 22.sp,
                     )
+                    HubCardStreakFreezeRow(
+                        streak = quranStreak,
+                        freezeRemaining = quranFreezeRemaining,
+                        onStreakClick = onStreakClick,
+                        compact = false,
+                        goldStreak = true,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
                     Text(
                         text = stringResource(
                             Res.string.challenges_quran_khatma_subtitle,
@@ -814,15 +822,9 @@ private fun QuranHeroCard(
                         color = HubGlow.copy(alpha = 0.75f),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                 }
-                HubCardStreakFreezeRow(
-                    streak = quranStreak,
-                    freezeRemaining = quranFreezeRemaining,
-                    onStreakClick = onStreakClick,
-                    compact = false,
-                    goldStreak = true,
-                )
             }
             if (hero.hasFinishGoal && wirdTarget > 0) {
                 Spacer(Modifier.height(12.dp))
@@ -1002,21 +1004,21 @@ private fun QuranHeroGridCard(
                     }
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = stringResource(Res.string.challenges_quran_hero_title),
-                            color = Color.White,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Black,
-                        )
-                        HubCardStreakFreezeRow(
-                            streak = quranStreak,
-                            freezeRemaining = quranFreezeRemaining,
-                            onStreakClick = onStreakClick,
-                            compact = true,
-                            goldStreak = true,
-                        )
-                    }
+                    Text(
+                        text = stringResource(Res.string.challenges_quran_hero_title),
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    HubCardStreakFreezeRow(
+                        streak = quranStreak,
+                        freezeRemaining = quranFreezeRemaining,
+                        onStreakClick = onStreakClick,
+                        compact = true,
+                        goldStreak = true,
+                        modifier = Modifier.padding(top = 5.dp),
+                    )
                     KhatmaProgressBar(hero = hero, compact = true, modifier = Modifier.padding(top = 6.dp))
                 }
             }
@@ -1490,32 +1492,26 @@ private fun ChallengeGridTile(card: ChallengeHubCard, modifier: Modifier = Modif
                 .background(bg)
                 .padding(horizontal = 10.dp, vertical = 11.dp),
         ) {
-            Row(
+            Text(
+                text = stringResource(card.titleRes),
+                color = HubGlow,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2,
+                overflow = TextOverflow.Clip,
+                textAlign = TextAlign.Start,
+                lineHeight = 17.sp,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            HubCardStreakFreezeRow(
+                streak = snap.streak,
+                freezeRemaining = snap.freezeRemaining,
+                onStreakClick = card.onStreakClick,
+                compact = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 34.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Text(
-                    text = stringResource(card.titleRes),
-                    color = HubGlow,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Start,
-                    lineHeight = 17.sp,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 6.dp),
-                )
-                HubCardStreakFreezeRow(
-                    streak = snap.streak,
-                    freezeRemaining = snap.freezeRemaining,
-                    onStreakClick = card.onStreakClick,
-                    compact = true,
-                )
-            }
+                    .padding(top = 5.dp),
+            )
             Spacer(Modifier.weight(1f))
             Column(
                 modifier = Modifier.fillMaxWidth(),

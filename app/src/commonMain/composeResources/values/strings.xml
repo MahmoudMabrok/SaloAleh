@@ -153,7 +153,7 @@
     <string name="challenges_card_remaining_short">باقي %1$s</string>
     <string name="challenges_card_freeze_zero">❄️ ٠ تجميد</string>
     <string name="challenges_card_freeze_one">❄️ يوم تجميد</string>
-    <string name="challenges_card_freeze_two">❄️ يومان تجميد</string>
+    <string name="challenges_card_freeze_two">❄️ يوما تجميد</string>
     <string name="challenges_card_freeze_many">❄️ %1$s أيام تجميد</string>
     <string name="challenges_grid_community_today_label">المجتمع اليوم</string>
     <string name="challenges_grid_community_lifetime_label">الكلي</string>

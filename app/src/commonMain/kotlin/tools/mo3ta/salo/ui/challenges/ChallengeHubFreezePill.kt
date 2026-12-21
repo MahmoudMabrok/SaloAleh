@@ -49,18 +49,20 @@ fun HubFreezeRemainingPill(
 ) {
     val muted = freezeRemaining <= 0
     val textColor = when {
+        goldVariant && muted -> Color(0xFF9BB4C4)
+        goldVariant -> Color(0xFFE6F7FF)
         muted -> HubFreezeMutedColor
-        goldVariant -> Color(0xFF1A3050)
         else -> HubFreezeActiveColor
     }
     val surfaceColor = when {
+        goldVariant -> Color(0xFF0D2838).copy(alpha = 0.65f)
         muted -> Color.White.copy(alpha = 0.05f)
-        goldVariant -> Color(0xFF9BD4E8).copy(alpha = 0.35f)
         else -> Color(0xFF1E3A52).copy(alpha = 0.55f)
     }
     val borderColor = when {
+        goldVariant && muted -> Color(0xFF8BA8B8).copy(alpha = 0.35f)
+        goldVariant -> Color(0xFFC8EEFF).copy(alpha = 0.55f)
         muted -> Color.White.copy(alpha = 0.06f)
-        goldVariant -> Color(0xFFB8E4F0).copy(alpha = 0.45f)
         else -> HubFreezeActiveColor.copy(alpha = 0.35f)
     }
     val clickModifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
@@ -93,8 +95,10 @@ fun HubCardStreakFreezeRow(
     onStreakClick: (() -> Unit)?,
     compact: Boolean,
     goldStreak: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
     androidx.compose.foundation.layout.Row(
+        modifier = modifier,
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(if (compact) 3.dp else 5.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
