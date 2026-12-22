@@ -114,8 +114,12 @@ class KhatmaDailyPagesLogTest {
         assertEquals("يوم واحد", formatKhatmaActiveDaysLabel(1))
         assertEquals("يومان", formatKhatmaActiveDaysLabel(2))
         assertEquals("٥ أيام", formatKhatmaActiveDaysLabel(5))
+        assertEquals("يوم واحد", formatKhatmaConsecutiveDaysLabel(1))
+        assertEquals("يومان متواصلان", formatKhatmaConsecutiveDaysLabel(2))
         assertEquals("٣ أيام متواصلة", formatKhatmaConsecutiveDaysLabel(3))
-        assertEquals("لم يُسجَّل قراءة", formatKhatmaMissedReadingLabel(isToday = false))
+        assertEquals("١١ يومًا متواصلًا", formatKhatmaConsecutiveDaysLabel(11))
+        assertEquals("٠ يوم", formatKhatmaConsecutiveDaysLabel(0))
+        assertEquals("لم تُسجَّل قراءة", formatKhatmaMissedReadingLabel(isToday = false))
     }
 
     @Test

@@ -280,7 +280,7 @@ fun formatKhatmaAveragePagesLabel(avg: Double): String {
 
 /** Gentle copy for a day with no logged pages (not punitive). */
 fun formatKhatmaMissedReadingLabel(isToday: Boolean): String =
-    if (isToday) "اقرأ اليوم لتحافظ على الخط" else "لم يُسجَّل قراءة"
+    if (isToday) "اقرأ اليوم لتحافظ على الخط" else "لم تُسجَّل قراءة"
 
 fun formatKhatmaMissedDaysLabel(n: Int): String {
     val mod100 = n % 100
@@ -298,9 +298,9 @@ fun formatKhatmaConsecutiveDaysLabel(n: Int): String {
     val mod100 = n % 100
     return when {
         n == 0 -> "٠ يوم"
-        mod100 in 3..10 -> "${n.toArabicDigits()} أيام متواصلة"
-        mod100 == 1 && n != 11 -> "يوم متواصل"
+        mod100 == 1 && n != 11 -> "يوم واحد"
         mod100 == 2 && n != 12 -> "يومان متواصلان"
-        else -> "${n.toArabicDigits()} يومًا متواصلاً"
+        mod100 in 3..10 -> "${n.toArabicDigits()} أيام متواصلة"
+        else -> "${n.toArabicDigits()} يومًا متواصلًا"
     }
 }

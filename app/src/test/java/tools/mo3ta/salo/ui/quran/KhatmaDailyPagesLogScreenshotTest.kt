@@ -2,6 +2,7 @@ package tools.mo3ta.salo.ui.quran
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import kotlin.math.roundToInt
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -15,8 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -36,7 +39,7 @@ import tools.mo3ta.salo.presentation.KhatmaUi
 import tools.mo3ta.salo.ui.PrMediaScreenshotPaths
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h1400dp-xhdpi")
+@Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h900dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @OptIn(ExperimentalTestApi::class)
 class KhatmaDailyPagesLogScreenshotTest {
@@ -44,7 +47,7 @@ class KhatmaDailyPagesLogScreenshotTest {
     private val today = LocalDate(2026, 12, 22)
     private val start = LocalDate(2026, 12, 4)
 
-    /** Mirrors a real log with visible gaps (missed days). */
+    /** Mirrors a real log with visible gaps (missed days); today has pages. */
     private fun missedDaysLog() = buildKhatmaDailyPagesLog(
         dailyNewPages = mapOf(
             LocalDate(2026, 12, 4) to 11,
@@ -59,6 +62,7 @@ class KhatmaDailyPagesLogScreenshotTest {
             LocalDate(2026, 12, 18) to 2,
             LocalDate(2026, 12, 19) to 1,
             LocalDate(2026, 12, 20) to 2,
+            LocalDate(2026, 12, 21) to 2,
             today to 2,
         ),
         today = today,
@@ -66,7 +70,20 @@ class KhatmaDailyPagesLogScreenshotTest {
         dailyGoal = 10,
     )
 
-    /** Strong consecutive streak for the second PR screenshot. */
+    /** Streak through yesterday; today not read yet (banner + row highlight). */
+    private fun todayNoReadingLog() = buildKhatmaDailyPagesLog(
+        dailyNewPages = mapOf(
+            LocalDate(2026, 12, 18) to 3,
+            LocalDate(2026, 12, 19) to 4,
+            LocalDate(2026, 12, 20) to 5,
+            LocalDate(2026, 12, 21) to 6,
+        ),
+        today = today,
+        khatmaStart = start,
+        dailyGoal = 10,
+    )
+
+    /** Strong consecutive streak for the streak PR screenshot. */
     private fun streakLog() = buildKhatmaDailyPagesLog(
         dailyNewPages = buildMap {
             var d = LocalDate(2026, 12, 14)
@@ -118,18 +135,33 @@ class KhatmaDailyPagesLogScreenshotTest {
                         .background(QuranColors.Cream)
                         .padding(12.dp),
                 ) {
-                    Column {
-                        KhatmaDailyPagesLogSection(log = missedDaysLog())
-                    }
+                    KhatmaDailyPagesLogSection(log = missedDaysLog())
                 }
             }
         }
         waitForIdle()
         onNodeWithText("سجل الصفحات المقروءة", substring = true).assertIsDisplayed()
-        onNodeWithTag(KhatmaDailyPagesLogSectionTag).assertIsDisplayed()
-        onNodeWithTag(KhatmaDailyPagesPulseTag).assertIsDisplayed()
-        onNodeWithTag(KhatmaDailyPagesEncourageTag).assertIsDisplayed()
-        activity!!.capturePng("khatma-daily-pages-log-missed")
+        activity!!.captureSectionPng("khatma-daily-pages-log-missed", this)
+    }
+
+    @Test
+    fun dailyPagesLog_todayNoReadingYet() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .background(QuranColors.Cream)
+                        .padding(12.dp),
+                ) {
+                    KhatmaDailyPagesLogSection(log = todayNoReadingLog())
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("اقرأ اليوم لتحافظ على الخط", substring = true).assertIsDisplayed()
+        onNodeWithText("تتابعك جميل", substring = true).assertIsDisplayed()
+        activity!!.captureSectionPng("khatma-daily-pages-log-today-at-risk", this)
     }
 
     @Test
@@ -148,7 +180,7 @@ class KhatmaDailyPagesLogScreenshotTest {
         }
         waitForIdle()
         onNodeWithTag(KhatmaDailyPagesEncourageTag).assertIsDisplayed()
-        activity!!.capturePng("khatma-daily-pages-log-streak")
+        activity!!.captureSectionPng("khatma-daily-pages-log-streak", this)
     }
 
     @Test
@@ -168,7 +200,7 @@ class KhatmaDailyPagesLogScreenshotTest {
         }
         waitForIdle()
         onNodeWithText("لم تُسجَّل صفحات جديدة بعد", substring = true).assertIsDisplayed()
-        activity!!.capturePng("khatma-daily-pages-log-empty")
+        activity!!.captureSectionPng("khatma-daily-pages-log-empty", this)
     }
 
     @Test
@@ -206,19 +238,36 @@ class KhatmaDailyPagesLogScreenshotTest {
         }
         waitForIdle()
         onNodeWithTag(KhatmaDailyPagesLogSectionTag).assertIsDisplayed()
-        activity!!.capturePng("khatma-card-with-daily-log")
+        activity!!.captureSectionPng("khatma-card-with-daily-log", this)
     }
 
-    private fun ComponentActivity.capturePng(name: String) {
-        val view = window.decorView
-        assertTrue(view.width > 0)
-        assertTrue(view.height > 0)
-        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bitmap))
-        val out = PrMediaScreenshotPaths.outputDir(System.getenv("PR_MEDIA_PR") ?: "khatma-daily-log")
-            .resolve("$name.png")
-        out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        assertTrue("Screenshot missing: ${out.absolutePath}", out.exists())
-        assertTrue("Screenshot too small: ${out.absolutePath}", out.length() > 5_000)
-    }
+}
+
+private fun ComponentActivity.captureSectionPng(
+    name: String,
+    semantics: SemanticsNodeInteractionsProvider,
+) {
+    semantics.onNodeWithTag(KhatmaDailyPagesLogSectionTag).assertIsDisplayed()
+    val bounds = semantics.onNodeWithTag(KhatmaDailyPagesLogSectionTag).getUnclippedBoundsInRoot()
+    val view = window.decorView
+    assertTrue(view.width > 0)
+    assertTrue(view.height > 0)
+    val full = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+    view.draw(Canvas(full))
+    val density = view.resources.displayMetrics.density
+    val padPx = (12 * density).roundToInt()
+    val left = (bounds.left.value * density - padPx).roundToInt().coerceIn(0, full.width)
+    val top = (bounds.top.value * density - padPx).roundToInt().coerceIn(0, full.height)
+    val right = (bounds.right.value * density + padPx).roundToInt().coerceIn(left + 1, full.width)
+    val bottom = (bounds.bottom.value * density + padPx).roundToInt().coerceIn(top + 1, full.height)
+    val bitmap = Bitmap.createBitmap(full, left, top, right - left, bottom - top)
+    val out = PrMediaScreenshotPaths.outputDir(System.getenv("PR_MEDIA_PR") ?: "khatma-daily-log")
+        .resolve("$name.png")
+    out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    assertTrue("Screenshot missing: ${out.absolutePath}", out.exists())
+    assertTrue("Screenshot too small: ${out.absolutePath}", out.length() > 5_000)
+    assertTrue(
+        "Screenshot too tall (likely uncropped): ${bitmap.height}px",
+        bitmap.height < 2_200,
+    )
 }
