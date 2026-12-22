@@ -1,18 +1,39 @@
 {
-  "generatedAt": "2026-12-22T09:13:38.459Z",
+  "generatedAt": "2026-12-22T15:55:30.211Z",
   "cairoDate": "2026-12-22",
   "counts": {
-    "khatmaWird": 0,
-    "baqara": 3,
-    "salawat1000": 2,
-    "adhkarSabah": 1,
+    "khatmaWird": 2,
+    "baqara": 6,
+    "salawat1000": 6,
+    "adhkarSabah": 2,
     "adhkarMasa": 0,
     "sadaqah": 0,
     "silatRahim": 0
   },
   "finishers": {
-    "khatmaWird": [],
+    "khatmaWird": [
+      {
+        "name": "ايه",
+        "country": "EG"
+      },
+      {
+        "name": "يونس",
+        "country": "EG"
+      }
+    ],
     "baqara": [
+      {
+        "name": "🤍🪻 Yosra",
+        "country": "SD"
+      },
+      {
+        "name": "محب الرسول",
+        "country": "EG"
+      },
+      {
+        "name": "ماجده ابراهيم دسوقي",
+        "country": "EG"
+      },
       {
         "name": "بسملة",
         "country": "EG"
@@ -28,6 +49,22 @@
     ],
     "salawat1000": [
       {
+        "name": "سدرة المنتهى",
+        "country": "EG"
+      },
+      {
+        "name": "يونس",
+        "country": "EG"
+      },
+      {
+        "name": "ذاكرة لله🌷",
+        "country": "TN"
+      },
+      {
+        "name": "ايه",
+        "country": "EG"
+      },
+      {
         "name": "سهير",
         "country": "EG"
       },
@@ -38,6 +75,10 @@
     ],
     "adhkarSabah": [
       {
+        "name": "يونس",
+        "country": "EG"
+      },
+      {
         "name": "ذاكرة لله🌷",
         "country": "TN"
       }
@@ -46,5 +87,14 @@
     "sadaqah": [],
     "silatRahim": []
   },
-  "khatmaFinishers": []
+  "khatmaFinishers": [
+    {
+      "name": "ايه",
+      "country": "EG"
+    },
+    {
+      "name": "يونس",
+      "country": "EG"
+    }
+  ]
 }
