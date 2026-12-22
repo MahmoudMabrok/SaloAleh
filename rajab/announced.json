@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-22T17",
+  "lastFcmHourKey": "2026-12-22T21",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -64,46 +64,26 @@
     "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-22": 1797954931468,
     "salawat1000:26bfae6205515fea7f75bbc650ecd70db2be26b01a9f82bc84e2a12ef9838355:2026-12-22": 1797954931468,
     "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-22": 1797954931468,
-    "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-22": 1797954931468
+    "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-22": 1797954931468,
+    "salawat1000:498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07:2026-12-22": 1797967007871,
+    "salawat1000:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-22": 1797967007871,
+    "salawat1000:a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba:2026-12-22": 1797967007871
   },
   "namesSentThisHour": [
-    "يونس",
-    "محب الرسول",
-    "🤍🪻 Yosra",
+    "اسماء",
     "ماجده ابراهيم دسوقي",
-    "ايه",
-    "يونس",
-    "ايه",
-    "سدرة المنتهى",
-    "يونس",
-    "ذاكرة لله🌷"
+    "MF1979"
   ],
   "namesSentByWird": {
-    "adhkarSabah": [
-      "يونس"
-    ],
-    "baqara": [
-      "محب الرسول",
-      "🤍🪻 Yosra",
-      "ماجده ابراهيم دسوقي"
-    ],
-    "khatmaWird": [
-      "ايه",
-      "يونس"
-    ],
     "salawat1000": [
-      "ايه",
-      "سدرة المنتهى",
-      "يونس",
-      "ذاكرة لله🌷"
+      "اسماء",
+      "ماجده ابراهيم دسوقي",
+      "MF1979"
     ]
   },
   "wirdFcmSentThisHour": {
-    "adhkarSabah": true,
-    "baqara": true,
-    "khatmaWird": true,
     "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-22T17",
-  "updatedAt": "2026-12-22T15:55:30.211Z"
+  "namesSentHourKey": "2026-12-22T21",
+  "updatedAt": "2026-12-22T19:16:46.744Z"
 }
