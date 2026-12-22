@@ -2,6 +2,7 @@ package tools.mo3ta.salo.ui.quran
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -25,22 +27,35 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import tools.mo3ta.salo.domain.KhatmaDailyLogEncouragement
 import tools.mo3ta.salo.domain.KhatmaDailyPagesLogModel
 import tools.mo3ta.salo.generated.resources.Res
+import tools.mo3ta.salo.generated.resources.khatma_daily_log_encourage_building
+import tools.mo3ta.salo.generated.resources.khatma_daily_log_encourage_champion
+import tools.mo3ta.salo.generated.resources.khatma_daily_log_encourage_fresh
+import tools.mo3ta.salo.generated.resources.khatma_daily_log_encourage_roll
+import tools.mo3ta.salo.generated.resources.khatma_daily_log_encourage_today
+import tools.mo3ta.salo.generated.resources.khatma_daily_log_legend_missed
+import tools.mo3ta.salo.generated.resources.khatma_daily_log_legend_read
 import tools.mo3ta.salo.generated.resources.khatma_daily_pages_log_empty
 import tools.mo3ta.salo.generated.resources.khatma_daily_pages_log_subtitle
 import tools.mo3ta.salo.generated.resources.khatma_daily_pages_log_title
-import tools.mo3ta.salo.generated.resources.khatma_pulse_stat_active
 import tools.mo3ta.salo.generated.resources.khatma_pulse_stat_average
 import tools.mo3ta.salo.generated.resources.khatma_pulse_stat_best
+import tools.mo3ta.salo.generated.resources.khatma_pulse_stat_consistency
+import tools.mo3ta.salo.generated.resources.khatma_pulse_stat_missed
+import tools.mo3ta.salo.generated.resources.khatma_pulse_stat_streak_current
+import tools.mo3ta.salo.generated.resources.khatma_pulse_stat_streak_longest
 
 internal const val KhatmaDailyPagesLogSectionTag = "khatma_daily_pages_log"
 internal const val KhatmaDailyPagesPulseTag = "khatma_daily_pages_pulse"
+internal const val KhatmaDailyPagesEncourageTag = "khatma_daily_pages_encourage"
 
 @Composable
 internal fun KhatmaDailyPagesLogSection(
@@ -84,11 +99,9 @@ internal fun KhatmaDailyPagesLogSection(
             return@Column
         }
 
-        KhatmaPagesPulseChart(
-            log = log,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(KhatmaDailyPagesPulseTag),
+        KhatmaLogEncouragementBanner(
+            encouragement = log.encouragement,
+            streakAtRisk = log.consistency.streakAtRiskToday,
         )
 
         Row(
@@ -96,8 +109,43 @@ internal fun KhatmaDailyPagesLogSection(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             PulseStatChip(
-                label = stringResource(Res.string.khatma_pulse_stat_active),
-                value = log.summary.activeDaysLabel,
+                label = stringResource(Res.string.khatma_pulse_stat_streak_current),
+                value = log.consistency.currentStreakLabel,
+                valueColor = if (log.consistency.currentStreakDays > 0) {
+                    QuranColors.Teal
+                } else {
+                    QuranColors.Ink
+                },
+                modifier = Modifier.weight(1f),
+            )
+            PulseStatChip(
+                label = stringResource(Res.string.khatma_pulse_stat_streak_longest),
+                value = log.consistency.longestStreakLabel,
+                modifier = Modifier.weight(1f),
+            )
+            PulseStatChip(
+                label = stringResource(Res.string.khatma_pulse_stat_consistency),
+                value = log.consistency.consistencyLabel,
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        KhatmaPagesPulseChart(
+            log = log,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(KhatmaDailyPagesPulseTag),
+        )
+
+        KhatmaPulseChartLegend()
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            PulseStatChip(
+                label = stringResource(Res.string.khatma_pulse_stat_best),
+                value = log.summary.bestDayLabel,
                 modifier = Modifier.weight(1f),
             )
             PulseStatChip(
@@ -106,22 +154,40 @@ internal fun KhatmaDailyPagesLogSection(
                 modifier = Modifier.weight(1f),
             )
             PulseStatChip(
-                label = stringResource(Res.string.khatma_pulse_stat_best),
-                value = log.summary.bestDayLabel,
+                label = stringResource(Res.string.khatma_pulse_stat_missed),
+                value = log.summary.missedDaysLabel,
+                valueColor = if (log.summary.missedDaysInWindow > 0) {
+                    QuranColors.Muted
+                } else {
+                    QuranColors.Ink
+                },
                 modifier = Modifier.weight(1f),
             )
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             log.entries.forEach { entry ->
+                val rowBackground = when {
+                    entry.isToday && entry.isMissed -> QuranColors.WarnBanner.copy(alpha = 0.55f)
+                    entry.isMissed -> Color.Transparent
+                    else -> Color.Transparent
+                }
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(rowBackground)
+                        .padding(horizontal = 4.dp, vertical = 3.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = entry.dateLabel,
-                        color = if (entry.isToday) QuranColors.Teal else QuranColors.Ink,
+                        color = when {
+                            entry.isToday && !entry.isMissed -> QuranColors.Teal
+                            entry.isMissed -> QuranColors.Muted
+                            else -> QuranColors.Ink
+                        },
                         fontSize = 13.sp,
                         fontWeight = if (entry.isToday) FontWeight.Black else FontWeight.Bold,
                         maxLines = 1,
@@ -130,10 +196,17 @@ internal fun KhatmaDailyPagesLogSection(
                     )
                     Text(
                         text = entry.pagesLabel,
-                        color = QuranColors.GoldDeep,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Black,
-                        maxLines = 1,
+                        color = when {
+                            entry.isMissed && entry.isToday -> QuranColors.WarnBannerInk
+                            entry.isMissed -> QuranColors.Muted
+                            else -> QuranColors.GoldDeep
+                        },
+                        fontSize = if (entry.isMissed && entry.isToday) 11.5.sp else 13.sp,
+                        fontWeight = if (entry.isMissed) FontWeight.SemiBold else FontWeight.Black,
+                        maxLines = 2,
+                        textAlign = TextAlign.End,
+                        lineHeight = if (entry.isMissed && entry.isToday) 16.sp else 18.sp,
+                        modifier = Modifier.weight(1.1f),
                     )
                 }
             }
@@ -142,10 +215,86 @@ internal fun KhatmaDailyPagesLogSection(
 }
 
 @Composable
+private fun KhatmaLogEncouragementBanner(
+    encouragement: KhatmaDailyLogEncouragement,
+    streakAtRisk: Boolean,
+) {
+    val message = when (encouragement) {
+        KhatmaDailyLogEncouragement.FreshStart ->
+            stringResource(Res.string.khatma_daily_log_encourage_fresh)
+        KhatmaDailyLogEncouragement.KeepTodayAlive ->
+            stringResource(Res.string.khatma_daily_log_encourage_today)
+        KhatmaDailyLogEncouragement.BuildingHabit ->
+            stringResource(Res.string.khatma_daily_log_encourage_building)
+        KhatmaDailyLogEncouragement.OnARoll ->
+            stringResource(Res.string.khatma_daily_log_encourage_roll)
+        KhatmaDailyLogEncouragement.Champion ->
+            stringResource(Res.string.khatma_daily_log_encourage_champion)
+    }
+    val colors = if (streakAtRisk) {
+        QuranColors.WarnBanner to QuranColors.WarnBannerStroke
+    } else {
+        QuranColors.PosTile to QuranColors.Stroke
+    }
+    Text(
+        text = message,
+        color = if (streakAtRisk) QuranColors.WarnBannerInk else QuranColors.Teal,
+        fontSize = 11.5.sp,
+        fontWeight = FontWeight.Bold,
+        lineHeight = 17.sp,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(KhatmaDailyPagesEncourageTag)
+            .clip(RoundedCornerShape(10.dp))
+            .background(colors.first)
+            .border(1.dp, colors.second, RoundedCornerShape(10.dp))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+    )
+}
+
+@Composable
+private fun KhatmaPulseChartLegend() {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LegendDot(color = QuranColors.LightTeal)
+        Text(
+            text = stringResource(Res.string.khatma_daily_log_legend_read),
+            color = QuranColors.Muted,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 4.dp, end = 12.dp),
+        )
+        LegendDot(color = QuranColors.Track.copy(alpha = 0.9f))
+        Text(
+            text = stringResource(Res.string.khatma_daily_log_legend_missed),
+            color = QuranColors.Muted,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 4.dp),
+        )
+    }
+}
+
+@Composable
+private fun LegendDot(color: Color) {
+    Box(
+        Modifier
+            .size(width = 10.dp, height = 6.dp)
+            .clip(RoundedCornerShape(2.dp))
+            .background(color),
+    )
+}
+
+@Composable
 private fun PulseStatChip(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
+    valueColor: Color = QuranColors.Ink,
 ) {
     Column(
         modifier = modifier.padding(horizontal = 2.dp),
@@ -156,16 +305,20 @@ private fun PulseStatChip(
             color = QuranColors.Muted,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            lineHeight = 13.sp,
         )
         Text(
             text = value,
-            color = QuranColors.Ink,
-            fontSize = 12.5.sp,
+            color = valueColor,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Black,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            lineHeight = 15.sp,
         )
     }
 }
@@ -175,9 +328,11 @@ private fun KhatmaPagesPulseChart(
     log: KhatmaDailyPagesLogModel,
     modifier: Modifier = Modifier,
 ) {
-    val chartHeight = 72.dp
+    val chartHeight = 76.dp
     val maxPages = log.pulseMaxPages.toFloat().coerceAtLeast(1f)
     val goal = log.dailyGoal
+    val missedBar = Color(0xFFD8E4DE)
+    val missedTodayBar = QuranColors.WarnBannerStroke.copy(alpha = 0.85f)
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         BoxWithConstraints(
@@ -209,9 +364,10 @@ private fun KhatmaPagesPulseChart(
                 log.pulseBars.forEach { bar ->
                     val fraction = (bar.pages / maxPages).coerceIn(0f, 1f)
                     val barColor = when {
-                        bar.isToday -> QuranColors.Teal
+                        bar.pages > 0 && bar.isToday -> QuranColors.Teal
                         bar.pages > 0 -> QuranColors.LightTeal
-                        else -> QuranColors.Track.copy(alpha = 0.55f)
+                        bar.isToday -> missedTodayBar
+                        else -> missedBar
                     }
                     Box(
                         modifier = Modifier
@@ -231,7 +387,7 @@ private fun KhatmaPagesPulseChart(
                             Box(
                                 Modifier
                                     .fillMaxWidth()
-                                    .height(3.dp)
+                                    .height(4.dp)
                                     .clip(RoundedCornerShape(2.dp))
                                     .background(barColor),
                             )

@@ -488,6 +488,17 @@
     <string name="khatma_pulse_stat_active">活跃天数</string>
     <string name="khatma_pulse_stat_average">日均</string>
     <string name="khatma_pulse_stat_best">最佳一天</string>
+    <string name="khatma_pulse_stat_streak_current">当前连续</string>
+    <string name="khatma_pulse_stat_streak_longest">最长连续</string>
+    <string name="khatma_pulse_stat_consistency">坚持度</string>
+    <string name="khatma_pulse_stat_missed">未阅读天数</string>
+    <string name="khatma_daily_log_encourage_fresh">今天先读一页，每个阅读日都会显示在这里</string>
+    <string name="khatma_daily_log_encourage_today">连读不错，今天读一点让连续不断</string>
+    <string name="khatma_daily_log_encourage_building">每一天阅读都更接近完读，别错过今天</string>
+    <string name="khatma_daily_log_encourage_roll">节奏很好，继续保持</string>
+    <string name="khatma_daily_log_encourage_champion">坚持有福，愿主保佑你的努力</string>
+    <string name="khatma_daily_log_legend_read">已读</string>
+    <string name="khatma_daily_log_legend_missed">未阅读</string>
     <string name="khatma_progress_big">%1$d</string>
     <string name="khatma_progress_of">共 %1$d 页</string>
     <string name="khatma_juz_label">卷</string>

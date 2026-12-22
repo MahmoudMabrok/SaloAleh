@@ -513,6 +513,17 @@
     <string name="khatma_pulse_stat_active">Active days</string>
     <string name="khatma_pulse_stat_average">Daily average</string>
     <string name="khatma_pulse_stat_best">Best day</string>
+    <string name="khatma_pulse_stat_streak_current">Current streak</string>
+    <string name="khatma_pulse_stat_streak_longest">Longest streak</string>
+    <string name="khatma_pulse_stat_consistency">Consistency</string>
+    <string name="khatma_pulse_stat_missed">Days without reading</string>
+    <string name="khatma_daily_log_encourage_fresh">Start with a page today and each reading day will show here</string>
+    <string name="khatma_daily_log_encourage_today">Nice run — read today so your streak stays alive</string>
+    <string name="khatma_daily_log_encourage_building">Every reading day brings you closer — don’t skip today</string>
+    <string name="khatma_daily_log_encourage_roll">Great rhythm — keep it going</string>
+    <string name="khatma_daily_log_encourage_champion">Blessed consistency — may Allah bless your effort</string>
+    <string name="khatma_daily_log_legend_read">Read</string>
+    <string name="khatma_daily_log_legend_missed">No reading</string>
     <string name="khatma_progress_big">%1$d</string>
     <string name="khatma_progress_of">of %1$d pages</string>
     <string name="khatma_juz_label">Juz</string>

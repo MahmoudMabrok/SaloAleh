@@ -41,15 +41,40 @@ import tools.mo3ta.salo.ui.PrMediaScreenshotPaths
 @OptIn(ExperimentalTestApi::class)
 class KhatmaDailyPagesLogScreenshotTest {
 
-    private val today = LocalDate(2026, 12, 20)
-    private val start = LocalDate(2026, 12, 1)
+    private val today = LocalDate(2026, 12, 22)
+    private val start = LocalDate(2026, 12, 4)
 
-    private fun sampleLog() = buildKhatmaDailyPagesLog(
+    /** Mirrors a real log with visible gaps (missed days). */
+    private fun missedDaysLog() = buildKhatmaDailyPagesLog(
         dailyNewPages = mapOf(
-            LocalDate(2026, 12, 18) to 8,
-            LocalDate(2026, 12, 19) to 12,
-            today to 5,
+            LocalDate(2026, 12, 4) to 11,
+            LocalDate(2026, 12, 5) to 4,
+            LocalDate(2026, 12, 8) to 6,
+            LocalDate(2026, 12, 9) to 2,
+            LocalDate(2026, 12, 10) to 1,
+            LocalDate(2026, 12, 11) to 3,
+            LocalDate(2026, 12, 14) to 7,
+            LocalDate(2026, 12, 15) to 21,
+            LocalDate(2026, 12, 16) to 6,
+            LocalDate(2026, 12, 18) to 2,
+            LocalDate(2026, 12, 19) to 1,
+            LocalDate(2026, 12, 20) to 2,
+            today to 2,
         ),
+        today = today,
+        khatmaStart = start,
+        dailyGoal = 10,
+    )
+
+    /** Strong consecutive streak for the second PR screenshot. */
+    private fun streakLog() = buildKhatmaDailyPagesLog(
+        dailyNewPages = buildMap {
+            var d = LocalDate(2026, 12, 14)
+            while (d <= today) {
+                put(d, if (d == today) 12 else 8)
+                d = LocalDate.fromEpochDays(d.toEpochDays() + 1)
+            }
+        },
         today = today,
         khatmaStart = start,
         dailyGoal = 10,
@@ -58,7 +83,7 @@ class KhatmaDailyPagesLogScreenshotTest {
     private val sampleKhatma = KhatmaUi(
         number = 1,
         start = start,
-        days = 20,
+        days = 19,
         readCount = 180,
         remaining = 424,
         percent = 29,
@@ -67,13 +92,13 @@ class KhatmaDailyPagesLogScreenshotTest {
         hizb = 1,
         surahName = "الأعراف",
         firstUnread = 181,
-        todayNewForKhatma = 5,
+        todayNewForKhatma = 2,
         pages = (1..180).toSet(),
         phase2 = KhatmaPhase2Ui(
             goalDate = LocalDate(2027, 1, 15),
             dailyWirdTarget = 10,
-            newUniquePagesToday = 5,
-            wirdProgress = 0.5f,
+            newUniquePagesToday = 2,
+            wirdProgress = 0.2f,
             wirdDone = false,
             forecast = KhatmaFinishForecast(
                 averagePagesPerDay = 9.0,
@@ -81,10 +106,10 @@ class KhatmaDailyPagesLogScreenshotTest {
                 onTrack = true,
             ),
         ),
-    ).let { it.copy(dailyPagesLog = sampleLog()) }
+    ).let { it.copy(dailyPagesLog = missedDaysLog()) }
 
     @Test
-    fun dailyPagesLog_withPulseAndEntries() = runAndroidComposeUiTest<ComponentActivity> {
+    fun dailyPagesLog_withMissedDays() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Box(
@@ -94,16 +119,36 @@ class KhatmaDailyPagesLogScreenshotTest {
                         .padding(12.dp),
                 ) {
                     Column {
-                        KhatmaDailyPagesLogSection(log = sampleKhatma.dailyPagesLog)
+                        KhatmaDailyPagesLogSection(log = missedDaysLog())
                     }
                 }
             }
         }
         waitForIdle()
         onNodeWithText("سجل الصفحات المقروءة", substring = true).assertIsDisplayed()
-        onNodeWithText("٥ صفحات", substring = true).assertIsDisplayed()
+        onNodeWithTag(KhatmaDailyPagesLogSectionTag).assertIsDisplayed()
         onNodeWithTag(KhatmaDailyPagesPulseTag).assertIsDisplayed()
-        activity!!.capturePng("khatma-daily-pages-log")
+        onNodeWithTag(KhatmaDailyPagesEncourageTag).assertIsDisplayed()
+        activity!!.capturePng("khatma-daily-pages-log-missed")
+    }
+
+    @Test
+    fun dailyPagesLog_withStreak() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .background(QuranColors.Cream)
+                        .padding(12.dp),
+                ) {
+                    KhatmaDailyPagesLogSection(log = streakLog())
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag(KhatmaDailyPagesEncourageTag).assertIsDisplayed()
+        activity!!.capturePng("khatma-daily-pages-log-streak")
     }
 
     @Test
