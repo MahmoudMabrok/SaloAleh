@@ -18,7 +18,7 @@
       "uid": "9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b",
       "name": "اللهم أشفي والدي",
       "flag": "LY",
-      "score": 42187,
+      "score": 43212,
       "rank": 2,
       "zone": "promotion"
     },
@@ -26,7 +26,7 @@
       "uid": "c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c",
       "name": "سهير",
       "flag": "EG",
-      "score": 38139,
+      "score": 38692,
       "rank": 3,
       "zone": "promotion"
     },
@@ -34,7 +34,7 @@
       "uid": "187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8",
       "name": "ايه",
       "flag": "EG",
-      "score": 14573,
+      "score": 15695,
       "rank": 4,
       "zone": "promotion"
     },
@@ -42,7 +42,7 @@
       "uid": "5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24",
       "name": "ماجده ابراهيم دسوقي",
       "flag": "EG",
-      "score": 10687,
+      "score": 11188,
       "rank": 5,
       "zone": "promotion"
     },
@@ -50,7 +50,7 @@
       "uid": "498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07",
       "name": "اسماء",
       "flag": "EG",
-      "score": 6544,
+      "score": 6574,
       "rank": 6,
       "zone": "safe"
     },
@@ -58,7 +58,7 @@
       "uid": "c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e",
       "name": "بسملة",
       "flag": "EG",
-      "score": 5188,
+      "score": 5275,
       "rank": 7,
       "zone": "safe"
     },
@@ -74,7 +74,7 @@
       "uid": "a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba",
       "name": "MF1979",
       "flag": "SA",
-      "score": 3755,
+      "score": 4407,
       "rank": 9,
       "zone": "safe"
     },
@@ -82,7 +82,7 @@
       "uid": "cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b",
       "name": "محمود",
       "flag": "EG",
-      "score": 3645,
+      "score": 4153,
       "rank": 10,
       "zone": "safe"
     },
@@ -114,7 +114,7 @@
       "uid": "7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9",
       "name": "نور\") 🌷",
       "flag": "EG",
-      "score": 728,
+      "score": 757,
       "rank": 14,
       "zone": "safe"
     },
@@ -122,7 +122,7 @@
       "uid": "76626e020a7d45932223ba5eeee768bb507287201287313a7110c1d34c9078c6",
       "name": "محب سيدنا محمد",
       "flag": "EG",
-      "score": 632,
+      "score": 733,
       "rank": 15,
       "zone": "safe"
     },
@@ -143,18 +143,18 @@
       "zone": "safe"
     },
     {
-      "uid": "54c07329b0bd693bf2fd0811131cbdf5b57ce178fda5243a394e7cd2f8a713a1",
-      "name": "فطومى",
+      "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
+      "name": "الصاوى",
       "flag": "EG",
-      "score": 439,
+      "score": 477,
       "rank": 18,
       "zone": "safe"
     },
     {
-      "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
-      "name": "الصاوى",
+      "uid": "54c07329b0bd693bf2fd0811131cbdf5b57ce178fda5243a394e7cd2f8a713a1",
+      "name": "فطومى",
       "flag": "EG",
-      "score": 416,
+      "score": 439,
       "rank": 19,
       "zone": "safe"
     },
