@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-22T02:31:25.980Z",
+  "generatedAt": "2026-12-22T05:52:32.050Z",
   "cairoDate": "2026-12-22",
   "counts": {
     "khatmaWird": 0,
-    "baqara": 0,
+    "baqara": 1,
     "salawat1000": 1,
     "adhkarSabah": 0,
     "adhkarMasa": 0,
@@ -12,7 +12,12 @@
   },
   "finishers": {
     "khatmaWird": [],
-    "baqara": [],
+    "baqara": [
+      {
+        "name": "اللهم أشفي والدي",
+        "country": "LY"
+      }
+    ],
     "salawat1000": [
       {
         "name": "اللهم أشفي والدي",

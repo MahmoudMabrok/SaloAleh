@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-22T01",
+  "lastFcmHourKey": "2026-12-22T07",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -49,11 +49,20 @@
     "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-21": 1797870509493,
     "khatmaWird:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-21": 1797882573911,
     "salawat1000:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-21": 1797882573911,
-    "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2026-12-22": 1797894642570
+    "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2026-12-22": 1797894642570,
+    "baqara:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2026-12-22": 1797918753155
   },
-  "namesSentThisHour": [],
-  "namesSentByWird": {},
-  "wirdFcmSentThisHour": {},
-  "namesSentHourKey": "2026-12-22T04",
-  "updatedAt": "2026-12-22T02:31:25.980Z"
+  "namesSentThisHour": [
+    "اللهم أشفي والدي"
+  ],
+  "namesSentByWird": {
+    "baqara": [
+      "اللهم أشفي والدي"
+    ]
+  },
+  "wirdFcmSentThisHour": {
+    "baqara": true
+  },
+  "namesSentHourKey": "2026-12-22T07",
+  "updatedAt": "2026-12-22T05:52:32.050Z"
 }
