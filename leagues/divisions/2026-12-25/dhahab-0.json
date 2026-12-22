@@ -55,18 +55,18 @@
       "zone": "safe"
     },
     {
-      "uid": "8958396e236b6314547f73a6ab3988a2d8bb539760dea77d5af86bfa8e252167",
-      "name": "إسراء",
-      "flag": "EG",
-      "score": 180,
+      "uid": "34d891a2bb8d445cf73dbdef4ef7b7a620a05ecb05759ff90ba4693705248703",
+      "name": "248703",
+      "flag": "ES",
+      "score": 200,
       "rank": 7,
       "zone": "safe"
     },
     {
-      "uid": "34d891a2bb8d445cf73dbdef4ef7b7a620a05ecb05759ff90ba4693705248703",
-      "name": "248703",
-      "flag": "ES",
-      "score": 136,
+      "uid": "8958396e236b6314547f73a6ab3988a2d8bb539760dea77d5af86bfa8e252167",
+      "name": "إسراء",
+      "flag": "EG",
+      "score": 180,
       "rank": 8,
       "zone": "safe"
     },
