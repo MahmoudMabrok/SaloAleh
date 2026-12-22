@@ -51,17 +51,9 @@
     "salawat1000:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-21": 1797882573911,
     "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2026-12-22": 1797894642570
   },
-  "namesSentThisHour": [
-    "اللهم أشفي والدي"
-  ],
-  "namesSentByWird": {
-    "salawat1000": [
-      "اللهم أشفي والدي"
-    ]
-  },
-  "wirdFcmSentThisHour": {
-    "salawat1000": true
-  },
-  "namesSentHourKey": "2026-12-22T01",
-  "updatedAt": "2026-12-21T23:10:41.332Z"
+  "namesSentThisHour": [],
+  "namesSentByWird": {},
+  "wirdFcmSentThisHour": {},
+  "namesSentHourKey": "2026-12-22T04",
+  "updatedAt": "2026-12-22T02:31:25.980Z"
 }
