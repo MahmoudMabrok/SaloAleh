@@ -79,11 +79,19 @@
       "zone": "safe"
     },
     {
+      "uid": "597d34b959d8e0d29664d50c10c0b49980c947637d13c80463b512bbd12adcc1",
+      "name": "منه الله محمد",
+      "flag": "EG",
+      "score": 100,
+      "rank": 10,
+      "zone": "safe"
+    },
+    {
       "uid": "c4a89bd89cd6e0fc0362d1ee7bd638d30a9137467b5cb844bab3f327a9eb4598",
       "name": "عباد الله في الأرض",
       "flag": "EG",
       "score": 10,
-      "rank": 10,
+      "rank": 11,
       "zone": "safe"
     },
     {
@@ -91,26 +99,19 @@
       "name": "اللهم اغفر لأبى 💔H",
       "flag": "EG",
       "score": 1,
-      "rank": 11,
+      "rank": 12,
       "zone": "safe"
     },
     {
       "uid": "0f77cff8e0f74b2ff7f45aa29ddac147fdcad9c169c38e83f97c81f382558192",
       "name": "558192",
       "score": 0,
-      "rank": 12,
+      "rank": 13,
       "zone": "safe"
     },
     {
       "uid": "3622480b43b3f61c8b9e91f13e7b089ba8611a1f2df81d107779e7f838c87adf",
       "name": "C87ADF",
-      "score": 0,
-      "rank": 13,
-      "zone": "safe"
-    },
-    {
-      "uid": "597d34b959d8e0d29664d50c10c0b49980c947637d13c80463b512bbd12adcc1",
-      "name": "2ADCC1",
       "score": 0,
       "rank": 14,
       "zone": "safe"
