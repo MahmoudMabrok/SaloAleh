@@ -13,12 +13,15 @@ class KhatmaDailyPagesLogTest {
 
     @Test
     fun emptyLog_isEmptyWithZeroStats() {
-        val model = buildKhatmaDailyPagesLog(emptyMap(), today, start, windowDays = 7)
+        val shortStart = LocalDate(2026, 12, 14)
+        val model = buildKhatmaDailyPagesLog(emptyMap(), today, shortStart, windowDays = 7)
         assertTrue(model.isEmpty)
-        assertTrue(model.entries.isEmpty())
+        assertEquals(7, model.entries.size)
+        assertTrue(model.entries.all { it.isMissed })
         assertEquals(7, model.pulseBars.size)
         assertEquals("٠", model.summary.averagePagesLabel)
         assertEquals(0, model.summary.bestDayPages)
+        assertEquals(7, model.summary.missedDaysInWindow)
     }
 
     @Test
@@ -36,22 +39,24 @@ class KhatmaDailyPagesLogTest {
     }
 
     @Test
-    fun entries_sortedNewestFirstWithArabicLabels() {
+    fun entries_includeMissedDaysNewestFirst() {
         val log = mapOf(
             LocalDate(2026, 12, 19) to 1,
             today to 3,
             LocalDate(2026, 12, 17) to 11,
         )
-        val model = buildKhatmaDailyPagesLog(log, today, start)
-        assertEquals(listOf(today, LocalDate(2026, 12, 19), LocalDate(2026, 12, 17)), model.entries.map { it.date })
-        assertEquals("اليوم", model.entries.first().dateLabel)
+        val model = buildKhatmaDailyPagesLog(log, today, start, windowDays = 5)
+        assertEquals(today, model.entries.first().date)
+        assertFalse(model.entries.first().isMissed)
         assertEquals("٣ صفحات", model.entries.first().pagesLabel)
+        assertEquals(LocalDate(2026, 12, 19), model.entries[1].date)
         assertEquals("صفحة واحدة", model.entries[1].pagesLabel)
-        assertEquals("١١ صفحة", model.entries[2].pagesLabel)
+        assertTrue(model.entries.first { it.date == LocalDate(2026, 12, 18) }.isMissed)
+        assertEquals(LocalDate(2026, 12, 17), model.entries[3].date)
     }
 
     @Test
-    fun summary_countsActiveDaysAverageAndBest() {
+    fun summary_countsActiveDaysAverageBestAndMissed() {
         val log = mapOf(
             LocalDate(2026, 12, 18) to 4,
             LocalDate(2026, 12, 19) to 6,
@@ -59,10 +64,37 @@ class KhatmaDailyPagesLogTest {
         )
         val model = buildKhatmaDailyPagesLog(log, today, start, windowDays = 7)
         assertEquals(3, model.summary.activeDaysInWindow)
-        assertEquals("٣ أيام", model.summary.activeDaysLabel)
+        assertEquals(4, model.summary.missedDaysInWindow)
         assertEquals("٦٫٧", model.summary.averagePagesLabel)
         assertEquals(10, model.summary.bestDayPages)
         assertEquals("١٠ صفحات", model.summary.bestDayLabel)
+    }
+
+    @Test
+    fun streaks_currentLongestAndConsistency() {
+        val log = mapOf(
+            LocalDate(2026, 12, 16) to 2,
+            LocalDate(2026, 12, 17) to 2,
+            LocalDate(2026, 12, 18) to 2,
+            LocalDate(2026, 12, 19) to 2,
+            today to 2,
+        )
+        val model = buildKhatmaDailyPagesLog(log, today, start, windowDays = 7)
+        assertEquals(5, model.consistency.currentStreakDays)
+        assertEquals(5, model.consistency.longestStreakDays)
+        assertFalse(model.consistency.streakAtRiskToday)
+    }
+
+    @Test
+    fun streakAtRisk_whenTodayUnreadButYesterdayActive() {
+        val log = mapOf(
+            LocalDate(2026, 12, 18) to 1,
+            LocalDate(2026, 12, 19) to 1,
+        )
+        val model = buildKhatmaDailyPagesLog(log, today, start, windowDays = 5)
+        assertEquals(2, model.consistency.currentStreakDays)
+        assertTrue(model.consistency.streakAtRiskToday)
+        assertEquals(KhatmaDailyLogEncouragement.KeepTodayAlive, model.encouragement)
     }
 
     @Test
@@ -82,7 +114,12 @@ class KhatmaDailyPagesLogTest {
         assertEquals("يوم واحد", formatKhatmaActiveDaysLabel(1))
         assertEquals("يومان", formatKhatmaActiveDaysLabel(2))
         assertEquals("٥ أيام", formatKhatmaActiveDaysLabel(5))
-        assertEquals("١١ يومًا", formatKhatmaActiveDaysLabel(11))
+        assertEquals("يوم واحد", formatKhatmaConsecutiveDaysLabel(1))
+        assertEquals("يومان متواصلان", formatKhatmaConsecutiveDaysLabel(2))
+        assertEquals("٣ أيام متواصلة", formatKhatmaConsecutiveDaysLabel(3))
+        assertEquals("١١ يومًا متواصلًا", formatKhatmaConsecutiveDaysLabel(11))
+        assertEquals("٠ يوم", formatKhatmaConsecutiveDaysLabel(0))
+        assertEquals("لم تُسجَّل قراءة", formatKhatmaMissedReadingLabel(isToday = false))
     }
 
     @Test
@@ -91,5 +128,18 @@ class KhatmaDailyPagesLogTest {
         val model = buildKhatmaDailyPagesLog(mapOf(today to 3), today, youngStart, windowDays = 21)
         assertEquals(2, model.windowDays)
         assertEquals(2, model.pulseBars.size)
+    }
+
+    @Test
+    fun longestStreak_acrossGap() {
+        val log = mapOf(
+            start to 1,
+            LocalDate(2026, 12, 11) to 1,
+            LocalDate(2026, 12, 12) to 1,
+            LocalDate(2026, 12, 14) to 1,
+            today to 1,
+        )
+        assertEquals(3, longestReadingStreak(log, start, today))
+        assertEquals(1, currentReadingStreak(log, today, start, includeToday = true))
     }
 }

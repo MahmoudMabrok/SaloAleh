@@ -513,6 +513,17 @@
     <string name="khatma_pulse_stat_active">أيام نشطة</string>
     <string name="khatma_pulse_stat_average">متوسط القراءة</string>
     <string name="khatma_pulse_stat_best">أفضل يوم</string>
+    <string name="khatma_pulse_stat_streak_current">التتابع الحالي</string>
+    <string name="khatma_pulse_stat_streak_longest">أطول تتابع</string>
+    <string name="khatma_pulse_stat_consistency">المواظبة</string>
+    <string name="khatma_pulse_stat_missed">أيام بلا قراءة</string>
+    <string name="khatma_daily_log_encourage_fresh">ابدأ اليوم بصفحة، وسترى هنا كل يوم تقرأ فيه</string>
+    <string name="khatma_daily_log_encourage_today">تتابعك جميل، اقرأ اليوم حتى لا ينقطع</string>
+    <string name="khatma_daily_log_encourage_building">كل يوم تقرأ فيه يقربك من ختم القرآن، لا تفوّت اليوم</string>
+    <string name="khatma_daily_log_encourage_roll">مداومة رائعة، حافظ على هذا الإيقاع</string>
+    <string name="khatma_daily_log_encourage_champion">تتابع مبارك، بارك الله في جهدك وواصل</string>
+    <string name="khatma_daily_log_legend_read">قراءة</string>
+    <string name="khatma_daily_log_legend_missed">يوم بلا قراءة</string>
     <string name="khatma_progress_big">%1$d</string>
     <string name="khatma_progress_of">من %1$d صفحة</string>
     <string name="khatma_juz_label">الجزء</string>

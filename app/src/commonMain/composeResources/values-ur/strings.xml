@@ -488,6 +488,17 @@
     <string name="khatma_pulse_stat_active">فعال دن</string>
     <string name="khatma_pulse_stat_average">روزانہ اوسط</string>
     <string name="khatma_pulse_stat_best">بہترین دن</string>
+    <string name="khatma_pulse_stat_streak_current">موجودہ سلسلہ</string>
+    <string name="khatma_pulse_stat_streak_longest">طویل ترین سلسلہ</string>
+    <string name="khatma_pulse_stat_consistency">استقامت</string>
+    <string name="khatma_pulse_stat_missed">بغیر پڑھائی کے دن</string>
+    <string name="khatma_daily_log_encourage_fresh">آج ایک صفحے سے شروع کریں، پڑھنے والے ہر دن یہاں دکھے گا</string>
+    <string name="khatma_daily_log_encourage_today">اچھا سلسلہ ہے، آج پڑھیں تاکہ قطع نہ ہو</string>
+    <string name="khatma_daily_log_encourage_building">ہر پڑھنے کا دن قرآن ختم کے قریب لاتا ہے، آج نہ چھوڑیں</string>
+    <string name="khatma_daily_log_encourage_roll">زبردست تال، جاری رکھیں</string>
+    <string name="khatma_daily_log_encourage_champion">برکت والی استقامت، اللہ آپ کی محنت میں برکت دے</string>
+    <string name="khatma_daily_log_legend_read">پڑھائی</string>
+    <string name="khatma_daily_log_legend_missed">بغیر پڑھائی</string>
     <string name="khatma_progress_big">%1$d</string>
     <string name="khatma_progress_of">%1$d صفحات میں سے</string>
     <string name="khatma_juz_label">پارہ</string>
