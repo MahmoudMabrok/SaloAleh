@@ -47,11 +47,27 @@
       "zone": "safe"
     },
     {
+      "uid": "c4a89bd89cd6e0fc0362d1ee7bd638d30a9137467b5cb844bab3f327a9eb4598",
+      "name": "عباد الله في الأرض",
+      "flag": "EG",
+      "score": 270,
+      "rank": 6,
+      "zone": "safe"
+    },
+    {
+      "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
+      "name": "انجي",
+      "flag": "EG",
+      "score": 222,
+      "rank": 7,
+      "zone": "safe"
+    },
+    {
       "uid": "59b41ed397fe83b8799523a2bf0aa04fff7191c0207f6d144a16b99a6fb7992c",
       "name": "محب الرسول",
       "flag": "DZ",
       "score": 200,
-      "rank": 6,
+      "rank": 8,
       "zone": "safe"
     },
     {
@@ -59,7 +75,7 @@
       "name": "248703",
       "flag": "ES",
       "score": 200,
-      "rank": 7,
+      "rank": 9,
       "zone": "safe"
     },
     {
@@ -67,7 +83,7 @@
       "name": "منه الله محمد",
       "flag": "EG",
       "score": 200,
-      "rank": 8,
+      "rank": 10,
       "zone": "safe"
     },
     {
@@ -75,7 +91,7 @@
       "name": "إسراء",
       "flag": "EG",
       "score": 180,
-      "rank": 9,
+      "rank": 11,
       "zone": "safe"
     },
     {
@@ -83,15 +99,7 @@
       "name": "طريق النور 🌸🌱",
       "flag": "IQ",
       "score": 100,
-      "rank": 10,
-      "zone": "safe"
-    },
-    {
-      "uid": "c4a89bd89cd6e0fc0362d1ee7bd638d30a9137467b5cb844bab3f327a9eb4598",
-      "name": "عباد الله في الأرض",
-      "flag": "EG",
-      "score": 10,
-      "rank": 11,
+      "rank": 12,
       "zone": "safe"
     },
     {
@@ -99,7 +107,7 @@
       "name": "اللهم اغفر لأبى 💔H",
       "flag": "EG",
       "score": 1,
-      "rank": 12,
+      "rank": 13,
       "zone": "safe"
     },
     {
@@ -107,19 +115,12 @@
       "name": "عاج 🦣",
       "flag": "EG",
       "score": 1,
-      "rank": 13,
+      "rank": 14,
       "zone": "safe"
     },
     {
       "uid": "3622480b43b3f61c8b9e91f13e7b089ba8611a1f2df81d107779e7f838c87adf",
       "name": "C87ADF",
-      "score": 0,
-      "rank": 14,
-      "zone": "safe"
-    },
-    {
-      "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
-      "name": "74856A",
       "score": 0,
       "rank": 15,
       "zone": "safe"
