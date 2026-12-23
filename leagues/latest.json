@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "roundId": "2026-12-25",
-  "updatedAt": "2026-12-23T01:41:40+02:00",
+  "updatedAt": "2026-12-23T08:22:34+02:00",
   "closed": false,
   "promoteCount": 5,
   "relegateCount": 5,
@@ -1656,6 +1656,14 @@
       "divisionId": "baraka-0"
     },
     "e5aed290af0ea7cd90f68abe9d3217c4eea673cf2a8081bfb5a5c3910e263257": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "4a80ffc8cd1d979f9256ae1b75b4ee64754b12c041878c39af6af78b7e81420c": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "67908ae829b54553bf0bf39f19df557f7394c3f1fd5d7c2158273b11f7c85873": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     }

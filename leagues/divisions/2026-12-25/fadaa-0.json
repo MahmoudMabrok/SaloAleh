@@ -18,7 +18,7 @@
       "uid": "c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c",
       "name": "سهير",
       "flag": "EG",
-      "score": 46257,
+      "score": 47257,
       "rank": 2,
       "zone": "promotion"
     },
@@ -58,7 +58,7 @@
       "uid": "c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e",
       "name": "بسملة",
       "flag": "EG",
-      "score": 6342,
+      "score": 6462,
       "rank": 7,
       "zone": "safe"
     },
@@ -66,23 +66,23 @@
       "uid": "a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba",
       "name": "MF1979",
       "flag": "SA",
-      "score": 5211,
+      "score": 6222,
       "rank": 8,
-      "zone": "safe"
-    },
-    {
-      "uid": "960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972",
-      "name": "ادعوا لابي بالرحمه💔",
-      "flag": "EG",
-      "score": 5123,
-      "rank": 9,
       "zone": "safe"
     },
     {
       "uid": "cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b",
       "name": "محمود",
       "flag": "EG",
-      "score": 4862,
+      "score": 5177,
+      "rank": 9,
+      "zone": "safe"
+    },
+    {
+      "uid": "960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972",
+      "name": "ادعوا لابي بالرحمه💔",
+      "flag": "EG",
+      "score": 5130,
       "rank": 10,
       "zone": "safe"
     },
@@ -90,7 +90,7 @@
       "uid": "64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec",
       "name": "توتو",
       "flag": "EG",
-      "score": 3151,
+      "score": 3451,
       "rank": 11,
       "zone": "safe"
     },
@@ -106,7 +106,7 @@
       "uid": "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9",
       "name": "الحمد لله ❤️",
       "flag": "EG",
-      "score": 1356,
+      "score": 1357,
       "rank": 13,
       "zone": "safe"
     },
@@ -138,7 +138,7 @@
       "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
       "name": "الصاوى",
       "flag": "EG",
-      "score": 540,
+      "score": 565,
       "rank": 17,
       "zone": "safe"
     },
@@ -194,7 +194,7 @@
       "uid": "1038c1e3a18ad925076d67738f423f7bf2614ce3e6dd57de168f32e97a14d069",
       "name": "Israa",
       "flag": "EG",
-      "score": 4,
+      "score": 6,
       "rank": 24,
       "zone": "safe"
     },
