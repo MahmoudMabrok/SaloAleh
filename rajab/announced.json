@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-23T17",
+  "lastFcmHourKey": "2026-12-23T20",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -52,28 +52,32 @@
     "salawat1000:26bfae6205515fea7f75bbc650ecd70db2be26b01a9f82bc84e2a12ef9838355:2026-12-23": 1798039348127,
     "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-23": 1798039348127,
     "salawat1000:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-23": 1798039348127,
-    "silatRahim:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-23": 1798039348127
+    "silatRahim:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-23": 1798039348127,
+    "baqara:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-23": 1798051412883,
+    "salawat1000:9d5d3c3b88c70d19543bc88ae8247ef3804f0e86c511f0a689a285124e293466:2026-12-23": 1798051412883,
+    "silatRahim:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-23": 1798051412883
   },
   "namesSentThisHour": [
-    "سدرة المنتهى",
-    "يونس",
-    "محمود",
-    "محمود"
+    "ادعوا لابي بالرحمه💔",
+    "ام نور",
+    "ادعوا لابي بالرحمه💔"
   ],
   "namesSentByWird": {
+    "baqara": [
+      "ادعوا لابي بالرحمه💔"
+    ],
     "salawat1000": [
-      "سدرة المنتهى",
-      "يونس",
-      "محمود"
+      "ام نور"
     ],
     "silatRahim": [
-      "محمود"
+      "ادعوا لابي بالرحمه💔"
     ]
   },
   "wirdFcmSentThisHour": {
+    "baqara": true,
     "salawat1000": true,
     "silatRahim": true
   },
-  "namesSentHourKey": "2026-12-23T17",
-  "updatedAt": "2026-12-23T15:22:26.937Z"
+  "namesSentHourKey": "2026-12-23T20",
+  "updatedAt": "2026-12-23T18:43:31.706Z"
 }
