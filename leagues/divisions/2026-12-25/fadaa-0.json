@@ -10,7 +10,7 @@
       "uid": "5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305",
       "name": "يونس",
       "flag": "EG",
-      "score": 91987,
+      "score": 98530,
       "rank": 1,
       "zone": "promotion"
     },
@@ -18,7 +18,7 @@
       "uid": "c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c",
       "name": "سهير",
       "flag": "EG",
-      "score": 59556,
+      "score": 61656,
       "rank": 2,
       "zone": "promotion"
     },
@@ -34,7 +34,7 @@
       "uid": "187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8",
       "name": "ايه",
       "flag": "EG",
-      "score": 29638,
+      "score": 30991,
       "rank": 4,
       "zone": "promotion"
     },
@@ -55,18 +55,18 @@
       "zone": "safe"
     },
     {
-      "uid": "a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba",
-      "name": "MF1979",
-      "flag": "SA",
-      "score": 6745,
+      "uid": "c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e",
+      "name": "بسملة",
+      "flag": "EG",
+      "score": 7355,
       "rank": 7,
       "zone": "safe"
     },
     {
-      "uid": "c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e",
-      "name": "بسملة",
-      "flag": "EG",
-      "score": 6631,
+      "uid": "a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba",
+      "name": "MF1979",
+      "flag": "SA",
+      "score": 6757,
       "rank": 8,
       "zone": "safe"
     },
@@ -82,7 +82,7 @@
       "uid": "960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972",
       "name": "ادعوا لابي بالرحمه💔",
       "flag": "EG",
-      "score": 5231,
+      "score": 5234,
       "rank": 10,
       "zone": "safe"
     },
@@ -103,18 +103,18 @@
       "zone": "safe"
     },
     {
-      "uid": "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9",
-      "name": "الحمد لله ❤️",
-      "flag": "EG",
-      "score": 1372,
+      "uid": "e19303d494c8e6a893a37f219f3904e30e34353905f8dae559af8f781401e59e",
+      "name": "فاطمة من المغرب",
+      "flag": "MA",
+      "score": 1393,
       "rank": 13,
       "zone": "safe"
     },
     {
-      "uid": "76626e020a7d45932223ba5eeee768bb507287201287313a7110c1d34c9078c6",
-      "name": "محب سيدنا محمد",
+      "uid": "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9",
+      "name": "الحمد لله ❤️",
       "flag": "EG",
-      "score": 1171,
+      "score": 1372,
       "rank": 14,
       "zone": "safe"
     },
@@ -122,15 +122,15 @@
       "uid": "7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9",
       "name": "نور\") 🌷",
       "flag": "EG",
-      "score": 1092,
+      "score": 1285,
       "rank": 15,
       "zone": "safe"
     },
     {
-      "uid": "e19303d494c8e6a893a37f219f3904e30e34353905f8dae559af8f781401e59e",
-      "name": "فاطمة من المغرب",
-      "flag": "MA",
-      "score": 739,
+      "uid": "76626e020a7d45932223ba5eeee768bb507287201287313a7110c1d34c9078c6",
+      "name": "محب سيدنا محمد",
+      "flag": "EG",
+      "score": 1171,
       "rank": 16,
       "zone": "safe"
     },
@@ -167,11 +167,19 @@
       "zone": "safe"
     },
     {
+      "uid": "f1f6eb16470420b6dd4709632f23af700bf36abc7fcac301fc4a7d6cb09204af",
+      "name": "نوري",
+      "flag": "EG",
+      "score": 357,
+      "rank": 21,
+      "zone": "safe"
+    },
+    {
       "uid": "379839d8c1d8da1cf2c7c259eeb6723923dc29e05b11b7d01fed282a911a4560",
       "name": "عايدة المغربى",
       "flag": "EG",
       "score": 200,
-      "rank": 21,
+      "rank": 22,
       "zone": "safe"
     },
     {
@@ -179,7 +187,7 @@
       "name": "Israa",
       "flag": "EG",
       "score": 181,
-      "rank": 22,
+      "rank": 23,
       "zone": "safe"
     },
     {
@@ -187,14 +195,6 @@
       "name": "اللهم بارك لنا ف رجب",
       "flag": "SA",
       "score": 164,
-      "rank": 23,
-      "zone": "safe"
-    },
-    {
-      "uid": "f1f6eb16470420b6dd4709632f23af700bf36abc7fcac301fc4a7d6cb09204af",
-      "name": "نوري",
-      "flag": "EG",
-      "score": 159,
       "rank": 24,
       "zone": "safe"
     },
