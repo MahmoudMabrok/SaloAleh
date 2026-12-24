@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-24T11:28:40.243Z",
+  "generatedAt": "2026-12-24T14:49:29.194Z",
   "cairoDate": "2026-12-24",
   "counts": {
     "khatmaWird": 0,
     "baqara": 1,
-    "salawat1000": 5,
+    "salawat1000": 7,
     "adhkarSabah": 2,
-    "adhkarMasa": 0,
+    "adhkarMasa": 1,
     "sadaqah": 0,
     "silatRahim": 0
   },
@@ -19,6 +19,14 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "سدرة المنتهى",
+        "country": "EG"
+      },
+      {
+        "name": "توتو",
+        "country": "EG"
+      },
       {
         "name": "اللهم أشفي والدي",
         "country": "LY"
@@ -50,7 +58,12 @@
         "country": "TN"
       }
     ],
-    "adhkarMasa": [],
+    "adhkarMasa": [
+      {
+        "name": "محمود",
+        "country": "EG"
+      }
+    ],
     "sadaqah": [],
     "silatRahim": []
   },
