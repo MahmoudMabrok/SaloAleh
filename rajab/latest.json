@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-25T07:34:29.936Z",
+  "generatedAt": "2026-12-25T10:55:41.256Z",
   "cairoDate": "2026-12-25",
   "counts": {
     "khatmaWird": 0,
     "baqara": 1,
-    "salawat1000": 5,
-    "adhkarSabah": 1,
+    "salawat1000": 8,
+    "adhkarSabah": 2,
     "adhkarMasa": 0,
     "sadaqah": 0,
     "silatRahim": 0
@@ -19,6 +19,18 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "سهير",
+        "country": "EG"
+      },
+      {
+        "name": "ياسمين",
+        "country": "EG"
+      },
+      {
+        "name": "اللهم أشفي والدي",
+        "country": "LY"
+      },
       {
         "name": "🤍🪻 Yosra",
         "country": "SD"
@@ -41,6 +53,10 @@
       }
     ],
     "adhkarSabah": [
+      {
+        "name": "ياسمين",
+        "country": "EG"
+      },
       {
         "name": "ذاكرة لله",
         "country": "TN"
