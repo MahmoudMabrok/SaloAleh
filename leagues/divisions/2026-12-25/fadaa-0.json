@@ -10,7 +10,7 @@
       "uid": "5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305",
       "name": "يونس",
       "flag": "EG",
-      "score": 101542,
+      "score": 118327,
       "rank": 1,
       "zone": "promotion"
     },
@@ -18,7 +18,7 @@
       "uid": "c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c",
       "name": "سهير",
       "flag": "EG",
-      "score": 63170,
+      "score": 76619,
       "rank": 2,
       "zone": "promotion"
     },
@@ -26,7 +26,7 @@
       "uid": "9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b",
       "name": "اللهم أشفي والدي",
       "flag": "LY",
-      "score": 45235,
+      "score": 45373,
       "rank": 3,
       "zone": "promotion"
     },
@@ -34,7 +34,7 @@
       "uid": "187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8",
       "name": "ايه",
       "flag": "EG",
-      "score": 36723,
+      "score": 43811,
       "rank": 4,
       "zone": "promotion"
     },
@@ -42,7 +42,7 @@
       "uid": "498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07",
       "name": "اسماء",
       "flag": "EG",
-      "score": 15801,
+      "score": 18409,
       "rank": 5,
       "zone": "promotion"
     },
@@ -50,39 +50,39 @@
       "uid": "5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24",
       "name": "ماجده ابراهيم دسوقي",
       "flag": "EG",
-      "score": 14161,
+      "score": 16035,
       "rank": 6,
-      "zone": "safe"
-    },
-    {
-      "uid": "c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e",
-      "name": "بسملة",
-      "flag": "EG",
-      "score": 7713,
-      "rank": 7,
       "zone": "safe"
     },
     {
       "uid": "a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba",
       "name": "MF1979",
       "flag": "SA",
-      "score": 7058,
-      "rank": 8,
+      "score": 8070,
+      "rank": 7,
       "zone": "safe"
     },
     {
-      "uid": "cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b",
-      "name": "محمود",
+      "uid": "c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e",
+      "name": "بسملة",
       "flag": "EG",
-      "score": 6113,
-      "rank": 9,
+      "score": 8038,
+      "rank": 8,
       "zone": "safe"
     },
     {
       "uid": "960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972",
       "name": "ادعوا لابي بالرحمه💔",
       "flag": "EG",
-      "score": 5234,
+      "score": 7238,
+      "rank": 9,
+      "zone": "safe"
+    },
+    {
+      "uid": "cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b",
+      "name": "محمود",
+      "flag": "EG",
+      "score": 6532,
       "rank": 10,
       "zone": "safe"
     },
@@ -95,42 +95,42 @@
       "zone": "safe"
     },
     {
+      "uid": "7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9",
+      "name": "نور\") 🌷",
+      "flag": "EG",
+      "score": 3345,
+      "rank": 12,
+      "zone": "safe"
+    },
+    {
       "uid": "13c1d43f906acb514240c424319420403e289a8dce3132213c907f47352f22f8",
       "name": "ام احمد",
       "flag": "EG",
       "score": 2712,
-      "rank": 12,
+      "rank": 13,
       "zone": "safe"
     },
     {
       "uid": "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9",
       "name": "الحمد لله ❤️",
       "flag": "EG",
-      "score": 2388,
-      "rank": 13,
-      "zone": "safe"
-    },
-    {
-      "uid": "7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9",
-      "name": "نور\") 🌷",
-      "flag": "EG",
-      "score": 1869,
+      "score": 2439,
       "rank": 14,
-      "zone": "safe"
-    },
-    {
-      "uid": "e19303d494c8e6a893a37f219f3904e30e34353905f8dae559af8f781401e59e",
-      "name": "فاطمة من المغرب",
-      "flag": "MA",
-      "score": 1393,
-      "rank": 15,
       "zone": "safe"
     },
     {
       "uid": "76626e020a7d45932223ba5eeee768bb507287201287313a7110c1d34c9078c6",
       "name": "محب سيدنا محمد",
       "flag": "EG",
-      "score": 1332,
+      "score": 1432,
+      "rank": 15,
+      "zone": "safe"
+    },
+    {
+      "uid": "e19303d494c8e6a893a37f219f3904e30e34353905f8dae559af8f781401e59e",
+      "name": "فاطمة من المغرب",
+      "flag": "MA",
+      "score": 1405,
       "rank": 16,
       "zone": "safe"
     },
@@ -143,18 +143,18 @@
       "zone": "safe"
     },
     {
-      "uid": "f1f6eb16470420b6dd4709632f23af700bf36abc7fcac301fc4a7d6cb09204af",
-      "name": "نوري",
+      "uid": "ed5768c38a647a64430e1a785165a151217bbc0885f181892edd7081c02d8012",
+      "name": "ادعولي بظهر الغيب",
       "flag": "EG",
-      "score": 819,
+      "score": 823,
       "rank": 18,
       "zone": "safe"
     },
     {
-      "uid": "ed5768c38a647a64430e1a785165a151217bbc0885f181892edd7081c02d8012",
-      "name": "ادعولي بظهر الغيب",
+      "uid": "f1f6eb16470420b6dd4709632f23af700bf36abc7fcac301fc4a7d6cb09204af",
+      "name": "نوري",
       "flag": "EG",
-      "score": 744,
+      "score": 819,
       "rank": 19,
       "zone": "safe"
     },
@@ -175,11 +175,19 @@
       "zone": "safe"
     },
     {
+      "uid": "17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153",
+      "name": "اللهم بارك لنا ف رجب",
+      "flag": "SA",
+      "score": 217,
+      "rank": 22,
+      "zone": "safe"
+    },
+    {
       "uid": "379839d8c1d8da1cf2c7c259eeb6723923dc29e05b11b7d01fed282a911a4560",
       "name": "عايدة المغربى",
       "flag": "EG",
       "score": 200,
-      "rank": 22,
+      "rank": 23,
       "zone": "safe"
     },
     {
@@ -187,14 +195,6 @@
       "name": "Israa",
       "flag": "EG",
       "score": 182,
-      "rank": 23,
-      "zone": "safe"
-    },
-    {
-      "uid": "17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153",
-      "name": "اللهم بارك لنا ف رجب",
-      "flag": "SA",
-      "score": 176,
       "rank": 24,
       "zone": "safe"
     },
@@ -202,7 +202,7 @@
       "uid": "793e8dabbca3bb15d501839ca24dffef8023fa2299003e81ac3bf402e335f34c",
       "name": "MK",
       "flag": "EG",
-      "score": 9,
+      "score": 110,
       "rank": 25,
       "zone": "relegation"
     },
