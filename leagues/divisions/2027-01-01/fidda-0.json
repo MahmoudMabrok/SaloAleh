@@ -7,64 +7,65 @@
   "relegateCount": 2,
   "members": [
     {
+      "uid": "8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542",
+      "name": "ذاكرة لله",
+      "flag": "TN",
+      "score": 148,
+      "rank": 1,
+      "zone": "promotion"
+    },
+    {
       "uid": "01e8b306de4924832b560ba66bf0214147104f2681bf2dbefdbf376d5c541c61",
       "name": "541C61",
       "score": 0,
-      "rank": 1,
+      "rank": 2,
       "zone": "promotion"
     },
     {
       "uid": "294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08",
       "name": "9D8A08",
       "score": 0,
-      "rank": 2,
-      "zone": "promotion"
+      "rank": 3,
+      "zone": "safe"
     },
     {
       "uid": "3622480b43b3f61c8b9e91f13e7b089ba8611a1f2df81d107779e7f838c87adf",
       "name": "C87ADF",
       "score": 0,
-      "rank": 3,
+      "rank": 4,
       "zone": "safe"
     },
     {
       "uid": "4d0b1943e69de24f9279909a8fbb68bb2f2098628d6ba648861292ea3fb2cac3",
       "name": "B2CAC3",
       "score": 0,
-      "rank": 4,
+      "rank": 5,
       "zone": "safe"
     },
     {
       "uid": "6983584c3923761b43517b657e56a25d8064199be5677e94d8b676f7e91f72ff",
       "name": "1F72FF",
       "score": 0,
-      "rank": 5,
+      "rank": 6,
       "zone": "safe"
     },
     {
       "uid": "69af189b65a0850e2da90c80577ff1d7151b0dfcbd9549abf4ff471e985fe774",
       "name": "5FE774",
       "score": 0,
-      "rank": 6,
+      "rank": 7,
       "zone": "safe"
     },
     {
       "uid": "80570a5c1b4619670d48d52ae05fdb87393a817958149af0d37fd671e0ba9418",
       "name": "BA9418",
       "score": 0,
-      "rank": 7,
+      "rank": 8,
       "zone": "safe"
     },
     {
       "uid": "85fef473d51cf8a279c8c020a11710801cc74787d2aa2ff60496697ef11f5316",
       "name": "1F5316",
-      "score": 0,
-      "rank": 8,
-      "zone": "safe"
-    },
-    {
-      "uid": "8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542",
-      "name": "9EA542",
       "score": 0,
       "rank": 9,
       "zone": "safe"
