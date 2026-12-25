@@ -8,14 +8,14 @@
       "name": "52D994",
       "countryCode": "",
       "referralCount": 47,
-      "salawatTotal": 393848
+      "salawatTotal": 395285
     },
     {
       "id": "2FD00B",
       "name": "محمود",
       "countryCode": "EG",
       "referralCount": 23,
-      "salawatTotal": 8047
+      "salawatTotal": 8181
     },
     {
       "id": "D8A444",
@@ -36,7 +36,7 @@
       "name": "ايه",
       "countryCode": "EG",
       "referralCount": 1,
-      "salawatTotal": 4247
+      "salawatTotal": 4778
     },
     {
       "id": "BFA346",
@@ -51,6 +51,13 @@
       "countryCode": "YE",
       "referralCount": 1,
       "salawatTotal": 213
+    },
+    {
+      "id": "BB37CF",
+      "name": "نورهان",
+      "countryCode": "EG",
+      "referralCount": 1,
+      "salawatTotal": 51
     },
     {
       "id": "ED7B0D",
@@ -91,13 +98,6 @@
       "id": "607058",
       "name": "607058",
       "countryCode": "",
-      "referralCount": 1,
-      "salawatTotal": 0
-    },
-    {
-      "id": "BB37CF",
-      "name": "نورهان",
-      "countryCode": "EG",
       "referralCount": 1,
       "salawatTotal": 0
     }
