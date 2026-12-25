@@ -1,18 +1,26 @@
 {
-  "generatedAt": "2026-12-25T14:16:30.136Z",
+  "generatedAt": "2026-12-25T17:37:35.214Z",
   "cairoDate": "2026-12-25",
   "counts": {
     "khatmaWird": 0,
-    "baqara": 2,
-    "salawat1000": 10,
+    "baqara": 4,
+    "salawat1000": 19,
     "adhkarSabah": 2,
     "adhkarMasa": 0,
-    "sadaqah": 2,
+    "sadaqah": 3,
     "silatRahim": 0
   },
   "finishers": {
     "khatmaWird": [],
     "baqara": [
+      {
+        "name": "ماجده ابراهيم دسوقي",
+        "country": "EG"
+      },
+      {
+        "name": "ّ💞",
+        "country": "PS"
+      },
       {
         "name": "احباب",
         "country": "EG"
@@ -23,6 +31,42 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "Mohamed",
+        "country": "EG"
+      },
+      {
+        "name": "يونس",
+        "country": "EG"
+      },
+      {
+        "name": "سدرة المنتهى",
+        "country": "EG"
+      },
+      {
+        "name": "محمود حماده",
+        "country": "EG"
+      },
+      {
+        "name": "ام نور",
+        "country": "EG"
+      },
+      {
+        "name": "ماجده ابراهيم دسوقي",
+        "country": "EG"
+      },
+      {
+        "name": "ادعولي بظهر الغيب",
+        "country": "EG"
+      },
+      {
+        "name": "اللهم بارك لنا ف رجب",
+        "country": "SA"
+      },
+      {
+        "name": "ن",
+        "country": "EG"
+      },
       {
         "name": "وصية الرسول",
         "country": "EG"
@@ -76,6 +120,10 @@
     ],
     "adhkarMasa": [],
     "sadaqah": [
+      {
+        "name": "سمير",
+        "country": "EG"
+      },
       {
         "name": "كريمة",
         "country": "DZ"
