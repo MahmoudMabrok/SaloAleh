@@ -7,22 +7,22 @@
   "relegateCount": 2,
   "members": [
     {
-      "uid": "02e511908f5d8ed6ac8c7652babec1d6bc4e1750d4b111c8a05ecf9c0ae118d9",
-      "name": "E118D9",
+      "uid": "01e8b306de4924832b560ba66bf0214147104f2681bf2dbefdbf376d5c541c61",
+      "name": "541C61",
       "score": 0,
       "rank": 1,
       "zone": "promotion"
     },
     {
-      "uid": "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64",
-      "name": "81FB64",
+      "uid": "294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08",
+      "name": "9D8A08",
       "score": 0,
       "rank": 2,
       "zone": "promotion"
     },
     {
-      "uid": "4417e6bba6510459a1ef4dfdd372e7c1ac277f9da00de1d1f56ceef9fdeade24",
-      "name": "EADE24",
+      "uid": "3622480b43b3f61c8b9e91f13e7b089ba8611a1f2df81d107779e7f838c87adf",
+      "name": "C87ADF",
       "score": 0,
       "rank": 3,
       "zone": "safe"
@@ -42,59 +42,66 @@
       "zone": "safe"
     },
     {
-      "uid": "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a",
-      "name": "B65F2A",
+      "uid": "69af189b65a0850e2da90c80577ff1d7151b0dfcbd9549abf4ff471e985fe774",
+      "name": "5FE774",
       "score": 0,
       "rank": 6,
-      "zone": "safe"
-    },
-    {
-      "uid": "7b85959a8f58db8b6980a3a6614f8e96d1eee9ca7a764cd9ac927d05cb91acfc",
-      "name": "91ACFC",
-      "score": 0,
-      "rank": 7,
       "zone": "safe"
     },
     {
       "uid": "80570a5c1b4619670d48d52ae05fdb87393a817958149af0d37fd671e0ba9418",
       "name": "BA9418",
       "score": 0,
+      "rank": 7,
+      "zone": "safe"
+    },
+    {
+      "uid": "85fef473d51cf8a279c8c020a11710801cc74787d2aa2ff60496697ef11f5316",
+      "name": "1F5316",
+      "score": 0,
       "rank": 8,
       "zone": "safe"
     },
     {
-      "uid": "8da818017f4684fdba51aa4e57c70bb232d9dbfd3f73a3b4848c154a29bafc7d",
-      "name": "BAFC7D",
+      "uid": "8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542",
+      "name": "9EA542",
       "score": 0,
       "rank": 9,
       "zone": "safe"
     },
     {
-      "uid": "9116451108bb1c79a8ab38df6ac4e289dbd2be33d797bec73549f600eb68e32e",
-      "name": "68E32E",
+      "uid": "9be070d16d3bb3f6f89fa11dbb046cdbadbbbb1566d098d5654c3b0fcdc5eca7",
+      "name": "C5ECA7",
       "score": 0,
       "rank": 10,
       "zone": "safe"
     },
     {
-      "uid": "c1f262089fed8952b9515ea221b4ff8417abaf0d329966358b39a53b72135496",
-      "name": "135496",
+      "uid": "d4dcaa7427edafa62534623f97cccfe67c04a1d9b31739f5f295531bf57040f8",
+      "name": "7040F8",
       "score": 0,
       "rank": 11,
       "zone": "safe"
     },
     {
-      "uid": "e477222c0701dd0f1939150e456079f547c978120b2eaf3977fbcfb14349a880",
-      "name": "49A880",
-      "score": 0,
-      "rank": 12,
-      "zone": "relegation"
-    },
-    {
       "uid": "e54e215998489d8c842a5ef7044503ecf605c5a34ea49e573f679c4d30d75aca",
       "name": "D75ACA",
       "score": 0,
+      "rank": 12,
+      "zone": "safe"
+    },
+    {
+      "uid": "ea49f4192a125477c83520882c53537f79998fa6bfdb83d7628cef54efed0f24",
+      "name": "ED0F24",
+      "score": 0,
       "rank": 13,
+      "zone": "relegation"
+    },
+    {
+      "uid": "f42af80b38c2f0573c4149f596cfbd05c3ebf168c19a46882289c4ed1b0b66c4",
+      "name": "0B66C4",
+      "score": 0,
+      "rank": 14,
       "zone": "relegation"
     }
   ]

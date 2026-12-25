@@ -1,0 +1,369 @@
+{
+  "round": "2026-12-25",
+  "closedAt": "2026-12-25T17:11:53+02:00",
+  "roundTotal": 548669,
+  "playerCount": 147,
+  "top10Sum": 441499,
+  "top10": [
+    {
+      "rank": 1,
+      "name": "يونس",
+      "countryCode": "EG",
+      "total": 118641
+    },
+    {
+      "rank": 2,
+      "name": "سهير",
+      "countryCode": "EG",
+      "total": 84978
+    },
+    {
+      "rank": 3,
+      "name": "اللهم أشفي والدي",
+      "countryCode": "LY",
+      "total": 59664
+    },
+    {
+      "rank": 4,
+      "name": "ذاكرة لله",
+      "countryCode": "TN",
+      "total": 53109
+    },
+    {
+      "rank": 5,
+      "name": "ايه",
+      "countryCode": "EG",
+      "total": 52511
+    },
+    {
+      "rank": 6,
+      "name": "اسماء",
+      "countryCode": "EG",
+      "total": 18409
+    },
+    {
+      "rank": 7,
+      "name": "ماجده ابراهيم دسوقي",
+      "countryCode": "EG",
+      "total": 16384
+    },
+    {
+      "rank": 8,
+      "name": "نورهان",
+      "countryCode": "EG",
+      "total": 14201
+    },
+    {
+      "rank": 9,
+      "name": "ام نور",
+      "countryCode": "EG",
+      "total": 13530
+    },
+    {
+      "rank": 10,
+      "name": "توتو",
+      "countryCode": "EG",
+      "total": 10072
+    }
+  ],
+  "groupChampion": {
+    "name": "المحبون",
+    "total": 126861,
+    "memberCount": 4
+  },
+  "competitionHeroes": {
+    "roundChampion": {
+      "labelAr": "بطل الأسبوع",
+      "name": "يونس",
+      "countryCode": "EG",
+      "roundTotal": 118641
+    },
+    "biggestRoundProgress": {
+      "labelAr": "أكبر تقدّم في الجولة",
+      "name": "يونس",
+      "countryCode": "EG",
+      "roundTotal": 118641,
+      "previousRoundTotal": 73261,
+      "progress": 45380
+    },
+    "newcomerHighlight": {
+      "labelAr": "وجه جديد",
+      "firstRound": true,
+      "name": "ام نور",
+      "countryCode": "EG",
+      "roundTotal": 13530
+    },
+    "round": "2026-12-25"
+  },
+  "leagues": {
+    "promoted": [
+      {
+        "name": "نورهان",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "ام نور",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "سلفيه وأفتخر",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "سدرة المنتهى",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "ن",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "ذاكرة لله",
+        "fromTier": "nur",
+        "toTier": "fidda",
+        "flag": "TN"
+      },
+      {
+        "name": "🤍🪻 Yosra",
+        "fromTier": "nur",
+        "toTier": "fidda",
+        "flag": "SD"
+      },
+      {
+        "name": "سلوى المرسي",
+        "fromTier": "nur",
+        "toTier": "fidda",
+        "flag": "EG"
+      },
+      {
+        "name": "عشاق النبي",
+        "fromTier": "nur",
+        "toTier": "fidda",
+        "flag": "EG"
+      },
+      {
+        "name": "ذات النقاب 🥷🏼",
+        "fromTier": "fidda",
+        "toTier": "dhahab",
+        "flag": "EG"
+      },
+      {
+        "name": "زهراء",
+        "fromTier": "fidda",
+        "toTier": "dhahab",
+        "flag": "EG"
+      },
+      {
+        "name": "ياسمين",
+        "fromTier": "dhahab",
+        "toTier": "fadaa",
+        "flag": "EG"
+      },
+      {
+        "name": "8b55b4",
+        "fromTier": "dhahab",
+        "toTier": "fadaa",
+        "flag": "EG"
+      },
+      {
+        "name": "نورة",
+        "fromTier": "dhahab",
+        "toTier": "fadaa",
+        "flag": "MA"
+      }
+    ],
+    "demoted": [
+      {
+        "name": "9B1D0E",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "5E6DF8",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "3ED1D6",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "97B957",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "186ABF",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "A8EEA8",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "ABEB90",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "A3448A",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "1BEF15",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "ED0150",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "6D4ABE",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "042A42",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "1BED5D",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "6204EC",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "255E5E",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "998499",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "06717D",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "2D504B",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "E118D9",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "81FB64",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "EADE24",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "91ACFC",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "68E32E",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "135496",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "49A880",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "C87ADF",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "5FE774",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "1F5316",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "7040F8",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "ED0F24",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "0B66C4",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "MK",
+        "fromTier": "fadaa",
+        "toTier": "dhahab",
+        "flag": "EG"
+      },
+      {
+        "name": "54D8D0",
+        "fromTier": "fadaa",
+        "toTier": "dhahab"
+      },
+      {
+        "name": "842C93",
+        "fromTier": "fadaa",
+        "toTier": "dhahab"
+      },
+      {
+        "name": "EE3255",
+        "fromTier": "fadaa",
+        "toTier": "dhahab"
+      },
+      {
+        "name": "6EF279",
+        "fromTier": "fadaa",
+        "toTier": "dhahab"
+      }
+    ]
+  }
+}

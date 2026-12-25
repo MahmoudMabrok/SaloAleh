@@ -1,6 +1,10 @@
 {
   "schemaVersion": 1,
   "users": {
+    "000a36e8187f626dda1a94554d2889795ca95945e169aed15631090074205b65": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "002a012db6eecc607551897b9f79cf0fcccd63bd78a91eeab538d5a30a314bdd": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -37,11 +41,39 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "03d2f122be1d19da9fc791edbbeb27157f404a7988c5234c79cee257909b1d0e": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "03e2ae6f7e54651eb27c7d9c60214ceb318edba66b51915e4f3f67fe076fecad": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "05cc732f494fe8173d7f234f1118a50f33e6ddd582796233dfd018a846a5a80a": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "05fd4a077dc5936ed85b1d9f153772e7f36c9ad3d862500cab2e2bf172afa583": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "06d0de7b81bc41f07b1b8f3c8fc0b5b6ed92ddd185608a8d65ceab63c45e6df8": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "07b17f23ad77ba5bff5f53f5205c8994ff7a4e891209b833542e0ec1eac1e42f": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "08063da9c67c724d3eeee60026b34f83d47dd6eaff79bfd527ff170079ddba2e": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "08153f6a6d7238ac1b113a2112732f0a580e56e6df27879a521b9d1d03459efa": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "08ac2b2d6a5eebe7509bb0e002bd9ad7ef5bd424faf4cca8cccd656c842f84ca": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -57,6 +89,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "0c2f40bcd51046ac8717cb2aaa6e8393e6ea19eb6ae3b9115b5174903de680e7": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "0c3441716fcd3e99f69065a54eb4d92cc450f17bbc6d855ac7c64e7f73f7d2b8": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -65,7 +101,19 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "0d7558bd2e89f216cf68241c652f6b55536c2ed674b59c73957da78fb3e26d6d": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "0dce0f62e6db415a67c5523593d25c7ef62c883fdaaf346f0ba056933ed3e980": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "0eff64424e71dc3144e3671861a480d798bb0f89b1e29ac46fd39a335315c3c4": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "0f106f9a1d1241b8f1b705bfd979c84968536e1afb2824d0d32771731b078c70": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -81,15 +129,15 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "123e9e99525fcef270f8f0908fcfa179a87f96af46485435c814ee9508a37552": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "12984a45b4bf46892408463d0bed54e28e6f039bf3f60267179fac7aa5889e6d": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
     "131664d2c39a7099620c371fd24553bf61c24b6d7c30933eda309656c3a140d3": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "13593a5c631ed21ef11f9867f8eca99e9c0a6eb35bfeedf3b442e09c95cadd12": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -101,7 +149,15 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "156316e13d19a9a296cadeffb5f303a1b9391c482d4b5f30c5b5d5a842a85ae8": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "16389617f56966acff20a3f859a91beccdbf28c8f3fc6b98f3b7655008d6bd49": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "16d4ec1345739e97258482a50b026c7edb37711524aa197eb443a483a5d81d04": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -118,6 +174,10 @@
       "divisionId": "baraka-0"
     },
     "17a330aab11c7c4ae2606e38577b7d873edc852c04a73d9f66b4290bb4cbdd0f": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "188988597a191c9c7523ac0d978004d2e0b50c0f9270e5b1cf8d7e39c03ed1d6": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -138,6 +198,10 @@
       "divisionId": "baraka-0"
     },
     "1ba55312cc700f74329aba73cec5216590b75c524066de8de3144325cff60bd4": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "1c9e2945f86d12213887868f5efa25c0bc8d192262a24885c47345bae197b957": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -197,6 +261,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "2791a87840a2dfc052fa161ca48eda87c6f46ba96eba14f412b429049256de91": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "283de8a9de7051bf966c369014e297bc40036205eaedad47e49c6a80936c7bf3": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -213,6 +281,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "2bcf27daef4a2a3ab80ebaa6f88a52dbfa36ff5130563f69a81464b9eb9eae26": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "2cc2eada7f57525efa76e274b81e2c7099213e0f1eb91e11a81278f2c3ecfa2f": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -226,6 +298,14 @@
       "divisionId": "baraka-0"
     },
     "2e07e3426c1cdaf5e3404e6926caec89f20c8222c12c2e045fe6fd938a1980a3": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "2e6f3aa7f91c4551c7831e88a25b9a23e76c352ca9083aca925af0d860e7481a": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "2f3e480b2e3a4409f61945b7be50c81fc2b26d79a74d02102ceef21145938a9b": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -261,6 +341,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "3938be0a15f5179dde4a2558081d63d254b6248a606a2cc687ecf783f8186abf": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "3944dc29ed393570fdc63cfc52cfed843d9bb35b056f2d42e435a86e14dc17ed": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -290,6 +374,22 @@
       "divisionId": "baraka-0"
     },
     "3ee35a1b87ddebdd6d2752ae83c8dd3b3155bc2f257d99e8fd21ce376799fd54": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "3f400620d297de4e78d4bbfe75f673a5421d129c5ffd6aacd0f4d06fba32ecde": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "40bbe997c21b4946e18365decf96c234679f8b8d7c1fd38ea6692d9f645cbff5": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "41dcc434fe82c01f8af1a13a2d9d297e1ea00b3d6ee0172eb4c18ca802a8eea8": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "420a0c26730f21f71887bd97f9aecaf802c9e18c807411b41eb74b540689ea09": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -329,6 +429,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "471b92c2de9aab5d33bbf3928740ace1426d38c0c9f547c3e5f8cd2a73ec19c6": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "47d07d5bec9e7ccb91ee4d92e400c3a6f5539c8ca1c0ee9b7351da02bc47fa5f": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -341,7 +445,23 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "495290c56ac0996a0acad35219f4746f7b09097a4387a31ab3477d6348cdf280": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "497bc703a77cd7908359a2076e25d47b3593e96e5875282e86146d7fd1650a4a": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "4a75708ef34a9ba93c3d45e08c8141f007ff6d9ccfbda1a8d734a2e42d21f1a7": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "4a80ffc8cd1d979f9256ae1b75b4ee64754b12c041878c39af6af78b7e81420c": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "4a9b056943699c0684baca9a94cfcdf19b5ec78f08bafae5be76b80366b52370": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -349,7 +469,15 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "4c05224b6656673060408b3376967b810b28b284cc18db6840ddaa1dd8fe2c2f": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "4d1fbac96aa8aeff7c767ded8f10c87a8247376ea0e21adc67b813ad1a931d84": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "4d32a9805c24188e1a43cbc944184ff437a722560728ebf66330d46fe5abeb90": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -366,6 +494,10 @@
       "divisionId": "baraka-0"
     },
     "4f5be4e28cd1411f690a09055f3692c1ff50e16c7b078c1aef1b9692519e708b": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "558e6134eea0150a1ad23a057efe9b8a0a2c93d2c2958ec6b6f8ed8ceda3448a": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -386,6 +518,10 @@
       "divisionId": "baraka-0"
     },
     "586ea85ed1ba94989faaa7838cd53a358de1a4a73e1e8521db550550138d6ee2": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "5913d778a5406a6c0287df52b675eb9c6bafebe69a12aeb74ba79d68f4ba0625": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -413,6 +549,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "5fe25de767abf18c651213cd3b92607a35b0f17a2e2d383f46b0872a08dab3c3": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "605fc86b741b71b5758f6ade32da63091d6d9829d36d68c3e1387aeceaf7d0f3": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -425,11 +565,39 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "6154b6424fd9a11291402fcde7b06995ff53a22808476eb280910650155b1a20": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "62bf7e4b3202358f8dbd37f96da8be12e7bfec57835f9b84595a7856841bef15": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "66cf889c1f48f92ce2c1d7e916984361b75241342826e22c8be1a7c767dc6553": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "67908ae829b54553bf0bf39f19df557f7394c3f1fd5d7c2158273b11f7c85873": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "67b2c9eb47c53aad6e03a30e665dfb800bd9f792513b3396cbdf47b019ed0150": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "6870c9817ef7e6636d914604219ab386e04ca1df2103557264b42eff376d4abe": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "69575e96378eb22baafcfe022bb25d8fc3436f9698fd00182b5840d15d8e2258": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
     "6a2b3c5e2d42da31b5925978684244e12f8bac3e762b393450f4d2573671c8c0": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "6a59bc33bb8d04e07fdb8393fea09d1d5059b8f6c42dab8d28c7ea8fe8042a42": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -445,6 +613,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "6e2bbbd3b166956ac41ea749bebc2928cea3dc94258671f41aa18a860e68efd7": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "6e315dd43d00d5d8edb6f4205e47050014088650acda71342fa875dc54e997bd": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -454,6 +626,10 @@
       "divisionId": "baraka-0"
     },
     "704a6c24e6d3194ae36e43ce113ea317be7a171deb14e8dd2cd5d9843c60c888": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "70f4a914270176bb0da68d76fb25f9a3430b22a601316685df23a883a342c365": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -470,6 +646,10 @@
       "divisionId": "baraka-0"
     },
     "75c061aa3eb5236b62653f803b2a9bf7a1e2eae2711ac623d22e6afbd47f1e13": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "76f168911a017c186ecaf3b98f9df3da114dff1874c629e26be214cbdcf9cba1": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -493,6 +673,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "7ed003002c69a529d49575aa1ee5d79a4c9ccc274ad9bf2cde419650aa2e4f04": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "7ef7d9ddaddafb7259a3e72b1f2ba3806b1b50a707c51e8b8382f10229c44041": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -505,6 +689,14 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "804d4406742e839939c81c0766a9bfb86bb4c639e3c4805451101b8c4041031c": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "809b707c5c350add91c6ab9d82cefb0d49b3d44b024fa5353fc37cb664cbd967": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "80f0095b17ff3ec690c3058591b87c5f38a3058f2a2530caa381ca728b0077c7": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -514,6 +706,10 @@
       "divisionId": "baraka-0"
     },
     "84bd6b92ea633a4ad931df4e5d9f533a97fcfc82c643cbe37b819780eb6bd41a": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "84c83dfba29980cd161888f67d088f2c142be88d161fbe8db7c63ee07a9b931b": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -533,7 +729,15 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "86e8c3ca979cfe64d4d046c557497e9782d6ed803ceb2736ed9aea42411e0bcb": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "8760ea25f292a5344130717620b5c4fbd71130998f2eb19d4976f6cd6cefb8fe": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "88958df67f1f433241f91f910a2bd83a3367278df5ce7955523ef2a544190eff": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -550,6 +754,10 @@
       "divisionId": "baraka-0"
     },
     "8b47ec2f37a6e7def3dd37dbe81f4cb6d764c05e48713a06f62534282e413ca8": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "8ba4e0fe2dc66955efaeb601139d08ff8e37cf121132633f933cac1e4d1a9ca3": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -573,11 +781,19 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "8df6539dd67c8fdeb456d00c4abfc995fab8d315b7caccc001f54057fb1bed5d": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "8e30efb9bca4b315d4ebf5a53a41f8ac33a9bf080bb3c7a7fba4a72e64dd9dbc": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
     "8eadff9eb878193f14dfbcc11da546096fe8716d29983fad753cc958c9c62a34": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "8f10b397ba8b9da193403b764b1bff363c2fd4559db27b173ae320f16039f00f": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -597,6 +813,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "9468b38aee1231479fc5a0d776f5aea71de0b315bd89f968ab17a174016204ec": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "95c1dae148261c2aa40bf594af9fd9e699869f14c1cb81875419c1f859ee6d23": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -613,7 +833,15 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "99731eec50d68d3f41667e46e2399bb1a8e7d6c749182eeb4f1e427c86436ad3": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "99c6f6afee6241c1a7268d53ff59612fdb1bd7ce98d0958a1eee44895e4b394c": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "99ff0942ca14dbd57c277f9438dbc141287c94b83dfc355fca8dd675d9850254": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -637,6 +865,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "9faad09ceb677a57dd31e06f647d600c18f61e6c7031ce51db1240a95211618c": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "a066a015ca1f36b56782bdeda24586de9bf9a675803978f1af650af3ea6fa673": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -649,11 +881,27 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "a234ccb009983ca40703e6c2278c462a56e7749839e4c6fd3e6873570ccfca3e": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "a2bebc2535a8679947ddcbba9dba8f8c1469b8f2d0c951cfa02b7c8d44657e1f": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "a46f0da7e21955b5ae9ac8df2be8c4a81aca05dc9cdda5776726b002fa90dc43": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "a4e4110c36b2b974121774389aa23079e5c070e78fa2b8adee2f07ba66b8f7a3": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "a583b5b7d8d920853cfd6ef4f7d585c4d4de6bd654d85974d7b506e3c05a36c8": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "a6add864c18c2ae7dee5beca7e677e6bec77276e42ccff6ef5e1ed6163b63064": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -666,6 +914,10 @@
       "divisionId": "baraka-0"
     },
     "a96689712db3ee2e50bfe86b1fec6c4e658839858f83443cd43b9312548a0042": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "a988eb7a35c050dbf688bc04b8bf003b363e510c59448326c4de6df27069d301": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -682,6 +934,10 @@
       "divisionId": "baraka-0"
     },
     "acb5fab3c4080f9d93b0028154bc0171ad3e8612858b5bbd2aa5f4908db2aaf3": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "ad4455513deb603a5ab267a43d4817b8ad8b3825990ba2ff1b723f4d055dc1f9": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -713,6 +969,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "b415b94914e518a8ac5329779db1a48acef0e0d87dd1b0de72dcd22821c5ef1d": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "b5f7638ebe00655447b95c1038cc486bc6643205f1d503be7ea90ab8c9fa79c0": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -725,7 +985,15 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "b7f1e7e2886853c5fe24dceffab0dcaf4389328d68f606cc7abc8b0d0536d456": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "b8d90b5a116df5d18bf6ebc1673549baab46e421168e06c3acee6390c6ca5fc9": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "ba65caeda17cb4ded5f677976da22d01a1bce5bd1566f1bbf548b8a0b947bb9b": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -742,6 +1010,14 @@
       "divisionId": "baraka-0"
     },
     "bd0aac16dca54f81730d42e1b4062a041169fe3efd78fd6e378d629fbd775a34": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "bd467273f2f128615f2fc911d25682545398dc455b565ac2dba6277d985afe69": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "bda573f857033d73b96d08ed492353a9d33924e2a392cc498f6a90af6f2d722d": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -765,6 +1041,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "c0be15c79b918e64519e2fcb9312e0a43460af79d89e49000169d0dfb96f3233": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "c0fce89ab5de574597e3b737e08b3cfcb5fbe2688b4aee12c54cdf8558a1b4db": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -782,6 +1062,10 @@
       "divisionId": "baraka-0"
     },
     "c455ea2a86996d476ff0286dbae220f0327f2d2d32a1973fd7e73fb896ecc2b3": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "c5c750ead57dce4afba7c61428cda2b13c0453c851fd3185cae9db8106255e5e": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -805,7 +1089,7 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
-    "c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf": {
+    "c91d77115cb7bd78748a7ea11268ce438ec805a26ab866bb056818c80e803711": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -817,7 +1101,19 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "cb6c936439d658e94d1cebb72f761941c73d4c70914cc0440647236c1af1ebd4": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "cd262b89fb4c96affc82b1a97a302f85d11a0e6204520cbb4063371ae2008470": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "cdce4123f312be08233b080bae08047aa229827940f9715601e820d482d513e8": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "ce05abde85559c616c96db655090ad4ae75d284a4ed27c946cba163a2cf7080d": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -826,6 +1122,10 @@
       "divisionId": "baraka-0"
     },
     "cf3492d7f266fdb77689840ea6623957d4af1777ff4f78b54d89f5581d2e8220": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "d0c39af203a795ca2766df3d8736c3229d1dee9bdca068a860d32c32a31a308a": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -881,11 +1181,19 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "da50761e5084802da62966b80af8855faf3ca2f93455852c532f5e36f423f989": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "dab5ba52e2299caa4647d2dc3b94f8343e3ffe58d6c50bab1da99240c6af8900": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
     "db32f7f9b9dff78b35655ddabb4e80a49229f69de42a1b5bec58efc696815e74": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "db91565f28b3ad8ca829248b84c729ff5d86af0b08a2abe3290ea46f83eea562": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -921,6 +1229,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "de9a926e91308d8318fd43c1413c3145b693767e8c09acc599c0000717d224f6": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "df30877cefebe6d08b6bb3098b4daa9f1d945222c495581eb14e5b4b842e1324": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -941,6 +1253,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "e5aed290af0ea7cd90f68abe9d3217c4eea673cf2a8081bfb5a5c3910e263257": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "e5cf4a1c59150dabb62a23fc254ae6c65c0f9586f2e29f7209dea609196f3b89": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -954,6 +1270,14 @@
       "divisionId": "baraka-0"
     },
     "e88bdad6360cbae8eb072c143015ac70e1a61183286c1ce3a01b508ac2a06a7f": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "e8aa8f65e3aa4b6e6f73487cdeb5e162eba3d2e31b77640f049208918fa23af7": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "e8bb20d176e2f3b82968f1fae2e474dd03aad677be8919e79bcdcc4c9a15a659": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -973,7 +1297,15 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "ec6373ee7a7eeef65732a15a39d57eeae4d4926c9c720245acbc54460cce0e47": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "ecd0a2d8735e8b508b8732d521f201ad6a0cdd8d702120bb763da1ef975bccbd": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "ef717ac2dc048a0dda7fdeea7d40f48a2c16aa7463fab53fa67fe18132d3ae29": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -993,7 +1325,15 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "f030993d49a0b438ccba394f1ef1cf697a117e73b058f97a45176fb265a34dea": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "f35787e6c5c4fe9794c200568e9ed3b8bc7e71d22526a703e7f01c2818a33557": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "f3f9e584455e6e00ffe6f740e30ee1de52964d53e502156b3bbdf4c624d46cca": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -1037,7 +1377,15 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "f9b971ac2ada72d28fa78637185048706e60dbcd9ef6e3e7e7cde5731d9374d5": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "f9d993b5f105861fa1a179e6526d52a3cd69a6d450e867c872928ac296343ab4": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "f9dc0d11c4fbab2e2215b4f41560e8e19640393af268145407cf680a2f998499": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -1049,7 +1397,15 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "faa4d924212ddcecfa575d51316f7f3f9b3a4d9313e391062deb941d1606717d": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "fb71ba503d13a4a8804233bdbc3819ed6065396030f54e63ac5202fe8f5343e7": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "fbf95929a86df7d35c62aaa927f15686353e0f8c1c4bc5f3d1c08dd37fc7bd70": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -1065,6 +1421,10 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
+    "fe074505c81be524d48611d2d367eb47f09d3b6190267015e32a4338092d504b": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
     "fe568ac43cde880f3ecec04b956f29d5f3d91c92becc5a2d68fdb76a919f7a58": {
       "tier": "baraka",
       "divisionId": "baraka-0"
@@ -1074,6 +1434,18 @@
       "divisionId": "baraka-0"
     },
     "feb22eed916cfb5f6a3525e466ee439192f82aeb2a75ca1bb7ecc0d72000d9b2": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "ff077cd64dc970d017e743c83d731aa40a5c78484a4ee4bc54ffbbaec03915ee": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "ff3004a16dd2a4282d9966d99469cf1535d98ff66f80bb90e85defe33645a29b": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "ffbb1c9a70e84066b3ec8239cdc06437e7aebfc3775211ae1660c3fa0bbdcf42": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
@@ -1089,43 +1461,23 @@
       "tier": "baraka",
       "divisionId": "baraka-0"
     },
-    "01e8b306de4924832b560ba66bf0214147104f2681bf2dbefdbf376d5c541c61": {
+    "02e511908f5d8ed6ac8c7652babec1d6bc4e1750d4b111c8a05ecf9c0ae118d9": {
       "tier": "nur",
       "divisionId": "nur-0"
     },
-    "03d2f122be1d19da9fc791edbbeb27157f404a7988c5234c79cee257909b1d0e": {
+    "13593a5c631ed21ef11f9867f8eca99e9c0a6eb35bfeedf3b442e09c95cadd12": {
       "tier": "nur",
       "divisionId": "nur-0"
     },
-    "06d0de7b81bc41f07b1b8f3c8fc0b5b6ed92ddd185608a8d65ceab63c45e6df8": {
+    "26bfae6205515fea7f75bbc650ecd70db2be26b01a9f82bc84e2a12ef9838355": {
       "tier": "nur",
       "divisionId": "nur-0"
     },
-    "188988597a191c9c7523ac0d978004d2e0b50c0f9270e5b1cf8d7e39c03ed1d6": {
+    "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64": {
       "tier": "nur",
       "divisionId": "nur-0"
     },
-    "1c9e2945f86d12213887868f5efa25c0bc8d192262a24885c47345bae197b957": {
-      "tier": "nur",
-      "divisionId": "nur-0"
-    },
-    "294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08": {
-      "tier": "nur",
-      "divisionId": "nur-0"
-    },
-    "3938be0a15f5179dde4a2558081d63d254b6248a606a2cc687ecf783f8186abf": {
-      "tier": "nur",
-      "divisionId": "nur-0"
-    },
-    "41dcc434fe82c01f8af1a13a2d9d297e1ea00b3d6ee0172eb4c18ca802a8eea8": {
-      "tier": "nur",
-      "divisionId": "nur-0"
-    },
-    "4d32a9805c24188e1a43cbc944184ff437a722560728ebf66330d46fe5abeb90": {
-      "tier": "nur",
-      "divisionId": "nur-0"
-    },
-    "558e6134eea0150a1ad23a057efe9b8a0a2c93d2c2958ec6b6f8ed8ceda3448a": {
+    "4417e6bba6510459a1ef4dfdd372e7c1ac277f9da00de1d1f56ceef9fdeade24": {
       "tier": "nur",
       "divisionId": "nur-0"
     },
@@ -1133,63 +1485,43 @@
       "tier": "nur",
       "divisionId": "nur-0"
     },
-    "62bf7e4b3202358f8dbd37f96da8be12e7bfec57835f9b84595a7856841bef15": {
+    "7b85959a8f58db8b6980a3a6614f8e96d1eee9ca7a764cd9ac927d05cb91acfc": {
       "tier": "nur",
       "divisionId": "nur-0"
     },
-    "67b2c9eb47c53aad6e03a30e665dfb800bd9f792513b3396cbdf47b019ed0150": {
+    "9116451108bb1c79a8ab38df6ac4e289dbd2be33d797bec73549f600eb68e32e": {
       "tier": "nur",
       "divisionId": "nur-0"
     },
-    "6870c9817ef7e6636d914604219ab386e04ca1df2103557264b42eff376d4abe": {
+    "988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6": {
       "tier": "nur",
       "divisionId": "nur-0"
     },
-    "6a59bc33bb8d04e07fdb8393fea09d1d5059b8f6c42dab8d28c7ea8fe8042a42": {
+    "9d5d3c3b88c70d19543bc88ae8247ef3804f0e86c511f0a689a285124e293466": {
       "tier": "nur",
       "divisionId": "nur-0"
     },
-    "8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542": {
+    "c1f262089fed8952b9515ea221b4ff8417abaf0d329966358b39a53b72135496": {
       "tier": "nur",
       "divisionId": "nur-0"
     },
-    "8df6539dd67c8fdeb456d00c4abfc995fab8d315b7caccc001f54057fb1bed5d": {
+    "c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf": {
       "tier": "nur",
       "divisionId": "nur-0"
     },
-    "9468b38aee1231479fc5a0d776f5aea71de0b315bd89f968ab17a174016204ec": {
+    "e477222c0701dd0f1939150e456079f547c978120b2eaf3977fbcfb14349a880": {
       "tier": "nur",
       "divisionId": "nur-0"
     },
-    "9be070d16d3bb3f6f89fa11dbb046cdbadbbbb1566d098d5654c3b0fcdc5eca7": {
-      "tier": "nur",
-      "divisionId": "nur-0"
-    },
-    "c5c750ead57dce4afba7c61428cda2b13c0453c851fd3185cae9db8106255e5e": {
-      "tier": "nur",
-      "divisionId": "nur-0"
-    },
-    "f9dc0d11c4fbab2e2215b4f41560e8e19640393af268145407cf680a2f998499": {
-      "tier": "nur",
-      "divisionId": "nur-0"
-    },
-    "faa4d924212ddcecfa575d51316f7f3f9b3a4d9313e391062deb941d1606717d": {
-      "tier": "nur",
-      "divisionId": "nur-0"
-    },
-    "fe074505c81be524d48611d2d367eb47f09d3b6190267015e32a4338092d504b": {
-      "tier": "nur",
-      "divisionId": "nur-0"
-    },
-    "02e511908f5d8ed6ac8c7652babec1d6bc4e1750d4b111c8a05ecf9c0ae118d9": {
+    "01e8b306de4924832b560ba66bf0214147104f2681bf2dbefdbf376d5c541c61": {
       "tier": "fidda",
       "divisionId": "fidda-0"
     },
-    "274b9d1a74f29cff0486edcaa05edd6aa8743cac515c7db1639ca8463b81fb64": {
+    "294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08": {
       "tier": "fidda",
       "divisionId": "fidda-0"
     },
-    "4417e6bba6510459a1ef4dfdd372e7c1ac277f9da00de1d1f56ceef9fdeade24": {
+    "3622480b43b3f61c8b9e91f13e7b089ba8611a1f2df81d107779e7f838c87adf": {
       "tier": "fidda",
       "divisionId": "fidda-0"
     },
@@ -1201,11 +1533,7 @@
       "tier": "fidda",
       "divisionId": "fidda-0"
     },
-    "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a": {
-      "tier": "fidda",
-      "divisionId": "fidda-0"
-    },
-    "7b85959a8f58db8b6980a3a6614f8e96d1eee9ca7a764cd9ac927d05cb91acfc": {
+    "69af189b65a0850e2da90c80577ff1d7151b0dfcbd9549abf4ff471e985fe774": {
       "tier": "fidda",
       "divisionId": "fidda-0"
     },
@@ -1213,19 +1541,19 @@
       "tier": "fidda",
       "divisionId": "fidda-0"
     },
-    "8da818017f4684fdba51aa4e57c70bb232d9dbfd3f73a3b4848c154a29bafc7d": {
+    "85fef473d51cf8a279c8c020a11710801cc74787d2aa2ff60496697ef11f5316": {
       "tier": "fidda",
       "divisionId": "fidda-0"
     },
-    "9116451108bb1c79a8ab38df6ac4e289dbd2be33d797bec73549f600eb68e32e": {
+    "8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542": {
       "tier": "fidda",
       "divisionId": "fidda-0"
     },
-    "c1f262089fed8952b9515ea221b4ff8417abaf0d329966358b39a53b72135496": {
+    "9be070d16d3bb3f6f89fa11dbb046cdbadbbbb1566d098d5654c3b0fcdc5eca7": {
       "tier": "fidda",
       "divisionId": "fidda-0"
     },
-    "e477222c0701dd0f1939150e456079f547c978120b2eaf3977fbcfb14349a880": {
+    "d4dcaa7427edafa62534623f97cccfe67c04a1d9b31739f5f295531bf57040f8": {
       "tier": "fidda",
       "divisionId": "fidda-0"
     },
@@ -1233,7 +1561,19 @@
       "tier": "fidda",
       "divisionId": "fidda-0"
     },
+    "ea49f4192a125477c83520882c53537f79998fa6bfdb83d7628cef54efed0f24": {
+      "tier": "fidda",
+      "divisionId": "fidda-0"
+    },
+    "f42af80b38c2f0573c4149f596cfbd05c3ebf168c19a46882289c4ed1b0b66c4": {
+      "tier": "fidda",
+      "divisionId": "fidda-0"
+    },
     "0f77cff8e0f74b2ff7f45aa29ddac147fdcad9c169c38e83f97c81f382558192": {
+      "tier": "dhahab",
+      "divisionId": "dhahab-0"
+    },
+    "114381b1f8800560af057f45b33f61c850dfceff88bb11b26afd728f7254d8d0": {
       "tier": "dhahab",
       "divisionId": "dhahab-0"
     },
@@ -1245,7 +1585,7 @@
       "tier": "dhahab",
       "divisionId": "dhahab-0"
     },
-    "3622480b43b3f61c8b9e91f13e7b089ba8611a1f2df81d107779e7f838c87adf": {
+    "4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93": {
       "tier": "dhahab",
       "divisionId": "dhahab-0"
     },
@@ -1257,15 +1597,11 @@
       "tier": "dhahab",
       "divisionId": "dhahab-0"
     },
+    "64e85794876b1e8aba43a2a0c0558031a141f6004ff2f20cab748290d7ee3255": {
+      "tier": "dhahab",
+      "divisionId": "dhahab-0"
+    },
     "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a": {
-      "tier": "dhahab",
-      "divisionId": "dhahab-0"
-    },
-    "69af189b65a0850e2da90c80577ff1d7151b0dfcbd9549abf4ff471e985fe774": {
-      "tier": "dhahab",
-      "divisionId": "dhahab-0"
-    },
-    "6b4a83c051ba8e34f813ee2c75c916320c59fb165425366d28136f0bf1b146c9": {
       "tier": "dhahab",
       "divisionId": "dhahab-0"
     },
@@ -1273,7 +1609,11 @@
       "tier": "dhahab",
       "divisionId": "dhahab-0"
     },
-    "85fef473d51cf8a279c8c020a11710801cc74787d2aa2ff60496697ef11f5316": {
+    "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a": {
+      "tier": "dhahab",
+      "divisionId": "dhahab-0"
+    },
+    "793e8dabbca3bb15d501839ca24dffef8023fa2299003e81ac3bf402e335f34c": {
       "tier": "dhahab",
       "divisionId": "dhahab-0"
     },
@@ -1281,11 +1621,11 @@
       "tier": "dhahab",
       "divisionId": "dhahab-0"
     },
-    "936caa4c51af9e815f2e86546232a3353dddff01a40a2a569d5acbfbdbb823a6": {
+    "8da818017f4684fdba51aa4e57c70bb232d9dbfd3f73a3b4848c154a29bafc7d": {
       "tier": "dhahab",
       "divisionId": "dhahab-0"
     },
-    "c3d62114876eecbd7c119a14847e5c8f74b16527b6b484ff0a59f04f66056ced": {
+    "936caa4c51af9e815f2e86546232a3353dddff01a40a2a569d5acbfbdbb823a6": {
       "tier": "dhahab",
       "divisionId": "dhahab-0"
     },
@@ -1297,19 +1637,7 @@
       "tier": "dhahab",
       "divisionId": "dhahab-0"
     },
-    "d4dcaa7427edafa62534623f97cccfe67c04a1d9b31739f5f295531bf57040f8": {
-      "tier": "dhahab",
-      "divisionId": "dhahab-0"
-    },
-    "d524daa8967d263d4aa4ffc79c2c1f72f62b735daffdf678826c8726448b55b4": {
-      "tier": "dhahab",
-      "divisionId": "dhahab-0"
-    },
-    "ea49f4192a125477c83520882c53537f79998fa6bfdb83d7628cef54efed0f24": {
-      "tier": "dhahab",
-      "divisionId": "dhahab-0"
-    },
-    "f42af80b38c2f0573c4149f596cfbd05c3ebf168c19a46882289c4ed1b0b66c4": {
+    "d11a956c0a0c3cca356f31ecf7b04f7f9b57cfd1cd0364ea1400bb7ed26ef279": {
       "tier": "dhahab",
       "divisionId": "dhahab-0"
     },
@@ -1318,10 +1646,6 @@
       "divisionId": "fadaa-0"
     },
     "1038c1e3a18ad925076d67738f423f7bf2614ce3e6dd57de168f32e97a14d069": {
-      "tier": "fadaa",
-      "divisionId": "fadaa-0"
-    },
-    "114381b1f8800560af057f45b33f61c850dfceff88bb11b26afd728f7254d8d0": {
       "tier": "fadaa",
       "divisionId": "fadaa-0"
     },
@@ -1345,10 +1669,6 @@
       "tier": "fadaa",
       "divisionId": "fadaa-0"
     },
-    "4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93": {
-      "tier": "fadaa",
-      "divisionId": "fadaa-0"
-    },
     "498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07": {
       "tier": "fadaa",
       "divisionId": "fadaa-0"
@@ -1369,7 +1689,7 @@
       "tier": "fadaa",
       "divisionId": "fadaa-0"
     },
-    "64e85794876b1e8aba43a2a0c0558031a141f6004ff2f20cab748290d7ee3255": {
+    "6b4a83c051ba8e34f813ee2c75c916320c59fb165425366d28136f0bf1b146c9": {
       "tier": "fadaa",
       "divisionId": "fadaa-0"
     },
@@ -1378,10 +1698,6 @@
       "divisionId": "fadaa-0"
     },
     "76626e020a7d45932223ba5eeee768bb507287201287313a7110c1d34c9078c6": {
-      "tier": "fadaa",
-      "divisionId": "fadaa-0"
-    },
-    "793e8dabbca3bb15d501839ca24dffef8023fa2299003e81ac3bf402e335f34c": {
       "tier": "fadaa",
       "divisionId": "fadaa-0"
     },
@@ -1405,11 +1721,15 @@
       "tier": "fadaa",
       "divisionId": "fadaa-0"
     },
+    "c3d62114876eecbd7c119a14847e5c8f74b16527b6b484ff0a59f04f66056ced": {
+      "tier": "fadaa",
+      "divisionId": "fadaa-0"
+    },
     "cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b": {
       "tier": "fadaa",
       "divisionId": "fadaa-0"
     },
-    "d11a956c0a0c3cca356f31ecf7b04f7f9b57cfd1cd0364ea1400bb7ed26ef279": {
+    "d524daa8967d263d4aa4ffc79c2c1f72f62b735daffdf678826c8726448b55b4": {
       "tier": "fadaa",
       "divisionId": "fadaa-0"
     },
@@ -1428,316 +1748,8 @@
     "f1f6eb16470420b6dd4709632f23af700bf36abc7fcac301fc4a7d6cb09204af": {
       "tier": "fadaa",
       "divisionId": "fadaa-0"
-    },
-    "420a0c26730f21f71887bd97f9aecaf802c9e18c807411b41eb74b540689ea09": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "471b92c2de9aab5d33bbf3928740ace1426d38c0c9f547c3e5f8cd2a73ec19c6": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "db91565f28b3ad8ca829248b84c729ff5d86af0b08a2abe3290ea46f83eea562": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "ffbb1c9a70e84066b3ec8239cdc06437e7aebfc3775211ae1660c3fa0bbdcf42": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "05cc732f494fe8173d7f234f1118a50f33e6ddd582796233dfd018a846a5a80a": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "ef717ac2dc048a0dda7fdeea7d40f48a2c16aa7463fab53fa67fe18132d3ae29": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "0eff64424e71dc3144e3671861a480d798bb0f89b1e29ac46fd39a335315c3c4": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "0f106f9a1d1241b8f1b705bfd979c84968536e1afb2824d0d32771731b078c70": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "2e6f3aa7f91c4551c7831e88a25b9a23e76c352ca9083aca925af0d860e7481a": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "804d4406742e839939c81c0766a9bfb86bb4c639e3c4805451101b8c4041031c": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "86e8c3ca979cfe64d4d046c557497e9782d6ed803ceb2736ed9aea42411e0bcb": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "8ba4e0fe2dc66955efaeb601139d08ff8e37cf121132633f933cac1e4d1a9ca3": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "123e9e99525fcef270f8f0908fcfa179a87f96af46485435c814ee9508a37552": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "9d5d3c3b88c70d19543bc88ae8247ef3804f0e86c511f0a689a285124e293466": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "a583b5b7d8d920853cfd6ef4f7d585c4d4de6bd654d85974d7b506e3c05a36c8": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "cdce4123f312be08233b080bae08047aa229827940f9715601e820d482d513e8": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "3f400620d297de4e78d4bbfe75f673a5421d129c5ffd6aacd0f4d06fba32ecde": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "99ff0942ca14dbd57c277f9438dbc141287c94b83dfc355fca8dd675d9850254": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "f9b971ac2ada72d28fa78637185048706e60dbcd9ef6e3e7e7cde5731d9374d5": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "a46f0da7e21955b5ae9ac8df2be8c4a81aca05dc9cdda5776726b002fa90dc43": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "000a36e8187f626dda1a94554d2889795ca95945e169aed15631090074205b65": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "2bcf27daef4a2a3ab80ebaa6f88a52dbfa36ff5130563f69a81464b9eb9eae26": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "2f3e480b2e3a4409f61945b7be50c81fc2b26d79a74d02102ceef21145938a9b": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "6e2bbbd3b166956ac41ea749bebc2928cea3dc94258671f41aa18a860e68efd7": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "76f168911a017c186ecaf3b98f9df3da114dff1874c629e26be214cbdcf9cba1": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "7ed003002c69a529d49575aa1ee5d79a4c9ccc274ad9bf2cde419650aa2e4f04": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "cb6c936439d658e94d1cebb72f761941c73d4c70914cc0440647236c1af1ebd4": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "0c2f40bcd51046ac8717cb2aaa6e8393e6ea19eb6ae3b9115b5174903de680e7": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "c91d77115cb7bd78748a7ea11268ce438ec805a26ab866bb056818c80e803711": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "d0c39af203a795ca2766df3d8736c3229d1dee9bdca068a860d32c32a31a308a": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "156316e13d19a9a296cadeffb5f303a1b9391c482d4b5f30c5b5d5a842a85ae8": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "16d4ec1345739e97258482a50b026c7edb37711524aa197eb443a483a5d81d04": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "26bfae6205515fea7f75bbc650ecd70db2be26b01a9f82bc84e2a12ef9838355": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "2791a87840a2dfc052fa161ca48eda87c6f46ba96eba14f412b429049256de91": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "fbf95929a86df7d35c62aaa927f15686353e0f8c1c4bc5f3d1c08dd37fc7bd70": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "0d7558bd2e89f216cf68241c652f6b55536c2ed674b59c73957da78fb3e26d6d": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "84c83dfba29980cd161888f67d088f2c142be88d161fbe8db7c63ee07a9b931b": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "ba65caeda17cb4ded5f677976da22d01a1bce5bd1566f1bbf548b8a0b947bb9b": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "bd467273f2f128615f2fc911d25682545398dc455b565ac2dba6277d985afe69": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "de9a926e91308d8318fd43c1413c3145b693767e8c09acc599c0000717d224f6": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "ff077cd64dc970d017e743c83d731aa40a5c78484a4ee4bc54ffbbaec03915ee": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "08ac2b2d6a5eebe7509bb0e002bd9ad7ef5bd424faf4cca8cccd656c842f84ca": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "40bbe997c21b4946e18365decf96c234679f8b8d7c1fd38ea6692d9f645cbff5": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "f3f9e584455e6e00ffe6f740e30ee1de52964d53e502156b3bbdf4c624d46cca": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "c0be15c79b918e64519e2fcb9312e0a43460af79d89e49000169d0dfb96f3233": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "e8aa8f65e3aa4b6e6f73487cdeb5e162eba3d2e31b77640f049208918fa23af7": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "66cf889c1f48f92ce2c1d7e916984361b75241342826e22c8be1a7c767dc6553": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "ad4455513deb603a5ab267a43d4817b8ad8b3825990ba2ff1b723f4d055dc1f9": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "07b17f23ad77ba5bff5f53f5205c8994ff7a4e891209b833542e0ec1eac1e42f": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "4a9b056943699c0684baca9a94cfcdf19b5ec78f08bafae5be76b80366b52370": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "70f4a914270176bb0da68d76fb25f9a3430b22a601316685df23a883a342c365": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "809b707c5c350add91c6ab9d82cefb0d49b3d44b024fa5353fc37cb664cbd967": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "9faad09ceb677a57dd31e06f647d600c18f61e6c7031ce51db1240a95211618c": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "da50761e5084802da62966b80af8855faf3ca2f93455852c532f5e36f423f989": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "e5aed290af0ea7cd90f68abe9d3217c4eea673cf2a8081bfb5a5c3910e263257": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "4a80ffc8cd1d979f9256ae1b75b4ee64754b12c041878c39af6af78b7e81420c": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "67908ae829b54553bf0bf39f19df557f7394c3f1fd5d7c2158273b11f7c85873": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "05fd4a077dc5936ed85b1d9f153772e7f36c9ad3d862500cab2e2bf172afa583": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "a6add864c18c2ae7dee5beca7e677e6bec77276e42ccff6ef5e1ed6163b63064": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "b7f1e7e2886853c5fe24dceffab0dcaf4389328d68f606cc7abc8b0d0536d456": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "6154b6424fd9a11291402fcde7b06995ff53a22808476eb280910650155b1a20": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "a988eb7a35c050dbf688bc04b8bf003b363e510c59448326c4de6df27069d301": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "ce05abde85559c616c96db655090ad4ae75d284a4ed27c946cba163a2cf7080d": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "e8bb20d176e2f3b82968f1fae2e474dd03aad677be8919e79bcdcc4c9a15a659": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "99731eec50d68d3f41667e46e2399bb1a8e7d6c749182eeb4f1e427c86436ad3": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "88958df67f1f433241f91f910a2bd83a3367278df5ce7955523ef2a544190eff": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "b415b94914e518a8ac5329779db1a48acef0e0d87dd1b0de72dcd22821c5ef1d": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "ec6373ee7a7eeef65732a15a39d57eeae4d4926c9c720245acbc54460cce0e47": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "f030993d49a0b438ccba394f1ef1cf697a117e73b058f97a45176fb265a34dea": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "495290c56ac0996a0acad35219f4746f7b09097a4387a31ab3477d6348cdf280": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "8f10b397ba8b9da193403b764b1bff363c2fd4559db27b173ae320f16039f00f": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "a234ccb009983ca40703e6c2278c462a56e7749839e4c6fd3e6873570ccfca3e": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "bda573f857033d73b96d08ed492353a9d33924e2a392cc498f6a90af6f2d722d": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "ff3004a16dd2a4282d9966d99469cf1535d98ff66f80bb90e85defe33645a29b": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "4c05224b6656673060408b3376967b810b28b284cc18db6840ddaa1dd8fe2c2f": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
-    },
-    "5fe25de767abf18c651213cd3b92607a35b0f17a2e2d383f46b0872a08dab3c3": {
-      "tier": "baraka",
-      "divisionId": "baraka-0"
     }
   },
   "initialSeedRound": "2026-12-04",
-  "lastRoundKey": "2026-12-25"
+  "lastRoundKey": "2027-01-01"
 }
