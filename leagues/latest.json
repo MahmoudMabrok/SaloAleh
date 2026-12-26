@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "roundId": "2027-01-01",
-  "updatedAt": "2026-12-25T20:31:49+02:00",
+  "updatedAt": "2026-12-26T03:12:29+02:00",
   "closed": false,
   "promoteCount": 5,
   "relegateCount": 5,
@@ -1896,6 +1896,122 @@
       "divisionId": "baraka-0"
     },
     "fee85e4a5a08961da5cc5c0dd74d5ec555d810d59d05333963c717d5d05cd94c": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "08d46e3a3c89d4e3dd1d9cbdfccf5f10033b64275727c689d3b3af93726d34be": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "0e3b57bf770b0da5e6e0edc30a4882231b5f2de2b93b6d78b6a9dd00f4a21597": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "0f262fa7dbe020eaa82921286483d12f8e5d85e12ba7bcb0491115c29e2ea7cd": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "11432b717e785c94c435d1b2218ce62ef2a0d612d8c08ccfc6f920c867a5bcba": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "1223f522527b7d13376def33ec03cc2312beb010b3b55cf272ee64e7f49138fa": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "1bc5a0e6f213e7ba7f4eaaaa684e2a05de33734ba0bb01f2de2cb40989786472": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "1c3b95f52978370e3ebf4d886d4a029b2f072577788b90941cb58d0d23cee374": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "28b0b977d93691e0d7a59020578360ed4e6e06aa8f3056bf8f9bc0258080be03": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "2a0f17c64e26b365eac9e22a3df376cf823979c40f3b8ce332929b9960191a58": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "48e72a1f0807ffee7d6014be663da3674920c5e0cbf325707f3cf72f74f949b8": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "4a5eabc790d6224dec1d7b0cf5c9ee0817bde2d6239d7dc32ca5262b9556ecc9": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "4bff183326a3e15b89842ea9c3187a96cc0e37c0f61401960f84cd043d430808": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "4c4f57da4e7c93b85d991fdc6891511f714ed1eef927d4ce5c0df6cc3cadbde4": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "620015fc7af2a02e03cf930a547c5d2bc5dde05d5eee7ea75ccdd0cffffdef37": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "69f0731e6eb9e0acb1ccde3a5aadfa466326d57106757706aae5b24096219dec": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "8854cca6ab81e22ee9a09976804f7b54a1aa7b754ddf7bd7070abccd83c95e8c": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "9b9cffffc43c980aaed3d8f63cc62ac9e3a006a14aaac1f82cf073bb823eb062": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "9d040c87fff7e2a5e26e62ebd7ba5ef483c3d23d428dadcd9866ace3ac8f6eb4": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "9dbe44f50ff5361a600b30a1abfbdfa7fe60dba49eecd2b0efd47541b2ac9125": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "a9acee4e14e9f9d5edb07790274c3c419e391831db2d40fc8365b7f0949052fd": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "c0c3167d2ff8cfd633c083a7c574f766f683eae9920faed8ce79b8bfe4313a40": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "c0d2f41bc239f82f9da8c7e3d81eba8e3c07922354de81fb5640c170a643378a": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "cb6ac826a94e92ab33e4559f25a145275d007a7871cd43ad3c5f9b638018cc00": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "d27f7a86fdce49c7e234bb0bfd0acd598a252a20882178b0e65a1db95592663b": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "ddcd0e9f332437b4e5ee23eefc96da436ec0898122b6886c8e631abe14867bc1": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "de82232804cc0ee09024cb7ec87ae0ae0a97d38c8fe47030e64782c96e57bf70": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "e1fa266dbf9e6dce5b044afdf605a3a413caf4b72102620164e9ca575b473c38": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "f6c03d6eb81b0404870bb7f0d413953ae1804e5ab8847861a59c1beb12341d85": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "fe8b1ab590cc0287bf6924070e658e9e71f152c6d7fb32ab4cf5001ff4c0a2d7": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     }

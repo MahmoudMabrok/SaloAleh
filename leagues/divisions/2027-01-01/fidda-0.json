@@ -7,23 +7,24 @@
   "relegateCount": 2,
   "members": [
     {
+      "uid": "294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08",
+      "name": "🤍🪻 Yosra",
+      "flag": "SD",
+      "score": 8000,
+      "rank": 1,
+      "zone": "promotion"
+    },
+    {
       "uid": "8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542",
       "name": "ذاكرة لله",
       "flag": "TN",
       "score": 148,
-      "rank": 1,
+      "rank": 2,
       "zone": "promotion"
     },
     {
       "uid": "01e8b306de4924832b560ba66bf0214147104f2681bf2dbefdbf376d5c541c61",
       "name": "541C61",
-      "score": 0,
-      "rank": 2,
-      "zone": "promotion"
-    },
-    {
-      "uid": "294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08",
-      "name": "9D8A08",
       "score": 0,
       "rank": 3,
       "zone": "safe"
