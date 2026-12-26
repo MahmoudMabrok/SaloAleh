@@ -1,127 +1,23 @@
 {
-  "generatedAt": "2026-12-26T20:25:46.243Z",
-  "cairoDate": "2026-12-26",
+  "generatedAt": "2026-12-26T23:46:32.966Z",
+  "cairoDate": "2026-12-27",
   "counts": {
-    "khatmaWird": 2,
-    "baqara": 3,
-    "salawat1000": 11,
-    "adhkarSabah": 3,
-    "adhkarMasa": 1,
-    "sadaqah": 1,
-    "silatRahim": 1
+    "khatmaWird": 0,
+    "baqara": 0,
+    "salawat1000": 0,
+    "adhkarSabah": 0,
+    "adhkarMasa": 0,
+    "sadaqah": 0,
+    "silatRahim": 0
   },
   "finishers": {
-    "khatmaWird": [
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "ادعوا لابي بالرحمه💔",
-        "country": "EG"
-      }
-    ],
-    "baqara": [
-      {
-        "name": "c4b980",
-        "country": "EG"
-      },
-      {
-        "name": "🤍🪻 Yosra",
-        "country": "SD"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      }
-    ],
-    "salawat1000": [
-      {
-        "name": "سدرة المنتهى",
-        "country": "EG"
-      },
-      {
-        "name": "090c4c",
-        "country": "EG"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "اللهم اغفر لأبى 💔H",
-        "country": "EG"
-      },
-      {
-        "name": "ام نور",
-        "country": "EG"
-      },
-      {
-        "name": "كريمة",
-        "country": "DZ"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "ذاكرة لله",
-        "country": "TN"
-      },
-      {
-        "name": "سهير",
-        "country": "EG"
-      },
-      {
-        "name": "ادعوا لابي بالرحمه💔",
-        "country": "EG"
-      }
-    ],
-    "adhkarSabah": [
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "ذاكرة لله",
-        "country": "TN"
-      },
-      {
-        "name": "كريمة",
-        "country": "DZ"
-      }
-    ],
-    "adhkarMasa": [
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      }
-    ],
-    "sadaqah": [
-      {
-        "name": "كريمة",
-        "country": "DZ"
-      }
-    ],
-    "silatRahim": [
-      {
-        "name": "كريمة",
-        "country": "DZ"
-      }
-    ]
+    "khatmaWird": [],
+    "baqara": [],
+    "salawat1000": [],
+    "adhkarSabah": [],
+    "adhkarMasa": [],
+    "sadaqah": [],
+    "silatRahim": []
   },
-  "khatmaFinishers": [
-    {
-      "name": "الحمد لله ❤️",
-      "country": "EG"
-    },
-    {
-      "name": "ادعوا لابي بالرحمه💔",
-      "country": "EG"
-    }
-  ]
+  "khatmaFinishers": []
 }
