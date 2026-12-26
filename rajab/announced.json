@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-26T19",
+  "lastFcmHourKey": "2026-12-26T22",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -78,30 +78,47 @@
     "baqara:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-26": 1798304675925,
     "salawat1000:275916fdc1bb2ab8266a6aa2bfe57b60cdf66b7ccb6752a9930cad3e77ce558b:2026-12-26": 1798304675925,
     "salawat1000:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-26": 1798304675925,
-    "salawat1000:5f4619893374a868e11e4d38680d37a83b19a7419cbe894ace2f530923090c4c:2026-12-26": 1798304675925
+    "salawat1000:5f4619893374a868e11e4d38680d37a83b19a7419cbe894ace2f530923090c4c:2026-12-26": 1798304675925,
+    "adhkarMasa:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-26": 1798316747203,
+    "adhkarSabah:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-26": 1798316747203,
+    "baqara:1959ff396616f8781c307d10780387f6ccd397bd4894a1bc80a3445cf2c4b980:2026-12-26": 1798316747203,
+    "khatmaWird:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-26": 1798316747203,
+    "khatmaWird:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-26": 1798316747203,
+    "salawat1000:26bfae6205515fea7f75bbc650ecd70db2be26b01a9f82bc84e2a12ef9838355:2026-12-26": 1798316747203
   },
   "namesSentThisHour": [
-    "🤍🪻 Yosra",
-    "ماجده ابراهيم دسوقي",
-    "اللهم اغفر لأبى 💔H",
-    "ماجده ابراهيم دسوقي",
-    "090c4c"
+    "الحمد لله ❤️",
+    "الحمد لله ❤️",
+    "c4b980",
+    "الحمد لله ❤️",
+    "ادعوا لابي بالرحمه💔",
+    "سدرة المنتهى"
   ],
   "namesSentByWird": {
+    "adhkarMasa": [
+      "الحمد لله ❤️"
+    ],
+    "adhkarSabah": [
+      "الحمد لله ❤️"
+    ],
     "baqara": [
-      "🤍🪻 Yosra",
-      "ماجده ابراهيم دسوقي"
+      "c4b980"
+    ],
+    "khatmaWird": [
+      "الحمد لله ❤️",
+      "ادعوا لابي بالرحمه💔"
     ],
     "salawat1000": [
-      "اللهم اغفر لأبى 💔H",
-      "ماجده ابراهيم دسوقي",
-      "090c4c"
+      "سدرة المنتهى"
     ]
   },
   "wirdFcmSentThisHour": {
+    "adhkarMasa": true,
+    "adhkarSabah": true,
     "baqara": true,
+    "khatmaWird": true,
     "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-26T19",
-  "updatedAt": "2026-12-26T17:04:34.703Z"
+  "namesSentHourKey": "2026-12-26T22",
+  "updatedAt": "2026-12-26T20:25:46.243Z"
 }
