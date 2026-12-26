@@ -15,18 +15,18 @@
       "zone": "promotion"
     },
     {
-      "uid": "26bfae6205515fea7f75bbc650ecd70db2be26b01a9f82bc84e2a12ef9838355",
-      "name": "سدرة المنتهى",
+      "uid": "988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6",
+      "name": "سلفيه وأفتخر",
       "flag": "EG",
-      "score": 425,
+      "score": 707,
       "rank": 2,
       "zone": "promotion"
     },
     {
-      "uid": "988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6",
-      "name": "سلفيه وأفتخر",
+      "uid": "26bfae6205515fea7f75bbc650ecd70db2be26b01a9f82bc84e2a12ef9838355",
+      "name": "سدرة المنتهى",
       "flag": "EG",
-      "score": 207,
+      "score": 425,
       "rank": 3,
       "zone": "safe"
     },

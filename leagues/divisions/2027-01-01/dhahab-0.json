@@ -7,11 +7,19 @@
   "relegateCount": 3,
   "members": [
     {
+      "uid": "275916fdc1bb2ab8266a6aa2bfe57b60cdf66b7ccb6752a9930cad3e77ce558b",
+      "name": "اللهم اغفر لأبى 💔H",
+      "flag": "EG",
+      "score": 3847,
+      "rank": 1,
+      "zone": "promotion"
+    },
+    {
       "uid": "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a",
       "name": "انجي",
       "flag": "EG",
       "score": 320,
-      "rank": 1,
+      "rank": 2,
       "zone": "promotion"
     },
     {
@@ -19,26 +27,19 @@
       "name": "عباد الله في الأرض",
       "flag": "EG",
       "score": 50,
-      "rank": 2,
+      "rank": 3,
       "zone": "promotion"
     },
     {
       "uid": "0f77cff8e0f74b2ff7f45aa29ddac147fdcad9c169c38e83f97c81f382558192",
       "name": "558192",
       "score": 0,
-      "rank": 3,
-      "zone": "promotion"
-    },
-    {
-      "uid": "114381b1f8800560af057f45b33f61c850dfceff88bb11b26afd728f7254d8d0",
-      "name": "54D8D0",
-      "score": 0,
       "rank": 4,
       "zone": "safe"
     },
     {
-      "uid": "275916fdc1bb2ab8266a6aa2bfe57b60cdf66b7ccb6752a9930cad3e77ce558b",
-      "name": "CE558B",
+      "uid": "114381b1f8800560af057f45b33f61c850dfceff88bb11b26afd728f7254d8d0",
+      "name": "54D8D0",
       "score": 0,
       "rank": 5,
       "zone": "safe"
