@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "roundId": "2027-01-01",
-  "updatedAt": "2026-12-26T09:53:41+02:00",
+  "updatedAt": "2026-12-26T16:34:34+02:00",
   "closed": false,
   "promoteCount": 5,
   "relegateCount": 5,
@@ -2048,6 +2048,26 @@
       "divisionId": "baraka-0"
     },
     "ebd0828e012e1e7d0b8b69c8172373a9a9dbcab03e5c736a99386b2a22026a17": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "28b4547dd6ac146673f84a7439304e50806849f2f425a12f4d7e0b25b778764c": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "2d068ff1b063b1f3f522b0b2f3edd08cf269edd62063249bf924ae96fc2d0a79": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "9db1e1e92f33471f780f97e805985bdbeb5171f06f5d4b367b29e6d715676217": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "af03b86d9027f1ba625eb309293eadcef9c47fba62e0e8673032700688d7ae93": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "cc958b45774165f16e66a29a28691a22c568dcb840c7a01b80606d17175effde": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     }
