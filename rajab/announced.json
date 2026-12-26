@@ -68,32 +68,9 @@
     "salawat1000:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-26": 1798244366424,
     "silatRahim:291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0:2026-12-26": 1798244366424
   },
-  "namesSentThisHour": [
-    "كريمة",
-    "كريمة",
-    "ادعوا لابي بالرحمه💔",
-    "كريمة"
-  ],
-  "namesSentByWird": {
-    "adhkarSabah": [
-      "كريمة"
-    ],
-    "sadaqah": [
-      "كريمة"
-    ],
-    "salawat1000": [
-      "ادعوا لابي بالرحمه💔"
-    ],
-    "silatRahim": [
-      "كريمة"
-    ]
-  },
-  "wirdFcmSentThisHour": {
-    "adhkarSabah": true,
-    "sadaqah": true,
-    "salawat1000": true,
-    "silatRahim": true
-  },
-  "namesSentHourKey": "2026-12-26T02",
-  "updatedAt": "2026-12-26T00:19:25.360Z"
+  "namesSentThisHour": [],
+  "namesSentByWird": {},
+  "wirdFcmSentThisHour": {},
+  "namesSentHourKey": "2026-12-26T05",
+  "updatedAt": "2026-12-26T03:40:30.329Z"
 }
