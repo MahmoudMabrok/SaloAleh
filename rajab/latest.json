@@ -1,169 +1,35 @@
 {
-  "generatedAt": "2026-12-25T20:58:48.432Z",
-  "cairoDate": "2026-12-25",
+  "generatedAt": "2026-12-26T00:19:25.360Z",
+  "cairoDate": "2026-12-26",
   "counts": {
     "khatmaWird": 0,
-    "baqara": 5,
-    "salawat1000": 23,
-    "adhkarSabah": 3,
-    "adhkarMasa": 1,
-    "sadaqah": 4,
+    "baqara": 0,
+    "salawat1000": 1,
+    "adhkarSabah": 1,
+    "adhkarMasa": 0,
+    "sadaqah": 1,
     "silatRahim": 1
   },
   "finishers": {
     "khatmaWird": [],
-    "baqara": [
-      {
-        "name": "محمود",
-        "country": "EG"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "ّ💞",
-        "country": "PS"
-      },
-      {
-        "name": "احباب",
-        "country": "EG"
-      },
-      {
-        "name": "🤍🪻 Yosra",
-        "country": "SD"
-      }
-    ],
+    "baqara": [],
     "salawat1000": [
       {
-        "name": "بسملة",
-        "country": "EG"
-      },
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "كريمة",
-        "country": "DZ"
-      },
-      {
-        "name": "MF1979",
-        "country": "SA"
-      },
-      {
-        "name": "Mohamed",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "سدرة المنتهى",
-        "country": "EG"
-      },
-      {
-        "name": "محمود حماده",
-        "country": "EG"
-      },
-      {
-        "name": "ام نور",
-        "country": "EG"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "ادعولي بظهر الغيب",
-        "country": "EG"
-      },
-      {
-        "name": "اللهم بارك لنا ف رجب",
-        "country": "SA"
-      },
-      {
-        "name": "ن",
-        "country": "EG"
-      },
-      {
-        "name": "وصية الرسول",
-        "country": "EG"
-      },
-      {
-        "name": "محمود",
-        "country": "EG"
-      },
-      {
-        "name": "سهير",
-        "country": "EG"
-      },
-      {
-        "name": "ياسمين",
-        "country": "EG"
-      },
-      {
-        "name": "اللهم أشفي والدي",
-        "country": "LY"
-      },
-      {
-        "name": "🤍🪻 Yosra",
-        "country": "SD"
-      },
-      {
-        "name": "ذاكرة لله",
-        "country": "TN"
-      },
-      {
-        "name": "توتو",
-        "country": "EG"
-      },
-      {
-        "name": "سلفيه وأفتخر",
-        "country": "EG"
-      },
-      {
-        "name": "ايه",
+        "name": "ادعوا لابي بالرحمه💔",
         "country": "EG"
       }
     ],
     "adhkarSabah": [
       {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "ياسمين",
-        "country": "EG"
-      },
-      {
-        "name": "ذاكرة لله",
-        "country": "TN"
+        "name": "كريمة",
+        "country": "DZ"
       }
     ],
-    "adhkarMasa": [
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      }
-    ],
+    "adhkarMasa": [],
     "sadaqah": [
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "سمير",
-        "country": "EG"
-      },
       {
         "name": "كريمة",
         "country": "DZ"
-      },
-      {
-        "name": "محمود",
-        "country": "EG"
       }
     ],
     "silatRahim": [
