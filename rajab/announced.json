@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-26T12",
+  "lastFcmHourKey": "2026-12-26T15",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -70,19 +70,26 @@
     "adhkarSabah:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-26": 1798268499100,
     "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-26": 1798268499100,
     "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2026-12-26": 1798268499100,
-    "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-26": 1798280545278
+    "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-26": 1798280545278,
+    "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-26": 1798292610350,
+    "salawat1000:291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0:2026-12-26": 1798292610350,
+    "salawat1000:9d5d3c3b88c70d19543bc88ae8247ef3804f0e86c511f0a689a285124e293466:2026-12-26": 1798292610350
   },
   "namesSentThisHour": [
-    "يونس"
+    "ايه",
+    "كريمة",
+    "ام نور"
   ],
   "namesSentByWird": {
     "salawat1000": [
-      "يونس"
+      "ايه",
+      "كريمة",
+      "ام نور"
     ]
   },
   "wirdFcmSentThisHour": {
     "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-26T12",
-  "updatedAt": "2026-12-26T10:22:24.134Z"
+  "namesSentHourKey": "2026-12-26T15",
+  "updatedAt": "2026-12-26T13:43:29.117Z"
 }
