@@ -10,8 +10,16 @@
       "uid": "9d5d3c3b88c70d19543bc88ae8247ef3804f0e86c511f0a689a285124e293466",
       "name": "ام نور",
       "flag": "EG",
-      "score": 3968,
+      "score": 4434,
       "rank": 1,
+      "zone": "promotion"
+    },
+    {
+      "uid": "988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6",
+      "name": "سلفيه وأفتخر",
+      "flag": "EG",
+      "score": 1707,
+      "rank": 2,
       "zone": "promotion"
     },
     {
@@ -19,14 +27,6 @@
       "name": "سدرة المنتهى",
       "flag": "EG",
       "score": 1426,
-      "rank": 2,
-      "zone": "promotion"
-    },
-    {
-      "uid": "988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6",
-      "name": "سلفيه وأفتخر",
-      "flag": "EG",
-      "score": 707,
       "rank": 3,
       "zone": "safe"
     },
