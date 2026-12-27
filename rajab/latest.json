@@ -1,76 +1,22 @@
 {
-  "generatedAt": "2026-12-27T19:52:43.468Z",
-  "cairoDate": "2026-12-27",
+  "generatedAt": "2026-12-27T23:13:39.257Z",
+  "cairoDate": "2026-12-28",
   "counts": {
-    "khatmaWird": 2,
-    "baqara": 5,
-    "salawat1000": 7,
+    "khatmaWird": 0,
+    "baqara": 0,
+    "salawat1000": 1,
     "adhkarSabah": 0,
     "adhkarMasa": 0,
     "sadaqah": 0,
     "silatRahim": 0
   },
   "finishers": {
-    "khatmaWird": [
-      {
-        "name": "اللهم بارك لنا ف رجب",
-        "country": "SA"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      }
-    ],
-    "baqara": [
-      {
-        "name": "منار",
-        "country": "EG"
-      },
-      {
-        "name": "🤍🌷",
-        "country": "EG"
-      },
-      {
-        "name": "امنية",
-        "country": "SA"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      }
-    ],
+    "khatmaWird": [],
+    "baqara": [],
     "salawat1000": [
       {
-        "name": "انجي",
-        "country": "EG"
-      },
-      {
-        "name": "محمود",
-        "country": "EG"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      },
-      {
-        "name": "اللهم أشفي والدي",
-        "country": "LY"
-      },
-      {
-        "name": "سهير",
-        "country": "EG"
-      },
-      {
-        "name": "سلفيه وأفتخر",
-        "country": "EG"
-      },
-      {
-        "name": "🤍🪻 Yosra",
-        "country": "SD"
+        "name": "ذاكرة لله",
+        "country": "TN"
       }
     ],
     "adhkarSabah": [],
@@ -78,14 +24,5 @@
     "sadaqah": [],
     "silatRahim": []
   },
-  "khatmaFinishers": [
-    {
-      "name": "اللهم بارك لنا ف رجب",
-      "country": "SA"
-    },
-    {
-      "name": "يونس",
-      "country": "EG"
-    }
-  ]
+  "khatmaFinishers": []
 }
