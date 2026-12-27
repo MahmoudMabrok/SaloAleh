@@ -18,7 +18,7 @@
       "uid": "c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c",
       "name": "سهير",
       "flag": "EG",
-      "score": 13734,
+      "score": 13735,
       "rank": 2,
       "zone": "promotion"
     },
@@ -55,18 +55,18 @@
       "zone": "safe"
     },
     {
-      "uid": "291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0",
-      "name": "كريمة",
-      "flag": "DZ",
-      "score": 1885,
+      "uid": "c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e",
+      "name": "بسملة",
+      "flag": "EG",
+      "score": 2184,
       "rank": 7,
       "zone": "safe"
     },
     {
-      "uid": "c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e",
-      "name": "بسملة",
-      "flag": "EG",
-      "score": 1631,
+      "uid": "291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0",
+      "name": "كريمة",
+      "flag": "DZ",
+      "score": 1885,
       "rank": 8,
       "zone": "safe"
     },
@@ -74,7 +74,7 @@
       "uid": "7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9",
       "name": "نور\") 🌷",
       "flag": "EG",
-      "score": 950,
+      "score": 952,
       "rank": 9,
       "zone": "safe"
     },
@@ -151,18 +151,18 @@
       "zone": "safe"
     },
     {
-      "uid": "54c07329b0bd693bf2fd0811131cbdf5b57ce178fda5243a394e7cd2f8a713a1",
-      "name": "فطومى",
+      "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
+      "name": "الصاوى",
       "flag": "EG",
-      "score": 71,
+      "score": 84,
       "rank": 19,
       "zone": "safe"
     },
     {
-      "uid": "f01bb425cdc14561074b0f6194af7f60a5dabedb5b2c49969be37e9a148fc0b5",
-      "name": "الصاوى",
+      "uid": "54c07329b0bd693bf2fd0811131cbdf5b57ce178fda5243a394e7cd2f8a713a1",
+      "name": "فطومى",
       "flag": "EG",
-      "score": 50,
+      "score": 71,
       "rank": 20,
       "zone": "safe"
     },
