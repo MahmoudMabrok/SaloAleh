@@ -18,20 +18,21 @@
       "uid": "8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542",
       "name": "ذاكرة لله",
       "flag": "TN",
-      "score": 7932,
+      "score": 10827,
       "rank": 2,
       "zone": "promotion"
     },
     {
-      "uid": "01e8b306de4924832b560ba66bf0214147104f2681bf2dbefdbf376d5c541c61",
-      "name": "541C61",
-      "score": 0,
+      "uid": "3622480b43b3f61c8b9e91f13e7b089ba8611a1f2df81d107779e7f838c87adf",
+      "name": "مجدى",
+      "flag": "EG",
+      "score": 100,
       "rank": 3,
       "zone": "safe"
     },
     {
-      "uid": "3622480b43b3f61c8b9e91f13e7b089ba8611a1f2df81d107779e7f838c87adf",
-      "name": "C87ADF",
+      "uid": "01e8b306de4924832b560ba66bf0214147104f2681bf2dbefdbf376d5c541c61",
+      "name": "541C61",
       "score": 0,
       "rank": 4,
       "zone": "safe"

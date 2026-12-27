@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "roundId": "2027-01-01",
-  "updatedAt": "2026-12-27T19:18:40+02:00",
+  "updatedAt": "2026-12-28T01:59:31+02:00",
   "closed": false,
   "promoteCount": 5,
   "relegateCount": 5,
@@ -2204,6 +2204,50 @@
       "divisionId": "baraka-0"
     },
     "dcfea1123f9e939e6648ab5b5b38fced9c7fd7b240bc98ff0948cdf41cd3e80a": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "153401631111ed561c109d327530e2ece8ea4464a433d2e60d63638974bd6491": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "4c3e352111f58665b367829a21f76f30308c9bfca8f63f969b36f2f34e6c84bc": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "5028f3d6a3b26317a8983e4e7067ef5f2d7255c83774b9f09ad8f7fa75a437d8": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "54322813adc81bd18703b0521cf08676ca23d0998fec5f08a64bc764424b240c": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "7386957e86f153998ec325b6632e93c222dd61a8e620c4e806ed432b64978db0": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "a928fc8675ecc5cc4af5171e14a49f35096e706c620a0703316688815622b526": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "b6187d856c03e8c37be2b21b089d654aa1c9c2fb92b01532b78a312434e5370e": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "b8f04bc8a977c46f46c5ddaa329344fb6ab86d1dd978a458ee5d4960a9503317": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "bcaed1330eed9e88a238b6591173d471b727d852cb7dcaad07104a8bc9af4971": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "d33a706c4f3e37f913a40b4625699a5b74f5ae08d08bd8fb7ec5e3fec3bd439b": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "e74ff7656bf8f586aab0d1c33542d5e151a3c4cd5802cd14db6b7d4a4b1e1c19": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     }
