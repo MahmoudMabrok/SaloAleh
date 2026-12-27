@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-27T09:49:22.131Z",
+  "generatedAt": "2026-12-27T13:10:36.611Z",
   "cairoDate": "2026-12-27",
   "counts": {
     "khatmaWird": 0,
-    "baqara": 0,
-    "salawat1000": 3,
+    "baqara": 2,
+    "salawat1000": 5,
     "adhkarSabah": 0,
     "adhkarMasa": 0,
     "sadaqah": 0,
@@ -12,8 +12,25 @@
   },
   "finishers": {
     "khatmaWird": [],
-    "baqara": [],
+    "baqara": [
+      {
+        "name": "ماجده ابراهيم دسوقي",
+        "country": "EG"
+      },
+      {
+        "name": "ايه",
+        "country": "EG"
+      }
+    ],
     "salawat1000": [
+      {
+        "name": "ايه",
+        "country": "EG"
+      },
+      {
+        "name": "اللهم أشفي والدي",
+        "country": "LY"
+      },
       {
         "name": "سهير",
         "country": "EG"
