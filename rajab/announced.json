@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-28T17",
+  "lastFcmHourKey": "2026-12-28T21",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -54,36 +54,38 @@
     "adhkarSabah:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-28": 1798473522457,
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2:2026-12-17:2026-12-28": 1798473522457,
     "salawat1000:bcaed1330eed9e88a238b6591173d471b727d852cb7dcaad07104a8bc9af4971:2026-12-28": 1798473522457,
-    "salawat1000:c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e:2026-12-28": 1798473522457
+    "salawat1000:c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e:2026-12-28": 1798473522457,
+    "adhkarMasa:17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153:2026-12-28": 1798485584941,
+    "baqara:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-28": 1798485584941,
+    "sadaqah:f9ef09fe36e25bf51130e68b22ea48cfb096a0665cd5cd7243dcb7c1c83a0dc9:2026-12-28": 1798485584941,
+    "salawat1000:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-28": 1798485584941
   },
   "namesSentThisHour": [
-    "ايه",
-    "ايه",
-    "ايه",
-    "🤍🌷",
-    "بسملة"
+    "اللهم بارك لنا ف رجب",
+    "ماجده ابراهيم دسوقي",
+    "دعاء",
+    "ماجده ابراهيم دسوقي"
   ],
   "namesSentByWird": {
     "adhkarMasa": [
-      "ايه"
+      "اللهم بارك لنا ف رجب"
     ],
-    "adhkarSabah": [
-      "ايه"
+    "baqara": [
+      "ماجده ابراهيم دسوقي"
     ],
-    "khatmaSeason": [
-      "ايه"
+    "sadaqah": [
+      "دعاء"
     ],
     "salawat1000": [
-      "🤍🌷",
-      "بسملة"
+      "ماجده ابراهيم دسوقي"
     ]
   },
   "wirdFcmSentThisHour": {
     "adhkarMasa": true,
-    "adhkarSabah": true,
-    "khatmaSeason": true,
+    "baqara": true,
+    "sadaqah": true,
     "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-28T17",
-  "updatedAt": "2026-12-28T15:58:41.139Z"
+  "namesSentHourKey": "2026-12-28T21",
+  "updatedAt": "2026-12-28T19:19:43.600Z"
 }
