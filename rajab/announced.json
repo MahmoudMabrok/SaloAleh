@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-28T01",
+  "lastFcmHourKey": "2026-12-28T04",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -39,19 +39,20 @@
     "khatmaWird:17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153:2026-12-27": 1798401164529,
     "khatmaWird:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-27": 1798401164529,
     "salawat1000:67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a:2026-12-27": 1798401164529,
-    "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-28": 1798413220296
+    "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-28": 1798413220296,
+    "khatmaWird:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-28": 1798425275047
   },
   "namesSentThisHour": [
-    "ذاكرة لله"
+    "ادعوا لابي بالرحمه💔"
   ],
   "namesSentByWird": {
-    "salawat1000": [
-      "ذاكرة لله"
+    "khatmaWird": [
+      "ادعوا لابي بالرحمه💔"
     ]
   },
   "wirdFcmSentThisHour": {
-    "salawat1000": true
+    "khatmaWird": true
   },
-  "namesSentHourKey": "2026-12-28T01",
-  "updatedAt": "2026-12-27T23:13:39.257Z"
+  "namesSentHourKey": "2026-12-28T04",
+  "updatedAt": "2026-12-28T02:34:33.735Z"
 }
