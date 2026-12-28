@@ -47,28 +47,9 @@
     "salawat1000:988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6:2026-12-28": 1798437342100,
     "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2026-12-28": 1798437342100
   },
-  "namesSentThisHour": [
-    "🤍🪻 Yosra",
-    "ايه",
-    "🤍🪻 Yosra",
-    "سلفيه وأفتخر",
-    "سهير"
-  ],
-  "namesSentByWird": {
-    "baqara": [
-      "🤍🪻 Yosra"
-    ],
-    "salawat1000": [
-      "ايه",
-      "🤍🪻 Yosra",
-      "سلفيه وأفتخر",
-      "سهير"
-    ]
-  },
-  "wirdFcmSentThisHour": {
-    "baqara": true,
-    "salawat1000": true
-  },
-  "namesSentHourKey": "2026-12-28T07",
-  "updatedAt": "2026-12-28T05:55:40.948Z"
+  "namesSentThisHour": [],
+  "namesSentByWird": {},
+  "wirdFcmSentThisHour": {},
+  "namesSentHourKey": "2026-12-28T11",
+  "updatedAt": "2026-12-28T09:16:33.761Z"
 }
