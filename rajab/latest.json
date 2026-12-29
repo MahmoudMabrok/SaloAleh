@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-29T05:22:42.180Z",
+  "generatedAt": "2026-12-29T08:43:33.615Z",
   "cairoDate": "2026-12-29",
   "counts": {
     "khatmaWird": 0,
     "baqara": 0,
-    "salawat1000": 1,
-    "adhkarSabah": 0,
+    "salawat1000": 4,
+    "adhkarSabah": 1,
     "adhkarMasa": 0,
     "sadaqah": 0,
     "silatRahim": 0
@@ -15,11 +15,28 @@
     "baqara": [],
     "salawat1000": [
       {
+        "name": "اسماء",
+        "country": "EG"
+      },
+      {
+        "name": "سهير",
+        "country": "EG"
+      },
+      {
+        "name": "ذاكرة لله",
+        "country": "TN"
+      },
+      {
         "name": "سلفيه وأفتخر",
         "country": "EG"
       }
     ],
-    "adhkarSabah": [],
+    "adhkarSabah": [
+      {
+        "name": "ذاكرة لله",
+        "country": "TN"
+      }
+    ],
     "adhkarMasa": [],
     "sadaqah": [],
     "silatRahim": []
