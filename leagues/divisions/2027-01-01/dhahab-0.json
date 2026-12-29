@@ -23,27 +23,35 @@
       "zone": "promotion"
     },
     {
+      "uid": "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a",
+      "name": "زهراء",
+      "flag": "EG",
+      "score": 811,
+      "rank": 3,
+      "zone": "promotion"
+    },
+    {
       "uid": "34d891a2bb8d445cf73dbdef4ef7b7a620a05ecb05759ff90ba4693705248703",
       "name": "248703",
       "flag": "MA",
       "score": 261,
-      "rank": 3,
-      "zone": "promotion"
+      "rank": 4,
+      "zone": "safe"
     },
     {
       "uid": "c4a89bd89cd6e0fc0362d1ee7bd638d30a9137467b5cb844bab3f327a9eb4598",
       "name": "عباد الله في الأرض",
       "flag": "EG",
       "score": 220,
-      "rank": 4,
+      "rank": 5,
       "zone": "safe"
     },
     {
-      "uid": "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a",
-      "name": "زهراء",
+      "uid": "597d34b959d8e0d29664d50c10c0b49980c947637d13c80463b512bbd12adcc1",
+      "name": "منه الله محمد",
       "flag": "EG",
-      "score": 104,
-      "rank": 5,
+      "score": 101,
+      "rank": 6,
       "zone": "safe"
     },
     {
@@ -51,33 +59,26 @@
       "name": "طريق النور 🌸🌱",
       "flag": "IQ",
       "score": 60,
-      "rank": 6,
+      "rank": 7,
       "zone": "safe"
     },
     {
       "uid": "0f77cff8e0f74b2ff7f45aa29ddac147fdcad9c169c38e83f97c81f382558192",
       "name": "558192",
       "score": 0,
-      "rank": 7,
+      "rank": 8,
       "zone": "safe"
     },
     {
       "uid": "114381b1f8800560af057f45b33f61c850dfceff88bb11b26afd728f7254d8d0",
       "name": "54D8D0",
       "score": 0,
-      "rank": 8,
+      "rank": 9,
       "zone": "safe"
     },
     {
       "uid": "4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93",
       "name": "842C93",
-      "score": 0,
-      "rank": 9,
-      "zone": "safe"
-    },
-    {
-      "uid": "597d34b959d8e0d29664d50c10c0b49980c947637d13c80463b512bbd12adcc1",
-      "name": "2ADCC1",
       "score": 0,
       "rank": 10,
       "zone": "safe"
