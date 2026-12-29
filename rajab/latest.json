@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-29T02:01:35.366Z",
+  "generatedAt": "2026-12-29T05:22:42.180Z",
   "cairoDate": "2026-12-29",
   "counts": {
     "khatmaWird": 0,
     "baqara": 0,
-    "salawat1000": 0,
+    "salawat1000": 1,
     "adhkarSabah": 0,
     "adhkarMasa": 0,
     "sadaqah": 0,
@@ -13,7 +13,12 @@
   "finishers": {
     "khatmaWird": [],
     "baqara": [],
-    "salawat1000": [],
+    "salawat1000": [
+      {
+        "name": "سلفيه وأفتخر",
+        "country": "EG"
+      }
+    ],
     "adhkarSabah": [],
     "adhkarMasa": [],
     "sadaqah": [],

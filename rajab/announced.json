@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-29T04",
+  "lastFcmHourKey": "2026-12-29T07",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -37,19 +37,20 @@
     "baqara:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-28": 1798485584941,
     "sadaqah:f9ef09fe36e25bf51130e68b22ea48cfb096a0665cd5cd7243dcb7c1c83a0dc9:2026-12-28": 1798485584941,
     "salawat1000:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-28": 1798485584941,
-    "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2:2026-12-20:2026-12-29": 1798509696749
+    "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2:2026-12-20:2026-12-29": 1798509696749,
+    "salawat1000:988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6:2026-12-29": 1798521763190
   },
   "namesSentThisHour": [
-    "ادعوا لابي بالرحمه💔"
+    "سلفيه وأفتخر"
   ],
   "namesSentByWird": {
-    "khatmaSeason": [
-      "ادعوا لابي بالرحمه💔"
+    "salawat1000": [
+      "سلفيه وأفتخر"
     ]
   },
   "wirdFcmSentThisHour": {
-    "khatmaSeason": true
+    "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-29T04",
-  "updatedAt": "2026-12-29T02:01:35.366Z"
+  "namesSentHourKey": "2026-12-29T07",
+  "updatedAt": "2026-12-29T05:22:42.180Z"
 }
