@@ -26,23 +26,23 @@
       "uid": "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a",
       "name": "زهراء",
       "flag": "EG",
-      "score": 890,
+      "score": 892,
       "rank": 3,
       "zone": "promotion"
+    },
+    {
+      "uid": "c4a89bd89cd6e0fc0362d1ee7bd638d30a9137467b5cb844bab3f327a9eb4598",
+      "name": "عباد الله في الأرض",
+      "flag": "EG",
+      "score": 340,
+      "rank": 4,
+      "zone": "safe"
     },
     {
       "uid": "34d891a2bb8d445cf73dbdef4ef7b7a620a05ecb05759ff90ba4693705248703",
       "name": "248703",
       "flag": "MA",
       "score": 261,
-      "rank": 4,
-      "zone": "safe"
-    },
-    {
-      "uid": "c4a89bd89cd6e0fc0362d1ee7bd638d30a9137467b5cb844bab3f327a9eb4598",
-      "name": "عباد الله في الأرض",
-      "flag": "EG",
-      "score": 220,
       "rank": 5,
       "zone": "safe"
     },

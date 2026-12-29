@@ -10,23 +10,23 @@
       "uid": "5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305",
       "name": "يونس",
       "flag": "EG",
-      "score": 57721,
+      "score": 70180,
       "rank": 1,
-      "zone": "promotion"
-    },
-    {
-      "uid": "498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07",
-      "name": "اسماء",
-      "flag": "EG",
-      "score": 30926,
-      "rank": 2,
       "zone": "promotion"
     },
     {
       "uid": "c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c",
       "name": "سهير",
       "flag": "EG",
-      "score": 30533,
+      "score": 34770,
+      "rank": 2,
+      "zone": "promotion"
+    },
+    {
+      "uid": "498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07",
+      "name": "اسماء",
+      "flag": "EG",
+      "score": 32488,
       "rank": 3,
       "zone": "promotion"
     },
@@ -42,7 +42,7 @@
       "uid": "187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8",
       "name": "ايه",
       "flag": "EG",
-      "score": 17996,
+      "score": 19935,
       "rank": 5,
       "zone": "promotion"
     },
@@ -50,7 +50,7 @@
       "uid": "5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24",
       "name": "ماجده ابراهيم دسوقي",
       "flag": "EG",
-      "score": 10649,
+      "score": 11462,
       "rank": 6,
       "zone": "safe"
     },
@@ -58,7 +58,7 @@
       "uid": "c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e",
       "name": "بسملة",
       "flag": "EG",
-      "score": 6198,
+      "score": 6715,
       "rank": 7,
       "zone": "safe"
     },
@@ -66,7 +66,7 @@
       "uid": "960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972",
       "name": "ادعوا لابي بالرحمه💔",
       "flag": "EG",
-      "score": 5004,
+      "score": 5209,
       "rank": 8,
       "zone": "safe"
     },
@@ -74,8 +74,16 @@
       "uid": "9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b",
       "name": "اللهم أشفي والدي",
       "flag": "LY",
-      "score": 3294,
+      "score": 3536,
       "rank": 9,
+      "zone": "safe"
+    },
+    {
+      "uid": "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9",
+      "name": "الحمد لله ❤️",
+      "flag": "EG",
+      "score": 2636,
+      "rank": 10,
       "zone": "safe"
     },
     {
@@ -83,7 +91,7 @@
       "name": "MF1979",
       "flag": "SA",
       "score": 2122,
-      "rank": 10,
+      "rank": 11,
       "zone": "safe"
     },
     {
@@ -91,7 +99,7 @@
       "name": "كريمة",
       "flag": "DZ",
       "score": 1985,
-      "rank": 11,
+      "rank": 12,
       "zone": "safe"
     },
     {
@@ -99,7 +107,7 @@
       "name": "محمود",
       "flag": "EG",
       "score": 1970,
-      "rank": 12,
+      "rank": 13,
       "zone": "safe"
     },
     {
@@ -107,14 +115,6 @@
       "name": "8b55b4",
       "flag": "EG",
       "score": 1912,
-      "rank": 13,
-      "zone": "safe"
-    },
-    {
-      "uid": "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9",
-      "name": "الحمد لله ❤️",
-      "flag": "EG",
-      "score": 1632,
       "rank": 14,
       "zone": "safe"
     },
@@ -130,8 +130,16 @@
       "uid": "7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9",
       "name": "نور\") 🌷",
       "flag": "EG",
-      "score": 1272,
+      "score": 1274,
       "rank": 16,
+      "zone": "safe"
+    },
+    {
+      "uid": "ed5768c38a647a64430e1a785165a151217bbc0885f181892edd7081c02d8012",
+      "name": "ادعولي بظهر الغيب",
+      "flag": "EG",
+      "score": 1047,
+      "rank": 17,
       "zone": "safe"
     },
     {
@@ -139,30 +147,22 @@
       "name": "ياسمين",
       "flag": "EG",
       "score": 987,
-      "rank": 17,
+      "rank": 18,
       "zone": "safe"
     },
     {
       "uid": "76626e020a7d45932223ba5eeee768bb507287201287313a7110c1d34c9078c6",
       "name": "محب سيدنا محمد",
       "flag": "EG",
-      "score": 831,
-      "rank": 18,
+      "score": 856,
+      "rank": 19,
       "zone": "safe"
     },
     {
       "uid": "17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153",
       "name": "اللهم بارك لنا ف رجب",
       "flag": "SA",
-      "score": 668,
-      "rank": 19,
-      "zone": "safe"
-    },
-    {
-      "uid": "ed5768c38a647a64430e1a785165a151217bbc0885f181892edd7081c02d8012",
-      "name": "ادعولي بظهر الغيب",
-      "flag": "EG",
-      "score": 597,
+      "score": 683,
       "rank": 20,
       "zone": "safe"
     },
