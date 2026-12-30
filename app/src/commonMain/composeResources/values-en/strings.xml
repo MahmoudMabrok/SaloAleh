@@ -155,6 +155,10 @@
     <string name="challenges_card_freeze_one">❄️ 1 freeze day</string>
     <string name="challenges_card_freeze_two">❄️ 2 freeze days</string>
     <string name="challenges_card_freeze_many">❄️ %1$s freeze days</string>
+    <string name="challenges_card_freeze_a11y_zero">No freeze days remaining</string>
+    <string name="challenges_card_freeze_a11y_one">1 freeze day remaining</string>
+    <string name="challenges_card_freeze_a11y_two">2 freeze days remaining</string>
+    <string name="challenges_card_freeze_a11y_many">%1$s freeze days remaining</string>
     <string name="challenges_grid_community_today_label">Community today</string>
     <string name="challenges_grid_community_lifetime_label">All-time</string>
     <string name="challenges_community_placeholder">—</string>
