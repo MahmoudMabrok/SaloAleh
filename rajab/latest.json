@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-30T14:52:39.309Z",
+  "generatedAt": "2026-12-30T18:13:36.316Z",
   "cairoDate": "2026-12-30",
   "counts": {
     "khatmaWird": 1,
     "baqara": 2,
-    "salawat1000": 6,
+    "salawat1000": 10,
     "adhkarSabah": 3,
     "adhkarMasa": 0,
     "sadaqah": 0,
@@ -28,6 +28,22 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "اللهم أشفي والدي",
+        "country": "LY"
+      },
+      {
+        "name": "ماجده ابراهيم دسوقي",
+        "country": "EG"
+      },
+      {
+        "name": "abit bedaso",
+        "country": "ET"
+      },
+      {
+        "name": "ام يوسف",
+        "country": "EG"
+      },
       {
         "name": "يونس",
         "country": "EG"
