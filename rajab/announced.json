@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2026-12-30T06",
+  "lastFcmHourKey": "2026-12-30T10",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -47,24 +47,47 @@
     "salawat1000:1207eddce82c75a43b53c89b416c4846b8a78f126d73d1aed26941324b899ce1:2026-12-29": 1798569985798,
     "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2026-12-29": 1798569985798,
     "adhkarSabah:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2026-12-30": 1798606186505,
-    "khatmaWird:275916fdc1bb2ab8266a6aa2bfe57b60cdf66b7ccb6752a9930cad3e77ce558b:2026-12-30": 1798606186505
+    "khatmaWird:275916fdc1bb2ab8266a6aa2bfe57b60cdf66b7ccb6752a9930cad3e77ce558b:2026-12-30": 1798606186505,
+    "adhkarSabah:291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0:2026-12-30": 1798618244313,
+    "adhkarSabah:feb22eed916cfb5f6a3525e466ee439192f82aeb2a75ca1bb7ecc0d72000d9b2:2026-12-30": 1798618244313,
+    "baqara:294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08:2026-12-30": 1798618244313,
+    "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-30": 1798618244313,
+    "salawat1000:291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0:2026-12-30": 1798618244313,
+    "salawat1000:988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6:2026-12-30": 1798618244313,
+    "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2026-12-30": 1798618244313,
+    "salawat1000:c91d77115cb7bd78748a7ea11268ce438ec805a26ab866bb056818c80e803711:2026-12-30": 1798618244313
   },
   "namesSentThisHour": [
-    "محمود",
-    "اللهم اغفر لأبى 💔H"
+    "كريمة",
+    "امال",
+    "🤍🪻 Yosra",
+    "ايه",
+    "كريمة",
+    "سلفيه وأفتخر",
+    "سهير",
+    "وصية الرسول"
   ],
   "namesSentByWird": {
     "adhkarSabah": [
-      "محمود"
+      "كريمة",
+      "امال"
     ],
-    "khatmaWird": [
-      "اللهم اغفر لأبى 💔H"
+    "baqara": [
+      "🤍🪻 Yosra"
+    ],
+    "salawat1000": [
+      "ايه",
+      "كريمة",
+      "سلفيه وأفتخر",
+      "سهير",
+      "وصية الرسول"
     ]
   },
   "wirdFcmSentThisHour": {
     "adhkarSabah": true,
-    "khatmaWird": true
+    "baqara": true,
+    "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-30T06",
-  "updatedAt": "2026-12-30T04:49:45.424Z"
+  "namesSentHourKey": "2026-12-30T10",
+  "updatedAt": "2026-12-30T08:10:43.176Z"
 }
