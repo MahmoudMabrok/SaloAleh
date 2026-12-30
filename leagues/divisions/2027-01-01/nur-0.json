@@ -7,18 +7,18 @@
   "relegateCount": 2,
   "members": [
     {
-      "uid": "9d5d3c3b88c70d19543bc88ae8247ef3804f0e86c511f0a689a285124e293466",
-      "name": "ام نور",
+      "uid": "988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6",
+      "name": "سلفيه وأفتخر",
       "flag": "EG",
-      "score": 4434,
+      "score": 4708,
       "rank": 1,
       "zone": "promotion"
     },
     {
-      "uid": "988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6",
-      "name": "سلفيه وأفتخر",
+      "uid": "9d5d3c3b88c70d19543bc88ae8247ef3804f0e86c511f0a689a285124e293466",
+      "name": "ام نور",
       "flag": "EG",
-      "score": 3708,
+      "score": 4434,
       "rank": 2,
       "zone": "promotion"
     },
@@ -58,7 +58,7 @@
       "uid": "5b6bc8f717c366905c9b9b148796a2b2e5e4927ecda4117741e283c2cd80cb81",
       "name": "80cb81",
       "flag": "EG",
-      "score": 30,
+      "score": 40,
       "rank": 7,
       "zone": "safe"
     },
