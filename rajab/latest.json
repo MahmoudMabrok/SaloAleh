@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-30T11:31:34.067Z",
+  "generatedAt": "2026-12-30T14:52:39.309Z",
   "cairoDate": "2026-12-30",
   "counts": {
     "khatmaWird": 1,
-    "baqara": 1,
+    "baqara": 2,
     "salawat1000": 6,
     "adhkarSabah": 3,
     "adhkarMasa": 0,
@@ -18,6 +18,10 @@
       }
     ],
     "baqara": [
+      {
+        "name": "ماجده ابراهيم دسوقي",
+        "country": "EG"
+      },
       {
         "name": "🤍🪻 Yosra",
         "country": "SD"
