@@ -1,23 +1,43 @@
 {
-  "generatedAt": "2026-12-30T18:13:36.316Z",
+  "generatedAt": "2026-12-30T21:34:29.688Z",
   "cairoDate": "2026-12-30",
   "counts": {
-    "khatmaWird": 1,
-    "baqara": 2,
-    "salawat1000": 10,
-    "adhkarSabah": 3,
-    "adhkarMasa": 0,
+    "khatmaWird": 3,
+    "baqara": 5,
+    "salawat1000": 13,
+    "adhkarSabah": 5,
+    "adhkarMasa": 1,
     "sadaqah": 0,
-    "silatRahim": 0
+    "silatRahim": 1
   },
   "finishers": {
     "khatmaWird": [
+      {
+        "name": "الحمد لله ❤️",
+        "country": "EG"
+      },
+      {
+        "name": "يونس",
+        "country": "EG"
+      },
       {
         "name": "اللهم اغفر لأبى 💔H",
         "country": "EG"
       }
     ],
     "baqara": [
+      {
+        "name": "خالد",
+        "country": "PS"
+      },
+      {
+        "name": "يونس",
+        "country": "EG"
+      },
+      {
+        "name": "محمدشمس الدين الهتار",
+        "country": "YE"
+      },
       {
         "name": "ماجده ابراهيم دسوقي",
         "country": "EG"
@@ -28,6 +48,18 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "ذاكرة لله",
+        "country": "TN"
+      },
+      {
+        "name": "الحمد لله ❤️",
+        "country": "EG"
+      },
+      {
+        "name": "بسملة",
+        "country": "EG"
+      },
       {
         "name": "اللهم أشفي والدي",
         "country": "LY"
@@ -71,6 +103,14 @@
     ],
     "adhkarSabah": [
       {
+        "name": "ذاكرة لله",
+        "country": "TN"
+      },
+      {
+        "name": "محمدشمس الدين الهتار",
+        "country": "YE"
+      },
+      {
         "name": "كريمة",
         "country": "DZ"
       },
@@ -83,11 +123,29 @@
         "country": "EG"
       }
     ],
-    "adhkarMasa": [],
+    "adhkarMasa": [
+      {
+        "name": "محمدشمس الدين الهتار",
+        "country": "YE"
+      }
+    ],
     "sadaqah": [],
-    "silatRahim": []
+    "silatRahim": [
+      {
+        "name": "يونس",
+        "country": "EG"
+      }
+    ]
   },
   "khatmaFinishers": [
+    {
+      "name": "الحمد لله ❤️",
+      "country": "EG"
+    },
+    {
+      "name": "يونس",
+      "country": "EG"
+    },
     {
       "name": "اللهم اغفر لأبى 💔H",
       "country": "EG"
