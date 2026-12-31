@@ -13,6 +13,7 @@ const {
   cairoDateKey,
   flattenRajabCompletions,
   buildFinishersSnapshot,
+  buildSadaqaCommunityTotals,
   planRajabHourlyRun,
 } = require('./rajab-hourly-utils');
 const { buildMonthlyStatsFromRows, writeMonthlyStatsFiles } = require('./rajab-monthly-utils');
@@ -103,6 +104,7 @@ async function main() {
   });
 
   const { finishers, khatmaFinishers } = buildFinishersSnapshot(rows, cairoDate);
+  const sadaqaCommunity = buildSadaqaCommunityTotals(rows, cairoDate);
 
   const latest = {
     generatedAt: now.toISOString(),
@@ -110,6 +112,7 @@ async function main() {
     counts: plan.counts,
     finishers,
     khatmaFinishers,
+    sadaqaCommunity,
   };
 
   console.log(

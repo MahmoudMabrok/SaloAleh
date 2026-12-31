@@ -6,17 +6,17 @@ import kotlin.test.assertNull
 
 class PageDwellCounterTest {
 
-    @Test fun pageVisibleForFifteenSecondsDoesNotCount() {
+    @Test fun pageVisibleForThresholdDoesNotCount() {
         val counter = PageDwellCounter()
         counter.onPageRendered(page = 2, nowMs = 0L)
-        assertNull(counter.onPageRendered(page = 2, nowMs = 15_000L))
+        assertNull(counter.onPageRendered(page = 2, nowMs = PageDwellCounter.MIN_VISIBLE_MS))
         assertEquals(emptySet(), counter.countedPages())
     }
 
-    @Test fun pageVisibleForMoreThanFifteenSecondsCountsOnce() {
+    @Test fun pageVisibleForMoreThanThresholdCountsOnce() {
         val counter = PageDwellCounter()
         counter.onPageRendered(page = 2, nowMs = 0L)
-        assertEquals(2, counter.onPageRendered(page = 2, nowMs = 15_001L))
+        assertEquals(2, counter.onPageRendered(page = 2, nowMs = PageDwellCounter.MIN_VISIBLE_MS + 1))
         assertNull(counter.onPageRendered(page = 2, nowMs = 40_000L))
         assertEquals(setOf(2), counter.countedPages())
     }
@@ -24,7 +24,7 @@ class PageDwellCounterTest {
     @Test fun revisitingACountedPageIsADuplicate() {
         val counter = PageDwellCounter()
         counter.onPageRendered(page = 5, nowMs = 0L)
-        assertEquals(5, counter.flush(nowMs = 20_000L))
+        assertEquals(5, counter.flush(nowMs = PageDwellCounter.MIN_VISIBLE_MS + 1))
         counter.onPageRendered(page = 5, nowMs = 30_000L)
         assertNull(counter.flush(nowMs = 60_000L))
         assertEquals(setOf(5), counter.countedPages())
@@ -34,7 +34,7 @@ class PageDwellCounterTest {
         val counter = PageDwellCounter()
         counter.onPageRendered(page = 1, nowMs = 0L)
         assertNull(counter.onPageRendered(page = 2, nowMs = 4_000L))
-        assertEquals(2, counter.flush(nowMs = 20_000L))
+        assertEquals(2, counter.flush(nowMs = 4_000L + PageDwellCounter.MIN_VISIBLE_MS + 1))
         assertEquals(setOf(2), counter.countedPages())
     }
 
@@ -48,7 +48,7 @@ class PageDwellCounterTest {
     @Test fun pagesAlreadyCountedTodayAreNotCountedAgain() {
         val counter = PageDwellCounter(alreadyCounted = setOf(7))
         counter.onPageRendered(page = 7, nowMs = 0L)
-        assertNull(counter.flush(nowMs = 30_000L))
+        assertNull(counter.flush(nowMs = PageDwellCounter.MIN_VISIBLE_MS + 1))
         assertEquals(setOf(7), counter.countedPages())
     }
 
@@ -56,7 +56,7 @@ class PageDwellCounterTest {
         val counter = PageDwellCounter()
         assertNull(counter.onPageRendered(page = 0, nowMs = 0L))
         assertNull(counter.onPageRendered(page = 605, nowMs = 0L))
-        assertNull(counter.flush(nowMs = 30_000L))
+        assertNull(counter.flush(nowMs = PageDwellCounter.MIN_VISIBLE_MS + 1))
         assertEquals(emptySet(), counter.countedPages())
     }
 }

@@ -21,6 +21,7 @@ import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
 import tools.mo3ta.salo.data.rajab.RajabAdhkarStore
 import tools.mo3ta.salo.data.rajab.RajabLatestRepository
 import tools.mo3ta.salo.data.rajab.RajabMonthlyStatsRemoteDataSource
+import tools.mo3ta.salo.data.rajab.RajabSadaqaRepository
 import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
 import tools.mo3ta.salo.data.rajab.RajabWirdMonthlyStatsStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
@@ -37,6 +38,7 @@ import tools.mo3ta.salo.domain.rajab.RajabFinishersSnapshot
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.firstDayOfShabanGregorian
 import tools.mo3ta.salo.domain.rajab.formatFirstShabanHijriLine
+import tools.mo3ta.salo.domain.rajab.formatHijriMonthLabelArabic
 import tools.mo3ta.salo.domain.rajab.formatGregorianDateLine
 import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
 import tools.mo3ta.salo.domain.rajab.isRajabPrepSeasonOn
@@ -79,6 +81,12 @@ data class RajabWorksUiState(
     val communityCountsLoading: Boolean = false,
     val attestedWirdIds: Set<RajabWirdId> = emptySet(),
     val pendingCelebration: RajabWirdId? = null,
+    val sadaqaDailyTotal: Long = 0,
+    val sadaqaMonthlyTotal: Long = 0,
+    val communitySadaqaTodayTotal: Long = 0,
+    val communitySadaqaMonthTotal: Long = 0,
+    /** e.g. «شهر رجب» for sadaqa month rows. */
+    val sadaqaHijriMonthLabel: String = "",
 )
 
 class RajabPrepViewModel(
@@ -92,6 +100,7 @@ class RajabPrepViewModel(
     private val sessionStore: MohamedLoversSessionStore,
     private val completionsClient: RajabWirdCompletionsWriter,
     private val latestRepository: RajabLatestRepository,
+    private val sadaqaRepository: RajabSadaqaRepository,
 ) : ViewModel() {
 
     private val cairoToday: LocalDate
@@ -116,6 +125,7 @@ class RajabPrepViewModel(
                 khatmaStore.progressEvents,
                 alBaqaraStore.progressEvents,
                 adhkarStore.progressEvents,
+                sadaqaRepository.progressEvents,
             ).collect { refresh() }
         }
     }
@@ -236,6 +246,13 @@ class RajabPrepViewModel(
                 adhkarEveningDone = adhkarStore.isPeriodComplete(today, RajabAdhkarPeriod.Evening),
                 attestedWirdIds = attestedIds,
                 pendingCelebration = pendingCelebration,
+                sadaqaDailyTotal = sadaqaRepository.dailySadaqaTotal(today),
+                sadaqaMonthlyTotal = sadaqaRepository.monthlySadaqaTotal(
+                    sadaqaRepository.currentHijriMonthFor(today),
+                ),
+                sadaqaHijriMonthLabel = formatHijriMonthLabelArabic(
+                    sadaqaRepository.currentHijriMonthFor(today).month,
+                ),
             )
         }
         loadCommunityCounts(today)
@@ -308,8 +325,11 @@ class RajabPrepViewModel(
      * One-tap self-attestation for a deed wird that has no underlying progress store
      * (الصدقة، صلة الرحم). Attesting is itself the completion, so no goal / celebration.
      */
-    fun attestDeed(wirdId: RajabWirdId, prepMonth: RajabPrepMonth) {
+    fun attestDeed(wirdId: RajabWirdId, prepMonth: RajabPrepMonth, sadaqaAmount: Long? = null) {
         val today = cairoToday
+        if (wirdId == RajabWirdId.Sadaqah) {
+            recordSadaqaAmount(sadaqaAmount)
+        }
         if (attestationStore.isAttested(today, wirdId, prepMonth)) return
         attestationStore.attest(today, wirdId, prepMonth)
         monthlyStatsStore.recordCompletion(today, wirdId)
@@ -332,6 +352,20 @@ class RajabPrepViewModel(
             hasHijriMonthEnded(today, year, month)
     }
 
+    fun addSadaqaAmount(amount: Long) {
+        recordSadaqaAmount(amount)
+        refresh()
+        viewModelScope.launch {
+            syncSadaqaDayTotalToFirebase(cairoToday)
+        }
+    }
+
+    private fun recordSadaqaAmount(amount: Long?) {
+        val value = amount ?: return
+        if (value <= 0) return
+        sadaqaRepository.addAmount(cairoToday, value)
+    }
+
     private suspend fun uploadWirdCompletionWithRetry(
         today: LocalDate,
         wirdId: RajabWirdId,
@@ -342,12 +376,43 @@ class RajabPrepViewModel(
         val backoffMs = listOf(0L, 2_000L, 8_000L, 30_000L)
         for (wait in backoffMs) {
             if (wait > 0) delay(wait)
-            if (completionsClient.recordWirdCompletion(dayKey, wirdId)) {
+            val dayTotal = if (wirdId == RajabWirdId.Sadaqah) {
+                sadaqaRepository.dailySadaqaTotal(today)
+            } else {
+                null
+            }
+            if (completionsClient.recordWirdCompletion(dayKey, wirdId, dayTotal)) {
                 attestationStore.markCommunityPosted(today, wirdId, prepMonth)
+                if (wirdId == RajabWirdId.Sadaqah) {
+                    markSadaqaUploadedIfNeeded(today)
+                }
                 refreshCommunityCounts(today)
                 return
             }
         }
+    }
+
+    private suspend fun syncSadaqaDayTotalToFirebase(today: LocalDate) {
+        val dayKey = today.toString()
+        val localTotal = sadaqaRepository.dailySadaqaTotal(today)
+        if (localTotal <= 0) return
+        if (localTotal == sadaqaRepository.lastUploadedTotal(today)) return
+        val backoffMs = listOf(0L, 2_000L, 8_000L)
+        for (wait in backoffMs) {
+            if (wait > 0) delay(wait)
+            val ok = completionsClient.syncSadaqaDayTotal(dayKey, localTotal) ||
+                completionsClient.recordWirdCompletion(dayKey, RajabWirdId.Sadaqah, localTotal)
+            if (ok) {
+                markSadaqaUploadedIfNeeded(today)
+                refreshCommunityCounts(today)
+                return
+            }
+        }
+    }
+
+    private fun markSadaqaUploadedIfNeeded(today: LocalDate) {
+        val localTotal = sadaqaRepository.dailySadaqaTotal(today)
+        sadaqaRepository.markUploaded(today, localTotal)
     }
 
     private fun loadCommunityCounts(today: LocalDate) {
@@ -373,6 +438,8 @@ class RajabPrepViewModel(
             it.copy(
                 communityCounts = counts,
                 communityFinishers = snapshot.finishers,
+                communitySadaqaTodayTotal = snapshot.sadaqaCommunity.todayAmount,
+                communitySadaqaMonthTotal = snapshot.sadaqaCommunity.monthAmount,
             )
         }
     }

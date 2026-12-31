@@ -64,6 +64,7 @@ class RajabCompletionTypesTest {
         assertEquals(RajabCompletionTypes.ADHKAR_MASA, RajabWirdId.AdhkarEvening.rtdbType)
         assertEquals(RajabCompletionTypes.SADAQAH, RajabWirdId.Sadaqah.rtdbType)
         assertEquals(RajabCompletionTypes.SILAT_RAHIM, RajabWirdId.SilatRahim.rtdbType)
+        assertEquals(RajabCompletionTypes.QIYAM_LAYL, RajabWirdId.QiyamLayl.rtdbType)
     }
 
     @Test

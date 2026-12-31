@@ -9,6 +9,7 @@ const WIRD_FCM_PHRASE = {
   adhkarMasa: 'ورد أذكار المساء',
   sadaqah: 'ورد الصدقة',
   silatRahim: 'ورد صلة الرحم',
+  qiyamLayl: 'ورد قيام الليل',
   khatmaSeason: 'ختمة القرآن في رجب',
 };
 
@@ -21,6 +22,7 @@ const ANNOUNCE_TO_RAJAB_WIRE = {
   adhkarMasa: 'adhkar_evening',
   sadaqah: 'sadaqah',
   silatRahim: 'silat_rahim',
+  qiyamLayl: 'qiyam_layl',
   khatmaSeason: 'khatma_wird',
 };
 

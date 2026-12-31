@@ -66,13 +66,15 @@ class BaqaraMushafCompletionTest {
     }
 
     @Test
-    fun endPage_requiresFifteenSecondDwell_likeOtherPages() {
+    fun endPage_requiresMushafDwell_likeOtherPages() {
         val counter = PageDwellCounter()
         counter.onPageRendered(ALBAQARA_MUSHAF_END_PAGE, nowMs = 0L)
-        assertNull(counter.onPageRendered(ALBAQARA_MUSHAF_END_PAGE, nowMs = 14_999L))
+        assertNull(
+            counter.onPageRendered(ALBAQARA_MUSHAF_END_PAGE, nowMs = PageDwellCounter.MIN_VISIBLE_MS - 1),
+        )
         assertEquals(
             ALBAQARA_MUSHAF_END_PAGE,
-            counter.onPageRendered(ALBAQARA_MUSHAF_END_PAGE, nowMs = 15_001L),
+            counter.onPageRendered(ALBAQARA_MUSHAF_END_PAGE, nowMs = PageDwellCounter.MIN_VISIBLE_MS + 1),
         )
     }
 }

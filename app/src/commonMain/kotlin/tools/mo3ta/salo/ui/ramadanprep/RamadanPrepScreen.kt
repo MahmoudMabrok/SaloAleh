@@ -69,7 +69,7 @@ import tools.mo3ta.salo.ui.rajab.RajabMonthCertificateScreen
 import tools.mo3ta.salo.ui.rajab.RajabWorksSection
 import tools.mo3ta.salo.ui.rajab.ShabanWorksSection
 import tools.mo3ta.salo.ui.rajab.rememberRajabMonthCertificateShareAction
-import tools.mo3ta.salo.ui.rajab.rememberRajabWirdSharerDisplayName
+import tools.mo3ta.salo.ui.rajab.rememberRajabMonthCertificateSharerDisplayName
 import tools.mo3ta.salo.domain.rajab.isShabanMonthOn
 import tools.mo3ta.salo.analytics.AnalyticsManager
 import tools.mo3ta.salo.generated.resources.Res
@@ -127,7 +127,7 @@ fun RamadanPrepScreen(
         rajabViewModel.setActivePrepMonth(month)
         monthCertificateMonth = month
     }
-    val sharerName = rememberRajabWirdSharerDisplayName()
+    val sharerName = rememberRajabMonthCertificateSharerDisplayName()
 
     Box(Modifier.fillMaxSize()) {
         RamadanPrepScreenContent(
@@ -166,6 +166,10 @@ fun RamadanPrepScreen(
                                 onOpenSilatRahim = {
                                     rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
                                     rajabNavigator.openSilatRahimDetail()
+                                },
+                                onOpenQiyam = {
+                                    rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                    rajabNavigator.openQiyamDetail()
                                 },
                                 onApplyRajabKhatmaGoal = rajabViewModel::applyRajabKhatmaGoal,
                                 showRajabKhatmaCta = isRajabMonthOn(rajabState.today),
@@ -206,6 +210,10 @@ fun RamadanPrepScreen(
                                 onOpenSilatRahim = {
                                     rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
                                     rajabNavigator.openSilatRahimDetail()
+                                },
+                                onOpenQiyam = {
+                                    rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                    rajabNavigator.openQiyamDetail()
                                 },
                                 onApplyShabanKhatmaGoal = rajabViewModel::applyShabanKhatmaGoal,
                                 showShabanKhatmaCta = isShabanMonthOn(rajabState.today),

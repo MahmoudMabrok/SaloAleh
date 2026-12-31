@@ -12,7 +12,7 @@ fun RajabWirdRewardOverlay(
     viewModel: RajabPrepViewModel,
 ) {
     val shareAction = rememberRajabWirdShareAction(wirdId, state.today, attested = true)
-    val sharerName = rememberRajabWirdSharerDisplayName()
+    val sharerName = rememberRajabWirdSharerDisplayName(wirdId)
     RajabWirdCompletionRewardScreen(
         wirdId = wirdId,
         today = state.today,

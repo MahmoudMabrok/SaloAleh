@@ -6,9 +6,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
+import tools.mo3ta.salo.data.rajab.RajabSadaqaAmountStore
+import tools.mo3ta.salo.data.rajab.RajabSadaqaPrivateMonthTotals
+import tools.mo3ta.salo.data.rajab.RajabSadaqaRepository
 import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
 import tools.mo3ta.salo.data.rajab.RajabWirdMonthlyStatsStore
-import tools.mo3ta.salo.domain.rajab.EmptyRajabPrepPrivateMonthTotals
 import tools.mo3ta.salo.platform.HijriCalendarPlatform
 
 class RajabWirdMonthlyStatsTest {
@@ -27,7 +29,7 @@ class RajabWirdMonthlyStatsTest {
         val store = RajabWirdMonthlyStatsStore(
             settings,
             RajabWirdAttestationStore(settings),
-            EmptyRajabPrepPrivateMonthTotals(),
+            RajabSadaqaPrivateMonthTotals(RajabSadaqaRepository(RajabSadaqaAmountStore(settings))),
         )
         val day = LocalDate(2026, 12, 13)
         assertTrue(store.recordCompletion(day, RajabWirdId.KhatmaWird))
