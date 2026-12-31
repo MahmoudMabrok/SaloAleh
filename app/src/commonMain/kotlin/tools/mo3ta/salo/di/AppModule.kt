@@ -18,6 +18,7 @@ import tools.mo3ta.salo.data.zabad.ZabadChallengeFirebaseClient
 import tools.mo3ta.salo.data.zabad.ZabadChallengeStore
 import tools.mo3ta.salo.data.ghars.GharsChallengeFirebaseClient
 import tools.mo3ta.salo.data.ghars.GharsChallengeStore
+import tools.mo3ta.salo.data.quran.HijriMonthDistinctMushafPagesStore
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
 import tools.mo3ta.salo.data.quran.MushafTapTurnOnboardingStore
@@ -197,7 +198,8 @@ val appModule = module {
     single { GharsChallengeFirebaseClient(get(), get()) }
     single { QuranChallengeStore(get()) }
     single { QuranMushafMilestoneStore(get()) }
-    single { KhatmaStore(get()) }
+    single { HijriMonthDistinctMushafPagesStore(get()) }
+    single { KhatmaStore(get(), get()) }
     single { QuranReadActivityStore(get()) }
     single { MushafReaderPreferences(get()) }
     single { MushafTapTurnOnboardingStore(get()) }
@@ -317,7 +319,7 @@ val appModule = module {
     single { RajabSadaqaAmountStore(get()) }
     single { RajabSadaqaRepository(get()) }
     single<RajabPrepPrivateMonthTotals> { RajabSadaqaPrivateMonthTotals(get()) }
-    single { RajabWirdMonthlyStatsStore(get(), get(), get()) }
+    single { RajabWirdMonthlyStatsStore(get(), get(), get(), get()) }
     single { RajabMonthlyStatsRemoteDataSource(get()) }
     single { RajabLatestStore(get()) }
     single<RajabLatestRemote> { RajabLatestRemoteDataSource(get()) }
@@ -326,7 +328,7 @@ val appModule = module {
     single { RajabWorksCoachController(get()) }
     single { RajabNavigator() }
     viewModel {
-        RajabPrepViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+        RajabPrepViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
     viewModel { RajabAdhkarViewModel(get(), get()) }
     single { FeaturedAppsStore(get()) }

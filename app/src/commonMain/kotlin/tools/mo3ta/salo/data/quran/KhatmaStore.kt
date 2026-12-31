@@ -22,7 +22,10 @@ import tools.mo3ta.salo.domain.khatmaDays
  * - `khatma_goal_date`, `khatma_goal_number` — optional finish target for the open khatma
  * - `khatma_wird_reminder_*` — optional local daily reminder time + toggle
  */
-class KhatmaStore(private val settings: Settings) {
+class KhatmaStore(
+    private val settings: Settings,
+    private val hijriMonthDistinctPages: HijriMonthDistinctMushafPagesStore? = null,
+) {
 
     private val _progressEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
     /** Emits when today's khatma progress or goal changes (Mushaf / Quran challenge share this store). */
@@ -77,6 +80,7 @@ class KhatmaStore(private val settings: Settings) {
         if (countAsToday) {
             addReadToday(today, valid.toSet(), fresh)
             if (newUnique > 0) addDailyLog(current.number, today, newUnique)
+            hijriMonthDistinctPages?.recordNewPages(today, valid)
             notifyProgressChanged()
         }
         return KhatmaMarkResult(updated, newlyCompleted = completedNow)

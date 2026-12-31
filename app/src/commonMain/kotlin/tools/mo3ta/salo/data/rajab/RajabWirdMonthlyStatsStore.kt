@@ -18,6 +18,7 @@ import tools.mo3ta.salo.domain.rajab.RajabWirdMonthLineStats
 import tools.mo3ta.salo.domain.rajab.RajabPrepPrivateMonthTotals
 import tools.mo3ta.salo.domain.rajab.daysInHijriMonth
 import tools.mo3ta.salo.domain.rajab.unionDaysActiveInMonth
+import tools.mo3ta.salo.data.quran.HijriMonthDistinctMushafPagesStore
 import tools.mo3ta.salo.platform.HijriCalendarPlatform
 
 /** Local per-Hijri-month, per-wird completion day ledger (never decremented). */
@@ -25,6 +26,7 @@ class RajabWirdMonthlyStatsStore(
     private val settings: Settings,
     private val attestationStore: RajabWirdAttestationStore,
     private val privateMonthTotals: RajabPrepPrivateMonthTotals,
+    private val hijriMonthDistinctPages: HijriMonthDistinctMushafPagesStore,
 ) {
     private var backfillDone = false
 
@@ -55,6 +57,11 @@ class RajabWirdMonthlyStatsStore(
                 wirdId = id,
                 completionDays = completionDays,
                 longestStreak = longestStreakInMonth(dates, year, month),
+                distinctMushafPages = if (id == RajabWirdId.KhatmaWird) {
+                    hijriMonthDistinctPages.distinctCount(hijriMonthKey)
+                } else {
+                    0
+                },
             )
         }
         val daysActive = unionDaysActiveInMonth(perWirdDates, year, month)

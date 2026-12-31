@@ -52,6 +52,8 @@ data class RajabWirdMonthLineStats(
     val wirdId: RajabWirdId,
     val completionDays: Int,
     val longestStreak: Int,
+    /** Distinct Mushaf pages this Hijri month; meaningful for [RajabWirdId.KhatmaWird] only. */
+    val distinctMushafPages: Int = 0,
 )
 
 data class RajabPrepMonthStatsSnapshot(

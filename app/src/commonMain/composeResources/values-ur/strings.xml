@@ -237,6 +237,7 @@
     <string name="shaban_khatma_shaban_goal_cta">شعبان کے آخر تک ختم (%1$s)</string>
     <string name="rajab_khatma_title">رجب میں قرآن ختم</string>
     <string name="rajab_khatma_progress">%1$s</string>
+    <string name="rajab_khatma_distinct_pages_month">اس مہینے پڑھی: %1$s</string>
     <string name="rajab_khatma_rajab_goal_cta">رجب کے آخر تک ختم (%1$s)</string>
     <string name="rajab_albaqara_title">روزانہ سورہ بقرہ</string>
     <string name="rajab_albaqara_done">آج بقرہ مکمل</string>

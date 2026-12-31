@@ -237,6 +237,7 @@
     <string name="shaban_khatma_shaban_goal_cta">在舍尔邦结束前完成克曼（%1$s）</string>
     <string name="rajab_khatma_title">赖哲卜内完读古兰经</string>
     <string name="rajab_khatma_progress">%1$s</string>
+    <string name="rajab_khatma_distinct_pages_month">本月已读：%1$s</string>
     <string name="rajab_khatma_rajab_goal_cta">赖哲卜末日前完读（%1$s）</string>
     <string name="rajab_albaqara_title">每日黄牛章</string>
     <string name="rajab_albaqara_done">今日已读黄牛章</string>

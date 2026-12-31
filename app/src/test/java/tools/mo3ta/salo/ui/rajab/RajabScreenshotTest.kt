@@ -215,6 +215,8 @@ class RajabScreenshotTest {
         khatmaWirdTarget = 10,
         khatmaWirdDone = false,
         khatmaRajabPagesPreview = 5,
+        khatmaDistinctPagesRajabMonth = 45,
+        khatmaDistinctPagesShabanMonth = 45,
         khatmaGoalIsRajabEnd = false,
         alBaqaraToday = 1,
         alBaqaraDone = true,
@@ -1454,7 +1456,7 @@ class RajabScreenshotTest {
             hijriMonth = HIJRI_MONTH_RAJAB,
             monthDays = 30,
             perWird = listOf(
-                RajabWirdMonthLineStats(RajabWirdId.KhatmaWird, 12, 4),
+                RajabWirdMonthLineStats(RajabWirdId.KhatmaWird, 12, 4, distinctMushafPages = 45),
                 RajabWirdMonthLineStats(RajabWirdId.AlBaqara, 9, 3),
                 RajabWirdMonthLineStats(RajabWirdId.Salawat1000, 15, 5),
                 RajabWirdMonthLineStats(RajabWirdId.AdhkarMorning, 11, 2),

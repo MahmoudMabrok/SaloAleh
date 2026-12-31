@@ -239,6 +239,7 @@
     <string name="shaban_khatma_shaban_goal_cta">Finish the khatma by the end of Shaʿbān (%1$s)</string>
     <string name="rajab_khatma_title">Complete the Qurʾān in Rajab</string>
     <string name="rajab_khatma_progress">%1$s</string>
+    <string name="rajab_khatma_distinct_pages_month">Read this month: %1$s</string>
     <string name="rajab_khatma_rajab_goal_cta">Finish by end of Rajab (%1$s)</string>
     <string name="rajab_albaqara_title">Al-Baqara every day</string>
     <string name="rajab_albaqara_done">Al-Baqara completed today</string>

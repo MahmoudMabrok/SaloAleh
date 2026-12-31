@@ -29,6 +29,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
@@ -40,12 +42,14 @@ import tools.mo3ta.salo.domain.rajab.formatRajabWirdDateLine
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
 import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
 import tools.mo3ta.salo.domain.rajab.isShabanMonthOn
+import tools.mo3ta.salo.domain.rajab.formatRajabDistinctMushafPagesPhrase
 import tools.mo3ta.salo.domain.rajab.formatRajabKhatmaDailyProgress
 import tools.mo3ta.salo.domain.rajab.formatRajabPagesPerDay
 import tools.mo3ta.salo.domain.rajab.formatRajabSalawatDailyProgress
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
+import tools.mo3ta.salo.generated.resources.rajab_khatma_distinct_pages_month
 import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_rajab_goal_cta
 import tools.mo3ta.salo.generated.resources.shaban_khatma_shaban_goal_cta
@@ -120,6 +124,23 @@ fun RajabKhatmaDetailScreen(
                     formatRajabKhatmaDailyProgress(state.khatmaTodayNew, state.khatmaWirdTarget),
                 ),
                 progress = state.khatmaTodayNew.toFloat() / state.khatmaWirdTarget,
+            )
+        }
+        val distinctMonth = when (prepMonth) {
+            RajabPrepMonth.Rajab -> state.khatmaDistinctPagesRajabMonth
+            RajabPrepMonth.Shaban -> state.khatmaDistinctPagesShabanMonth
+        }
+        if (distinctMonth > 0) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(
+                    Res.string.rajab_khatma_distinct_pages_month,
+                    formatRajabDistinctMushafPagesPhrase(distinctMonth),
+                ),
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Rtl),
+                color = RajabUiTheme.bodyText(),
+                textAlign = TextAlign.Start,
             )
         }
         val rajabPagesPreview = state.khatmaRajabPagesPreview

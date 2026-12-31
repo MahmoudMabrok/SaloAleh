@@ -23,5 +23,23 @@ fun formatRajabKhatmaDailyProgress(today: Int, target: Int): String {
     return "${today.toArabicDigits()} من ${target.toArabicDigits()} $noun اليوم"
 }
 
+/** «صفحة واحدة دون تكرار» / «٤٥ صفحة دون تكرار» for the Hijri-month distinct Mushaf total. */
+fun formatRajabDistinctMushafPagesPhrase(count: Int): String = when (count) {
+    0 -> "${formatIntArabicIndicGrouped(0)} صفحة دون تكرار"
+    1 -> "صفحة واحدة دون تكرار"
+    2 -> "${count.toArabicDigits()} صفحتان دون تكرار"
+    in 3..10 -> "${formatIntArabicIndicGrouped(count)} صفحات دون تكرار"
+    else -> "${formatIntArabicIndicGrouped(count)} صفحة دون تكرار"
+}
+
+fun formatRajabKhatmaCertificateDistinctPagesValue(
+    completionDays: Int,
+    distinctMushafPages: Int,
+): String {
+    val days = formatRajabWirdCompletionDaysLabel(completionDays)
+    if (distinctMushafPages <= 0) return days
+    return "$days، ${formatRajabDistinctMushafPagesPhrase(distinctMushafPages)}"
+}
+
 fun formatRajabSalawatDailyProgress(today: Int, target: Int): String =
     "${today.toArabicDigits()} من ${target.toArabicDigits()}"
