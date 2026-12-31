@@ -121,7 +121,6 @@ fun ChallengesScreen(
     onOpenQuranChallenge: () -> Unit,
     onOpenQuranMushafAtPage: (Int) -> Unit = {},
     onOpenAlBaqaraChallenge: () -> Unit,
-    onOpenAlBaqaraMushaf: () -> Unit = {},
     onOpenAlfHasanaChallenge: () -> Unit,
     onOpenKalimatChallenge: () -> Unit,
     onOpenHawqalaChallenge: () -> Unit,
@@ -209,17 +208,6 @@ fun ChallengesScreen(
             onOpenAlBaqara = {
                 analyticsManager.logAction(AppAnalytics.OPEN_ALBAQARA_CHALLENGE, mapOf(AppAnalytics.PARAM_SOURCE to "challenges"))
                 onOpenAlBaqaraChallenge()
-            },
-            onOpenAlBaqaraMushaf = {
-                analyticsManager.logAction(
-                    AppAnalytics.ALBAQARA_OPEN_MUSHAF,
-                    mapOf(AppAnalytics.PARAM_SOURCE to "challenges_card"),
-                )
-                analyticsManager.logAction(
-                    AppAnalytics.OPEN_MUSHAF,
-                    mapOf(AppAnalytics.PARAM_SOURCE to "challenges_albaqara_card"),
-                )
-                onOpenAlBaqaraMushaf()
             },
             onStreakClick = { freezeChallenge = it },
         )

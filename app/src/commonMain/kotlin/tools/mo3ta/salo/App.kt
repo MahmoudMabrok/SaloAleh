@@ -41,7 +41,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import tools.mo3ta.salo.domain.ALBAQARA_MUSHAF_START_PAGE
 import tools.mo3ta.salo.domain.Achievement
 import tools.mo3ta.salo.domain.EngagementData
 import tools.mo3ta.salo.domain.ExternalCountsGate
@@ -711,10 +710,6 @@ fun App(
                                     },
                                     onOpenAlBaqaraChallenge = {
                                         alBaqaraLaunchMushafPage = null
-                                        showAlBaqaraChallenge = true
-                                    },
-                                    onOpenAlBaqaraMushaf = {
-                                        alBaqaraLaunchMushafPage = ALBAQARA_MUSHAF_START_PAGE
                                         showAlBaqaraChallenge = true
                                     },
                                     onOpenAlfHasanaChallenge = { showAlfHasanaChallenge = true },

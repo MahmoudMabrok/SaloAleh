@@ -75,7 +75,6 @@ class ChallengesQuranCardNavigationTest {
         var quranMushafPage: Int? = null
         var quranStreakClicks = 0
         var baqaraCardClicks = 0
-        var baqaraMushafClicks = 0
     }
 
     @Composable
@@ -98,7 +97,6 @@ class ChallengesQuranCardNavigationTest {
             onOpenHawqala = {},
             onOpenIstighfar = {},
             onOpenAlBaqara = { recorder.baqaraCardClicks++ },
-            onOpenAlBaqaraMushaf = { recorder.baqaraMushafClicks++ },
             onStreakClick = {},
         )
         val cards = rememberChallengeHubCards(snapshots, albaqara, callbacks)
@@ -180,23 +178,12 @@ class ChallengesQuranCardNavigationTest {
     }
 
     @Test
-    fun baqaraMushafButtonOpensMushafNotChallenge() = runAndroidComposeUiTest<ComponentActivity> {
-        val recorder = Recorder()
-        setContent { HubUnderTest(recorder, ChallengesLayoutMode.LIST) }
-        waitForIdle()
-        onNodeWithTag("challenge_albaqara_mushaf_button", useUnmergedTree = true).performClick()
-        assertEquals(1, recorder.baqaraMushafClicks)
-        assertEquals(0, recorder.baqaraCardClicks)
-    }
-
-    @Test
-    fun baqaraCardBodyOpensChallengeNotMushaf() = runAndroidComposeUiTest<ComponentActivity> {
+    fun baqaraCardOpensChallenge() = runAndroidComposeUiTest<ComponentActivity> {
         val recorder = Recorder()
         setContent { HubUnderTest(recorder, ChallengesLayoutMode.LIST) }
         waitForIdle()
         onNodeWithTag("challenge_card_albaqara", useUnmergedTree = true).performClick()
         assertEquals(1, recorder.baqaraCardClicks)
-        assertEquals(0, recorder.baqaraMushafClicks)
     }
 
     @Test
