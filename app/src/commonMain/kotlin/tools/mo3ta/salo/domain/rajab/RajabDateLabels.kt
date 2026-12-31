@@ -104,9 +104,8 @@ fun formatRajabWirdDateLine(today: LocalDate): String {
     return "$hijriLine\n$gregLine"
 }
 
-fun Int.toArabicDigits(): String {
-    val western = toString()
-    return buildString(western.length) {
+fun westernDigitsToArabic(western: String): String =
+    buildString(western.length) {
         for (ch in western) {
             append(
                 when (ch) {
@@ -120,6 +119,33 @@ fun Int.toArabicDigits(): String {
                     '7' -> '٧'
                     '8' -> '٨'
                     '9' -> '٩'
+                    else -> ch
+                },
+            )
+        }
+    }
+
+fun Int.toArabicDigits(): String = westernDigitsToArabic(toString())
+
+fun String.toArabicDigits(): String = westernDigitsToArabic(this)
+
+/** Arabic-Indic with ٬ grouping (matches competition/stats screens). */
+fun formatIntArabicIndicGrouped(value: Int): String =
+    formatLongArabicIndicGrouped(value.coerceAtLeast(0).toLong())
+
+fun formatLongArabicIndicGrouped(value: Long): String {
+    if (value < 1000L) return value.toString().toArabicDigits()
+    val western = value.toString()
+        .reversed()
+        .chunked(3)
+        .joinToString(",")
+        .reversed()
+    return buildString(western.length) {
+        for (ch in western) {
+            append(
+                when {
+                    ch == ',' -> '٬'
+                    ch.isDigit() -> westernDigitsToArabic(ch.toString())
                     else -> ch
                 },
             )

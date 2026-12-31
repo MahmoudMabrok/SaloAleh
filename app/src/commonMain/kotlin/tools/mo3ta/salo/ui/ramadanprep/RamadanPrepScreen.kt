@@ -58,15 +58,19 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
 import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
-import tools.mo3ta.salo.domain.rajab.isShabanMonthOn
 import tools.mo3ta.salo.presentation.RajabPrepViewModel
 import tools.mo3ta.salo.rajab.RajabNavigator
 import tools.mo3ta.salo.rajab.RajabWorksCoachController
 import tools.mo3ta.salo.rajab.RajabWorksCoachPhase
 import tools.mo3ta.salo.ui.rajab.RajabWorksCoachLayer
 import tools.mo3ta.salo.ui.rajab.rememberCoachMarkTarget
+import tools.mo3ta.salo.ui.rajab.RajabMonthCertificateEntryButton
+import tools.mo3ta.salo.ui.rajab.RajabMonthCertificateScreen
 import tools.mo3ta.salo.ui.rajab.RajabWorksSection
 import tools.mo3ta.salo.ui.rajab.ShabanWorksSection
+import tools.mo3ta.salo.ui.rajab.rememberRajabMonthCertificateShareAction
+import tools.mo3ta.salo.ui.rajab.rememberRajabMonthCertificateSharerDisplayName
+import tools.mo3ta.salo.domain.rajab.isShabanMonthOn
 import tools.mo3ta.salo.analytics.AnalyticsManager
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.ramadan_prep_done
@@ -109,6 +113,7 @@ fun RamadanPrepScreen(
 
     val coachController: RajabWorksCoachController = koinInject()
     val coachPhase by coachController.phase.collectAsStateWithLifecycle()
+    var monthCertificateMonth by remember { mutableStateOf<RajabPrepMonth?>(null) }
     val highlightRajab = coachPhase == RajabWorksCoachPhase.HighlightRajabSection && rajabState.showRajabSection
     val (rajabWorksTarget, rajabWorksModifier) = rememberCoachMarkTarget(highlightRajab)
     val finishCoach = remember(coachController) { { coachController.finishCoach() } }
@@ -117,6 +122,12 @@ fun RamadanPrepScreen(
         analyticsManager.logView("RamadanPrepScreen")
         rajabViewModel.onScreenEntered()
     }
+
+    val openCertificate: (RajabPrepMonth) -> Unit = { month ->
+        rajabViewModel.setActivePrepMonth(month)
+        monthCertificateMonth = month
+    }
+    val sharerName = rememberRajabMonthCertificateSharerDisplayName()
 
     Box(Modifier.fillMaxSize()) {
         RamadanPrepScreenContent(
@@ -162,7 +173,15 @@ fun RamadanPrepScreen(
                                 },
                                 onApplyRajabKhatmaGoal = rajabViewModel::applyRajabKhatmaGoal,
                                 showRajabKhatmaCta = isRajabMonthOn(rajabState.today),
+                                onOpenMonthCertificate = { openCertificate(RajabPrepMonth.Rajab) },
+                                monthCertificateHighlighted = rajabViewModel.monthCertificateHighlight(RajabPrepMonth.Rajab),
                                 modifier = Modifier.then(rajabWorksModifier),
+                            )
+                        } else if (isShabanMonthOn(rajabState.today)) {
+                            RajabMonthCertificateEntryButton(
+                                highlighted = rajabViewModel.monthCertificateHighlight(RajabPrepMonth.Rajab),
+                                onClick = { openCertificate(RajabPrepMonth.Rajab) },
+                                pastRajabLabel = true,
                             )
                         }
                         if (rajabState.showShabanSection) {
@@ -198,6 +217,8 @@ fun RamadanPrepScreen(
                                 },
                                 onApplyShabanKhatmaGoal = rajabViewModel::applyShabanKhatmaGoal,
                                 showShabanKhatmaCta = isShabanMonthOn(rajabState.today),
+                                onOpenMonthCertificate = { openCertificate(RajabPrepMonth.Shaban) },
+                                monthCertificateHighlighted = rajabViewModel.monthCertificateHighlight(RajabPrepMonth.Shaban),
                             )
                         }
                     }
@@ -206,6 +227,16 @@ fun RamadanPrepScreen(
                 null
             },
         )
+        monthCertificateMonth?.let { prepMonth ->
+            val snapshot = rajabViewModel.monthCertificateSnapshot(prepMonth) ?: return@let
+            val shareAction = rememberRajabMonthCertificateShareAction(snapshot, sharerName)
+            RajabMonthCertificateScreen(
+                snapshot = snapshot,
+                sharerDisplayName = sharerName,
+                onDismiss = { monthCertificateMonth = null },
+                onShare = shareAction,
+            )
+        }
         if (highlightRajab) {
             RajabWorksCoachLayer(
                 phase = coachPhase,

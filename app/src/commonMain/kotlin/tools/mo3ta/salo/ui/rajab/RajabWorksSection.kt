@@ -97,6 +97,8 @@ fun RajabWorksSection(
     onOpenQiyam: () -> Unit,
     onApplyRajabKhatmaGoal: () -> Unit,
     showRajabKhatmaCta: Boolean,
+    onOpenMonthCertificate: () -> Unit,
+    monthCertificateHighlighted: Boolean,
     modifier: Modifier = Modifier,
 ) {
     PrepWorksSection(
@@ -118,6 +120,8 @@ fun RajabWorksSection(
         khatmaPagesPreview = state.khatmaRajabPagesPreview,
         khatmaGoalIsSeasonEnd = state.khatmaGoalIsRajabEnd,
         onApplyKhatmaGoal = onApplyRajabKhatmaGoal,
+        onOpenMonthCertificate = onOpenMonthCertificate,
+        monthCertificateHighlighted = monthCertificateHighlighted,
         modifier = modifier,
     )
 }
@@ -134,6 +138,8 @@ fun ShabanWorksSection(
     onOpenQiyam: () -> Unit,
     onApplyShabanKhatmaGoal: () -> Unit,
     showShabanKhatmaCta: Boolean,
+    onOpenMonthCertificate: () -> Unit,
+    monthCertificateHighlighted: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val locked = !state.shabanUnlocked
@@ -166,6 +172,8 @@ fun ShabanWorksSection(
         khatmaPagesPreview = state.khatmaShabanPagesPreview,
         khatmaGoalIsSeasonEnd = state.khatmaGoalIsShabanEnd,
         onApplyKhatmaGoal = onApplyShabanKhatmaGoal,
+        onOpenMonthCertificate = onOpenMonthCertificate,
+        monthCertificateHighlighted = monthCertificateHighlighted,
         modifier = modifier,
     )
 }
@@ -190,6 +198,8 @@ private fun PrepWorksSection(
     khatmaPagesPreview: Int?,
     khatmaGoalIsSeasonEnd: Boolean,
     onApplyKhatmaGoal: () -> Unit,
+    onOpenMonthCertificate: () -> Unit,
+    monthCertificateHighlighted: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val khatmaTitle = when (prepMonth) {
@@ -235,6 +245,10 @@ private fun PrepWorksSection(
                 style = MaterialTheme.typography.bodyMedium,
                 color = RajabUiTheme.bodyText(),
                 lineHeight = 22.sp,
+            )
+            RajabMonthCertificateEntryButton(
+                highlighted = monthCertificateHighlighted,
+                onClick = onOpenMonthCertificate,
             )
             if (lockedMessage != null) {
                 Surface(

@@ -20,8 +20,16 @@ import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
 import tools.mo3ta.salo.data.rajab.RajabAdhkarStore
 import tools.mo3ta.salo.data.rajab.RajabLatestRepository
+import tools.mo3ta.salo.data.rajab.RajabMonthlyStatsRemoteDataSource
 import tools.mo3ta.salo.data.rajab.RajabSadaqaRepository
 import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
+import tools.mo3ta.salo.data.rajab.RajabWirdMonthlyStatsStore
+import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
+import tools.mo3ta.salo.domain.rajab.RajabPrepMonthStatsSnapshot
+import tools.mo3ta.salo.domain.rajab.hasHijriMonthEnded
+import tools.mo3ta.salo.domain.rajab.hijriMonthKeyForPrepMonth
+import tools.mo3ta.salo.domain.rajab.isInLastThreeDaysOfHijriMonth
+import tools.mo3ta.salo.domain.rajab.parseHijriMonthKey
 import tools.mo3ta.salo.domain.rajab.rajabAlBaqaraDayProgress
 import tools.mo3ta.salo.domain.rajab.rajabKhatmaWirdProgress
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
@@ -87,6 +95,9 @@ class RajabPrepViewModel(
     private val dailyGoalStore: DailyGoalStore,
     private val adhkarStore: RajabAdhkarStore,
     private val attestationStore: RajabWirdAttestationStore,
+    private val monthlyStatsStore: RajabWirdMonthlyStatsStore,
+    private val monthlyStatsRemote: RajabMonthlyStatsRemoteDataSource,
+    private val sessionStore: MohamedLoversSessionStore,
     private val completionsClient: RajabWirdCompletionsWriter,
     private val latestRepository: RajabLatestRepository,
     private val sadaqaRepository: RajabSadaqaRepository,
@@ -104,6 +115,8 @@ class RajabPrepViewModel(
     private var lastObjectiveSnapshot: Map<RajabWirdId, Boolean> = emptyMap()
     private var objectiveBaselineSeeded = false
 
+    private val restoredMonthKeys = mutableSetOf<String>()
+
     init {
         refresh()
         viewModelScope.launch {
@@ -119,6 +132,21 @@ class RajabPrepViewModel(
 
     fun onScreenEntered() {
         refresh()
+        maybeRestoreMonthlyStatsFromRemote()
+    }
+
+    private fun maybeRestoreMonthlyStatsFromRemote() {
+        val today = cairoToday
+        for (prepMonth in RajabPrepMonth.entries) {
+            val monthKey = hijriMonthKeyForPrepMonth(prepMonth, today) ?: continue
+            if (monthKey in restoredMonthKeys) continue
+            restoredMonthKeys.add(monthKey)
+            viewModelScope.launch {
+                val publicId = sessionStore.getOrCreateUid()
+                val floors = monthlyStatsRemote.fetchMonthForUser(monthKey, publicId)
+                monthlyStatsStore.mergeRestoredFloors(monthKey, floors)
+            }
+        }
     }
 
     fun setActivePrepMonth(month: RajabPrepMonth) {
@@ -283,6 +311,7 @@ class RajabPrepViewModel(
         val prepMonth = _activePrepMonth.value
         if (attestationStore.isAttested(today, wirdId, prepMonth)) return
         attestationStore.attest(today, wirdId, prepMonth)
+        monthlyStatsStore.recordCompletion(today, wirdId)
         _state.update { it.copy(attestedWirdIds = it.attestedWirdIds + wirdId) }
         viewModelScope.launch {
             uploadWirdCompletionWithRetry(today, wirdId, prepMonth)
@@ -303,10 +332,24 @@ class RajabPrepViewModel(
         }
         if (attestationStore.isAttested(today, wirdId, prepMonth)) return
         attestationStore.attest(today, wirdId, prepMonth)
+        monthlyStatsStore.recordCompletion(today, wirdId)
         _state.update { it.copy(attestedWirdIds = it.attestedWirdIds + wirdId) }
         viewModelScope.launch {
             uploadWirdCompletionWithRetry(today, wirdId, prepMonth)
         }
+    }
+
+    fun monthCertificateSnapshot(prepMonth: RajabPrepMonth): RajabPrepMonthStatsSnapshot? {
+        val monthKey = hijriMonthKeyForPrepMonth(prepMonth, cairoToday) ?: return null
+        return monthlyStatsStore.snapshot(monthKey)
+    }
+
+    fun monthCertificateHighlight(prepMonth: RajabPrepMonth): Boolean {
+        val today = cairoToday
+        val monthKey = hijriMonthKeyForPrepMonth(prepMonth, today) ?: return false
+        val (year, month) = parseHijriMonthKey(monthKey) ?: return false
+        return isInLastThreeDaysOfHijriMonth(today, year, month) ||
+            hasHijriMonthEnded(today, year, month)
     }
 
     fun addSadaqaAmount(amount: Long) {
