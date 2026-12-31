@@ -38,7 +38,9 @@ import tools.mo3ta.salo.domain.rajab.RajabFinishersSnapshot
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.firstDayOfShabanGregorian
 import tools.mo3ta.salo.domain.rajab.formatFirstShabanHijriLine
-import tools.mo3ta.salo.domain.rajab.formatHijriMonthLabelArabic
+import tools.mo3ta.salo.domain.rajab.RajabSadaqaCardSnapshot
+import tools.mo3ta.salo.domain.rajab.rajabHijriMonthForPrepMonth
+import tools.mo3ta.salo.domain.rajab.rajabSadaqaCardSnapshot
 import tools.mo3ta.salo.domain.rajab.formatGregorianDateLine
 import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
 import tools.mo3ta.salo.domain.rajab.isRajabPrepSeasonOn
@@ -82,12 +84,18 @@ data class RajabWorksUiState(
     val attestedWirdIds: Set<RajabWirdId> = emptySet(),
     val pendingCelebration: RajabWirdId? = null,
     val sadaqaDailyTotal: Long = 0,
-    val sadaqaMonthlyTotal: Long = 0,
     val communitySadaqaTodayTotal: Long = 0,
+    /** Raw community month sum from `latest.json` (current Cairo Hijri month on the server). */
     val communitySadaqaMonthTotal: Long = 0,
-    /** e.g. «شهر رجب» for sadaqa month rows. */
-    val sadaqaHijriMonthLabel: String = "",
+    val sadaqaRajabCard: RajabSadaqaCardSnapshot = RajabSadaqaCardSnapshot(),
+    val sadaqaShabanCard: RajabSadaqaCardSnapshot = RajabSadaqaCardSnapshot(),
 )
+
+fun RajabWorksUiState.sadaqaCardFor(prepMonth: RajabPrepMonth): RajabSadaqaCardSnapshot =
+    when (prepMonth) {
+        RajabPrepMonth.Rajab -> sadaqaRajabCard
+        RajabPrepMonth.Shaban -> sadaqaShabanCard
+    }
 
 class RajabPrepViewModel(
     private val khatmaStore: KhatmaStore,
@@ -247,12 +255,8 @@ class RajabPrepViewModel(
                 attestedWirdIds = attestedIds,
                 pendingCelebration = pendingCelebration,
                 sadaqaDailyTotal = sadaqaRepository.dailySadaqaTotal(today),
-                sadaqaMonthlyTotal = sadaqaRepository.monthlySadaqaTotal(
-                    sadaqaRepository.currentHijriMonthFor(today),
-                ),
-                sadaqaHijriMonthLabel = formatHijriMonthLabelArabic(
-                    sadaqaRepository.currentHijriMonthFor(today).month,
-                ),
+                sadaqaRajabCard = buildSadaqaCardSnapshot(RajabPrepMonth.Rajab, today, it.communitySadaqaMonthTotal),
+                sadaqaShabanCard = buildSadaqaCardSnapshot(RajabPrepMonth.Shaban, today, it.communitySadaqaMonthTotal),
             )
         }
         loadCommunityCounts(today)
@@ -426,6 +430,21 @@ class RajabPrepViewModel(
         }
     }
 
+    private fun buildSadaqaCardSnapshot(
+        prepMonth: RajabPrepMonth,
+        today: LocalDate,
+        communityMonthFromServer: Long,
+    ): RajabSadaqaCardSnapshot {
+        val hijriMonth = rajabHijriMonthForPrepMonth(prepMonth, today)
+        val personal = hijriMonth?.let { sadaqaRepository.monthlySadaqaTotal(it) } ?: 0L
+        return rajabSadaqaCardSnapshot(
+            prepMonth = prepMonth,
+            today = today,
+            personalMonthTotal = personal,
+            communityMonthFromServer = communityMonthFromServer,
+        )
+    }
+
     private suspend fun refreshCommunityCounts(today: LocalDate) {
         val dayKey = today.toString()
         val snapshot = latestRepository.load().snapshot ?: return
@@ -434,12 +453,15 @@ class RajabPrepViewModel(
             val n = snapshot.countFor(id)
             if (n > 0) id to n else null
         }.toMap()
+        val communityMonth = snapshot.sadaqaCommunity.monthAmount
         _state.update {
             it.copy(
                 communityCounts = counts,
                 communityFinishers = snapshot.finishers,
                 communitySadaqaTodayTotal = snapshot.sadaqaCommunity.todayAmount,
-                communitySadaqaMonthTotal = snapshot.sadaqaCommunity.monthAmount,
+                communitySadaqaMonthTotal = communityMonth,
+                sadaqaRajabCard = buildSadaqaCardSnapshot(RajabPrepMonth.Rajab, today, communityMonth),
+                sadaqaShabanCard = buildSadaqaCardSnapshot(RajabPrepMonth.Shaban, today, communityMonth),
             )
         }
     }

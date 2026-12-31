@@ -75,6 +75,7 @@ import tools.mo3ta.salo.generated.resources.shaban_works_locked_opens_hijri
 import tools.mo3ta.salo.generated.resources.shaban_works_section_subtitle
 import tools.mo3ta.salo.generated.resources.shaban_works_section_title
 import tools.mo3ta.salo.presentation.RajabWorksUiState
+import tools.mo3ta.salo.presentation.sadaqaCardFor
 import tools.mo3ta.salo.ui.components.rajabRippleClickable
 
 object RajabWorksTags {
@@ -354,14 +355,15 @@ private fun PrepWorksSection(
                     )
                     val deedPending = stringResource(Res.string.rajab_deed_subtitle_pending)
                     val deedDone = stringResource(Res.string.rajab_deed_subtitle_done)
+                    val sadaqaCard = state.sadaqaCardFor(prepMonth)
                     val sadaqaCommunityTodayLine = stringResource(
                         Res.string.rajab_sadaqah_card_community_today,
                         formatRajabAmountLabel(state.communitySadaqaTodayTotal),
                     )
                     val sadaqaCommunityMonthLine = stringResource(
                         Res.string.rajab_sadaqah_card_community_month,
-                        state.sadaqaHijriMonthLabel,
-                        formatRajabAmountLabel(state.communitySadaqaMonthTotal),
+                        sadaqaCard.hijriMonthLabel,
+                        formatRajabAmountLabel(sadaqaCard.communityMonthTotal),
                     )
                     val sadaqaYoursTodayLine = if (state.sadaqaDailyTotal > 0) {
                         stringResource(
@@ -371,11 +373,11 @@ private fun PrepWorksSection(
                     } else {
                         null
                     }
-                    val sadaqaYoursMonthLine = if (state.sadaqaMonthlyTotal > 0) {
+                    val sadaqaYoursMonthLine = if (sadaqaCard.personalMonthTotal > 0) {
                         stringResource(
                             Res.string.rajab_sadaqah_card_yours_month,
-                            state.sadaqaHijriMonthLabel,
-                            formatRajabAmountLabel(state.sadaqaMonthlyTotal),
+                            sadaqaCard.hijriMonthLabel,
+                            formatRajabAmountLabel(sadaqaCard.personalMonthTotal),
                         )
                     } else {
                         null

@@ -119,7 +119,10 @@ import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_title
 import tools.mo3ta.salo.generated.resources.rajab_salawat_progress
 import tools.mo3ta.salo.generated.resources.rajab_salawat_title
+import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
+import tools.mo3ta.salo.domain.rajab.RajabSadaqaCardSnapshot
 import tools.mo3ta.salo.presentation.RajabWorksUiState
+import tools.mo3ta.salo.presentation.sadaqaCardFor
 import tools.mo3ta.salo.ui.PrMediaScreenshotPaths
 import tools.mo3ta.salo.ui.components.DailyWirdCardTags
 import tools.mo3ta.salo.ui.components.DailyWirdCompletionCard
@@ -232,10 +235,18 @@ class RajabScreenshotTest {
             RajabWirdId.QiyamLayl to 29,
         ),
         sadaqaDailyTotal = 1_500,
-        sadaqaMonthlyTotal = 4_200,
         communitySadaqaTodayTotal = 125_000,
         communitySadaqaMonthTotal = 890_000,
-        sadaqaHijriMonthLabel = "شهر رجب",
+        sadaqaRajabCard = RajabSadaqaCardSnapshot(
+            hijriMonthLabel = "شهر رجب",
+            personalMonthTotal = 4_200,
+            communityMonthTotal = 890_000,
+        ),
+        sadaqaShabanCard = RajabSadaqaCardSnapshot(
+            hijriMonthLabel = "شهر شعبان",
+            personalMonthTotal = 0,
+            communityMonthTotal = 0,
+        ),
         communityFinishers = if (withFinishers) demoCommunityFinishers() else RajabFinishersSnapshot(),
         attestedWirdIds = attestedWirdIds,
     )
@@ -515,12 +526,31 @@ class RajabScreenshotTest {
         )
     }
 
-    @Composable
-    private fun ShabanWorksUnlockedPreview() {
-        val unlocked = demoRajabState(shabanUnlocked = true).copy(
+    private fun demoShabanWorksState(
+        personalMonth: Long = 4_200,
+        communityMonth: Long = 890_000,
+    ): RajabWorksUiState =
+        demoRajabState(shabanUnlocked = true).copy(
+            showRajabSection = false,
+            today = shabanToday,
             khatmaShabanPagesPreview = 6,
             khatmaGoalIsShabanEnd = false,
+            communitySadaqaMonthTotal = communityMonth,
+            sadaqaRajabCard = RajabSadaqaCardSnapshot(
+                hijriMonthLabel = "شهر رجب",
+                personalMonthTotal = 12_000,
+                communityMonthTotal = 0,
+            ),
+            sadaqaShabanCard = RajabSadaqaCardSnapshot(
+                hijriMonthLabel = "شهر شعبان",
+                personalMonthTotal = personalMonth,
+                communityMonthTotal = communityMonth,
+            ),
         )
+
+    @Composable
+    private fun ShabanWorksUnlockedPreview() {
+        val unlocked = demoShabanWorksState()
         Column(
             Modifier
                 .fillMaxWidth()
@@ -688,6 +718,9 @@ class RajabScreenshotTest {
     fun shabanWorksSection_unlocked_light() =
         rajabScreenshot("shaban-works-section-unlocked", dark = false, afterIdle = {
             onNodeWithText("أعمال شعبان", substring = true).assertIsDisplayed()
+            onNodeWithText("شهر شعبان", substring = true).assertIsDisplayed()
+            onNodeWithText("شهر رجب", substring = true).assertDoesNotExist()
+            onNodeWithTag(RajabWorksTags.workCard(RajabWirdId.Sadaqah)).performScrollTo()
             onNodeWithTag(RajabWorksTags.workCard(RajabWirdId.QiyamLayl)).performScrollTo()
         }) { ShabanWorksUnlockedPreview() }
 
@@ -922,10 +955,10 @@ class RajabScreenshotTest {
                 )
                 RajabSadaqaTotalsPanel(
                     communityToday = state.communitySadaqaTodayTotal,
-                    communityMonth = state.communitySadaqaMonthTotal,
+                    communityMonth = state.sadaqaCardFor(RajabPrepMonth.Rajab).communityMonthTotal,
                     yoursToday = state.sadaqaDailyTotal,
-                    yoursMonth = state.sadaqaMonthlyTotal,
-                    hijriMonthLabel = state.sadaqaHijriMonthLabel,
+                    yoursMonth = state.sadaqaCardFor(RajabPrepMonth.Rajab).personalMonthTotal,
+                    hijriMonthLabel = state.sadaqaCardFor(RajabPrepMonth.Rajab).hijriMonthLabel,
                 )
                 OutlinedTextField(
                     value = "٥٠٠".toArabicIndicDigits(),
@@ -1496,11 +1529,7 @@ class RajabScreenshotTest {
 
     @Composable
     private fun ShabanDualCertificateEntriesPreview() {
-        val state = demoRajabState(shabanUnlocked = true).copy(
-            showRajabSection = false,
-            today = shabanToday,
-            khatmaShabanPagesPreview = 6,
-        )
+        val state = demoShabanWorksState()
         Column(
             modifier = Modifier.testTag(RajabMonthCertificateEntryTags.SHABAN_ENTRIES_BLOCK),
             verticalArrangement = Arrangement.spacedBy(14.dp),
