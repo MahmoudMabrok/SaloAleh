@@ -156,6 +156,10 @@ fun RamadanPrepScreen(
                                     rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
                                     rajabNavigator.openSilatRahimDetail()
                                 },
+                                onOpenQiyam = {
+                                    rajabViewModel.setActivePrepMonth(RajabPrepMonth.Rajab)
+                                    rajabNavigator.openQiyamDetail()
+                                },
                                 onApplyRajabKhatmaGoal = rajabViewModel::applyRajabKhatmaGoal,
                                 showRajabKhatmaCta = isRajabMonthOn(rajabState.today),
                                 modifier = Modifier.then(rajabWorksModifier),
@@ -187,6 +191,10 @@ fun RamadanPrepScreen(
                                 onOpenSilatRahim = {
                                     rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
                                     rajabNavigator.openSilatRahimDetail()
+                                },
+                                onOpenQiyam = {
+                                    rajabViewModel.setActivePrepMonth(RajabPrepMonth.Shaban)
+                                    rajabNavigator.openQiyamDetail()
                                 },
                                 onApplyShabanKhatmaGoal = rajabViewModel::applyShabanKhatmaGoal,
                                 showShabanKhatmaCta = isShabanMonthOn(rajabState.today),

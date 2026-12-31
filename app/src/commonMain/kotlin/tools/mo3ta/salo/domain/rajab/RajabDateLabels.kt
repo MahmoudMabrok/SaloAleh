@@ -47,6 +47,14 @@ private val WEEKDAY_AR = mapOf(
 fun hijriWeekdayLabelArabic(today: LocalDate): String =
     WEEKDAY_AR[today.dayOfWeek].orEmpty()
 
+fun hijriMonthNameArabic(month: Int): String = HIJRI_MONTH_AR[month].orEmpty()
+
+/** e.g. «شهر رجب» for sadaqa month labels. */
+fun formatHijriMonthLabelArabic(month: Int): String {
+    val name = hijriMonthNameArabic(month)
+    return if (name.isBlank()) "" else "شهر $name"
+}
+
 fun formatGregorianDateLine(date: LocalDate): String {
     val gregMonth = GREG_MONTH_AR[date.monthNumber].orEmpty()
     return buildString {

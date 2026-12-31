@@ -6,7 +6,9 @@ const RAJAB_NOTIF_TYPE = 'rajab_khatma_completion_batch';
 const RAJAB_NOTIF_ACTION = 'open_ramadan_prep_rajab';
 const { formatRajabWirdFcm } = require('./rajab-fcm-copy');
 
-const COUNT_TYPES = ['khatmaWird', 'baqara', 'salawat1000', 'adhkarSabah', 'adhkarMasa', 'sadaqah', 'silatRahim'];
+const { publicId } = require('./ahl-adhikr-utils');
+
+const COUNT_TYPES = ['khatmaWird', 'baqara', 'salawat1000', 'adhkarSabah', 'adhkarMasa', 'sadaqah', 'silatRahim', 'qiyamLayl'];
 /** Whole-khatma (season) completion — distinct from daily [khatmaWird]. */
 const KHATMA_SEASON_TYPE = 'khatma';
 /** Hourly FCM announce key for season khatma (not the RTDB `khatma` type string). */
@@ -20,6 +22,7 @@ const LEGACY_TYPE_ALIASES = {
   salawat_1000: 'salawat1000',
   adhkar_morning: 'adhkarSabah',
   adhkar_evening: 'adhkarMasa',
+  qiyam_layl: 'qiyamLayl',
 };
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -96,6 +99,82 @@ function cairoDateKey(date = new Date()) {
   return cairoHourKey(date).slice(0, 10);
 }
 
+function cairoIsoForInstant(date) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Cairo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    })
+      .formatToParts(date)
+      .map((p) => [p.type, p.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+/** Umm al-Qura hijri month key `YYYY-M` for a Cairo ISO date (e.g. `1448-7`). */
+function hijriMonthKeyForCairoIso(isoDate) {
+  if (!isIsoCairoDate(isoDate)) return null;
+  const [y, m, d] = isoDate.split('-').map(Number);
+  for (let hour = 0; hour < 48; hour += 1) {
+    const instant = new Date(Date.UTC(y, m - 1, d - 1, hour, 0, 0));
+    if (cairoIsoForInstant(instant) !== isoDate) continue;
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en', {
+        calendar: 'islamic-umalqura',
+        timeZone: 'Africa/Cairo',
+        year: 'numeric',
+        month: 'numeric',
+      })
+        .formatToParts(instant)
+        .filter((p) => p.type !== 'literal')
+        .map((p) => [p.type, p.value]),
+    );
+    return `${parts.year}-${parts.month}`;
+  }
+  return null;
+}
+
+const SADAQA_AMOUNT_MAX = 10_000_000;
+
+/**
+ * Community sadaqa aggregates (no per-person amounts in the result).
+ * @param {Array<{type:string,periodKey:string,uid:string,amount:number}>} rows
+ * @param {string} cairoDate
+ */
+function buildSadaqaCommunityTotals(rows, cairoDate) {
+  const monthKey = hijriMonthKeyForCairoIso(cairoDate);
+  let todayAmount = 0;
+  let monthAmount = 0;
+  const todayDonorUids = new Set();
+  const monthDonorUids = new Set();
+
+  for (const row of normalizeRajabRows(rows)) {
+    if (row.dailyType !== 'sadaqah' || !isIsoCairoDate(row.periodKey)) continue;
+    const amount = Math.min(
+      SADAQA_AMOUNT_MAX,
+      typeof row.amount === 'number' && row.amount > 0 ? row.amount : 0,
+    );
+    const rowMonth = hijriMonthKeyForCairoIso(row.periodKey);
+    if (row.periodKey === cairoDate) {
+      todayAmount += amount;
+      if (amount > 0) todayDonorUids.add(row.uid);
+    }
+    if (monthKey && rowMonth === monthKey) {
+      monthAmount += amount;
+      if (amount > 0) monthDonorUids.add(row.uid);
+    }
+  }
+
+  return {
+    todayAmount,
+    monthAmount,
+    todayDonors: todayDonorUids.size,
+    monthDonors: monthDonorUids.size,
+  };
+}
+
 function parseIsoDate(s) {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
   return s;
@@ -168,8 +247,9 @@ function flattenRajabCompletions(tree) {
         const name = typeof row.name === 'string' ? row.name.trim() : '';
         const country = typeof row.country === 'string' ? row.country.trim() : '';
         const at = typeof row.at === 'number' ? row.at : 0;
+        const amount = typeof row.amount === 'number' && row.amount >= 0 ? row.amount : 0;
         if (!name || !uid) continue;
-        rows.push({ type, periodKey, uid, name, country, at });
+        rows.push({ type, periodKey, uid, name, country, at, amount });
       }
     }
   }
@@ -191,6 +271,11 @@ function countCompletionsForDate(rows, cairoDate) {
  * @param {Array} rows — normalized via [normalizeRajabRows]
  * @param {string} cairoDate
  */
+function finisherPublicLabel(dailyType, uid, storedName) {
+  if (dailyType === 'sadaqah') return publicId(uid);
+  return storedName;
+}
+
 function buildFinishersSnapshot(rows, cairoDate) {
   const normalized = normalizeRajabRows(rows);
   const finishers = Object.fromEntries(COUNT_TYPES.map((t) => [t, []]));
@@ -203,7 +288,7 @@ function buildFinishersSnapshot(rows, cairoDate) {
     const at = typeof row.at === 'number' ? row.at : 0;
     if (!prev || at >= prev.at) {
       bucket.set(row.uid, {
-        name: row.name,
+        name: finisherPublicLabel(row.dailyType, row.uid, row.name),
         country: (row.country || '').toUpperCase(),
         at,
       });
@@ -328,7 +413,7 @@ function planRajabHourlyRun({
 
     const priorNames = nextByWirdNames[announceKey] || [];
     const newNames = dedupeNamesInHour(
-      group.map((c) => c.name),
+      group.map((c) => (c.announceType === 'sadaqah' ? publicId(c.uid) : c.name)),
       priorNames,
     );
     if (newNames.length === 0) continue;
@@ -398,6 +483,8 @@ module.exports = {
   ledgerKeyDaily,
   pruneRajabLedger,
   flattenRajabCompletions,
+  hijriMonthKeyForCairoIso,
+  buildSadaqaCommunityTotals,
   countCompletionsForDate,
   buildFinishersSnapshot,
   selectAnnounceCandidates,

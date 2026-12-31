@@ -73,6 +73,7 @@ import tools.mo3ta.salo.ui.rajab.RajabAlBaqaraDetailScreen
 import tools.mo3ta.salo.ui.rajab.RajabSalawatDetailScreen
 import tools.mo3ta.salo.ui.rajab.RajabAdhkarScreen
 import tools.mo3ta.salo.ui.rajab.RajabDeedDetailScreen
+import tools.mo3ta.salo.ui.rajab.RajabQiyamDetailScreen
 import tools.mo3ta.salo.ui.DhikrRewardsScreen
 import tools.mo3ta.salo.ui.IstighfarRewardsScreen
 import tools.mo3ta.salo.ui.AlBaqaraChallengeScreen
@@ -272,6 +273,7 @@ fun App(
         var showRajabSalawatDetail by remember { mutableStateOf(false) }
         var showRajabAdhkar by remember { mutableStateOf(false) }
         var showRajabDeedDetail by remember { mutableStateOf(false) }
+        var showRajabQiyamDetail by remember { mutableStateOf(false) }
         var quranLaunchMushafPage by remember { mutableStateOf<Int?>(null) }
         var alBaqaraLaunchMushafPage by remember { mutableStateOf<Int?>(null) }
         val ramadanPrepNavigator: RamadanPrepNavigator = koinInject()
@@ -290,6 +292,7 @@ fun App(
                 rajabNavigator.pendingDeedTab = RajabNavigator.DeedTab.SilatRahim
                 showRajabDeedDetail = true
             }
+            rajabNavigator.openQiyamDetail = { showRajabQiyamDetail = true }
         }
         var showPaywall by remember { mutableStateOf(false) }
         var nicknamePromptRequested by remember { mutableStateOf(false) }
@@ -307,6 +310,7 @@ fun App(
                 showRajabSalawatDetail ||
                 showRajabAdhkar ||
                 showRajabDeedDetail ||
+                showRajabQiyamDetail ||
                 showDhikrRewards ||
                 showBaqiyatChallenge ||
                 showIstighfarChallenge ||
@@ -340,6 +344,7 @@ fun App(
                 showRajabSalawatDetail -> showRajabSalawatDetail = false
                 showRajabAdhkar -> showRajabAdhkar = false
                 showRajabDeedDetail -> showRajabDeedDetail = false
+                showRajabQiyamDetail -> showRajabQiyamDetail = false
                 showDhikrRewards -> showDhikrRewards = false
                 showBaqiyatChallenge -> showBaqiyatChallenge = false
                 showIstighfarChallenge -> showIstighfarChallenge = false
@@ -458,6 +463,8 @@ fun App(
             showRajabAlBaqaraDetail ||
             showRajabSalawatDetail ||
             showRajabAdhkar ||
+            showRajabDeedDetail ||
+            showRajabQiyamDetail ||
             showDhikrRewards ||
             showBaqiyatChallenge ||
             showIstighfarChallenge ||
@@ -541,6 +548,7 @@ fun App(
             )
             showRajabAdhkar -> RajabAdhkarScreen(onBack = { showRajabAdhkar = false })
             showRajabDeedDetail -> RajabDeedDetailScreen(onBack = { showRajabDeedDetail = false })
+            showRajabQiyamDetail -> RajabQiyamDetailScreen(onBack = { showRajabQiyamDetail = false })
             showRamadanPrep -> RamadanPrepRoute.Content(onBack = { showRamadanPrep = false })
             showExtensionQr -> ExtensionQrScreen(onBack = { showExtensionQr = false })
             showAppGuide -> AppGuideScreen(onBack = { showAppGuide = false })

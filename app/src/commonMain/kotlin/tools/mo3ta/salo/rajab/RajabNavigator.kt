@@ -10,6 +10,7 @@ class RajabNavigator {
     var openAdhkar: () -> Unit = {}
     var openSadaqahDetail: () -> Unit = {}
     var openSilatRahimDetail: () -> Unit = {}
+    var openQiyamDetail: () -> Unit = {}
 
     /** Pre-selects a deed tab on the combined Sadaqah / Silat al-Rahm detail screen. */
     var pendingDeedTab: DeedTab? = null
@@ -31,6 +32,7 @@ class RajabNavigator {
             }
             RajabWirdId.Sadaqah -> openSadaqahDetail()
             RajabWirdId.SilatRahim -> openSilatRahimDetail()
+            RajabWirdId.QiyamLayl -> openQiyamDetail()
             RajabWirdId.KhatmaWird,
             null,
             -> openKhatmaDetail()

@@ -10,6 +10,7 @@ object RajabCompletionTypes {
     const val ADHKAR_MASA = "adhkarMasa"
     const val SADAQAH = "sadaqah"
     const val SILAT_RAHIM = "silatRahim"
+    const val QIYAM_LAYL = "qiyamLayl"
 
     val dailyCountTypes: List<String> = listOf(
         KHATMA_WIRD,
@@ -19,6 +20,7 @@ object RajabCompletionTypes {
         ADHKAR_MASA,
         SADAQAH,
         SILAT_RAHIM,
+        QIYAM_LAYL,
     )
 
     private val legacyAliases: Map<String, String> = mapOf(
@@ -27,6 +29,7 @@ object RajabCompletionTypes {
         "salawat_1000" to SALAWAT_1000,
         "adhkar_morning" to ADHKAR_SABAH,
         "adhkar_evening" to ADHKAR_MASA,
+        "qiyam_layl" to QIYAM_LAYL,
     )
 
     private val isoDateRegex = Regex("^\\d{4}-\\d{2}-\\d{2}$")

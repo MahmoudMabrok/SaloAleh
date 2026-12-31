@@ -88,6 +88,28 @@
 
     "rajab": {
       "completions": {
+        "sadaqah": {
+          "$periodKey": {
+            "$uid": {
+              ".read": false,
+              ".write": "!data.exists() || (newData.child('amount').isNumber() && newData.child('amount').val() >= (data.child('amount').isNumber() ? data.child('amount').val() : 0) && newData.child('name').val() === data.child('name').val() && newData.child('country').val() === data.child('country').val())",
+              ".validate": "newData.hasChildren(['name', 'country', 'at']) && (!newData.child('amount').exists() || (newData.child('amount').isNumber() && newData.child('amount').val() >= 0 && newData.child('amount').val() <= 10000000))",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+              },
+              "country": {
+                ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z]{2}$/)"
+              },
+              "at": {
+                ".validate": "newData.val() === now || (data.exists() && newData.val() === data.val())"
+              },
+              "amount": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000"
+              },
+              "$other": { ".validate": false }
+            }
+          }
+        },
         "$type": {
           "$periodKey": {
             "$uid": {
