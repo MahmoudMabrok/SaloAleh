@@ -2,7 +2,7 @@ package tools.mo3ta.salo.domain
 
 /**
  * Surah Al-Baqara ends on this Madinah mushaf page ([MushafPageIndex] surah 2 `endPage`).
- * Auto-completion uses the same 15s on-screen dwell as other mushaf page credits.
+ * Auto-completion uses the same 30s on-screen dwell as other mushaf page credits.
  */
 const val ALBAQARA_MUSHAF_END_PAGE = 49
 

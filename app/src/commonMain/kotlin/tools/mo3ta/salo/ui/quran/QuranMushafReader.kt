@@ -9,8 +9,8 @@ expect val mushafReaderAvailable: Boolean
 /**
  * Full-screen Mushaf opened from the Quran challenge.
  * [initialPage] is null to restore the library's last page.
- * [onPageQualified] fires for a page that stayed rendered for more than 15 seconds
- * and has not already been counted.
+ * [onPageQualified] fires for a page that stayed rendered longer than
+ * [tools.mo3ta.salo.data.quran.PageDwellCounter.MIN_VISIBLE_MS] and has not already been counted.
  */
 @Composable
 expect fun QuranMushafReader(
