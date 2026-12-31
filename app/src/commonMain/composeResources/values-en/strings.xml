@@ -510,10 +510,10 @@
     <string name="quran_pages_read">Goals completed</string>
     <string name="quran_milestone_title">%1$d pages complete!</string>
     <string name="quran_milestone_subtitle">May Allah bless you!</string>
-    <string name="quran_mushaf_milestone_5">Well done! 5 pages today</string>
-    <string name="quran_mushaf_milestone_10">Well done! 10 pages today</string>
-    <string name="quran_mushaf_milestone_15">Well done! 15 pages today</string>
-    <string name="quran_mushaf_milestone_20">Well done! 20 pages today</string>
+    <string name="quran_mushaf_milestone_5">Well done! 5 pages — a blessed start</string>
+    <string name="quran_mushaf_milestone_10">MashaAllah! 10 pages — keep going</string>
+    <string name="quran_mushaf_milestone_15">15 pages! May Allah increase you in light</string>
+    <string name="quran_mushaf_milestone_20">20 pages! About a full juz 🌟</string>
     <string name="quran_leaderboard_title">Top Readers</string>
     <string name="quran_leaderboard_rank_new">New</string>
     <string name="quran_leaderboard_empty">No data yet</string>

@@ -510,10 +510,10 @@
     <string name="quran_pages_read">أهداف مكتملة</string>
     <string name="quran_milestone_title">أتممت %1$d صفحة!</string>
     <string name="quran_milestone_subtitle">بارك الله فيك!</string>
-    <string name="quran_mushaf_milestone_5">أحسنت! ٥ صفحات اليوم</string>
-    <string name="quran_mushaf_milestone_10">أحسنت! ١٠ صفحات اليوم</string>
-    <string name="quran_mushaf_milestone_15">أحسنت! ١٥ صفحة اليوم</string>
-    <string name="quran_mushaf_milestone_20">أحسنت! ٢٠ صفحة اليوم</string>
+    <string name="quran_mushaf_milestone_5">أحسنت! ٥ صفحات، بداية مباركة</string>
+    <string name="quran_mushaf_milestone_10">ما شاء الله! ١٠ صفحات، واصل</string>
+    <string name="quran_mushaf_milestone_15">١٥ صفحة! زادك الله نورًا</string>
+    <string name="quran_mushaf_milestone_20">٢٠ صفحة! جزء كامل تقريبًا 🌟</string>
     <string name="quran_leaderboard_title">المتصدرون</string>
     <string name="quran_leaderboard_rank_new">جديد</string>
     <string name="quran_leaderboard_empty">لا توجد بيانات بعد</string>

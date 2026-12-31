@@ -1,25 +1,14 @@
 package tools.mo3ta.salo.ui.quran
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -49,49 +38,28 @@ internal fun MushafPageCreditToast(
     darkPaper: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    if (feedback == null) return
-    val message = mushafPageCreditMessage(feedback)
-    val milestone = feedback is MushafPageCreditFeedback.DailyMilestone
-    val pulse = rememberInfiniteTransition(label = "mushaf_page_credit_pulse")
-    val scale by pulse.animateFloat(
-        initialValue = if (milestone) 0.96f else 1f,
-        targetValue = if (milestone) 1.04f else 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "mushaf_page_credit_scale",
-    )
+    if (feedback == null || !visible) return
 
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(tween(220)) + slideInVertically(
-            initialOffsetY = { it / 4 },
-            animationSpec = tween(280, easing = FastOutSlowInEasing),
-        ),
-        exit = fadeOut(tween(200)) + slideOutVertically(
-            targetOffsetY = { it / 4 },
-            animationSpec = tween(200),
-        ),
-        modifier = modifier,
-    ) {
-        Surface(
-            modifier = Modifier
+    val milestone = feedback is MushafPageCreditFeedback.DailyMilestone
+    val chipShape = RoundedCornerShape(20.dp)
+    val chipColor = MushafToastForest
+    val borderColor = MushafToastGold.copy(alpha = if (milestone) 0.65f else 0.45f)
+
+    key(feedback) {
+        Box(
+            modifier = modifier
                 .testTag(MUSHAF_PAGE_CREDIT_TOAST_TAG)
-                .scale(scale),
-            shape = RoundedCornerShape(20.dp),
-            color = MushafToastForest.copy(alpha = if (darkPaper) 0.94f else 0.92f),
-            shadowElevation = 6.dp,
-            border = BorderStroke(1.dp, MushafToastGold.copy(alpha = if (milestone) 0.65f else 0.45f)),
+                .border(1.dp, borderColor, chipShape)
+                .background(chipColor, chipShape)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
         ) {
             Text(
-                text = message,
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                text = mushafPageCreditMessage(feedback),
                 color = MushafToastGoldSoft,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 lineHeight = 19.sp,
             )

@@ -485,10 +485,10 @@
     <string name="quran_pages_read">مکمل اہداف</string>
     <string name="quran_milestone_title">%1$d صفحات مکمل!</string>
     <string name="quran_milestone_subtitle">اللہ آپ پر برکت نازل کرے!</string>
-    <string name="quran_mushaf_milestone_5">شاباش! آج ۵ صفحات</string>
-    <string name="quran_mushaf_milestone_10">شاباش! آج ۱۰ صفحات</string>
-    <string name="quran_mushaf_milestone_15">شاباش! آج ۱۵ صفحات</string>
-    <string name="quran_mushaf_milestone_20">شاباش! آج ۲۰ صفحات</string>
+    <string name="quran_mushaf_milestone_5">شاباش! ۵ صفحات، بابرکت آغاز</string>
+    <string name="quran_mushaf_milestone_10">ما شاء اللہ! ۱۰ صفحات، جاری رکھیں</string>
+    <string name="quran_mushaf_milestone_15">۱۵ صفحات! اللہ آپ کا نور بڑھائے</string>
+    <string name="quran_mushaf_milestone_20">۲۰ صفحات! تقریباً مکمل پارہ 🌟</string>
     <string name="quran_leaderboard_title">سرفہرست</string>
     <string name="quran_leaderboard_rank_new">نیا</string>
     <string name="quran_leaderboard_empty">ابھی کوئی ڈیٹا نہیں</string>

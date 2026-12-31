@@ -16,15 +16,16 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import io.github.sherifshabans.mushaf.rememberMushafPagerState
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.compose.KoinContext
@@ -34,12 +35,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
-import tools.mo3ta.salo.data.quran.MushafStyle
 import tools.mo3ta.salo.domain.MushafPageCreditFeedback
 
 /**
- * Dark Mushaf + per-page credit toast (normal «أحسنت» vs daily milestones).
- * Outputs → [docs/screenshots/mushaf-milestones/] for `pr-media` upload.
+ * Dark Mushaf + per-page credit toast. PNGs go to [build/pr-media-380/] for upload to `pr-media` only.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h520dp-xhdpi")
@@ -52,40 +51,31 @@ class QuranMushafMilestoneScreenshotTest {
         return if (File(dir, "settings.gradle.kts").exists()) dir else checkNotNull(dir.parentFile)
     }
 
-    private fun outDir(): File = File(repoRoot(), "docs/screenshots/mushaf-milestones").apply { mkdirs() }
+    private fun outDir(): File = File(repoRoot(), "build/pr-media-380").apply { mkdirs() }
 
-    private fun AndroidComposeUiTest<ComponentActivity>.captureCroppedBottom(name: String, cropHeightPx: Int) {
+    private fun AndroidComposeUiTest<ComponentActivity>.captureDecor(name: String) {
         val view = checkNotNull(activity).window.decorView
-        val full = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(full))
-        val top = (full.height - cropHeightPx).coerceAtLeast(0)
-        val cropped = Bitmap.createBitmap(full, 0, top, full.width, full.height - top)
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
         File(outDir(), name).outputStream().use {
-            cropped.compress(Bitmap.CompressFormat.PNG, 100, it)
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
 
-    private fun AndroidComposeUiTest<ComponentActivity>.waitForMushafPainted() {
-        for (attempt in 0 until 30) {
-            mainClock.advanceTimeBy(400)
-            waitForIdle()
-            if (attempt > 4) return
-        }
+    private fun AndroidComposeUiTest<ComponentActivity>.settleToastAnimation() {
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
     }
 
     private fun runToastShot(
         fileName: String,
         feedback: MushafPageCreditFeedback,
         assertText: String,
+        widthDp: Int = 411,
     ) = runAndroidComposeUiTest<ComponentActivity> {
-        val samplePage = 42
         runBlocking(Dispatchers.Default) {
             val prefs = GlobalContext.get().get<MushafReaderPreferences>()
-            prefs.pageCurl = false
             prefs.darkPaper = true
-            prefs.style = MushafStyle.Madinah
-            prefs.divisionMarks = true
-            prefs.twoPageSpread = false
         }
         val colors = mushafColors(darkPaper = true)
         setContent {
@@ -93,35 +83,25 @@ class QuranMushafMilestoneScreenshotTest {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     Box(
                         Modifier
-                            .width(411.dp)
-                            .height(520.dp)
+                            .width(widthDp.dp)
+                            .height(200.dp)
                             .background(colors.paper),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        val state = rememberMushafPagerState(initialPage = samplePage)
-                        MushafReaderBody(
-                            startPage = samplePage,
-                            state = state,
-                            fillViewport = true,
-                            modifier = Modifier.fillMaxSize(),
-                        )
                         MushafPageCreditToast(
                             feedback = feedback,
                             visible = true,
                             darkPaper = true,
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 20.dp),
                         )
                     }
                 }
             }
         }
-        mainClock.advanceTimeBy(600)
-        waitForMushafPainted()
-        waitForIdle()
+        settleToastAnimation()
+        assertEquals(1, onAllNodesWithTag(MUSHAF_PAGE_CREDIT_TOAST_TAG).fetchSemanticsNodes().size)
         onNodeWithTag(MUSHAF_PAGE_CREDIT_TOAST_TAG).assertIsDisplayed()
         onNodeWithText(assertText, substring = false).assertIsDisplayed()
-        captureCroppedBottom(fileName, cropHeightPx = 280)
+        captureDecor(fileName)
     }
 
     @Test
@@ -135,13 +115,14 @@ class QuranMushafMilestoneScreenshotTest {
     fun mushafPageCredit_milestoneFive_dark() = runToastShot(
         fileName = "mushaf-page-credit-milestone-5-dark.png",
         feedback = MushafPageCreditFeedback.DailyMilestone(5),
-        assertText = "أحسنت! ٥ صفحات اليوم",
+        assertText = "أحسنت! ٥ صفحات، بداية مباركة",
     )
 
     @Test
     fun mushafPageCredit_milestoneTwenty_dark() = runToastShot(
         fileName = "mushaf-page-credit-milestone-20-dark.png",
         feedback = MushafPageCreditFeedback.DailyMilestone(20),
-        assertText = "أحسنت! ٢٠ صفحة اليوم",
+        assertText = "٢٠ صفحة! جزء كامل تقريبًا 🌟",
+        widthDp = 360,
     )
 }

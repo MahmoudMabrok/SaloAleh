@@ -32,6 +32,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -129,18 +130,23 @@ actual fun QuranMushafReader(
     val credit by rememberUpdatedState(onPageQualified)
     var creditToast by remember { mutableStateOf<MushafPageCreditFeedback?>(null) }
     var creditToastVisible by remember { mutableStateOf(false) }
+    var creditToastGeneration by remember { mutableIntStateOf(0) }
     fun publishCredit(page: Int) {
         credit(page)?.let { feedback ->
             creditToast = feedback
             creditToastVisible = true
+            creditToastGeneration++
         }
     }
-    LaunchedEffect(creditToast, creditToastVisible) {
-        val feedback = creditToast
-        if (!creditToastVisible || feedback == null) return@LaunchedEffect
+    LaunchedEffect(creditToastGeneration) {
+        if (!creditToastVisible) return@LaunchedEffect
+        val feedback = creditToast ?: return@LaunchedEffect
+        val generation = creditToastGeneration
         val holdMs = if (feedback is MushafPageCreditFeedback.DailyMilestone) 3_500L else 2_200L
         delay(holdMs)
-        creditToastVisible = false
+        if (generation == creditToastGeneration) {
+            creditToastVisible = false
+        }
     }
     // The frame draws the surah/juz running head when division marks are on.
     val frameOwnsChrome = decoration.pageFrame && decoration.divisionMarks
