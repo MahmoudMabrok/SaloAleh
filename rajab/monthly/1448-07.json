@@ -1,0 +1,438 @@
+{
+  "hijriMonthKey": "1448-07",
+  "generatedAt": "2026-12-31T07:37:29.710Z",
+  "users": {
+    "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9": {
+      "wirdCounts": {
+        "adhkarMasa": 13,
+        "adhkarSabah": 15,
+        "khatmaWird": 10,
+        "sadaqah": 9,
+        "salawat1000": 9
+      }
+    },
+    "5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305": {
+      "wirdCounts": {
+        "adhkarMasa": 3,
+        "adhkarSabah": 6,
+        "baqara": 5,
+        "khatmaWird": 14,
+        "salawat1000": 17,
+        "silatRahim": 3
+      }
+    },
+    "9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b": {
+      "wirdCounts": {
+        "adhkarMasa": 3,
+        "adhkarSabah": 3,
+        "baqara": 4,
+        "salawat1000": 17,
+        "silatRahim": 1
+      }
+    },
+    "960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972": {
+      "wirdCounts": {
+        "adhkarMasa": 4,
+        "adhkarSabah": 3,
+        "baqara": 11,
+        "khatmaWird": 3,
+        "sadaqah": 1,
+        "salawat1000": 5,
+        "silatRahim": 1
+      }
+    },
+    "cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b": {
+      "wirdCounts": {
+        "adhkarMasa": 4,
+        "adhkarSabah": 7,
+        "khatmaWird": 1,
+        "sadaqah": 1,
+        "salawat1000": 9,
+        "silatRahim": 5
+      }
+    },
+    "17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153": {
+      "wirdCounts": {
+        "adhkarMasa": 4,
+        "adhkarSabah": 4,
+        "baqara": 2,
+        "khatmaWird": 2,
+        "salawat1000": 2
+      }
+    },
+    "498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07": {
+      "wirdCounts": {
+        "adhkarMasa": 2,
+        "adhkarSabah": 2,
+        "baqara": 2,
+        "khatmaWird": 1,
+        "sadaqah": 2,
+        "salawat1000": 6,
+        "silatRahim": 2
+      }
+    },
+    "c3d62114876eecbd7c119a14847e5c8f74b16527b6b484ff0a59f04f66056ced": {
+      "wirdCounts": {
+        "adhkarMasa": 1,
+        "salawat1000": 1
+      }
+    },
+    "6c724568060aeb96c0f0af4c79180bd5cceb373df09e4e5134cb7b1041d2ef84": {
+      "wirdCounts": {
+        "adhkarMasa": 1,
+        "adhkarSabah": 2,
+        "khatmaWird": 2
+      }
+    },
+    "6b4a83c051ba8e34f813ee2c75c916320c59fb165425366d28136f0bf1b146c9": {
+      "wirdCounts": {
+        "adhkarMasa": 1,
+        "adhkarSabah": 1,
+        "salawat1000": 2
+      }
+    },
+    "64c0aa5e8edbb8e08a0e67cf46595b1df1b17ef67b49ced02d5358338176bf23": {
+      "wirdCounts": {
+        "adhkarMasa": 1,
+        "adhkarSabah": 1,
+        "sadaqah": 1,
+        "silatRahim": 1
+      }
+    },
+    "1b109fe44b57651efb833464a1bddd334393fcf14183b302f715856da542b23f": {
+      "wirdCounts": {
+        "adhkarMasa": 1,
+        "salawat1000": 1
+      }
+    },
+    "187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8": {
+      "wirdCounts": {
+        "adhkarMasa": 1,
+        "adhkarSabah": 8,
+        "baqara": 4,
+        "khatmaWird": 5,
+        "salawat1000": 17
+      }
+    },
+    "8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542": {
+      "wirdCounts": {
+        "adhkarMasa": 1,
+        "adhkarSabah": 11,
+        "baqara": 2,
+        "salawat1000": 15
+      }
+    },
+    "bcaed1330eed9e88a238b6591173d471b727d852cb7dcaad07104a8bc9af4971": {
+      "wirdCounts": {
+        "adhkarMasa": 1,
+        "baqara": 1,
+        "salawat1000": 1,
+        "silatRahim": 1
+      }
+    },
+    "a0929b322dd8297792b3535019bad7ad1a575340da18ad4a85db88c27c54be4a": {
+      "wirdCounts": {
+        "adhkarMasa": 1,
+        "adhkarSabah": 1,
+        "baqara": 1,
+        "sadaqah": 1,
+        "salawat1000": 1
+      }
+    },
+    "4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93": {
+      "wirdCounts": {
+        "adhkarSabah": 2,
+        "khatmaWird": 2,
+        "salawat1000": 4
+      }
+    },
+    "6a59bc33bb8d04e07fdb8393fea09d1d5059b8f6c42dab8d28c7ea8fe8042a42": {
+      "wirdCounts": {
+        "adhkarSabah": 1
+      }
+    },
+    "4d0b1943e69de24f9279909a8fbb68bb2f2098628d6ba648861292ea3fb2cac3": {
+      "wirdCounts": {
+        "adhkarSabah": 1,
+        "baqara": 1
+      }
+    },
+    "7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9": {
+      "wirdCounts": {
+        "adhkarSabah": 1,
+        "baqara": 1,
+        "khatmaWird": 1,
+        "salawat1000": 3
+      }
+    },
+    "c85154e61e9c5558e57745b8c8525ec49ec376934b2a11bf2efea0b1e9bb37cf": {
+      "wirdCounts": {
+        "adhkarSabah": 1,
+        "sadaqah": 1,
+        "salawat1000": 4,
+        "silatRahim": 1
+      }
+    },
+    "0c2f40bcd51046ac8717cb2aaa6e8393e6ea19eb6ae3b9115b5174903de680e7": {
+      "wirdCounts": {
+        "adhkarSabah": 1,
+        "baqara": 1
+      }
+    },
+    "291aa6dd403217a903ceb175994ae0c06948acc2a7b88a8be58ff3d39c1c9be0": {
+      "wirdCounts": {
+        "adhkarSabah": 2,
+        "sadaqah": 3,
+        "salawat1000": 3,
+        "silatRahim": 3
+      }
+    },
+    "feb22eed916cfb5f6a3525e466ee439192f82aeb2a75ca1bb7ecc0d72000d9b2": {
+      "wirdCounts": {
+        "adhkarSabah": 1
+      }
+    },
+    "294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08": {
+      "wirdCounts": {
+        "baqara": 13,
+        "salawat1000": 3
+      }
+    },
+    "6a2b3c5e2d42da31b5925978684244e12f8bac3e762b393450f4d2573671c8c0": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e": {
+      "wirdCounts": {
+        "baqara": 8,
+        "salawat1000": 10
+      }
+    },
+    "5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24": {
+      "wirdCounts": {
+        "baqara": 15,
+        "salawat1000": 14
+      }
+    },
+    "e19303d494c8e6a893a37f219f3904e30e34353905f8dae559af8f781401e59e": {
+      "wirdCounts": {
+        "baqara": 1,
+        "salawat1000": 1
+      }
+    },
+    "010cc9462b4a74fe1ef0164ca8460ff476daae7a27cebf3af3fc25de7c3f69ec": {
+      "wirdCounts": {
+        "baqara": 1,
+        "sadaqah": 1
+      }
+    },
+    "09d57eb4ad2a3f4778b0e84e3d0ce06eef10db8defc258bd2627d0a668dade0b": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "275916fdc1bb2ab8266a6aa2bfe57b60cdf66b7ccb6752a9930cad3e77ce558b": {
+      "wirdCounts": {
+        "baqara": 2,
+        "khatmaWird": 2,
+        "salawat1000": 1
+      }
+    },
+    "8da818017f4684fdba51aa4e57c70bb232d9dbfd3f73a3b4848c154a29bafc7d": {
+      "wirdCounts": {
+        "baqara": 2,
+        "sadaqah": 1,
+        "salawat1000": 2,
+        "silatRahim": 1
+      }
+    },
+    "d6bfb51ae1a4f941af7656eb5df0caba97e795abbec72c4ac6f7ede5ea3b7ccd": {
+      "wirdCounts": {
+        "baqara": 2,
+        "salawat1000": 1
+      }
+    },
+    "0f106f9a1d1241b8f1b705bfd979c84968536e1afb2824d0d32771731b078c70": {
+      "wirdCounts": {
+        "baqara": 2
+      }
+    },
+    "ae0626fec0fd50accfb3c7ba5a25050490a9d906c5c9d555c410357b37ef1777": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "cdce4123f312be08233b080bae08047aa229827940f9715601e820d482d513e8": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "793e8dabbca3bb15d501839ca24dffef8023fa2299003e81ac3bf402e335f34c": {
+      "wirdCounts": {
+        "baqara": 2
+      }
+    },
+    "1bc5a0e6f213e7ba7f4eaaaa684e2a05de33734ba0bb01f2de2cb40989786472": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "4a03a29f64a973d642e7152d79775d1e8bb8a70d4feadca4dc467f7387632e70": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "b415b94914e518a8ac5329779db1a48acef0e0d87dd1b0de72dcd22821c5ef1d": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "dfdd670c4a9e63e8b0a69a0a20171ee764ba1c6daee44af7f3909e01ffd25e43": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "1959ff396616f8781c307d10780387f6ccd397bd4894a1bc80a3445cf2c4b980": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c": {
+      "wirdCounts": {
+        "baqara": 2,
+        "salawat1000": 14
+      }
+    },
+    "0af6603ad28829e8f3599c3001cac83a796c2826e7224da01bc322e647ef5b78": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "7cf7f8252ce7af6f9b30932f1ebd44a26838f757ff56b5161412a627a4978143": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "882f73395caaa3a9710c9a8694663781538e7045155918fa7da88b5973886bb6": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "9edf60a7f42c63dda30ff46b3463944753ac4b494695d9902c7da8c5a18d6173": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "3f400620d297de4e78d4bbfe75f673a5421d129c5ffd6aacd0f4d06fba32ecde": {
+      "wirdCounts": {
+        "sadaqah": 1
+      }
+    },
+    "b501abfc18bbaf27cf5d7982f0a7cdb7be2340fe41bfd8b3b4e0f623f6e592ea": {
+      "wirdCounts": {
+        "sadaqah": 1
+      }
+    },
+    "f9ef09fe36e25bf51130e68b22ea48cfb096a0665cd5cd7243dcb7c1c83a0dc9": {
+      "wirdCounts": {
+        "sadaqah": 1
+      }
+    },
+    "64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec": {
+      "wirdCounts": {
+        "salawat1000": 8
+      }
+    },
+    "a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba": {
+      "wirdCounts": {
+        "salawat1000": 8
+      }
+    },
+    "03d2f122be1d19da9fc791edbbeb27157f404a7988c5234c79cee257909b1d0e": {
+      "wirdCounts": {
+        "salawat1000": 1
+      }
+    },
+    "9d5d3c3b88c70d19543bc88ae8247ef3804f0e86c511f0a689a285124e293466": {
+      "wirdCounts": {
+        "salawat1000": 6
+      }
+    },
+    "988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6": {
+      "wirdCounts": {
+        "salawat1000": 9
+      }
+    },
+    "d524daa8967d263d4aa4ffc79c2c1f72f62b735daffdf678826c8726448b55b4": {
+      "wirdCounts": {
+        "salawat1000": 1
+      }
+    },
+    "26bfae6205515fea7f75bbc650ecd70db2be26b01a9f82bc84e2a12ef9838355": {
+      "wirdCounts": {
+        "salawat1000": 7
+      }
+    },
+    "c91d77115cb7bd78748a7ea11268ce438ec805a26ab866bb056818c80e803711": {
+      "wirdCounts": {
+        "salawat1000": 3
+      }
+    },
+    "bda573f857033d73b96d08ed492353a9d33924e2a392cc498f6a90af6f2d722d": {
+      "wirdCounts": {
+        "salawat1000": 1
+      }
+    },
+    "0e326a6b19eedc50854f8aea66ae50213e915c771903f3be70d5e6e7ea31280c": {
+      "wirdCounts": {
+        "salawat1000": 1
+      }
+    },
+    "13593a5c631ed21ef11f9867f8eca99e9c0a6eb35bfeedf3b442e09c95cadd12": {
+      "wirdCounts": {
+        "salawat1000": 1
+      }
+    },
+    "13c1d43f906acb514240c424319420403e289a8dce3132213c907f47352f22f8": {
+      "wirdCounts": {
+        "salawat1000": 2
+      }
+    },
+    "6db4354635312c2205e9064ed593f47bbfe7497f83a81a4961300c840aa4d541": {
+      "wirdCounts": {
+        "salawat1000": 1
+      }
+    },
+    "ed5768c38a647a64430e1a785165a151217bbc0885f181892edd7081c02d8012": {
+      "wirdCounts": {
+        "salawat1000": 1
+      }
+    },
+    "5f4619893374a868e11e4d38680d37a83b19a7419cbe894ace2f530923090c4c": {
+      "wirdCounts": {
+        "salawat1000": 1
+      }
+    },
+    "67c3dbcb46c5c98a128c7da5ed221ce1b80c1de914d4221cabdc5afa1374856a": {
+      "wirdCounts": {
+        "salawat1000": 1
+      }
+    },
+    "576b8b60fd8a7527d421fecabb75a7e9ec5a8f493627f154ac6cb1d2b54ec85b": {
+      "wirdCounts": {
+        "salawat1000": 1
+      }
+    },
+    "1207eddce82c75a43b53c89b416c4846b8a78f126d73d1aed26941324b899ce1": {
+      "wirdCounts": {
+        "salawat1000": 2
+      }
+    },
+    "0522986cdb1ef974586f4d0ab450779160d7d26a17d48f69b68057d93b1aec42": {
+      "wirdCounts": {
+        "salawat1000": 1
+      }
+    }
+  }
+}
