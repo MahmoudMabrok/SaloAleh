@@ -1602,6 +1602,86 @@ class RajabScreenshotTest {
         }
 
     @Composable
+    private fun Pr382RajabSectionPreview() {
+        RajabWorksSection(
+            state = demoRajabState(),
+            onOpenKhatma = {},
+            onOpenAlBaqara = {},
+            onOpenSalawat = {},
+            onOpenAdhkar = {},
+            onOpenSadaqah = {},
+            onOpenSilatRahim = {},
+            onOpenQiyam = {},
+            onApplyRajabKhatmaGoal = {},
+            showRajabKhatmaCta = true,
+            onOpenMonthCertificate = {},
+            monthCertificateHighlighted = false,
+        )
+    }
+
+    @Composable
+    private fun Pr382ShabanSectionPreview() {
+        val unlocked = demoRajabState(shabanUnlocked = true).copy(
+            khatmaShabanPagesPreview = 6,
+            khatmaGoalIsShabanEnd = false,
+        )
+        ShabanWorksSection(
+            state = unlocked,
+            onOpenKhatma = {},
+            onOpenAlBaqara = {},
+            onOpenSalawat = {},
+            onOpenAdhkar = {},
+            onOpenSadaqah = {},
+            onOpenSilatRahim = {},
+            onOpenQiyam = {},
+            onApplyShabanKhatmaGoal = {},
+            showShabanKhatmaCta = true,
+            onOpenMonthCertificate = {},
+            monthCertificateHighlighted = false,
+        )
+    }
+
+    @Test
+    fun pr382_rajabKhatmaCardDistinctPages_light() =
+        rajabScreenshot(
+            baseName = "rajab-khatma-card-distinct-pages",
+            dark = false,
+            cropTag = RajabWorksTags.SECTION,
+            maxHeightPx = 2_200,
+            afterIdle = {
+                onNodeWithText("أعمال رجب", substring = true).assertIsDisplayed()
+                onNodeWithText("ختم القرآن في رجب", substring = true).assertIsDisplayed()
+                onNodeWithText("قرأت هذا الشهر", substring = true).assertIsDisplayed()
+            },
+        ) { Pr382RajabSectionPreview() }
+
+    @Test
+    fun pr382_shabanKhatmaCardDistinctPages_light() =
+        rajabScreenshot(
+            baseName = "shaban-khatma-card-distinct-pages",
+            dark = false,
+            cropTag = RajabWorksTags.SHABAN_SECTION,
+            maxHeightPx = 2_200,
+            afterIdle = {
+                onNodeWithText("أعمال شعبان", substring = true).assertIsDisplayed()
+                onNodeWithText("ختم القرآن في شعبان", substring = true).assertIsDisplayed()
+                onNodeWithText("قرأت هذا الشهر", substring = true).assertIsDisplayed()
+            },
+        ) { Pr382ShabanSectionPreview() }
+
+    @Test
+    fun pr382_monthCertificateKhatmaDistinctPages_dark() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-khatma-distinct-pages",
+            dark = true,
+            cropTag = RajabMonthCertificateCardTags.CARD,
+            maxHeightPx = 3_600,
+            afterIdle = {
+                onNodeWithText("٤٥ صفحة دون تكرار", substring = true).assertIsDisplayed()
+            },
+        ) { RajabMonthCertificateCardPreview(withSadaqa = true) }
+
+    @Composable
     private fun RajabDetailProgressScreenshot(label: String, progress: Float) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
