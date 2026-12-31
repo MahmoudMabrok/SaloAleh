@@ -146,8 +146,8 @@ android {
         applicationId = "tools.mo3ta.salo"
         minSdk = 24
         targetSdk = 36
-        versionCode = 234
-        versionName = "5.2.7"
+        versionCode = 235
+        versionName = "5.2.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
