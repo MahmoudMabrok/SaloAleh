@@ -22,6 +22,8 @@ import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
 import tools.mo3ta.salo.data.rajab.RajabAdhkarStore
 import tools.mo3ta.salo.data.rajab.RajabLatestRepository
 import tools.mo3ta.salo.data.rajab.RajabLatestStore
+import tools.mo3ta.salo.data.rajab.RajabSadaqaAmountStore
+import tools.mo3ta.salo.data.rajab.RajabSadaqaRepository
 import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
 import tools.mo3ta.salo.data.rajab.RajabWirdCompletionsWriter
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
@@ -56,6 +58,7 @@ class RajabPrepViewModelAttestTest {
             attestationStore = attestationStore,
             completionsClient = uploads,
             latestRepository = latestRepo,
+            sadaqaRepository = RajabSadaqaRepository(RajabSadaqaAmountStore(settings)),
         )
 
         assertTrue(RajabWirdId.Salawat1000 !in viewModel.state.value.attestedWirdIds)
@@ -82,6 +85,7 @@ class RajabPrepViewModelAttestTest {
             attestationStore = attestationStore,
             completionsClient = uploads,
             latestRepository = latestRepo,
+            sadaqaRepository = RajabSadaqaRepository(RajabSadaqaAmountStore(settings)),
         )
 
         // Deeds share the UI state for both months — the detail screen passes the
@@ -112,6 +116,7 @@ class RajabPrepViewModelAttestTest {
             attestationStore = RajabWirdAttestationStore(settings),
             completionsClient = RecordingCompletionsWriter(),
             latestRepository = RajabLatestRepository(FailingRajabLatestRemote(), RajabLatestStore(settings)),
+            sadaqaRepository = RajabSadaqaRepository(RajabSadaqaAmountStore(settings)),
         )
         if (!viewModel.state.value.visible) return@runTest
 
@@ -179,12 +184,22 @@ class RajabPrepViewModelAttestTest {
         attestationStore = attestationStore,
         completionsClient = RecordingCompletionsWriter(),
         latestRepository = latestRepository,
+        sadaqaRepository = RajabSadaqaRepository(RajabSadaqaAmountStore(settings)),
     )
 
     private class RecordingCompletionsWriter : RajabWirdCompletionsWriter {
-        val calls = mutableListOf<Pair<String, RajabWirdId>>()
-        override suspend fun recordWirdCompletion(periodKey: String, wirdId: RajabWirdId): Boolean {
-            calls += periodKey to wirdId
+        val calls = mutableListOf<Triple<String, RajabWirdId, Long?>>()
+        override suspend fun recordWirdCompletion(
+            periodKey: String,
+            wirdId: RajabWirdId,
+            sadaqaDayTotal: Long?,
+        ): Boolean {
+            calls += Triple(periodKey, wirdId, sadaqaDayTotal)
+            return true
+        }
+
+        override suspend fun syncSadaqaDayTotal(periodKey: String, dayTotal: Long): Boolean {
+            calls += Triple(periodKey, RajabWirdId.Sadaqah, dayTotal)
             return true
         }
     }

@@ -23,6 +23,7 @@ import org.koin.compose.koinInject
 import tools.mo3ta.salo.data.firebase.MohamedLoversFirebaseApi
 import tools.mo3ta.salo.data.referral.ReferralStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
+import tools.mo3ta.salo.domain.rajab.rajabPublicParticipantCode
 import tools.mo3ta.salo.domain.ReferralLink
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.formatRajabWirdDateLine
@@ -36,6 +37,7 @@ import tools.mo3ta.salo.generated.resources.rajab_wird_badge_khatma
 import tools.mo3ta.salo.generated.resources.rajab_wird_badge_salawat
 import tools.mo3ta.salo.generated.resources.rajab_wird_badge_sadaqah
 import tools.mo3ta.salo.generated.resources.rajab_wird_badge_silat_rahim
+import tools.mo3ta.salo.generated.resources.rajab_wird_badge_qiyam
 import tools.mo3ta.salo.generated.resources.rajab_wird_hexband_khatma
 import tools.mo3ta.salo.generated.resources.rajab_wird_hexband_today
 import tools.mo3ta.salo.generated.resources.rajab_wird_share_text
@@ -47,6 +49,7 @@ import tools.mo3ta.salo.generated.resources.rajab_wird_title_khatma
 import tools.mo3ta.salo.generated.resources.rajab_wird_title_salawat
 import tools.mo3ta.salo.generated.resources.rajab_wird_title_sadaqah
 import tools.mo3ta.salo.generated.resources.rajab_wird_title_silat_rahim
+import tools.mo3ta.salo.generated.resources.rajab_wird_title_qiyam
 import tools.mo3ta.salo.ui.components.DailyWirdShareCard
 import tools.mo3ta.salo.ui.shareBitmap
 
@@ -59,6 +62,7 @@ fun rajabWirdBadgeLabel(wirdId: RajabWirdId): String = when (wirdId) {
     RajabWirdId.AdhkarEvening -> stringResource(Res.string.rajab_wird_badge_adhkar_evening)
     RajabWirdId.Sadaqah -> stringResource(Res.string.rajab_wird_badge_sadaqah)
     RajabWirdId.SilatRahim -> stringResource(Res.string.rajab_wird_badge_silat_rahim)
+    RajabWirdId.QiyamLayl -> stringResource(Res.string.rajab_wird_badge_qiyam)
 }
 
 @Composable
@@ -70,6 +74,7 @@ fun rajabWirdHexBandLabel(wirdId: RajabWirdId): String = when (wirdId) {
     RajabWirdId.AdhkarEvening,
     RajabWirdId.Sadaqah,
     RajabWirdId.SilatRahim,
+    RajabWirdId.QiyamLayl,
     -> stringResource(Res.string.rajab_wird_hexband_today)
 }
 
@@ -84,6 +89,7 @@ fun rajabWirdTitle(wirdId: RajabWirdId, today: LocalDate): String {
         RajabWirdId.AdhkarEvening -> stringResource(Res.string.rajab_wird_title_adhkar_evening, weekdayDate)
         RajabWirdId.Sadaqah -> stringResource(Res.string.rajab_wird_title_sadaqah, weekdayDate)
         RajabWirdId.SilatRahim -> stringResource(Res.string.rajab_wird_title_silat_rahim, weekdayDate)
+        RajabWirdId.QiyamLayl -> stringResource(Res.string.rajab_wird_title_qiyam, weekdayDate)
     }
 }
 
@@ -107,7 +113,7 @@ fun rememberRajabWirdShareAction(
     val referralStore: ReferralStore = koinInject()
     val firebaseApi: MohamedLoversFirebaseApi = koinInject()
     val scope = rememberCoroutineScope()
-    val sharerName = sessionStore.shareableDisplayName()
+    val sharerName = rajabSharerDisplayName(sessionStore, wirdId)
     val referralCode = remember { referralStore.getOrCreateReferralCode(sessionStore.getOrCreateUid()) }
     // Register on open (like ReferralScreen) so the code resolves long before
     // any recipient installs; the tap below retries if this write failed.
@@ -163,7 +169,13 @@ fun rememberRajabWirdShareAction(
 }
 
 @Composable
-fun rememberRajabWirdSharerDisplayName(): String? {
+fun rememberRajabWirdSharerDisplayName(wirdId: RajabWirdId): String? {
     val sessionStore: MohamedLoversSessionStore = koinInject()
-    return sessionStore.shareableDisplayName()
+    return rajabSharerDisplayName(sessionStore, wirdId)
 }
+
+private fun rajabSharerDisplayName(sessionStore: MohamedLoversSessionStore, wirdId: RajabWirdId): String? =
+    when (wirdId) {
+        RajabWirdId.Sadaqah -> rajabPublicParticipantCode(sessionStore.getOrCreateUid())
+        else -> sessionStore.shareableDisplayName()
+    }

@@ -82,7 +82,7 @@ fun RajabKhatmaDetailScreen(
     val today = state.today
     val attestedKhatma = RajabWirdId.KhatmaWird in state.attestedWirdIds
     val shareAction = rememberRajabWirdShareAction(RajabWirdId.KhatmaWird, today, attestedKhatma)
-    val sharerName = rememberRajabWirdSharerDisplayName()
+    val sharerName = rememberRajabWirdSharerDisplayName(RajabWirdId.KhatmaWird)
     RajabDetailScaffold(
         title = stringResource(Res.string.rajab_khatma_title),
         onBack = onBack,
@@ -175,7 +175,7 @@ fun RajabAlBaqaraDetailScreen(
     LaunchedEffect(Unit) { viewModel.onScreenEntered() }
     val attestedAlBaqara = RajabWirdId.AlBaqara in state.attestedWirdIds
     val shareAction = rememberRajabWirdShareAction(RajabWirdId.AlBaqara, state.today, attestedAlBaqara)
-    val sharerName = rememberRajabWirdSharerDisplayName()
+    val sharerName = rememberRajabWirdSharerDisplayName(RajabWirdId.AlBaqara)
     RajabDetailScaffold(
         title = stringResource(Res.string.rajab_albaqara_title),
         onBack = onBack,
@@ -215,7 +215,7 @@ fun RajabSalawatDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val attestedSalawat = RajabWirdId.Salawat1000 in state.attestedWirdIds
     val shareAction = rememberRajabWirdShareAction(RajabWirdId.Salawat1000, state.today, attestedSalawat)
-    val sharerName = rememberRajabWirdSharerDisplayName()
+    val sharerName = rememberRajabWirdSharerDisplayName(RajabWirdId.Salawat1000)
     RajabDetailScaffold(title = stringResource(Res.string.rajab_salawat_title), onBack = onBack) {
         DailyWirdCompletionCard(
             badgeLabel = rajabWirdBadgeLabel(RajabWirdId.Salawat1000),

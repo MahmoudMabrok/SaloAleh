@@ -8,7 +8,8 @@
     "adhkarSabah": 0,
     "adhkarMasa": 0,
     "sadaqah": 0,
-    "silatRahim": 0
+    "silatRahim": 0,
+    "qiyamLayl": 0
   },
   "finishers": {
     "khatmaWird": [],
@@ -31,7 +32,14 @@
     "adhkarSabah": [],
     "adhkarMasa": [],
     "sadaqah": [],
-    "silatRahim": []
+    "silatRahim": [],
+    "qiyamLayl": []
   },
-  "khatmaFinishers": []
+  "khatmaFinishers": [],
+  "sadaqaCommunity": {
+    "todayAmount": 0,
+    "monthAmount": 0,
+    "todayDonors": 0,
+    "monthDonors": 0
+  }
 }

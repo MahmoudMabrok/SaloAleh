@@ -14,6 +14,7 @@ const {
   countCompletionsForDate,
   canonicalDailyType,
   buildFinishersSnapshot,
+  buildSadaqaCommunityTotals,
   KHATMA_SEASON_TYPE,
 } = require('./rajab-hourly-utils');
 
@@ -92,7 +93,26 @@ describe('rajab hourly utils', () => {
     assert.equal(counts.silatRahim, 1);
     const { finishers } = buildFinishersSnapshot(rows, '2026-12-13');
     assert.equal(finishers.sadaqah.length, 1);
+    const { publicId } = require('./ahl-adhikr-utils');
+    assert.equal(finishers.sadaqah[0].name, publicId('a'));
+    assert.notEqual(finishers.sadaqah[0].name, 'x');
     assert.equal(finishers.silatRahim[0].country, 'SA');
+  });
+
+  it('buildSadaqaCommunityTotals sums today and hijri month without exposing per-person amounts', () => {
+    const date = '2026-12-13';
+    const rows = [
+      { type: 'sadaqah', periodKey: date, uid: 'a', name: 'A1', country: 'EG', at: 1, amount: 100 },
+      { type: 'sadaqah', periodKey: date, uid: 'b', name: 'B2', country: 'SA', at: 2, amount: 250 },
+      { type: 'sadaqah', periodKey: '2026-12-10', uid: 'a', name: 'A1', country: 'EG', at: 1, amount: 50 },
+      { type: 'sadaqah', periodKey: date, uid: 'c', name: 'C3', country: 'EG', at: 3, amount: 0 },
+    ];
+    const totals = buildSadaqaCommunityTotals(rows, date);
+    assert.equal(totals.todayAmount, 350);
+    assert.equal(totals.todayDonors, 2);
+    assert.equal(totals.monthAmount, 400);
+    assert.equal(totals.monthDonors, 2);
+    assert.deepEqual(Object.keys(totals), ['todayAmount', 'monthAmount', 'todayDonors', 'monthDonors']);
   });
 
   it('plan announces deed wirds with deep-link wire', () => {

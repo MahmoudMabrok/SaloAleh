@@ -81,7 +81,7 @@ fun RajabAdhkarScreen(
     val objectiveDone = if (period == RajabAdhkarPeriod.Morning) rajab.adhkarMorningDone else rajab.adhkarEveningDone
     val attested = wirdId in rajab.attestedWirdIds
     val shareAction = rememberRajabWirdShareAction(wirdId, rajab.today, attested)
-    val sharerName = rememberRajabWirdSharerDisplayName()
+    val sharerName = rememberRajabWirdSharerDisplayName(wirdId)
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),

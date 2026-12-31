@@ -9,6 +9,7 @@ enum class RajabWirdId(val wire: String, val rtdbType: String) {
     AdhkarEvening("adhkar_evening", "adhkarMasa"),
     Sadaqah("sadaqah", "sadaqah"),
     SilatRahim("silat_rahim", "silatRahim"),
+    QiyamLayl("qiyam_layl", "qiyamLayl"),
     ;
 
     companion object {
