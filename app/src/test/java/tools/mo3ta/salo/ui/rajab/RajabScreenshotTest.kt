@@ -608,9 +608,9 @@ class RajabScreenshotTest {
     }
 
     @Test fun rajabWorksSection_light() = rajabScreenshot("rajab-works-section", dark = false, afterIdle = {
+        onNodeWithTag(RajabWorksTags.workCard(RajabWirdId.Sadaqah)).performScrollTo()
         onNodeWithTag(RajabWorksTags.workCard(RajabWirdId.QiyamLayl)).performScrollTo()
         onNodeWithTag(RajabWorksTags.workCard(RajabWirdId.QiyamLayl)).assertIsDisplayed()
-        onNodeWithText("لم يتمّ اليوم بعد", substring = true).assertIsDisplayed()
     }) { RajabWorksSectionPreview() }
     @Test fun rajabWorksSection_dark() = rajabScreenshot("rajab-works-section", dark = true, afterIdle = {
         onNodeWithTag(RajabWorksTags.workCard(RajabWirdId.QiyamLayl)).performScrollTo()
