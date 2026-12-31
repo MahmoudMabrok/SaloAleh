@@ -47,6 +47,9 @@ import tools.mo3ta.salo.generated.resources.rajab_wird_title_khatma
 import tools.mo3ta.salo.generated.resources.rajab_wird_title_salawat
 import tools.mo3ta.salo.generated.resources.rajab_wird_title_sadaqah
 import tools.mo3ta.salo.generated.resources.rajab_wird_title_silat_rahim
+import tools.mo3ta.salo.domain.rajab.RajabPrepMonthStatsSnapshot
+import tools.mo3ta.salo.domain.rajab.formatRajabMonthCertificateTitle
+import tools.mo3ta.salo.generated.resources.rajab_month_certificate_share_text
 import tools.mo3ta.salo.ui.components.DailyWirdShareCard
 import tools.mo3ta.salo.ui.shareBitmap
 
@@ -166,4 +169,59 @@ fun rememberRajabWirdShareAction(
 fun rememberRajabWirdSharerDisplayName(): String? {
     val sessionStore: MohamedLoversSessionStore = koinInject()
     return sessionStore.shareableDisplayName()
+}
+
+@Composable
+fun rememberRajabMonthCertificateShareAction(
+    snapshot: RajabPrepMonthStatsSnapshot,
+    sharerDisplayName: String?,
+): () -> Unit {
+    val referralStore: ReferralStore = koinInject()
+    val sessionStore: MohamedLoversSessionStore = koinInject()
+    val firebaseApi: MohamedLoversFirebaseApi = koinInject()
+    val scope = rememberCoroutineScope()
+    val referralCode = remember { referralStore.getOrCreateReferralCode(sessionStore.getOrCreateUid()) }
+    LaunchedEffect(referralCode) {
+        firebaseApi.writeReferralCode(sessionStore.getOrCreateUid(), referralCode)
+    }
+    val monthTitle = formatRajabMonthCertificateTitle(snapshot.hijriYear, snapshot.hijriMonth)
+    val appLabel = stringResource(Res.string.rajab_share_app_label)
+    val shareMessage = stringResource(
+        Res.string.rajab_month_certificate_share_text,
+        monthTitle,
+        appLabel,
+        ReferralLink.webUrl(referralCode),
+    )
+    var capturing by remember { mutableStateOf(false) }
+    val graphicsLayer = rememberGraphicsLayer()
+    if (capturing) {
+        Box(
+            modifier = Modifier
+                .layout { measurable, constraints ->
+                    val w = 400.dp.roundToPx()
+                    val placeable = measurable.measure(Constraints.fixedWidth(w))
+                    layout(0, 0) { placeable.place(0, 0) }
+                }
+                .graphicsLayer { alpha = 0.002f }
+                .drawWithContent {
+                    graphicsLayer.record { this@drawWithContent.drawContent() }
+                    drawContent()
+                },
+        ) {
+            RajabMonthCertificateCard(
+                snapshot = snapshot,
+                sharerDisplayName = sharerDisplayName,
+            )
+        }
+        LaunchedEffect(Unit) {
+            withFrameMillis { }
+            val bitmap = graphicsLayer.toImageBitmap()
+            capturing = false
+            shareBitmap(bitmap, shareMessage)
+        }
+    }
+    return {
+        scope.launch { firebaseApi.writeReferralCode(sessionStore.getOrCreateUid(), referralCode) }
+        capturing = true
+    }
 }

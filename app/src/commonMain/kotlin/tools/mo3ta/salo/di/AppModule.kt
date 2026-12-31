@@ -141,7 +141,11 @@ import tools.mo3ta.salo.data.rajab.RajabLatestRemote
 import tools.mo3ta.salo.data.rajab.RajabLatestRemoteDataSource
 import tools.mo3ta.salo.data.rajab.RajabLatestRepository
 import tools.mo3ta.salo.data.rajab.RajabLatestStore
+import tools.mo3ta.salo.data.rajab.RajabMonthlyStatsRemoteDataSource
 import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
+import tools.mo3ta.salo.data.rajab.RajabWirdMonthlyStatsStore
+import tools.mo3ta.salo.domain.rajab.EmptyRajabPrepPrivateMonthTotals
+import tools.mo3ta.salo.domain.rajab.RajabPrepPrivateMonthTotals
 import tools.mo3ta.salo.data.rajab.RajabWirdCompletionsWriter
 import tools.mo3ta.salo.data.rajab.RajabWorksIntroStore
 import tools.mo3ta.salo.data.rajab.RajabKhatmaReportStore
@@ -306,13 +310,18 @@ val appModule = module {
     viewModel { RamadanPrepViewModel(get(), get()) }
     single { RajabAdhkarStore(get()) }
     single { RajabWirdAttestationStore(get()) }
+    single<RajabPrepPrivateMonthTotals> { EmptyRajabPrepPrivateMonthTotals() }
+    single { RajabWirdMonthlyStatsStore(get(), get(), get()) }
+    single { RajabMonthlyStatsRemoteDataSource(get()) }
     single { RajabLatestStore(get()) }
     single<RajabLatestRemote> { RajabLatestRemoteDataSource(get()) }
     single { RajabLatestRepository(get(), get()) }
     single { RajabWorksIntroStore(get()) }
     single { RajabWorksCoachController(get()) }
     single { RajabNavigator() }
-    viewModel { RajabPrepViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    viewModel {
+        RajabPrepViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+    }
     viewModel { RajabAdhkarViewModel(get(), get()) }
     single { FeaturedAppsStore(get()) }
     single { FeaturedAppsRemoteDataSource(get()) }

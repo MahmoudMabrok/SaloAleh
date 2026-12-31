@@ -223,6 +223,16 @@
     <string name="rajab_works_section_subtitle">رجب میں رمضان کی تیاری کے لیے چھ یومیہ اوراد</string>
     <string name="shaban_works_section_title">اعمال شعبان</string>
     <string name="shaban_works_section_subtitle">رمضان سے پہلے شعبان میں یہی چھ اوراد جاری رہیں گے</string>
+    <string name="rajab_month_certificate_button">ماہ کی تصدیق</string>
+    <string name="rajab_month_certificate_button_highlight">ماہ کی تصدیق تیار ہے</string>
+    <string name="rajab_month_certificate_close">بند کریں</string>
+    <string name="rajab_month_certificate_wird_line">%1$s: %2$s</string>
+    <string name="rajab_month_certificate_days_active">فعال دن: %1$s</string>
+    <string name="rajab_month_certificate_longest_streak">طویل ترین سلسلہ: %1$s</string>
+    <string name="rajab_month_certificate_sadaqa_total">ماہانہ صدقہ کا مجموعہ: %1$s</string>
+    <string name="rajab_month_certificate_closing">اللہ آپ کے نیک اعمال قبول فرمائے</string>
+    <string name="rajab_month_certificate_share_text">%1$s میں میرے اعمال کی تصدیق، %2$s میں۔\n%3$s</string>
+    <string name="rajab_past_month_certificate_button">رجب ماہ کی تصدیق</string>
     <string name="shaban_works_locked_opens_hijri">%1$s کو کھلے گا</string>
     <string name="shaban_khatma_title">شعبان میں ختمِ قرآن</string>
     <string name="shaban_khatma_shaban_goal_cta">شعبان کے آخر تک ختم (%1$s)</string>

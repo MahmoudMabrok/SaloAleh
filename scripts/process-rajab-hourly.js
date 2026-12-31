@@ -15,6 +15,7 @@ const {
   buildFinishersSnapshot,
   planRajabHourlyRun,
 } = require('./rajab-hourly-utils');
+const { buildMonthlyStatsFromRows, writeMonthlyStatsFiles } = require('./rajab-monthly-utils');
 
 const REPO_ROOT = path.join(__dirname, '..');
 const RAJAB_DIR = path.join(REPO_ROOT, 'rajab');
@@ -142,6 +143,8 @@ async function main() {
   if (!dryRun) {
     writeJson(LATEST_PATH, latest);
     writeJson(ANNOUNCED_PATH, nextAnnounced);
+    const monthly = buildMonthlyStatsFromRows(rows);
+    writeMonthlyStatsFiles(monthly, false);
   }
 
   console.log(JSON.stringify({ latest, announced: nextAnnounced, plan: { sendFcm: plan.sendFcm, reason: plan.reason } }));

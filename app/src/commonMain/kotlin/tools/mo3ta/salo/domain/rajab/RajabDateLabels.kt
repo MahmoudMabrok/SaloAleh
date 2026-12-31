@@ -96,9 +96,8 @@ fun formatRajabWirdDateLine(today: LocalDate): String {
     return "$hijriLine\n$gregLine"
 }
 
-fun Int.toArabicDigits(): String {
-    val western = toString()
-    return buildString(western.length) {
+fun westernDigitsToArabic(western: String): String =
+    buildString(western.length) {
         for (ch in western) {
             append(
                 when (ch) {
@@ -117,4 +116,7 @@ fun Int.toArabicDigits(): String {
             )
         }
     }
-}
+
+fun Int.toArabicDigits(): String = westernDigitsToArabic(toString())
+
+fun String.toArabicDigits(): String = westernDigitsToArabic(this)

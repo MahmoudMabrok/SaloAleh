@@ -69,9 +69,12 @@ import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.data.rajab.RajabAdhkarCatalog
 import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
 import tools.mo3ta.salo.domain.rajab.RAJAB_SALAWAT_DAILY_TARGET
+import tools.mo3ta.salo.domain.rajab.HIJRI_MONTH_RAJAB
 import tools.mo3ta.salo.domain.rajab.RajabFinisher
 import tools.mo3ta.salo.domain.rajab.RajabFinishersSnapshot
+import tools.mo3ta.salo.domain.rajab.RajabPrepMonthStatsSnapshot
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
+import tools.mo3ta.salo.domain.rajab.RajabWirdMonthLineStats
 import tools.mo3ta.salo.domain.rajab.formatRajabKhatmaDailyProgress
 import tools.mo3ta.salo.domain.rajab.firstDayOfShabanGregorian
 import tools.mo3ta.salo.domain.rajab.formatFirstShabanHijriLine
@@ -316,6 +319,8 @@ class RajabScreenshotTest {
                 onOpenSilatRahim = {},
                 onApplyRajabKhatmaGoal = {},
                 showRajabKhatmaCta = true,
+                onOpenMonthCertificate = {},
+                monthCertificateHighlighted = true,
             )
             ShabanWorksSection(
                 state = rajab,
@@ -327,6 +332,8 @@ class RajabScreenshotTest {
                 onOpenSilatRahim = {},
                 onApplyShabanKhatmaGoal = {},
                 showShabanKhatmaCta = false,
+                onOpenMonthCertificate = {},
+                monthCertificateHighlighted = false,
             )
         }
     }
@@ -343,6 +350,8 @@ class RajabScreenshotTest {
             onOpenSilatRahim = {},
             onApplyShabanKhatmaGoal = {},
             showShabanKhatmaCta = false,
+            onOpenMonthCertificate = {},
+            monthCertificateHighlighted = false,
         )
     }
 
@@ -362,6 +371,8 @@ class RajabScreenshotTest {
             onOpenSilatRahim = {},
             onApplyShabanKhatmaGoal = {},
             showShabanKhatmaCta = true,
+            onOpenMonthCertificate = {},
+            monthCertificateHighlighted = true,
         )
     }
 
@@ -387,6 +398,8 @@ class RajabScreenshotTest {
             onOpenSilatRahim = {},
             onApplyRajabKhatmaGoal = {},
             showRajabKhatmaCta = true,
+            onOpenMonthCertificate = {},
+            monthCertificateHighlighted = false,
         )
     }
 
@@ -410,6 +423,8 @@ class RajabScreenshotTest {
                 onOpenSilatRahim = {},
                 onApplyRajabKhatmaGoal = {},
                 showRajabKhatmaCta = true,
+                onOpenMonthCertificate = {},
+                monthCertificateHighlighted = false,
             )
         }
     }
@@ -878,6 +893,59 @@ class RajabScreenshotTest {
     fun dailyWirdShareCard_longLatinName_dark() =
         rajabScreenshot("daily-wird-share-latin-name", dark = true) { DailyWirdShareLongLatinNamePreview() }
 
+    private fun demoMonthCertificateSnapshot(withSadaqa: Boolean): RajabPrepMonthStatsSnapshot =
+        RajabPrepMonthStatsSnapshot(
+            hijriMonthKey = "1448-07",
+            hijriYear = 1448,
+            hijriMonth = HIJRI_MONTH_RAJAB,
+            monthDays = 30,
+            perWird = listOf(
+                RajabWirdMonthLineStats(RajabWirdId.KhatmaWird, 12, 4),
+                RajabWirdMonthLineStats(RajabWirdId.AlBaqara, 9, 3),
+                RajabWirdMonthLineStats(RajabWirdId.Salawat1000, 15, 5),
+                RajabWirdMonthLineStats(RajabWirdId.AdhkarMorning, 11, 2),
+                RajabWirdMonthLineStats(RajabWirdId.Sadaqah, 6, 2),
+            ),
+            daysActive = 20,
+            longestStreakOverall = 7,
+            sadaqaMonthlyTotal = if (withSadaqa) 1_500L else 0L,
+        )
+
+    @Composable
+    private fun RajabMonthCertificateCardPreview(withSadaqa: Boolean) {
+        RajabMonthCertificateCard(
+            snapshot = demoMonthCertificateSnapshot(withSadaqa),
+            sharerDisplayName = "محمود",
+        )
+    }
+
+    @Composable
+    private fun RajabMonthCertificateEntryPreview(highlighted: Boolean) {
+        RajabMonthCertificateEntryButton(highlighted = highlighted, onClick = {})
+    }
+
+    @Test
+    fun rajabMonthCertificate_noSadaqa_light() =
+        rajabScreenshot("rajab-month-certificate-no-sadaqa", dark = false) {
+            RajabMonthCertificateCardPreview(withSadaqa = false)
+        }
+
+    @Test
+    fun rajabMonthCertificate_withSadaqa_light() =
+        rajabScreenshot("rajab-month-certificate-with-sadaqa", dark = false, afterIdle = {
+            onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertIsDisplayed()
+        }) {
+            RajabMonthCertificateCardPreview(withSadaqa = true)
+        }
+
+    @Test
+    fun rajabMonthCertificate_entry_highlight_light() =
+        rajabScreenshot("rajab-month-certificate-entry-highlight", dark = false, afterIdle = {
+            onNodeWithTag(RajabMonthCertificateEntryTags.BUTTON).assertIsDisplayed()
+        }) {
+            RajabMonthCertificateEntryPreview(highlighted = true)
+        }
+
     @Test
     fun rajabCoach_stepEntry_light() =
         rajabCoachScreenshot("rajab-coach-entry", dark = false, afterIdle = {
@@ -963,6 +1031,8 @@ class RajabScreenshotTest {
                     onOpenSilatRahim = {},
                     onApplyRajabKhatmaGoal = {},
                     showRajabKhatmaCta = true,
+                    onOpenMonthCertificate = {},
+                    monthCertificateHighlighted = false,
                     modifier = sectionModifier,
                 )
             }
