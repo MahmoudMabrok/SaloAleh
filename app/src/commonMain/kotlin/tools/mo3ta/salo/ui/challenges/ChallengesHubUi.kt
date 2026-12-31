@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Diamond
@@ -67,6 +66,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -88,10 +88,8 @@ import tools.mo3ta.salo.generated.resources.challenge_istighfar_title
 import tools.mo3ta.salo.generated.resources.challenge_kalimat_title
 import tools.mo3ta.salo.generated.resources.challenge_zabad_title
 import tools.mo3ta.salo.generated.resources.challenge_alf_hasana_title
-import tools.mo3ta.salo.generated.resources.challenges_action_continue
-import tools.mo3ta.salo.generated.resources.challenges_action_start
-import tools.mo3ta.salo.generated.resources.challenges_albaqara_mushaf
 import tools.mo3ta.salo.generated.resources.challenges_card_albaqara_unread
+import tools.mo3ta.salo.generated.resources.challenges_card_open_a11y
 import tools.mo3ta.salo.generated.resources.challenges_card_community_lifetime
 import tools.mo3ta.salo.generated.resources.challenges_card_community_today
 import tools.mo3ta.salo.generated.resources.challenges_card_done_status
@@ -189,8 +187,6 @@ data class ChallengeHubCard(
     val snapshot: ChallengeDailySnapshot,
     val onClick: () -> Unit,
     val onStreakClick: (() -> Unit)? = null,
-    /** Inner action button (e.g. Baqara "المصحف"); falls back to [onClick] when null. */
-    val onMushafClick: (() -> Unit)? = null,
 ) {
     val hubId: String
         get() = when (kind) {
@@ -1207,9 +1203,16 @@ private fun ChallengeCompactCard(
     } else {
         BorderStroke(1.dp, Color.White.copy(alpha = 0.07f))
     }
+    val title = stringResource(card.titleRes)
+    val openA11y = stringResource(Res.string.challenges_card_open_a11y, title)
     Surface(
         onClick = card.onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics {
+                role = Role.Button
+                contentDescription = openA11y
+            },
         shape = RoundedCornerShape(18.dp),
         color = Color.Transparent,
         border = listBorder,
@@ -1280,12 +1283,6 @@ private fun ChallengeCompactCard(
                     )
                 }
             }
-            CompactChallengeAction(
-                done = done,
-                inProgress = inProgress,
-                mushaf = albaqaraMode,
-                onClick = if (albaqaraMode) (card.onMushafClick ?: card.onClick) else card.onClick,
-            )
         }
     }
 }
@@ -1369,88 +1366,6 @@ private fun ChallengeThinBar(fraction: Float, done: Boolean, accent: Color) {
 }
 
 @Composable
-private fun CompactChallengeAction(
-    done: Boolean,
-    inProgress: Boolean,
-    mushaf: Boolean,
-    onClick: () -> Unit,
-) {
-    when {
-        mushaf -> {
-            Box(
-                modifier = Modifier
-                    .height(34.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(HubGoldButtonBrush)
-                    .clickable(onClick = onClick)
-                    .testTagChallenges("challenge_albaqara_mushaf_button")
-                    .padding(horizontal = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.MenuBook, null, tint = Color(0xFF3B2A06), modifier = Modifier.size(14.dp))
-                    Text(
-                        stringResource(Res.string.challenges_albaqara_mushaf),
-                        color = Color(0xFF3B2A06),
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 12.5.sp,
-                    )
-                }
-            }
-        }
-        done -> {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(HubGoldButtonBrush)
-                    .clickable(onClick = onClick),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Default.Check, null, tint = Color(0xFF3B2A06), modifier = Modifier.size(18.dp))
-            }
-        }
-        inProgress -> {
-            Box(
-                modifier = Modifier
-                    .height(34.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .border(1.5.dp, HubGold.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
-                    .background(HubGold.copy(alpha = 0.06f))
-                    .clickable(onClick = onClick)
-                    .padding(horizontal = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    stringResource(Res.string.challenges_action_continue),
-                    color = HubGold,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 12.5.sp,
-                )
-            }
-        }
-        else -> {
-            Box(
-                modifier = Modifier
-                    .height(34.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(HubGoldButtonBrush)
-                    .clickable(onClick = onClick)
-                    .padding(horizontal = 12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    stringResource(Res.string.challenges_action_start),
-                    color = Color(0xFF3B2A06),
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 12.5.sp,
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun AlbaqaraGridWideCard(card: ChallengeHubCard, modifier: Modifier = Modifier) {
     val snap = card.snapshot
     ChallengeCompactCard(card = card, albaqaraMode = true, modifier = modifier)
@@ -1479,9 +1394,16 @@ private fun ChallengeGridTile(card: ChallengeHubCard, modifier: Modifier = Modif
     } else {
         BorderStroke(1.dp, Color.White.copy(alpha = 0.07f))
     }
+    val title = stringResource(card.titleRes)
+    val openA11y = stringResource(Res.string.challenges_card_open_a11y, title)
     Surface(
         onClick = card.onClick,
-        modifier = modifier.defaultMinSize(minHeight = 152.dp),
+        modifier = modifier
+            .defaultMinSize(minHeight = 152.dp)
+            .semantics {
+                role = Role.Button
+                contentDescription = openA11y
+            },
         shape = RoundedCornerShape(20.dp),
         color = Color.Transparent,
         border = cardBorder,
@@ -1593,7 +1515,6 @@ fun rememberChallengeHubCards(
         accent = Color(0xFF6C7BE0),
         snapshot = albaqara,
         onClick = callbacks.onOpenAlBaqara,
-        onMushafClick = callbacks.onOpenAlBaqaraMushaf,
         onStreakClick = if (albaqara.streak > 0) {
             { callbacks.onStreakClick(ChallengeType.QURAN) }
         } else {
@@ -1639,8 +1560,6 @@ data class ChallengeHubCallbacks(
     val onOpenHawqala: () -> Unit,
     val onOpenIstighfar: () -> Unit,
     val onOpenAlBaqara: () -> Unit,
-    /** Baqara card's inner "المصحف" button: opens the Mushaf at Al-Baqara directly. */
-    val onOpenAlBaqaraMushaf: () -> Unit = {},
     val onStreakClick: (ChallengeType) -> Unit,
 )
 
