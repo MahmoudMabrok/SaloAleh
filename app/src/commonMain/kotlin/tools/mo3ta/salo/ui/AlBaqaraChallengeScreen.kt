@@ -375,9 +375,7 @@ fun AlBaqaraChallengeScreen(
             // The ViewModel dedupes the Quran count; only the Baqara record is new.
             alreadyCounted = viewModel.countedPagesToday() - ALBAQARA_MUSHAF_END_PAGE,
             onPageQualified = { page ->
-                // Only log a Quran credit when the page was newly counted; a
-                // re-qualified end page (49) may only trigger the Baqara record.
-                if (viewModel.onMushafPageQualified(page)) {
+                viewModel.onMushafPageQualified(page)?.also {
                     analyticsManager.logAction(
                         AppAnalytics.QURAN_PAGE_COUNTED,
                         mapOf(AppAnalytics.PARAM_COUNT to page.toString()),

@@ -20,12 +20,14 @@ import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
+import tools.mo3ta.salo.data.quran.QuranMushafMilestoneStore
 import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.ALBAQARA_PAGE_COUNT
 import tools.mo3ta.salo.domain.AlBaqaraLeaderboardEntry
 import tools.mo3ta.salo.domain.BaqaraMushafCompletion
 import tools.mo3ta.salo.domain.ChallengeType
+import tools.mo3ta.salo.domain.MushafPageCreditFeedback
 import tools.mo3ta.salo.domain.QURAN_CHALLENGE_DAILY_GOAL
 
 class AlBaqaraChallengeViewModel(
@@ -38,6 +40,7 @@ class AlBaqaraChallengeViewModel(
     private val challengeBadgeStore: ChallengeBadgeStore,
     private val khatmaStore: KhatmaStore,
     private val quranReadActivityStore: QuranReadActivityStore,
+    private val mushafMilestoneStore: QuranMushafMilestoneStore,
 ) : ViewModel() {
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
@@ -249,19 +252,23 @@ class AlBaqaraChallengeViewModel(
     /**
      * A Mushaf page held on screen long enough to qualify. Credits the Quran challenge and
      * advances the local khatma — same rules as [QuranChallengeViewModel.onMushafPageQualified].
-     * Returns true when the page was newly credited to the Quran challenge today.
+     * Returns Mushaf reader feedback when the page was newly credited to the Quran challenge today.
      */
-    fun onMushafPageQualified(page: Int): Boolean {
+    fun onMushafPageQualified(page: Int): MushafPageCreditFeedback? {
         val today = today()
         // A page already credited to the Quran challenge today (duplicate) must not
         // double-count, but it must not block the Baqara completion check below:
         // reaching the end page in a Baqara session still records + celebrates.
+        var feedback: MushafPageCreditFeedback? = null
         val updated = quranStore.countRenderedPage(today, page)
         if (updated != null) {
             touchQuranRead()
             khatmaStore.markPages(today, listOf(page))
             maybeRecordQuranWin(today, updated)
             _state.update { it.copy(quranTodayCount = updated) }
+            val pagesCountedToday = quranStore.countedPages(today).size
+            val milestone = mushafMilestoneStore.consumeThresholdIfDue(today, pagesCountedToday)
+            feedback = MushafPageCreditFeedback.fromThreshold(milestone)
         }
 
         val suppressAuto = store.todayCount(today) > todayCountAtLastMushafClose
@@ -275,7 +282,7 @@ class AlBaqaraChallengeViewModel(
         ) {
             recordBaqaraReading(showCelebration = true, closeMushaf = true)
         }
-        return updated != null
+        return feedback
     }
 
     /** Flush Quran-day progress after closing the in-app Mushaf from this screen. */

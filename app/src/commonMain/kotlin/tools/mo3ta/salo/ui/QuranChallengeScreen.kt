@@ -299,11 +299,12 @@ fun QuranChallengeScreen(
                     initialPage = initialPage,
                     alreadyCounted = viewModel.countedPagesToday(),
                     onPageQualified = { page ->
-                        viewModel.onMushafPageQualified(page)
-                        analyticsManager.logAction(
-                            AppAnalytics.QURAN_PAGE_COUNTED,
-                            mapOf(AppAnalytics.PARAM_COUNT to page.toString()),
-                        )
+                        viewModel.onMushafPageQualified(page).also {
+                            analyticsManager.logAction(
+                                AppAnalytics.QURAN_PAGE_COUNTED,
+                                mapOf(AppAnalytics.PARAM_COUNT to page.toString()),
+                            )
+                        }
                     },
                     onClose = {
                         showMushaf = false

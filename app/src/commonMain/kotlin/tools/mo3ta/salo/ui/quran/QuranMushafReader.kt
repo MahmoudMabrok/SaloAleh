@@ -2,6 +2,7 @@ package tools.mo3ta.salo.ui.quran
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import tools.mo3ta.salo.domain.MushafPageCreditFeedback
 
 /** True where [QuranMushafReader] can show the Mushaf Imad reader. Android only. */
 expect val mushafReaderAvailable: Boolean
@@ -16,7 +17,7 @@ expect val mushafReaderAvailable: Boolean
 expect fun QuranMushafReader(
     initialPage: Int?,
     alreadyCounted: Set<Int>,
-    onPageQualified: (Int) -> Unit,
+    onPageQualified: (Int) -> MushafPageCreditFeedback?,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     /** When false, the reader does not persist the last-opened page (khatma resume stays put). */

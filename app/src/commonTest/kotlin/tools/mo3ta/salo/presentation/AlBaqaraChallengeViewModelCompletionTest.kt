@@ -15,8 +15,10 @@ import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
+import tools.mo3ta.salo.data.quran.QuranMushafMilestoneStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.ALBAQARA_MUSHAF_END_PAGE
+import tools.mo3ta.salo.domain.MushafPageCreditFeedback
 
 class AlBaqaraChallengeViewModelCompletionTest {
 
@@ -40,6 +42,7 @@ class AlBaqaraChallengeViewModelCompletionTest {
             challengeBadgeStore = ChallengeBadgeStore(MapSettings()),
             khatmaStore = KhatmaStore(MapSettings()),
             quranReadActivityStore = QuranReadActivityStore(MapSettings()),
+            mushafMilestoneStore = QuranMushafMilestoneStore(MapSettings()),
         )
     }
 
@@ -72,7 +75,7 @@ class AlBaqaraChallengeViewModelCompletionTest {
         val vm = viewModel()
         // Page 49 was already credited to the Quran challenge earlier today
         // (e.g. via the Quran challenge's own Mushaf entry, no Baqara session).
-        assertTrue(vm.onMushafPageQualified(ALBAQARA_MUSHAF_END_PAGE))
+        assertTrue(vm.onMushafPageQualified(ALBAQARA_MUSHAF_END_PAGE) is MushafPageCreditFeedback)
         assertEquals(1, vm.state.value.quranTodayCount)
         assertEquals(0, vm.state.value.todayCount)
         assertFalse(vm.state.value.showCompletionCelebration)
@@ -80,7 +83,7 @@ class AlBaqaraChallengeViewModelCompletionTest {
         // A Baqara Mushaf session that dwells on the end page again must still
         // record the reading and celebrate — without double-counting the page.
         vm.onMushafReaderOpened()
-        assertFalse(vm.onMushafPageQualified(ALBAQARA_MUSHAF_END_PAGE))
+        assertTrue(vm.onMushafPageQualified(ALBAQARA_MUSHAF_END_PAGE) == null)
         assertEquals(1, vm.state.value.quranTodayCount)
         assertEquals(1, vm.state.value.todayCount)
         assertTrue(vm.state.value.showCompletionCelebration)

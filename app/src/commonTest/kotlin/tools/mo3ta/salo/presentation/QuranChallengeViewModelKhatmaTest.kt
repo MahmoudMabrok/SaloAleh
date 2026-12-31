@@ -9,6 +9,7 @@ import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.MushafLastPageReader
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
+import tools.mo3ta.salo.data.quran.QuranMushafMilestoneStore
 import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.data.rajab.RajabCompletionsFirebaseClient
 import tools.mo3ta.salo.data.rajab.RajabKhatmaReportStore
@@ -39,6 +40,7 @@ class QuranChallengeViewModelKhatmaTest {
             khatmaStore = KhatmaStore(settings),
             mushafLastPage = MushafLastPageReader { null },
             quranReadActivityStore = QuranReadActivityStore(settings),
+            mushafMilestoneStore = QuranMushafMilestoneStore(settings),
             rajabKhatmaReportStore = RajabKhatmaReportStore(settings),
             rajabCompletionsClient = RajabCompletionsFirebaseClient(
                 MohamedLoversSessionStore(settings),
