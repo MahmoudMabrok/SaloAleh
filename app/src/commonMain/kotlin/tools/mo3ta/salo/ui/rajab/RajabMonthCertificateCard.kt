@@ -50,6 +50,10 @@ object RajabMonthCertificateCardTags {
     const val CARD = "rajab_month_certificate_card"
     const val SADAQA_LINE = "rajab_month_certificate_sadaqa_line"
     const val WITNESS_BLOCK = "rajab_month_certificate_witness_block"
+    const val CLOSING_LINE = "rajab_month_certificate_closing_line"
+    const val FOOTER_LINE = "rajab_month_certificate_footer_line"
+    /** Robolectric: same sizing as the off-screen share capture layer. */
+    const val SHARE_CAPTURE_ROOT = "rajab_month_certificate_share_capture_root"
 }
 
 @Composable
@@ -190,7 +194,9 @@ fun RajabMonthCertificateCard(
 
             Text(
                 text = stringResource(Res.string.rajab_month_certificate_closing),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(RajabMonthCertificateCardTags.CLOSING_LINE),
                 style = MaterialTheme.typography.titleSmall.copy(textDirection = TextDirection.Rtl),
                 fontWeight = FontWeight.SemiBold,
                 color = RajabUiTheme.accent(),
@@ -205,7 +211,9 @@ fun RajabMonthCertificateCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = RajabUiTheme.mutedText(),
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(RajabMonthCertificateCardTags.FOOTER_LINE),
             )
         }
     }

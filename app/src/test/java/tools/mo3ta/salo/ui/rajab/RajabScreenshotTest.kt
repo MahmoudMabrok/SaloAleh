@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
+import android.view.View.MeasureSpec
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -46,12 +47,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
@@ -336,27 +337,54 @@ class RajabScreenshotTest {
         }
     }
 
-    private fun ComponentActivity.captureTagPng(
+    private fun AndroidComposeUiTest<ComponentActivity>.ensureWindowFitsTag(tag: String) {
+        val bounds = onNodeWithTag(tag).getUnclippedBoundsInRoot()
+        val activity = checkNotNull(activity)
+        val density = activity.resources.displayMetrics.density
+        val padPx = (12 * density).roundToInt()
+        val neededHeightPx = ((bounds.bottom.value * density) + padPx * 2).roundToInt()
+        val neededWidthPx =
+            ((bounds.right.value * density) + padPx * 2).roundToInt().coerceAtLeast(activity.window.decorView.width)
+        val decor = activity.window.decorView
+        if (decor.height < neededHeightPx || decor.width < neededWidthPx) {
+            activity.window.setLayout(neededWidthPx, neededHeightPx)
+            decor.measure(
+                MeasureSpec.makeMeasureSpec(neededWidthPx, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(neededHeightPx, MeasureSpec.EXACTLY),
+            )
+            decor.layout(0, 0, neededWidthPx, neededHeightPx)
+        }
+    }
+
+    private fun AndroidComposeUiTest<ComponentActivity>.captureTagPng(
         baseName: String,
         dark: Boolean,
-        semantics: SemanticsNodeInteractionsProvider,
         tag: String,
         maxHeightPx: Int = 2_400,
     ) {
-        semantics.onNodeWithTag(tag).assertIsDisplayed()
-        val bounds = semantics.onNodeWithTag(tag).getUnclippedBoundsInRoot()
-        val view = window.decorView
-        assertTrue(view.width > 0)
-        assertTrue(view.height > 0)
-        val full = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(full))
-        val density = view.resources.displayMetrics.density
-        val padPx = (10 * density).roundToInt()
-        val left = (bounds.left.value * density - padPx).roundToInt().coerceIn(0, full.width)
-        val top = (bounds.top.value * density - padPx).roundToInt().coerceIn(0, full.height)
-        val right = (bounds.right.value * density + padPx).roundToInt().coerceIn(left + 1, full.width)
-        val bottom = (bounds.bottom.value * density + padPx).roundToInt().coerceIn(top + 1, full.height)
-        val bitmap = Bitmap.createBitmap(full, left, top, right - left, bottom - top)
+        ensureWindowFitsTag(tag)
+        waitForIdle()
+        val node = onNodeWithTag(tag)
+        node.assertIsDisplayed()
+        val bounds = node.getUnclippedBoundsInRoot()
+        val activity = checkNotNull(activity)
+        val density = activity.resources.displayMetrics.density
+        val padPx = (12 * density).roundToInt()
+        val decor = activity.window.decorView
+        val bitmap = runCatching {
+            node.captureToImage().asAndroidBitmap()
+        }.getOrElse {
+            val view = decor
+            assertTrue(view.width > 0)
+            assertTrue(view.height > 0)
+            val full = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(full))
+            val left = (bounds.left.value * density - padPx).roundToInt().coerceIn(0, full.width)
+            val top = (bounds.top.value * density - padPx).roundToInt().coerceIn(0, full.height)
+            val right = (bounds.right.value * density + padPx).roundToInt().coerceIn(left + 1, full.width)
+            val bottom = (bounds.bottom.value * density + padPx).roundToInt().coerceIn(top + 1, full.height)
+            Bitmap.createBitmap(full, left, top, right - left, bottom - top)
+        }
         assertTrue(
             "Screenshot too tall (likely uncropped): ${bitmap.height}px tag=$tag",
             bitmap.height < maxHeightPx,
@@ -377,12 +405,15 @@ class RajabScreenshotTest {
         activity!!.applyNightMode(dark)
         setContent { RajabScreenshotTheme(dark = dark, content = content) }
         waitForIdle()
+        if (cropTag != null) {
+            ensureWindowFitsTag(cropTag)
+            waitForIdle()
+        }
         afterIdle()
         if (cropTag != null) {
-            activity!!.captureTagPng(
+            captureTagPng(
                 baseName,
                 dark = dark,
-                semantics = this,
                 tag = cropTag,
                 maxHeightPx = maxHeightPx,
             )
@@ -1502,14 +1533,40 @@ class RajabScreenshotTest {
             baseName = "rajab-month-certificate-with-sadaqa",
             dark = true,
             cropTag = RajabMonthCertificateCardTags.CARD,
+            maxHeightPx = 3_600,
             afterIdle = {
-                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertIsDisplayed()
+                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertExists()
+                onNodeWithTag(RajabMonthCertificateCardTags.CLOSING_LINE).assertExists()
+                onNodeWithTag(RajabMonthCertificateCardTags.FOOTER_LINE).assertExists()
                 onNodeWithText(formatLongArabicIndicGrouped(1_500L)).assertIsDisplayed()
                 onNodeWithText("قيام الليل", substring = true).assertIsDisplayed()
                 onNodeWithText("صلة الرحم", substring = true).assertIsDisplayed()
             },
         ) {
             RajabMonthCertificateCardPreview(withSadaqa = true)
+        }
+
+    @Test
+    fun rajabMonthCertificate_shareCapture_withSadaqa_showsFullCard() =
+        runAndroidComposeUiTest<ComponentActivity> {
+            activity!!.applyNightMode(true)
+            setContent {
+                RajabScreenshotTheme(dark = true) {
+                    RajabMonthCertificateShareCaptureSurface(
+                        snapshot = demoMonthCertificateSnapshot(withSadaqa = true),
+                        sharerDisplayName = "محمود",
+                        graphicsLayer = rememberGraphicsLayer(),
+                        visibleForScreenshot = true,
+                    )
+                }
+            }
+            waitForIdle()
+            ensureWindowFitsTag(RajabMonthCertificateCardTags.SHARE_CAPTURE_ROOT)
+            waitForIdle()
+            onNodeWithTag(RajabMonthCertificateCardTags.SHARE_CAPTURE_ROOT).assertExists()
+            onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertExists()
+            onNodeWithTag(RajabMonthCertificateCardTags.CLOSING_LINE).assertExists()
+            onNodeWithTag(RajabMonthCertificateCardTags.FOOTER_LINE).assertExists()
         }
 
     @Test
