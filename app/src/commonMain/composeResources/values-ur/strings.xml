@@ -479,6 +479,7 @@
     <string name="quran_page_prompt_resume">آخری صفحے سے جاری رکھیں</string>
     <string name="quran_page_prompt_invalid">۱ سے ۶۰۴ کے درمیان صفحہ لکھیں</string>
     <string name="quran_mushaf_close">مصحف بند کریں</string>
+    <string name="mushaf_page_credited">شاباش</string>
     <string name="quran_daily_goal">روزانہ ہدف: %1$d صفحات</string>
     <string name="quran_progress_count">%1$d / %2$d</string>
     <string name="quran_rewards_title">قرآن پڑھنے کے فضائل</string>
@@ -496,6 +497,10 @@
     <string name="quran_pages_read">مکمل اہداف</string>
     <string name="quran_milestone_title">%1$d صفحات مکمل!</string>
     <string name="quran_milestone_subtitle">اللہ آپ پر برکت نازل کرے!</string>
+    <string name="quran_mushaf_milestone_5">شاباش! ۵ صفحات، بابرکت آغاز</string>
+    <string name="quran_mushaf_milestone_10">ما شاء اللہ! ۱۰ صفحات، جاری رکھیں</string>
+    <string name="quran_mushaf_milestone_15">۱۵ صفحات! اللہ آپ کا نور بڑھائے</string>
+    <string name="quran_mushaf_milestone_20">۲۰ صفحات! تقریباً مکمل پارہ 🌟</string>
     <string name="quran_leaderboard_title">سرفہرست</string>
     <string name="quran_leaderboard_rank_new">نیا</string>
     <string name="quran_leaderboard_empty">ابھی کوئی ڈیٹا نہیں</string>

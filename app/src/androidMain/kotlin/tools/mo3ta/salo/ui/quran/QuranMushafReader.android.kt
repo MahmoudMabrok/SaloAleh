@@ -32,6 +32,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -68,6 +69,7 @@ import tools.mo3ta.salo.data.quran.MushafReaderPreferences
 import tools.mo3ta.salo.data.quran.MushafTapTurnOnboardingStore
 import tools.mo3ta.salo.data.quran.MushafTextSize
 import tools.mo3ta.salo.data.quran.PageDwellCounter
+import tools.mo3ta.salo.domain.MushafPageCreditFeedback
 
 actual val mushafReaderAvailable: Boolean = true
 
@@ -94,7 +96,7 @@ actual fun rememberMushafAccess(): MushafAccess =
 actual fun QuranMushafReader(
     initialPage: Int?,
     alreadyCounted: Set<Int>,
-    onPageQualified: (Int) -> Unit,
+    onPageQualified: (Int) -> MushafPageCreditFeedback?,
     onClose: () -> Unit,
     modifier: Modifier,
     persistLastPage: Boolean,
@@ -126,6 +128,26 @@ actual fun QuranMushafReader(
     val state = rememberMushafPagerState(initialPage = startPage)
     val counter = remember { PageDwellCounter(alreadyCounted) }
     val credit by rememberUpdatedState(onPageQualified)
+    var creditToast by remember { mutableStateOf<MushafPageCreditFeedback?>(null) }
+    var creditToastVisible by remember { mutableStateOf(false) }
+    var creditToastGeneration by remember { mutableIntStateOf(0) }
+    fun publishCredit(page: Int) {
+        credit(page)?.let { feedback ->
+            creditToast = feedback
+            creditToastVisible = true
+            creditToastGeneration++
+        }
+    }
+    LaunchedEffect(creditToastGeneration) {
+        if (!creditToastVisible) return@LaunchedEffect
+        val feedback = creditToast ?: return@LaunchedEffect
+        val generation = creditToastGeneration
+        val holdMs = if (feedback is MushafPageCreditFeedback.DailyMilestone) 3_500L else 2_200L
+        delay(holdMs)
+        if (generation == creditToastGeneration) {
+            creditToastVisible = false
+        }
+    }
     // The frame draws the surah/juz running head when division marks are on.
     val frameOwnsChrome = decoration.pageFrame && decoration.divisionMarks
     // A page counts after it has been on screen for a while (PageDwellCounter).
@@ -134,35 +156,46 @@ actual fun QuranMushafReader(
             if (persistLastPage) {
                 MushafLastPagePrefs.setLastPage(context, page)
             }
-            counter.onPageRendered(page, SystemClock.elapsedRealtime())?.let(credit)
+            counter.onPageRendered(page, SystemClock.elapsedRealtime())?.let(::publishCredit)
         }
     }
     LaunchedEffect(state, counter) {
         while (true) {
             delay(1_000)
-            counter.onPageRendered(state.currentPage + 1, SystemClock.elapsedRealtime())?.let(credit)
+            counter.onPageRendered(state.currentPage + 1, SystemClock.elapsedRealtime())?.let(::publishCredit)
         }
     }
     DisposableEffect(counter) {
-        onDispose { counter.flush(SystemClock.elapsedRealtime())?.let(credit) }
+        onDispose { counter.flush(SystemClock.elapsedRealtime())?.let(::publishCredit) }
     }
 
     val readerBody: @Composable (Modifier) -> Unit = { bodyModifier ->
-        MushafReaderBody(
-            startPage = startPage,
-            state = state,
-            colors = colors,
-            decoration = decoration,
-            pageTurn = pageTurn,
-            spread = spread,
-            maxFontSize = maxFontSize,
-            textSize = textSize,
-            lineSpacing = lineSpacing,
-            frameOwnsChrome = frameOwnsChrome,
-            showSettingsChrome = false,
-            fillViewport = fullScreen,
-            modifier = bodyModifier,
-        )
+        Box(bodyModifier) {
+            MushafReaderBody(
+                startPage = startPage,
+                state = state,
+                colors = colors,
+                decoration = decoration,
+                pageTurn = pageTurn,
+                spread = spread,
+                maxFontSize = maxFontSize,
+                textSize = textSize,
+                lineSpacing = lineSpacing,
+                frameOwnsChrome = frameOwnsChrome,
+                showSettingsChrome = false,
+                fillViewport = fullScreen,
+                modifier = Modifier.fillMaxSize(),
+            )
+            MushafPageCreditToast(
+                feedback = creditToast,
+                visible = creditToastVisible,
+                darkPaper = darkPaper,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 20.dp),
+            )
+        }
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {

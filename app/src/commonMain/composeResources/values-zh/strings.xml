@@ -479,6 +479,7 @@
     <string name="quran_page_prompt_resume">从上次的页继续</string>
     <string name="quran_page_prompt_invalid">请输入 1 到 604 的页码</string>
     <string name="quran_mushaf_close">关闭穆沙夫</string>
+    <string name="mushaf_page_credited">做得好</string>
     <string name="quran_daily_goal">每日目标：%1$d 页</string>
     <string name="quran_progress_count">%1$d / %2$d</string>
     <string name="quran_rewards_title">诵读古兰经的美德</string>
@@ -496,6 +497,10 @@
     <string name="quran_pages_read">完成的目标</string>
     <string name="quran_milestone_title">完成 %1$d 页!</string>
     <string name="quran_milestone_subtitle">愿真主赐福于你！</string>
+    <string name="quran_mushaf_milestone_5">做得好！5 页，吉庆的开始</string>
+    <string name="quran_mushaf_milestone_10">赞主！10 页，请继续坚持</string>
+    <string name="quran_mushaf_milestone_15">15 页！愿真主增加你的光</string>
+    <string name="quran_mushaf_milestone_20">20 页！约一整卷 🌟</string>
     <string name="quran_leaderboard_title">排行榜</string>
     <string name="quran_leaderboard_rank_new">新</string>
     <string name="quran_leaderboard_empty">暂无数据</string>

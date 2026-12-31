@@ -504,6 +504,7 @@
     <string name="quran_page_prompt_resume">Continue from the last page</string>
     <string name="quran_page_prompt_invalid">Enter a page from 1 to 604</string>
     <string name="quran_mushaf_close">Close the Mushaf</string>
+    <string name="mushaf_page_credited">Well done</string>
     <string name="quran_daily_goal">Daily goal: %1$d pages</string>
     <string name="quran_progress_count">%1$d / %2$d</string>
     <string name="quran_rewards_title">Virtues of reciting the Quran</string>
@@ -521,6 +522,10 @@
     <string name="quran_pages_read">Goals completed</string>
     <string name="quran_milestone_title">%1$d pages complete!</string>
     <string name="quran_milestone_subtitle">May Allah bless you!</string>
+    <string name="quran_mushaf_milestone_5">Well done! 5 pages — a blessed start</string>
+    <string name="quran_mushaf_milestone_10">MashaAllah! 10 pages — keep going</string>
+    <string name="quran_mushaf_milestone_15">15 pages! May Allah increase you in light</string>
+    <string name="quran_mushaf_milestone_20">20 pages! About a full juz 🌟</string>
     <string name="quran_leaderboard_title">Top Readers</string>
     <string name="quran_leaderboard_rank_new">New</string>
     <string name="quran_leaderboard_empty">No data yet</string>
