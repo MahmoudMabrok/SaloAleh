@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-31T00:55:36.950Z",
+  "generatedAt": "2026-12-31T04:16:23.282Z",
   "cairoDate": "2026-12-31",
   "counts": {
     "khatmaWird": 0,
-    "baqara": 1,
-    "salawat1000": 2,
+    "baqara": 2,
+    "salawat1000": 3,
     "adhkarSabah": 0,
     "adhkarMasa": 0,
     "sadaqah": 0,
@@ -14,11 +14,19 @@
     "khatmaWird": [],
     "baqara": [
       {
+        "name": "غفر الله لابيها.. 💜",
+        "country": "EG"
+      },
+      {
         "name": "آلَحًمًدٍلَلَهّ 🥷🏻",
         "country": "EG"
       }
     ],
     "salawat1000": [
+      {
+        "name": "اللهم أشفي والدي",
+        "country": "LY"
+      },
       {
         "name": "ذاكرة لله",
         "country": "TN"
