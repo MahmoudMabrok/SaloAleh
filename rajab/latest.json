@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-31T14:19:40.125Z",
+  "generatedAt": "2026-12-31T17:40:21.914Z",
   "cairoDate": "2026-12-31",
   "counts": {
     "khatmaWird": 1,
-    "baqara": 3,
-    "salawat1000": 10,
-    "adhkarSabah": 0,
-    "adhkarMasa": 0,
-    "sadaqah": 0,
-    "silatRahim": 0,
+    "baqara": 4,
+    "salawat1000": 11,
+    "adhkarSabah": 1,
+    "adhkarMasa": 1,
+    "sadaqah": 1,
+    "silatRahim": 1,
     "qiyamLayl": 0
   },
   "finishers": {
@@ -19,6 +19,10 @@
       }
     ],
     "baqara": [
+      {
+        "name": "dc912e",
+        "country": "EG"
+      },
       {
         "name": "🤍🪻 Yosra",
         "country": "SD"
@@ -33,6 +37,10 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "5d765e",
+        "country": "YE"
+      },
       {
         "name": "ايه",
         "country": "EG"
@@ -74,10 +82,30 @@
         "country": "EG"
       }
     ],
-    "adhkarSabah": [],
-    "adhkarMasa": [],
-    "sadaqah": [],
-    "silatRahim": [],
+    "adhkarSabah": [
+      {
+        "name": "dc912e",
+        "country": "EG"
+      }
+    ],
+    "adhkarMasa": [
+      {
+        "name": "dc912e",
+        "country": "EG"
+      }
+    ],
+    "sadaqah": [
+      {
+        "name": "2FD00B",
+        "country": "EG"
+      }
+    ],
+    "silatRahim": [
+      {
+        "name": "محمود",
+        "country": "EG"
+      }
+    ],
     "qiyamLayl": []
   },
   "khatmaFinishers": [
@@ -87,9 +115,9 @@
     }
   ],
   "sadaqaCommunity": {
-    "todayAmount": 0,
-    "monthAmount": 0,
-    "todayDonors": 0,
-    "monthDonors": 0
+    "todayAmount": 300,
+    "monthAmount": 300,
+    "todayDonors": 1,
+    "monthDonors": 1
   }
 }
