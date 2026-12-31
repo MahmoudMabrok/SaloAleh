@@ -41,6 +41,7 @@ import tools.mo3ta.salo.generated.resources.rajab_deed_tab_silat_rahim
 import tools.mo3ta.salo.generated.resources.rajab_sadaqa_add_amount
 import tools.mo3ta.salo.generated.resources.rajab_sadaqa_amount_hint
 import tools.mo3ta.salo.presentation.RajabPrepViewModel
+import tools.mo3ta.salo.presentation.sadaqaCardFor
 import tools.mo3ta.salo.ui.components.DailyWirdCompletionCard
 import tools.mo3ta.salo.ui.performSuccessHaptic
 import tools.mo3ta.salo.ui.toArabicIndicDigits
@@ -53,6 +54,7 @@ fun RajabDeedDetailScreen(
 ) {
     val rajabNavigator: RajabNavigator = koinInject()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val activePrepMonth by viewModel.activePrepMonth.collectAsStateWithLifecycle()
 
     val tab = remember {
         val initial = if (rajabNavigator.pendingDeedTab != null) {
@@ -111,13 +113,14 @@ fun RajabDeedDetailScreen(
             showShareAction = attested,
         )
         if (currentTab == DeedTab.Sadaqah) {
+            val sadaqaCard = state.sadaqaCardFor(activePrepMonth)
             Spacer(Modifier.height(10.dp))
             RajabSadaqaTotalsPanel(
                 communityToday = state.communitySadaqaTodayTotal,
-                communityMonth = state.communitySadaqaMonthTotal,
+                communityMonth = sadaqaCard.communityMonthTotal,
                 yoursToday = state.sadaqaDailyTotal,
-                yoursMonth = state.sadaqaMonthlyTotal,
-                hijriMonthLabel = state.sadaqaHijriMonthLabel,
+                yoursMonth = sadaqaCard.personalMonthTotal,
+                hijriMonthLabel = sadaqaCard.hijriMonthLabel,
             )
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
