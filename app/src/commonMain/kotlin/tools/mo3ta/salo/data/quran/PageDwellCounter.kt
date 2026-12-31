@@ -39,8 +39,9 @@ class PageDwellCounter(
         return page
     }
 
-    private companion object {
-        const val MIN_VISIBLE_MS = 15_000L
+    companion object {
+        /** Minimum time a page must stay on screen before it counts as read (30 seconds). */
+        const val MIN_VISIBLE_MS = 30_000L
         val PAGE_RANGE = 1..604
     }
 }

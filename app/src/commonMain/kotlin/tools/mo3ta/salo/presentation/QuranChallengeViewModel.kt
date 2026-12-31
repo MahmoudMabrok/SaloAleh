@@ -144,7 +144,7 @@ class QuranChallengeViewModel(
     fun countedPagesToday(): Set<Int> = store.countedPages(today())
 
     /**
-     * A Mushaf page that stayed rendered for more than 15 seconds.
+     * A Mushaf page that stayed rendered longer than [tools.mo3ta.salo.data.quran.PageDwellCounter.MIN_VISIBLE_MS].
      * Duplicates — the same page again today — are ignored.
      */
     fun onMushafPageQualified(page: Int) {
