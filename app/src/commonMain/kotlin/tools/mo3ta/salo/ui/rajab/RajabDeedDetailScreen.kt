@@ -40,10 +40,6 @@ import tools.mo3ta.salo.generated.resources.rajab_deed_tab_sadaqah
 import tools.mo3ta.salo.generated.resources.rajab_deed_tab_silat_rahim
 import tools.mo3ta.salo.generated.resources.rajab_sadaqa_add_amount
 import tools.mo3ta.salo.generated.resources.rajab_sadaqa_amount_hint
-import tools.mo3ta.salo.generated.resources.rajab_sadaqa_community_month_total
-import tools.mo3ta.salo.generated.resources.rajab_sadaqa_community_today_total
-import tools.mo3ta.salo.generated.resources.rajab_sadaqa_month_total
-import tools.mo3ta.salo.generated.resources.rajab_sadaqa_today_total
 import tools.mo3ta.salo.presentation.RajabPrepViewModel
 import tools.mo3ta.salo.ui.components.DailyWirdCompletionCard
 import tools.mo3ta.salo.ui.performSuccessHaptic
@@ -116,38 +112,13 @@ fun RajabDeedDetailScreen(
         )
         if (currentTab == DeedTab.Sadaqah) {
             Spacer(Modifier.height(10.dp))
-            Column(Modifier.fillMaxWidth(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-                Text(
-                    stringResource(
-                        Res.string.rajab_sadaqa_community_today_total,
-                        formatRajabAmountLabel(state.communitySadaqaTodayTotal),
-                    ),
-                    color = RajabUiTheme.bodyText(),
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    stringResource(
-                        Res.string.rajab_sadaqa_community_month_total,
-                        formatRajabAmountLabel(state.communitySadaqaMonthTotal),
-                    ),
-                    color = RajabUiTheme.bodyText(),
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    stringResource(
-                        Res.string.rajab_sadaqa_today_total,
-                        formatRajabAmountLabel(state.sadaqaDailyTotal),
-                    ),
-                    color = RajabUiTheme.mutedText(),
-                )
-                Text(
-                    stringResource(
-                        Res.string.rajab_sadaqa_month_total,
-                        formatRajabAmountLabel(state.sadaqaMonthlyTotal),
-                    ),
-                    color = RajabUiTheme.mutedText(),
-                )
-            }
+            RajabSadaqaTotalsPanel(
+                communityToday = state.communitySadaqaTodayTotal,
+                communityMonth = state.communitySadaqaMonthTotal,
+                yoursToday = state.sadaqaDailyTotal,
+                yoursMonth = state.sadaqaMonthlyTotal,
+                hijriMonthLabel = state.sadaqaHijriMonthLabel,
+            )
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 value = amountWestern.toArabicIndicDigits(),

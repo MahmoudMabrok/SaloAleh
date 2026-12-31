@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,8 +50,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.text.font.FontWeight
@@ -98,13 +102,10 @@ import tools.mo3ta.salo.generated.resources.rajab_deed_detail_title
 import tools.mo3ta.salo.generated.resources.rajab_deed_tab_sadaqah
 import tools.mo3ta.salo.generated.resources.rajab_deed_tab_silat_rahim
 import tools.mo3ta.salo.generated.resources.rajab_qiyam_attest_cta
-import tools.mo3ta.salo.generated.resources.rajab_qiyam_encouragement
+import tools.mo3ta.salo.generated.resources.rajab_qiyam_hadith
+import tools.mo3ta.salo.generated.resources.rajab_qiyam_hadith_sanad
 import tools.mo3ta.salo.generated.resources.rajab_qiyam_screen_title
 import tools.mo3ta.salo.generated.resources.rajab_sadaqa_amount_hint
-import tools.mo3ta.salo.generated.resources.rajab_sadaqa_community_month_total
-import tools.mo3ta.salo.generated.resources.rajab_sadaqa_community_today_total
-import tools.mo3ta.salo.generated.resources.rajab_sadaqa_month_total
-import tools.mo3ta.salo.generated.resources.rajab_sadaqa_today_total
 import tools.mo3ta.salo.generated.resources.rajab_wird_open_challenge
 import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_title
@@ -134,6 +135,10 @@ import tools.mo3ta.salo.domain.ramadan.RamadanSectionPhase
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @OptIn(ExperimentalTestApi::class)
 class RajabScreenshotTest {
+
+    private companion object {
+        const val SCREENSHOT_ROOT_TAG = "rajab_screenshot_root"
+    }
 
     private val rajabToday = LocalDate(2026, 12, 13)
 
@@ -220,6 +225,7 @@ class RajabScreenshotTest {
         sadaqaMonthlyTotal = 4_200,
         communitySadaqaTodayTotal = 125_000,
         communitySadaqaMonthTotal = 890_000,
+        sadaqaHijriMonthLabel = "شهر رجب",
         communityFinishers = if (withFinishers) demoCommunityFinishers() else RajabFinishersSnapshot(),
         attestedWirdIds = attestedWirdIds,
     )
@@ -240,7 +246,9 @@ class RajabScreenshotTest {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Box(
                     Modifier
+                        .testTag(SCREENSHOT_ROOT_TAG)
                         .width(411.dp)
+                        .wrapContentHeight()
                         .background(RajabUiTheme.pageBackground())
                         .padding(16.dp),
                 ) {
@@ -250,21 +258,64 @@ class RajabScreenshotTest {
         }
     }
 
-    private fun ComponentActivity.captureContentPng(baseName: String, dark: Boolean) {
+    private fun Bitmap.cropTrailingBlank(tolerance: Int = 12): Bitmap {
+        val width = this.width
+        val height = this.height
+        if (width <= 0 || height <= 0) return this
+        val ref = getPixel(0, 0)
+        var lastContentRow = 0
+        for (y in 0 until height) {
+            var rowHasInk = false
+            var x = 0
+            while (x < width) {
+                if (colorDiff(getPixel(x, y), ref) > tolerance) {
+                    rowHasInk = true
+                    break
+                }
+                x += 4
+            }
+            if (rowHasInk) lastContentRow = y
+        }
+        val cropBottom = (lastContentRow + 24).coerceIn(1, height)
+        return if (cropBottom >= height) this else Bitmap.createBitmap(this, 0, 0, width, cropBottom)
+    }
+
+    private fun colorDiff(a: Int, b: Int): Int {
+        val ar = android.graphics.Color.red(a) - android.graphics.Color.red(b)
+        val ag = android.graphics.Color.green(a) - android.graphics.Color.green(b)
+        val ab = android.graphics.Color.blue(a) - android.graphics.Color.blue(b)
+        return kotlin.math.abs(ar) + kotlin.math.abs(ag) + kotlin.math.abs(ab)
+    }
+
+    private fun AndroidComposeUiTest<ComponentActivity>.captureRajabPng(baseName: String, dark: Boolean) {
         val suffix = if (dark) "dark" else "light"
         val filename = if (baseName.endsWith(".png")) {
             baseName.removeSuffix(".png") + "-$suffix.png"
         } else {
             "$baseName-$suffix.png"
         }
-        val content: View = window.decorView.findViewById(android.R.id.content)
-        assertTrue(content.width > 0)
-        assertTrue(content.height > 0)
-        val bitmap = Bitmap.createBitmap(content.width, content.height, Bitmap.Config.ARGB_8888)
-        content.draw(Canvas(bitmap))
+        val node = onNodeWithTag(SCREENSHOT_ROOT_TAG)
+        val bitmap = runCatching {
+            node.captureToImage().asAndroidBitmap()
+        }.getOrElse {
+            val bounds = node.fetchSemanticsNode().boundsInRoot
+            val content: View = checkNotNull(activity).window.decorView.findViewById(android.R.id.content)
+            val full = Bitmap.createBitmap(content.width, content.height, Bitmap.Config.ARGB_8888)
+            content.draw(Canvas(full))
+            val left = bounds.left.toInt().coerceIn(0, full.width)
+            val top = bounds.top.toInt().coerceIn(0, full.height)
+            val right = bounds.right.toInt().coerceIn(left + 1, full.width)
+            val bottom = bounds.bottom.toInt().coerceIn(top + 1, full.height)
+            Bitmap.createBitmap(full, left, top, right - left, bottom - top)
+        }
+        val cropped = bitmap.cropTrailingBlank()
         val out = File(PrMediaScreenshotPaths.outputDir(), filename)
-        out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        out.outputStream().use { cropped.compress(Bitmap.CompressFormat.PNG, 100, it) }
         assertTrue("PNG too small: ${out.absolutePath}", out.length() > 4_000)
+        assertTrue(
+            "Screenshot too tall (likely uncropped): ${cropped.height}px",
+            cropped.height < 2_200,
+        )
     }
 
     private fun rajabScreenshot(
@@ -277,7 +328,7 @@ class RajabScreenshotTest {
         setContent { RajabScreenshotTheme(dark = dark, content = content) }
         waitForIdle()
         afterIdle()
-        activity!!.captureContentPng(baseName, dark = dark)
+        captureRajabPng(baseName, dark = dark)
     }
 
     @Composable
@@ -287,6 +338,7 @@ class RajabScreenshotTest {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Box(
                     Modifier
+                        .testTag(SCREENSHOT_ROOT_TAG)
                         .width(411.dp)
                         .height(900.dp)
                         .background(RajabUiTheme.pageBackground()),
@@ -309,7 +361,7 @@ class RajabScreenshotTest {
         mainClock.advanceTimeByFrame()
         waitForIdle()
         afterIdle()
-        activity!!.captureContentPng(baseName, dark = dark)
+        captureRajabPng(baseName, dark = dark)
     }
 
     @Composable
@@ -372,18 +424,24 @@ class RajabScreenshotTest {
             khatmaShabanPagesPreview = 6,
             khatmaGoalIsShabanEnd = false,
         )
-        ShabanWorksSection(
-            state = unlocked,
-            onOpenKhatma = {},
-            onOpenAlBaqara = {},
-            onOpenSalawat = {},
-            onOpenAdhkar = {},
-            onOpenSadaqah = {},
-            onOpenSilatRahim = {},
-            onOpenQiyam = {},
-            onApplyShabanKhatmaGoal = {},
-            showShabanKhatmaCta = true,
-        )
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+        ) {
+            ShabanWorksSection(
+                state = unlocked,
+                onOpenKhatma = {},
+                onOpenAlBaqara = {},
+                onOpenSalawat = {},
+                onOpenAdhkar = {},
+                onOpenSadaqah = {},
+                onOpenSilatRahim = {},
+                onOpenQiyam = {},
+                onApplyShabanKhatmaGoal = {},
+                showShabanKhatmaCta = true,
+            )
+        }
     }
 
     @Test
@@ -398,24 +456,35 @@ class RajabScreenshotTest {
 
     @Composable
     private fun RajabWorksSectionPreview() {
-        RajabWorksSection(
-            state = demoRajabState(),
-            onOpenKhatma = {},
-            onOpenAlBaqara = {},
-            onOpenSalawat = {},
-            onOpenAdhkar = {},
-            onOpenSadaqah = {},
-            onOpenSilatRahim = {},
-            onOpenQiyam = {},
-            onApplyRajabKhatmaGoal = {},
-            showRajabKhatmaCta = true,
-        )
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+        ) {
+            RajabWorksSection(
+                state = demoRajabState(),
+                onOpenKhatma = {},
+                onOpenAlBaqara = {},
+                onOpenSalawat = {},
+                onOpenAdhkar = {},
+                onOpenSadaqah = {},
+                onOpenSilatRahim = {},
+                onOpenQiyam = {},
+                onApplyRajabKhatmaGoal = {},
+                showRajabKhatmaCta = true,
+            )
+        }
     }
 
     @Test fun rajabWorksSection_light() = rajabScreenshot("rajab-works-section", dark = false, afterIdle = {
-        onNodeWithText("قيام الليل", substring = true).assertIsDisplayed()
+        onNodeWithTag(RajabWorksTags.workCard(RajabWirdId.QiyamLayl)).performScrollTo()
+        onNodeWithTag(RajabWorksTags.workCard(RajabWirdId.QiyamLayl)).assertIsDisplayed()
+        onNodeWithText("لم يتمّ اليوم بعد", substring = true).assertIsDisplayed()
     }) { RajabWorksSectionPreview() }
-    @Test fun rajabWorksSection_dark() = rajabScreenshot("rajab-works-section", dark = true) { RajabWorksSectionPreview() }
+    @Test fun rajabWorksSection_dark() = rajabScreenshot("rajab-works-section", dark = true, afterIdle = {
+        onNodeWithTag(RajabWorksTags.workCard(RajabWirdId.QiyamLayl)).performScrollTo()
+        onNodeWithTag(RajabWorksTags.workCard(RajabWirdId.QiyamLayl)).assertIsDisplayed()
+    }) { RajabWorksSectionPreview() }
 
     @Composable
     private fun RajabWorksFinishersPreview() {
@@ -467,6 +536,17 @@ class RajabScreenshotTest {
     }
 
     @Test
+    fun rajabSadaqaFinishersSheet_dark() = rajabScreenshot("rajab-sadaqa-finishers-codes", dark = true, afterIdle = {
+        onNodeWithText("8B55B4", substring = true).assertIsDisplayed()
+        onNodeWithText("فاطمة", substring = true).assertDoesNotExist()
+    }) {
+        RajabFinishersSheetPreviewPane(
+            wirdId = RajabWirdId.Sadaqah,
+            finishers = demoCommunityFinishers().forWird(RajabWirdId.Sadaqah),
+        )
+    }
+
+    @Test
     fun rajabSadaqaFinishersSheet_light() = rajabScreenshot("rajab-sadaqa-finishers-codes", dark = false, afterIdle = {
         onNodeWithText("8B55B4", substring = true).assertIsDisplayed()
         onNodeWithText("فاطمة", substring = true).assertDoesNotExist()
@@ -505,11 +585,13 @@ class RajabScreenshotTest {
     fun shabanWorksSection_unlocked_light() =
         rajabScreenshot("shaban-works-section-unlocked", dark = false, afterIdle = {
             onNodeWithText("أعمال شعبان", substring = true).assertIsDisplayed()
-            onNodeWithText("قيام الليل", substring = true).assertIsDisplayed()
+            onNodeWithTag(RajabWorksTags.workCard(RajabWirdId.QiyamLayl)).performScrollTo()
         }) { ShabanWorksUnlockedPreview() }
 
     @Test fun shabanWorksSection_unlocked_dark() =
-        rajabScreenshot("shaban-works-section-unlocked", dark = true) { ShabanWorksUnlockedPreview() }
+        rajabScreenshot("shaban-works-section-unlocked", dark = true, afterIdle = {
+            onNodeWithTag(RajabWorksTags.workCard(RajabWirdId.QiyamLayl)).performScrollTo()
+        }) { ShabanWorksUnlockedPreview() }
 
     @Composable
     private fun DailyWirdSalawatAttestedPreview() {
@@ -735,29 +817,12 @@ class RajabScreenshotTest {
                     onShare = {},
                     hexBandLabel = rajabWirdHexBandLabel(wirdId),
                 )
-                Text(
-                    stringResource(
-                        Res.string.rajab_sadaqa_community_today_total,
-                        formatRajabAmountLabel(state.communitySadaqaTodayTotal),
-                    ),
-                )
-                Text(
-                    stringResource(
-                        Res.string.rajab_sadaqa_community_month_total,
-                        formatRajabAmountLabel(state.communitySadaqaMonthTotal),
-                    ),
-                )
-                Text(
-                    stringResource(
-                        Res.string.rajab_sadaqa_today_total,
-                        formatRajabAmountLabel(state.sadaqaDailyTotal),
-                    ),
-                )
-                Text(
-                    stringResource(
-                        Res.string.rajab_sadaqa_month_total,
-                        formatRajabAmountLabel(state.sadaqaMonthlyTotal),
-                    ),
+                RajabSadaqaTotalsPanel(
+                    communityToday = state.communitySadaqaTodayTotal,
+                    communityMonth = state.communitySadaqaMonthTotal,
+                    yoursToday = state.sadaqaDailyTotal,
+                    yoursMonth = state.sadaqaMonthlyTotal,
+                    hijriMonthLabel = state.sadaqaHijriMonthLabel,
                 )
                 OutlinedTextField(
                     value = "٥٠٠".toArabicIndicDigits(),
@@ -800,9 +865,15 @@ class RajabScreenshotTest {
 
     @Test
     fun rajabSadaqaAmounts_light() = rajabScreenshot("rajab-sadaqa-amounts", dark = false, afterIdle = {
-        onNodeWithText("إجمالي صدقات المحبين اليوم", substring = true).assertIsDisplayed()
+        onNodeWithText("صدقات المحبين", substring = true).assertIsDisplayed()
+        onNodeWithText("شهر رجب", substring = true).assertIsDisplayed()
         onNodeWithText("مبلغ الصدقة", substring = true).assertIsDisplayed()
     }) {
+        RajabDeedDetailPreview(attested = false)
+    }
+
+    @Test
+    fun rajabSadaqaAmounts_dark() = rajabScreenshot("rajab-sadaqa-amounts", dark = true) {
         RajabDeedDetailPreview(attested = false)
     }
 
@@ -816,7 +887,13 @@ class RajabScreenshotTest {
         RajabDetailScreenshotColumn(
             title = stringResource(Res.string.rajab_qiyam_screen_title),
             card = {
-                Text(stringResource(Res.string.rajab_qiyam_encouragement))
+                Text(stringResource(Res.string.rajab_qiyam_hadith))
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(Res.string.rajab_qiyam_hadith_sanad),
+                    color = RajabUiTheme.mutedText(),
+                    fontSize = 13.sp,
+                )
                 Spacer(Modifier.height(12.dp))
                 DailyWirdCompletionCard(
                     badgeLabel = rajabWirdBadgeLabel(wirdId),
@@ -848,8 +925,53 @@ class RajabScreenshotTest {
     @Test
     fun rajabQiyamCompletion_light() = rajabScreenshot("rajab-qiyam-completion", dark = false, afterIdle = {
         onNodeWithText("صليتُ قيام الليل اليوم", substring = true).assertIsDisplayed()
-        onNodeWithText("أقرب ما يكون العبد", substring = true).assertIsDisplayed()
+        onNodeWithText("أفضلُ الصلاةِ بعد الفريضةِ", substring = true).assertIsDisplayed()
+        onNodeWithText("رواه مسلم", substring = true).assertIsDisplayed()
     }) { RajabQiyamDetailPreview(attested = false) }
+
+    @Test
+    fun rajabQiyamCompletion_dark() = rajabScreenshot("rajab-qiyam-completion", dark = true) {
+        RajabQiyamDetailPreview(attested = false)
+    }
+
+    @Composable
+    private fun RajabSadaqaFinishersInContextPreview() {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            RajabWorksSection(
+                state = demoRajabState(withFinishers = true),
+                onOpenKhatma = {},
+                onOpenAlBaqara = {},
+                onOpenSalawat = {},
+                onOpenAdhkar = {},
+                onOpenSadaqah = {},
+                onOpenSilatRahim = {},
+                onOpenQiyam = {},
+                onApplyRajabKhatmaGoal = {},
+                showRajabKhatmaCta = true,
+            )
+            RajabFinishersSheetPreviewPane(
+                wirdId = RajabWirdId.Sadaqah,
+                finishers = demoCommunityFinishers().forWird(RajabWirdId.Sadaqah),
+            )
+        }
+    }
+
+    @Test
+    fun rajabSadaqaFinishersInContext_dark() = rajabScreenshot(
+        baseName = "rajab-sadaqa-finishers-in-context",
+        dark = true,
+        afterIdle = {
+            onNodeWithTag(RajabFinishersTags.SHEET).performScrollTo()
+            onNodeWithTag(RajabFinishersTags.SHEET).assertIsDisplayed()
+        },
+    ) {
+        RajabSadaqaFinishersInContextPreview()
+    }
 
     @Composable
     private fun AdhkarScreenPreview(period: RajabAdhkarPeriod) {

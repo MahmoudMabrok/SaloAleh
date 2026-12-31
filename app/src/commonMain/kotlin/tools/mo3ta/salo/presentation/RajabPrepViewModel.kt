@@ -30,6 +30,7 @@ import tools.mo3ta.salo.domain.rajab.RajabFinishersSnapshot
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.firstDayOfShabanGregorian
 import tools.mo3ta.salo.domain.rajab.formatFirstShabanHijriLine
+import tools.mo3ta.salo.domain.rajab.formatHijriMonthLabelArabic
 import tools.mo3ta.salo.domain.rajab.formatGregorianDateLine
 import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
 import tools.mo3ta.salo.domain.rajab.isRajabPrepSeasonOn
@@ -76,6 +77,8 @@ data class RajabWorksUiState(
     val sadaqaMonthlyTotal: Long = 0,
     val communitySadaqaTodayTotal: Long = 0,
     val communitySadaqaMonthTotal: Long = 0,
+    /** e.g. «شهر رجب» for sadaqa month rows. */
+    val sadaqaHijriMonthLabel: String = "",
 )
 
 class RajabPrepViewModel(
@@ -218,6 +221,9 @@ class RajabPrepViewModel(
                 sadaqaDailyTotal = sadaqaRepository.dailySadaqaTotal(today),
                 sadaqaMonthlyTotal = sadaqaRepository.monthlySadaqaTotal(
                     sadaqaRepository.currentHijriMonthFor(today),
+                ),
+                sadaqaHijriMonthLabel = formatHijriMonthLabelArabic(
+                    sadaqaRepository.currentHijriMonthFor(today).month,
                 ),
             )
         }

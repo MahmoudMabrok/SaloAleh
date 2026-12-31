@@ -24,7 +24,8 @@ import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.rajab.formatRajabWirdDateLine
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.rajab_qiyam_attest_cta
-import tools.mo3ta.salo.generated.resources.rajab_qiyam_encouragement
+import tools.mo3ta.salo.generated.resources.rajab_qiyam_hadith
+import tools.mo3ta.salo.generated.resources.rajab_qiyam_hadith_sanad
 import tools.mo3ta.salo.generated.resources.rajab_qiyam_screen_title
 import tools.mo3ta.salo.presentation.RajabPrepViewModel
 import tools.mo3ta.salo.ui.components.DailyWirdCompletionCard
@@ -47,9 +48,17 @@ fun RajabQiyamDetailScreen(
         onBack = onBack,
     ) {
         Text(
-            text = stringResource(Res.string.rajab_qiyam_encouragement),
+            text = stringResource(Res.string.rajab_qiyam_hadith),
             color = RajabUiTheme.bodyText(),
-            lineHeight = 22.sp,
+            lineHeight = 24.sp,
+            fontWeight = FontWeight.Medium,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = stringResource(Res.string.rajab_qiyam_hadith_sanad),
+            color = RajabUiTheme.mutedText(),
+            lineHeight = 20.sp,
+            fontSize = 13.sp,
         )
         Spacer(Modifier.height(14.dp))
         DailyWirdCompletionCard(

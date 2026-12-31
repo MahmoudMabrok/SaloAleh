@@ -57,8 +57,10 @@ import tools.mo3ta.salo.generated.resources.rajab_deed_subtitle_done
 import tools.mo3ta.salo.generated.resources.rajab_deed_subtitle_pending
 import tools.mo3ta.salo.generated.resources.rajab_qiyam_title
 import tools.mo3ta.salo.generated.resources.rajab_sadaqah_title
-import tools.mo3ta.salo.generated.resources.rajab_sadaqah_card_community
-import tools.mo3ta.salo.generated.resources.rajab_sadaqah_card_yours
+import tools.mo3ta.salo.generated.resources.rajab_sadaqah_card_community_month
+import tools.mo3ta.salo.generated.resources.rajab_sadaqah_card_community_today
+import tools.mo3ta.salo.generated.resources.rajab_sadaqah_card_yours_month
+import tools.mo3ta.salo.generated.resources.rajab_sadaqah_card_yours_today
 import tools.mo3ta.salo.generated.resources.rajab_silat_rahim_title
 import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_rajab_goal_cta
@@ -79,6 +81,8 @@ object RajabWorksTags {
     const val SECTION = "rajab_works_section"
     const val SHABAN_SECTION = "shaban_works_section"
     const val SHABAN_LOCKED = "shaban_works_locked"
+
+    fun workCard(wirdId: RajabWirdId): String = "rajab_work_card_${wirdId.name}"
 }
 
 @Composable
@@ -336,15 +340,27 @@ private fun PrepWorksSection(
                     )
                     val deedPending = stringResource(Res.string.rajab_deed_subtitle_pending)
                     val deedDone = stringResource(Res.string.rajab_deed_subtitle_done)
-                    val sadaqaCommunityLine = stringResource(
-                        Res.string.rajab_sadaqah_card_community,
+                    val sadaqaCommunityTodayLine = stringResource(
+                        Res.string.rajab_sadaqah_card_community_today,
                         formatRajabAmountLabel(state.communitySadaqaTodayTotal),
+                    )
+                    val sadaqaCommunityMonthLine = stringResource(
+                        Res.string.rajab_sadaqah_card_community_month,
+                        state.sadaqaHijriMonthLabel,
                         formatRajabAmountLabel(state.communitySadaqaMonthTotal),
                     )
-                    val sadaqaYoursLine = if (state.sadaqaDailyTotal > 0 || state.sadaqaMonthlyTotal > 0) {
+                    val sadaqaYoursTodayLine = if (state.sadaqaDailyTotal > 0) {
                         stringResource(
-                            Res.string.rajab_sadaqah_card_yours,
+                            Res.string.rajab_sadaqah_card_yours_today,
                             formatRajabAmountLabel(state.sadaqaDailyTotal),
+                        )
+                    } else {
+                        null
+                    }
+                    val sadaqaYoursMonthLine = if (state.sadaqaMonthlyTotal > 0) {
+                        stringResource(
+                            Res.string.rajab_sadaqah_card_yours_month,
+                            state.sadaqaHijriMonthLabel,
                             formatRajabAmountLabel(state.sadaqaMonthlyTotal),
                         )
                     } else {
@@ -356,9 +372,12 @@ private fun PrepWorksSection(
                         wirdId = RajabWirdId.Sadaqah,
                         subtitle = buildString {
                             append(if (RajabWirdId.Sadaqah in state.attestedWirdIds) deedDone else deedPending)
-                            append('\n').append(sadaqaCommunityLine)
-                            sadaqaYoursLine?.let { append('\n').append(it) }
+                            append('\n').append(sadaqaCommunityTodayLine)
+                            append('\n').append(sadaqaCommunityMonthLine)
+                            sadaqaYoursTodayLine?.let { append('\n').append(it) }
+                            sadaqaYoursMonthLine?.let { append('\n').append(it) }
                         },
+                        subtitleMaxLines = 6,
                         done = RajabWirdId.Sadaqah in state.attestedWirdIds,
                         progress = if (RajabWirdId.Sadaqah in state.attestedWirdIds) 1f else 0f,
                         enabled = true,
@@ -464,6 +483,7 @@ private fun RajabWorkDeedCard(
     finishers: List<RajabFinisher> = emptyList(),
     wirdId: RajabWirdId? = null,
     extraFinishers: List<Pair<RajabWirdId, List<RajabFinisher>>> = emptyList(),
+    subtitleMaxLines: Int = 2,
 ) {
     val clamped = progress.coerceIn(0f, 1f)
     val percent = remember(clamped) { (clamped * 100f).toInt().coerceIn(0, 100) }
@@ -475,7 +495,8 @@ private fun RajabWorkDeedCard(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .then(clickModifier),
+            .then(clickModifier)
+            .then(if (wirdId != null) Modifier.testTag(RajabWorksTags.workCard(wirdId)) else Modifier),
         shape = RoundedCornerShape(14.dp),
         color = RajabUiTheme.cardSurface(),
         border = BorderStroke(1.dp, RajabUiTheme.border()),
@@ -507,7 +528,7 @@ private fun RajabWorkDeedCard(
                         fontSize = 13.sp,
                         color = RajabUiTheme.bodyText(),
                         lineHeight = 20.sp,
-                        maxLines = 2,
+                        maxLines = subtitleMaxLines,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
