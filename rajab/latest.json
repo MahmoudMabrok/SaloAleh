@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-31T10:58:36.331Z",
+  "generatedAt": "2026-12-31T14:19:40.125Z",
   "cairoDate": "2026-12-31",
   "counts": {
     "khatmaWird": 1,
     "baqara": 3,
-    "salawat1000": 9,
+    "salawat1000": 10,
     "adhkarSabah": 0,
     "adhkarMasa": 0,
     "sadaqah": 0,
@@ -33,6 +33,10 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "ايه",
+        "country": "EG"
+      },
       {
         "name": "شهودة",
         "country": "EG"
