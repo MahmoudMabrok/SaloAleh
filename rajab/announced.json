@@ -1,28 +1,9 @@
 {
-  "lastFcmHourKey": "2026-12-30T23",
+  "lastFcmHourKey": "2026-12-31T02",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
-    "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-28": 1798413220296,
-    "khatmaWird:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2026-12-28": 1798425275047,
-    "baqara:294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08:2026-12-28": 1798437342100,
-    "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-28": 1798437342100,
-    "salawat1000:294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08:2026-12-28": 1798437342100,
-    "salawat1000:988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6:2026-12-28": 1798437342100,
-    "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2026-12-28": 1798437342100,
-    "baqara:793e8dabbca3bb15d501839ca24dffef8023fa2299003e81ac3bf402e335f34c:2026-12-28": 1798461454777,
-    "baqara:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2026-12-28": 1798461454777,
-    "salawat1000:576b8b60fd8a7527d421fecabb75a7e9ec5a8f493627f154ac6cb1d2b54ec85b:2026-12-28": 1798461454777,
-    "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2026-12-28": 1798461454777,
-    "adhkarMasa:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-28": 1798473522457,
-    "adhkarSabah:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2026-12-28": 1798473522457,
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2:2026-12-17:2026-12-28": 1798473522457,
-    "salawat1000:bcaed1330eed9e88a238b6591173d471b727d852cb7dcaad07104a8bc9af4971:2026-12-28": 1798473522457,
-    "salawat1000:c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e:2026-12-28": 1798473522457,
-    "adhkarMasa:17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153:2026-12-28": 1798485584941,
-    "baqara:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-28": 1798485584941,
-    "sadaqah:f9ef09fe36e25bf51130e68b22ea48cfb096a0665cd5cd7243dcb7c1c83a0dc9:2026-12-28": 1798485584941,
-    "salawat1000:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2026-12-28": 1798485584941,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2:2026-12-20:2026-12-29": 1798509696749,
     "salawat1000:988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6:2026-12-29": 1798521763190,
     "adhkarSabah:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-29": 1798533814673,
@@ -73,56 +54,29 @@
     "salawat1000:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2026-12-30": 1798666470786,
     "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-30": 1798666470786,
     "salawat1000:c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e:2026-12-30": 1798666470786,
-    "silatRahim:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-30": 1798666470786
+    "silatRahim:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2026-12-30": 1798666470786,
+    "baqara:8da818017f4684fdba51aa4e57c70bb232d9dbfd3f73a3b4848c154a29bafc7d:2026-12-31": 1798678538414,
+    "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2026-12-31": 1798678538414,
+    "salawat1000:8da818017f4684fdba51aa4e57c70bb232d9dbfd3f73a3b4848c154a29bafc7d:2026-12-31": 1798678538414
   },
   "namesSentThisHour": [
-    "محمدشمس الدين الهتار",
+    "آلَحًمًدٍلَلَهّ 🥷🏻",
     "ذاكرة لله",
-    "محمدشمس الدين الهتار",
-    "يونس",
-    "خالد",
-    "محمدشمس الدين الهتار",
-    "الحمد لله ❤️",
-    "يونس",
-    "الحمد لله ❤️",
-    "ذاكرة لله",
-    "بسملة",
-    "يونس"
+    "آلَحًمًدٍلَلَهّ 🥷🏻"
   ],
   "namesSentByWird": {
-    "adhkarMasa": [
-      "محمدشمس الدين الهتار"
-    ],
-    "adhkarSabah": [
-      "ذاكرة لله",
-      "محمدشمس الدين الهتار"
-    ],
     "baqara": [
-      "يونس",
-      "خالد",
-      "محمدشمس الدين الهتار"
-    ],
-    "khatmaWird": [
-      "الحمد لله ❤️",
-      "يونس"
+      "آلَحًمًدٍلَلَهّ 🥷🏻"
     ],
     "salawat1000": [
-      "الحمد لله ❤️",
       "ذاكرة لله",
-      "بسملة"
-    ],
-    "silatRahim": [
-      "يونس"
+      "آلَحًمًدٍلَلَهّ 🥷🏻"
     ]
   },
   "wirdFcmSentThisHour": {
-    "adhkarMasa": true,
-    "adhkarSabah": true,
     "baqara": true,
-    "khatmaWird": true,
-    "salawat1000": true,
-    "silatRahim": true
+    "salawat1000": true
   },
-  "namesSentHourKey": "2026-12-30T23",
-  "updatedAt": "2026-12-30T21:34:29.688Z"
+  "namesSentHourKey": "2026-12-31T02",
+  "updatedAt": "2026-12-31T00:55:36.950Z"
 }

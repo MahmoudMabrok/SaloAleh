@@ -1,50 +1,21 @@
 {
-  "generatedAt": "2026-12-30T21:34:29.688Z",
-  "cairoDate": "2026-12-30",
+  "generatedAt": "2026-12-31T00:55:36.950Z",
+  "cairoDate": "2026-12-31",
   "counts": {
-    "khatmaWird": 3,
-    "baqara": 5,
-    "salawat1000": 13,
-    "adhkarSabah": 5,
-    "adhkarMasa": 1,
+    "khatmaWird": 0,
+    "baqara": 1,
+    "salawat1000": 2,
+    "adhkarSabah": 0,
+    "adhkarMasa": 0,
     "sadaqah": 0,
-    "silatRahim": 1
+    "silatRahim": 0
   },
   "finishers": {
-    "khatmaWird": [
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "اللهم اغفر لأبى 💔H",
-        "country": "EG"
-      }
-    ],
+    "khatmaWird": [],
     "baqara": [
       {
-        "name": "خالد",
-        "country": "PS"
-      },
-      {
-        "name": "يونس",
+        "name": "آلَحًمًدٍلَلَهّ 🥷🏻",
         "country": "EG"
-      },
-      {
-        "name": "محمدشمس الدين الهتار",
-        "country": "YE"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "🤍🪻 Yosra",
-        "country": "SD"
       }
     ],
     "salawat1000": [
@@ -53,102 +24,14 @@
         "country": "TN"
       },
       {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "بسملة",
-        "country": "EG"
-      },
-      {
-        "name": "اللهم أشفي والدي",
-        "country": "LY"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "abit bedaso",
-        "country": "ET"
-      },
-      {
-        "name": "ام يوسف",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      },
-      {
-        "name": "سهير",
-        "country": "EG"
-      },
-      {
-        "name": "كريمة",
-        "country": "DZ"
-      },
-      {
-        "name": "وصية الرسول",
-        "country": "EG"
-      },
-      {
-        "name": "سلفيه وأفتخر",
+        "name": "آلَحًمًدٍلَلَهّ 🥷🏻",
         "country": "EG"
       }
     ],
-    "adhkarSabah": [
-      {
-        "name": "ذاكرة لله",
-        "country": "TN"
-      },
-      {
-        "name": "محمدشمس الدين الهتار",
-        "country": "YE"
-      },
-      {
-        "name": "كريمة",
-        "country": "DZ"
-      },
-      {
-        "name": "امال",
-        "country": "EG"
-      },
-      {
-        "name": "محمود",
-        "country": "EG"
-      }
-    ],
-    "adhkarMasa": [
-      {
-        "name": "محمدشمس الدين الهتار",
-        "country": "YE"
-      }
-    ],
+    "adhkarSabah": [],
+    "adhkarMasa": [],
     "sadaqah": [],
-    "silatRahim": [
-      {
-        "name": "يونس",
-        "country": "EG"
-      }
-    ]
+    "silatRahim": []
   },
-  "khatmaFinishers": [
-    {
-      "name": "الحمد لله ❤️",
-      "country": "EG"
-    },
-    {
-      "name": "يونس",
-      "country": "EG"
-    },
-    {
-      "name": "اللهم اغفر لأبى 💔H",
-      "country": "EG"
-    }
-  ]
+  "khatmaFinishers": []
 }
