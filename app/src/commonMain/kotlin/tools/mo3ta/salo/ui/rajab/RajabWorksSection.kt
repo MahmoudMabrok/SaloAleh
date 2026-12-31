@@ -40,6 +40,7 @@ import tools.mo3ta.salo.domain.rajab.RajabFinisher
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
 import tools.mo3ta.salo.domain.rajab.RajabWirdId
 import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
+import tools.mo3ta.salo.domain.rajab.formatRajabDistinctMushafPagesPhrase
 import tools.mo3ta.salo.domain.rajab.formatRajabKhatmaDailyProgress
 import tools.mo3ta.salo.domain.rajab.formatRajabPagesPerDay
 import tools.mo3ta.salo.domain.rajab.formatRajabSalawatDailyProgress
@@ -62,6 +63,7 @@ import tools.mo3ta.salo.generated.resources.rajab_sadaqah_card_community_today
 import tools.mo3ta.salo.generated.resources.rajab_sadaqah_card_yours_month
 import tools.mo3ta.salo.generated.resources.rajab_sadaqah_card_yours_today
 import tools.mo3ta.salo.generated.resources.rajab_silat_rahim_title
+import tools.mo3ta.salo.generated.resources.rajab_khatma_distinct_pages_month
 import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_rajab_goal_cta
 import tools.mo3ta.salo.generated.resources.rajab_khatma_title
@@ -282,11 +284,26 @@ private fun PrepWorksSection(
                         title = khatmaTitle,
                         finishers = state.communityFinishers.forWird(RajabWirdId.KhatmaWird),
                         wirdId = RajabWirdId.KhatmaWird,
-                        subtitle = if (state.khatmaWirdTarget > 0) {
-                            formatRajabKhatmaDailyProgress(state.khatmaTodayNew, state.khatmaWirdTarget)
-                        } else {
-                            formatRajabKhatmaDailyProgress(state.khatmaReadCount, KHATMA_PAGE_COUNT)
+                        subtitle = buildString {
+                            append(
+                                if (state.khatmaWirdTarget > 0) {
+                                    formatRajabKhatmaDailyProgress(state.khatmaTodayNew, state.khatmaWirdTarget)
+                                } else {
+                                    formatRajabKhatmaDailyProgress(state.khatmaReadCount, KHATMA_PAGE_COUNT)
+                                },
+                            )
+                            val distinct = state.khatmaDistinctPagesFor(prepMonth)
+                            if (distinct > 0) {
+                                append('\n')
+                                append(
+                                    stringResource(
+                                        Res.string.rajab_khatma_distinct_pages_month,
+                                        formatRajabDistinctMushafPagesPhrase(distinct),
+                                    ),
+                                )
+                            }
                         },
+                        subtitleMaxLines = 4,
                         done = RajabWirdId.KhatmaWird in state.attestedWirdIds,
                         progress = if (state.khatmaWirdTarget > 0) {
                             state.khatmaTodayNew.toFloat() / state.khatmaWirdTarget
@@ -444,6 +461,11 @@ private fun PrepWorksSection(
             }
         }
     }
+}
+
+private fun RajabWorksUiState.khatmaDistinctPagesFor(prepMonth: RajabPrepMonth): Int = when (prepMonth) {
+    RajabPrepMonth.Rajab -> khatmaDistinctPagesRajabMonth
+    RajabPrepMonth.Shaban -> khatmaDistinctPagesShabanMonth
 }
 
 @Composable

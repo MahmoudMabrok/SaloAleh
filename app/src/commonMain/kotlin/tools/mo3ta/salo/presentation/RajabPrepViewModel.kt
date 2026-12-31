@@ -16,6 +16,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeStore
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
+import tools.mo3ta.salo.data.quran.HijriMonthDistinctMushafPagesStore
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
 import tools.mo3ta.salo.data.rajab.RajabAdhkarStore
@@ -70,6 +71,10 @@ data class RajabWorksUiState(
     val khatmaShabanPagesPreview: Int? = null,
     val khatmaGoalIsRajabEnd: Boolean = false,
     val khatmaGoalIsShabanEnd: Boolean = false,
+    /** Distinct Mushaf pages credited in the Rajab Hijri month (for the Rajab works card). */
+    val khatmaDistinctPagesRajabMonth: Int = 0,
+    /** Distinct Mushaf pages credited in the Shaʿbān Hijri month (for the Shaʿbān works card). */
+    val khatmaDistinctPagesShabanMonth: Int = 0,
     val alBaqaraToday: Int = 0,
     val alBaqaraDone: Boolean = false,
     val salawatToday: Int = 0,
@@ -91,6 +96,7 @@ data class RajabWorksUiState(
 
 class RajabPrepViewModel(
     private val khatmaStore: KhatmaStore,
+    private val hijriMonthDistinctPages: HijriMonthDistinctMushafPagesStore,
     private val alBaqaraStore: AlBaqaraChallengeStore,
     private val dailyGoalStore: DailyGoalStore,
     private val adhkarStore: RajabAdhkarStore,
@@ -186,6 +192,10 @@ class RajabPrepViewModel(
         val shabanPreview = shabanHijriYear?.let {
             if (inShaban) previewShabanKhatmaPagesPerDay(today, it, readCount) else null
         }
+        val rajabMonthKey = hijriMonthKeyForPrepMonth(RajabPrepMonth.Rajab, today)
+        val shabanMonthKey = hijriMonthKeyForPrepMonth(RajabPrepMonth.Shaban, today)
+        val distinctRajab = rajabMonthKey?.let { hijriMonthDistinctPages.distinctCount(it) } ?: 0
+        val distinctShaban = shabanMonthKey?.let { hijriMonthDistinctPages.distinctCount(it) } ?: 0
         val shabanStartGregorian = shabanHijriYear?.let { firstDayOfShabanGregorian(it) }
         val shabanOpensLine = shabanHijriYear?.let { formatFirstShabanHijriLine(it) }.orEmpty()
         val shabanOpensGregorianLine =
@@ -238,6 +248,8 @@ class RajabPrepViewModel(
                 khatmaShabanPagesPreview = shabanPreview,
                 khatmaGoalIsRajabEnd = goalIsRajab,
                 khatmaGoalIsShabanEnd = goalIsShaban,
+                khatmaDistinctPagesRajabMonth = distinctRajab,
+                khatmaDistinctPagesShabanMonth = distinctShaban,
                 alBaqaraToday = alBaqaraProgress.count,
                 alBaqaraDone = alBaqaraProgress.objectiveMet,
                 salawatToday = salawatProgress.count,

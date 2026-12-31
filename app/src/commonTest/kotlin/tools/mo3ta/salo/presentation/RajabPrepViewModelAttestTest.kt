@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeStore
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
+import tools.mo3ta.salo.data.quran.HijriMonthDistinctMushafPagesStore
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.rajab.RajabAdhkarCatalog
 import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
@@ -144,13 +145,16 @@ class RajabPrepViewModelAttestTest {
         dailyGoalStore: DailyGoalStore = DailyGoalStore(settings),
     ): RajabPrepViewModel {
         val sadaqaRepository = RajabSadaqaRepository(RajabSadaqaAmountStore(settings))
+        val distinctPages = HijriMonthDistinctMushafPagesStore(settings)
         val monthlyStore = RajabWirdMonthlyStatsStore(
             settings,
             attestationStore,
             RajabSadaqaPrivateMonthTotals(sadaqaRepository),
+            distinctPages,
         )
         return RajabPrepViewModel(
-            khatmaStore = KhatmaStore(settings),
+            khatmaStore = KhatmaStore(settings, distinctPages),
+            hijriMonthDistinctPages = distinctPages,
             alBaqaraStore = AlBaqaraChallengeStore(settings),
             dailyGoalStore = dailyGoalStore,
             adhkarStore = adhkarStore,

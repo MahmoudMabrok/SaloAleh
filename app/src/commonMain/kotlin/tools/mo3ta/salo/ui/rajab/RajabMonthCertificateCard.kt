@@ -32,6 +32,8 @@ import tools.mo3ta.salo.domain.rajab.formatRajabMonthCertificateMonthName
 import tools.mo3ta.salo.domain.rajab.formatRajabMonthCertificateTitle
 import tools.mo3ta.salo.domain.rajab.formatRajabMonthGregorianRangeLine
 import tools.mo3ta.salo.domain.rajab.formatRajabMonthLongestStreakLabel
+import tools.mo3ta.salo.domain.rajab.RajabWirdId
+import tools.mo3ta.salo.domain.rajab.formatRajabKhatmaCertificateDistinctPagesValue
 import tools.mo3ta.salo.domain.rajab.formatRajabWirdCompletionDaysLabel
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.daily_wird_share_app_footer
@@ -155,7 +157,14 @@ fun RajabMonthCertificateCard(
                         }
                         CertificateWirdRow(
                             name = rajabWirdCertificateLabel(line.wirdId),
-                            value = formatRajabWirdCompletionDaysLabel(line.completionDays),
+                            value = if (line.wirdId == RajabWirdId.KhatmaWird) {
+                                formatRajabKhatmaCertificateDistinctPagesValue(
+                                    line.completionDays,
+                                    line.distinctMushafPages,
+                                )
+                            } else {
+                                formatRajabWirdCompletionDaysLabel(line.completionDays)
+                            },
                         )
                     }
                 }

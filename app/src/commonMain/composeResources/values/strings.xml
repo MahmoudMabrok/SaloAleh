@@ -239,6 +239,7 @@
     <string name="shaban_khatma_shaban_goal_cta">إنهاء الختم آخر شعبان (%1$s)</string>
     <string name="rajab_khatma_title">ختم القرآن في رجب</string>
     <string name="rajab_khatma_progress">%1$s</string>
+    <string name="rajab_khatma_distinct_pages_month">قرأت هذا الشهر: %1$s</string>
     <string name="rajab_khatma_rajab_goal_cta">إنهاء الختم آخر رجب (%1$s)</string>
     <string name="rajab_albaqara_title">البقرة كل يوم</string>
     <string name="rajab_albaqara_done">تمت قراءة البقرة اليوم</string>
