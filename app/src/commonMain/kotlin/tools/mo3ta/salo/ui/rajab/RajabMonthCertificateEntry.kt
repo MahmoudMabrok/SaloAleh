@@ -21,6 +21,8 @@ import tools.mo3ta.salo.generated.resources.rajab_past_month_certificate_button
 object RajabMonthCertificateEntryTags {
     const val BUTTON = "rajab_month_certificate_entry_button"
     const val PAST_RAJAB_BUTTON = "rajab_past_month_certificate_entry_button"
+    /** Screenshot fixture: past-Rajab + current-month certificate rows in Shaʿbān prep. */
+    const val SHABAN_ENTRIES_BLOCK = "rajab_shaban_certificate_entries"
 }
 
 @Composable

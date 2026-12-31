@@ -50,8 +50,13 @@ import tools.mo3ta.salo.generated.resources.rajab_wird_title_silat_rahim
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonthStatsSnapshot
 import tools.mo3ta.salo.domain.rajab.formatRajabMonthCertificateTitle
 import tools.mo3ta.salo.generated.resources.rajab_month_certificate_share_text
+import tools.mo3ta.salo.generated.resources.rajab_month_certificate_wird_name
 import tools.mo3ta.salo.ui.components.DailyWirdShareCard
 import tools.mo3ta.salo.ui.shareBitmap
+
+@Composable
+fun rajabWirdCertificateLabel(wirdId: RajabWirdId): String =
+    stringResource(Res.string.rajab_month_certificate_wird_name, rajabWirdBadgeLabel(wirdId))
 
 @Composable
 fun rajabWirdBadgeLabel(wirdId: RajabWirdId): String = when (wirdId) {

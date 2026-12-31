@@ -228,10 +228,12 @@
     <string name="rajab_month_certificate_button">شهادة الشهر</string>
     <string name="rajab_month_certificate_button_highlight">شهادة الشهر جاهزة</string>
     <string name="rajab_month_certificate_close">إغلاق</string>
-    <string name="rajab_month_certificate_wird_line">%1$s: %2$s</string>
-    <string name="rajab_month_certificate_days_active">أيام النشاط: %1$s</string>
-    <string name="rajab_month_certificate_longest_streak">أطول سلسلة متواصلة: %1$s</string>
-    <string name="rajab_month_certificate_sadaqa_total">إجمالي الصدقة الشهري: %1$s</string>
+    <string name="rajab_month_certificate_wird_name">ورد %1$s</string>
+    <string name="rajab_month_certificate_witness_intro">يشهد تطبيق صلوا عليه أن</string>
+    <string name="rajab_month_certificate_witness_month">أتمّ في شهر %1$s</string>
+    <string name="rajab_month_certificate_days_active">أيام النشاط</string>
+    <string name="rajab_month_certificate_longest_streak">أطول سلسلة متواصلة</string>
+    <string name="rajab_month_certificate_sadaqa_total">إجمالي الصدقة الشهري</string>
     <string name="rajab_month_certificate_closing">تقبّل الله منك صالح الأعمال</string>
     <string name="rajab_month_certificate_share_text">شهادتي في أعمال %1$s عبر تطبيق %2$s.\n%3$s</string>
     <string name="rajab_past_month_certificate_button">شهادة شهر رجب</string>

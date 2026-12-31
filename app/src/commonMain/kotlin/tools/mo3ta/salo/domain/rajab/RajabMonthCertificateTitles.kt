@@ -1,5 +1,8 @@
 package tools.mo3ta.salo.domain.rajab
 
+import tools.mo3ta.salo.domain.ramadan.HijriParts
+import tools.mo3ta.salo.platform.HijriCalendarPlatform
+
 private val HIJRI_MONTH_AR = mapOf(
     1 to "محرم",
     2 to "صفر",
@@ -22,9 +25,23 @@ fun formatRajabMonthCertificateTitle(hijriYear: Int, hijriMonth: Int): String {
         append(monthName)
         append(' ')
         append(hijriYear.toArabicDigits())
+        append(" هـ")
+    }
+}
+
+fun formatRajabMonthCertificateMonthName(hijriYear: Int, hijriMonth: Int): String {
+    val monthName = HIJRI_MONTH_AR[hijriMonth].orEmpty()
+    return buildString {
+        append(monthName)
+        append(' ')
+        append(hijriYear.toArabicDigits())
         append("هـ")
     }
 }
 
-fun formatRajabMonthSadaqaTotalLine(amount: Long): String =
-    "إجمالي الصدقة الشهري: ${amount.toString().toArabicDigits()}"
+fun formatRajabMonthGregorianRangeLine(hijriYear: Int, hijriMonth: Int): String {
+    val first = HijriCalendarPlatform.hijriToGregorian(HijriParts(hijriYear, hijriMonth, 1))
+    val days = HijriCalendarPlatform.daysInHijriMonth(hijriYear, hijriMonth)
+    val last = HijriCalendarPlatform.hijriToGregorian(HijriParts(hijriYear, hijriMonth, days))
+    return "${formatGregorianDateLine(first)} ، ${formatGregorianDateLine(last)}"
+}

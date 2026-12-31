@@ -112,20 +112,26 @@ fun longestStreakOverallInMonth(
 fun formatRajabWirdCompletionDaysLabel(n: Int): String {
     val mod100 = n % 100
     return when {
-        n == 0 -> "٠ يومًا"
-        mod100 in 3..10 -> "${n.toArabicDigits()} أيام"
+        n == 0 -> "${formatIntArabicIndicGrouped(0)} يومًا"
+        mod100 in 3..10 -> "${formatIntArabicIndicGrouped(n)} أيام"
         mod100 == 1 && n != 11 -> "يوم واحد"
         mod100 == 2 && n != 12 -> "يومان"
-        else -> "${n.toArabicDigits()} يومًا"
+        else -> "${formatIntArabicIndicGrouped(n)} يومًا"
     }
 }
 
 fun formatRajabDaysActiveInMonthLabel(active: Int, monthDays: Int): String =
-    "${active.toArabicDigits()} من ${monthDays.toArabicDigits()} يومًا"
+    "${formatIntArabicIndicGrouped(active)} من ${formatIntArabicIndicGrouped(monthDays)} يومًا"
 
-fun formatRajabMonthLongestStreakLabel(n: Int): String = when {
-    n <= 0 -> "٠"
-    else -> tools.mo3ta.salo.domain.formatKhatmaConsecutiveDaysLabel(n)
+fun formatRajabMonthLongestStreakLabel(n: Int): String {
+    val mod100 = n % 100
+    return when {
+        n <= 0 -> formatIntArabicIndicGrouped(0)
+        mod100 == 1 && n != 11 -> "يوم واحد"
+        mod100 == 2 && n != 12 -> "يومان متواصلان"
+        mod100 in 3..10 -> "${formatIntArabicIndicGrouped(n)} أيام متواصلة"
+        else -> "${formatIntArabicIndicGrouped(n)} يومًا متواصلًا"
+    }
 }
 
 /** True on the last three Hijri days of [hijriYear]/[hijriMonth] (Cairo calendar day). */

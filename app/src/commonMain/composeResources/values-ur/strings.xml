@@ -226,10 +226,12 @@
     <string name="rajab_month_certificate_button">ماہ کی تصدیق</string>
     <string name="rajab_month_certificate_button_highlight">ماہ کی تصدیق تیار ہے</string>
     <string name="rajab_month_certificate_close">بند کریں</string>
-    <string name="rajab_month_certificate_wird_line">%1$s: %2$s</string>
-    <string name="rajab_month_certificate_days_active">فعال دن: %1$s</string>
-    <string name="rajab_month_certificate_longest_streak">طویل ترین سلسلہ: %1$s</string>
-    <string name="rajab_month_certificate_sadaqa_total">ماہانہ صدقہ کا مجموعہ: %1$s</string>
+    <string name="rajab_month_certificate_wird_name">ورد %1$s</string>
+    <string name="rajab_month_certificate_witness_intro">صلوا عليه گواہی دیتا ہے کہ</string>
+    <string name="rajab_month_certificate_witness_month">%1$s میں مکمل کیا</string>
+    <string name="rajab_month_certificate_days_active">فعال دن</string>
+    <string name="rajab_month_certificate_longest_streak">طویل ترین سلسلہ</string>
+    <string name="rajab_month_certificate_sadaqa_total">ماہانہ صدقہ کا مجموعہ</string>
     <string name="rajab_month_certificate_closing">اللہ آپ کے نیک اعمال قبول فرمائے</string>
     <string name="rajab_month_certificate_share_text">%1$s میں میرے اعمال کی تصدیق، %2$s میں۔\n%3$s</string>
     <string name="rajab_past_month_certificate_button">رجب ماہ کی تصدیق</string>

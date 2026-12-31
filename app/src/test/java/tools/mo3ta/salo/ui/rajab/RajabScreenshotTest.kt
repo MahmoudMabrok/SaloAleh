@@ -48,10 +48,13 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.runAndroidComposeUiTest
+import kotlin.math.roundToInt
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -110,8 +113,8 @@ import tools.mo3ta.salo.ui.components.DailyWirdCardTags
 import tools.mo3ta.salo.ui.components.DailyWirdCompletionCard
 import tools.mo3ta.salo.ui.components.DailyWirdShareCard
 import tools.mo3ta.salo.ui.components.DailyWirdShareCardTags
-import androidx.compose.ui.test.onNodeWithTag
 import tools.mo3ta.salo.ui.components.MohamedLoversPalette
+import tools.mo3ta.salo.domain.rajab.formatLongArabicIndicGrouped
 import tools.mo3ta.salo.rajab.RajabWorksCoachPhase
 import tools.mo3ta.salo.ui.rajab.RajabWorksCoachLayer
 import tools.mo3ta.salo.ui.rajab.RajabWorksTags
@@ -128,6 +131,9 @@ import tools.mo3ta.salo.domain.ramadan.RamadanSectionPhase
 class RajabScreenshotTest {
 
     private val rajabToday = LocalDate(2026, 12, 13)
+
+    /** Mid-Shaʿbān fixture (Rajab section hidden; past-Rajab certificate entry shown). */
+    private val shabanToday = LocalDate(2027, 2, 5)
 
     private val shabanOpensForDemo: Pair<String, String> by lazy {
         val year = checkNotNull(shabanHijriYearForPrep(rajabToday)) {
@@ -236,19 +242,52 @@ class RajabScreenshotTest {
         }
     }
 
-    private fun ComponentActivity.captureContentPng(baseName: String, dark: Boolean) {
+    private fun screenshotFileName(baseName: String, dark: Boolean): String {
         val suffix = if (dark) "dark" else "light"
-        val filename = if (baseName.endsWith(".png")) {
+        return if (baseName.endsWith(".png")) {
             baseName.removeSuffix(".png") + "-$suffix.png"
         } else {
             "$baseName-$suffix.png"
         }
+    }
+
+    private fun ComponentActivity.captureContentPng(baseName: String, dark: Boolean) {
         val content: View = window.decorView.findViewById(android.R.id.content)
         assertTrue(content.width > 0)
         assertTrue(content.height > 0)
         val bitmap = Bitmap.createBitmap(content.width, content.height, Bitmap.Config.ARGB_8888)
         content.draw(Canvas(bitmap))
-        val out = File(PrMediaScreenshotPaths.outputDir(), filename)
+        val out = File(PrMediaScreenshotPaths.outputDir(), screenshotFileName(baseName, dark))
+        out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue("PNG too small: ${out.absolutePath}", out.length() > 4_000)
+    }
+
+    private fun ComponentActivity.captureTagPng(
+        baseName: String,
+        dark: Boolean,
+        semantics: SemanticsNodeInteractionsProvider,
+        tag: String,
+        maxHeightPx: Int = 2_400,
+    ) {
+        semantics.onNodeWithTag(tag).assertIsDisplayed()
+        val bounds = semantics.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+        val view = window.decorView
+        assertTrue(view.width > 0)
+        assertTrue(view.height > 0)
+        val full = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(full))
+        val density = view.resources.displayMetrics.density
+        val padPx = (10 * density).roundToInt()
+        val left = (bounds.left.value * density - padPx).roundToInt().coerceIn(0, full.width)
+        val top = (bounds.top.value * density - padPx).roundToInt().coerceIn(0, full.height)
+        val right = (bounds.right.value * density + padPx).roundToInt().coerceIn(left + 1, full.width)
+        val bottom = (bounds.bottom.value * density + padPx).roundToInt().coerceIn(top + 1, full.height)
+        val bitmap = Bitmap.createBitmap(full, left, top, right - left, bottom - top)
+        assertTrue(
+            "Screenshot too tall (likely uncropped): ${bitmap.height}px tag=$tag",
+            bitmap.height < maxHeightPx,
+        )
+        val out = File(PrMediaScreenshotPaths.outputDir(), screenshotFileName(baseName, dark))
         out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         assertTrue("PNG too small: ${out.absolutePath}", out.length() > 4_000)
     }
@@ -256,6 +295,8 @@ class RajabScreenshotTest {
     private fun rajabScreenshot(
         baseName: String,
         dark: Boolean,
+        cropTag: String? = null,
+        maxHeightPx: Int = 2_400,
         afterIdle: AndroidComposeUiTest<ComponentActivity>.() -> Unit = {},
         content: @Composable () -> Unit,
     ) = runAndroidComposeUiTest<ComponentActivity> {
@@ -263,7 +304,17 @@ class RajabScreenshotTest {
         setContent { RajabScreenshotTheme(dark = dark, content = content) }
         waitForIdle()
         afterIdle()
-        activity!!.captureContentPng(baseName, dark = dark)
+        if (cropTag != null) {
+            activity!!.captureTagPng(
+                baseName,
+                dark = dark,
+                semantics = this,
+                tag = cropTag,
+                maxHeightPx = maxHeightPx,
+            )
+        } else {
+            activity!!.captureContentPng(baseName, dark = dark)
+        }
     }
 
     @Composable
@@ -920,30 +971,116 @@ class RajabScreenshotTest {
     }
 
     @Composable
-    private fun RajabMonthCertificateEntryPreview(highlighted: Boolean) {
-        RajabMonthCertificateEntryButton(highlighted = highlighted, onClick = {})
+    private fun RajabMonthCertificateRajabSectionPreview() {
+        RajabWorksSection(
+            state = demoRajabState(),
+            onOpenKhatma = {},
+            onOpenAlBaqara = {},
+            onOpenSalawat = {},
+            onOpenAdhkar = {},
+            onOpenSadaqah = {},
+            onOpenSilatRahim = {},
+            onApplyRajabKhatmaGoal = {},
+            showRajabKhatmaCta = true,
+            onOpenMonthCertificate = {},
+            monthCertificateHighlighted = true,
+        )
+    }
+
+    @Composable
+    private fun ShabanDualCertificateEntriesPreview() {
+        val state = demoRajabState(shabanUnlocked = true).copy(
+            showRajabSection = false,
+            today = shabanToday,
+            khatmaShabanPagesPreview = 6,
+        )
+        Column(
+            modifier = Modifier.testTag(RajabMonthCertificateEntryTags.SHABAN_ENTRIES_BLOCK),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            RajabMonthCertificateEntryButton(
+                highlighted = true,
+                pastRajabLabel = true,
+                onClick = {},
+            )
+            ShabanWorksSection(
+                state = state,
+                onOpenKhatma = {},
+                onOpenAlBaqara = {},
+                onOpenSalawat = {},
+                onOpenAdhkar = {},
+                onOpenSadaqah = {},
+                onOpenSilatRahim = {},
+                onApplyShabanKhatmaGoal = {},
+                showShabanKhatmaCta = true,
+                onOpenMonthCertificate = {},
+                monthCertificateHighlighted = false,
+            )
+        }
     }
 
     @Test
-    fun rajabMonthCertificate_noSadaqa_light() =
-        rajabScreenshot("rajab-month-certificate-no-sadaqa", dark = false) {
+    fun rajabMonthCertificate_noSadaqa_dark() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-no-sadaqa",
+            dark = true,
+            cropTag = RajabMonthCertificateCardTags.CARD,
+        ) {
             RajabMonthCertificateCardPreview(withSadaqa = false)
         }
 
     @Test
-    fun rajabMonthCertificate_withSadaqa_light() =
-        rajabScreenshot("rajab-month-certificate-with-sadaqa", dark = false, afterIdle = {
-            onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertIsDisplayed()
-        }) {
+    fun rajabMonthCertificate_noSadaqa_light() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-no-sadaqa",
+            dark = false,
+            cropTag = RajabMonthCertificateCardTags.CARD,
+        ) {
+            RajabMonthCertificateCardPreview(withSadaqa = false)
+        }
+
+    @Test
+    fun rajabMonthCertificate_withSadaqa_dark() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-with-sadaqa",
+            dark = true,
+            cropTag = RajabMonthCertificateCardTags.CARD,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertIsDisplayed()
+                onNodeWithText(formatLongArabicIndicGrouped(1_500L)).assertIsDisplayed()
+            },
+        ) {
             RajabMonthCertificateCardPreview(withSadaqa = true)
         }
 
     @Test
-    fun rajabMonthCertificate_entry_highlight_light() =
-        rajabScreenshot("rajab-month-certificate-entry-highlight", dark = false, afterIdle = {
-            onNodeWithTag(RajabMonthCertificateEntryTags.BUTTON).assertIsDisplayed()
-        }) {
-            RajabMonthCertificateEntryPreview(highlighted = true)
+    fun rajabMonthCertificate_entry_inRajabSection_dark() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-entry-highlight",
+            dark = true,
+            cropTag = RajabWorksTags.SECTION,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateEntryTags.BUTTON).assertIsDisplayed()
+            },
+        ) {
+            RajabMonthCertificateRajabSectionPreview()
+        }
+
+    @Test
+    fun rajabMonthCertificate_shabanDualEntries_dark() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-shaban-entries",
+            dark = true,
+            cropTag = RajabMonthCertificateEntryTags.SHABAN_ENTRIES_BLOCK,
+            maxHeightPx = 2_800,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateEntryTags.PAST_RAJAB_BUTTON).assertIsDisplayed()
+                onNodeWithTag(RajabMonthCertificateEntryTags.BUTTON).assertIsDisplayed()
+                onNodeWithText("شهادة شهر رجب").assertIsDisplayed()
+                onNodeWithText("شهادة الشهر").assertIsDisplayed()
+            },
+        ) {
+            ShabanDualCertificateEntriesPreview()
         }
 
     @Test

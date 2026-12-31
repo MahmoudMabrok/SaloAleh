@@ -228,10 +228,12 @@
     <string name="rajab_month_certificate_button">Month certificate</string>
     <string name="rajab_month_certificate_button_highlight">Your month certificate is ready</string>
     <string name="rajab_month_certificate_close">Close</string>
-    <string name="rajab_month_certificate_wird_line">%1$s: %2$s</string>
-    <string name="rajab_month_certificate_days_active">Active days: %1$s</string>
-    <string name="rajab_month_certificate_longest_streak">Longest streak: %1$s</string>
-    <string name="rajab_month_certificate_sadaqa_total">Monthly charity total: %1$s</string>
+    <string name="rajab_month_certificate_wird_name">%1$s wird</string>
+    <string name="rajab_month_certificate_witness_intro">SaloAleh attests that</string>
+    <string name="rajab_month_certificate_witness_month">completed deeds in %1$s</string>
+    <string name="rajab_month_certificate_days_active">Active days</string>
+    <string name="rajab_month_certificate_longest_streak">Longest streak</string>
+    <string name="rajab_month_certificate_sadaqa_total">Monthly charity total</string>
     <string name="rajab_month_certificate_closing">May Allah accept your good deeds</string>
     <string name="rajab_month_certificate_share_text">My %1$s deeds certificate in %2$s.\n%3$s</string>
     <string name="rajab_past_month_certificate_button">Rajab month certificate</string>

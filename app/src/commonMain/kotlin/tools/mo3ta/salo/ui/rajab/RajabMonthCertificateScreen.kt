@@ -30,7 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonthStatsSnapshot
-import tools.mo3ta.salo.domain.rajab.formatRajabMonthCertificateTitle
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.daily_wird_share
 import tools.mo3ta.salo.generated.resources.rajab_month_certificate_close
@@ -48,8 +47,6 @@ fun RajabMonthCertificateScreen(
     onShare: () -> Unit,
 ) {
     PlatformBackHandler(enabled = true, onBack = onDismiss)
-    val header = formatRajabMonthCertificateTitle(snapshot.hijriYear, snapshot.hijriMonth)
-
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -64,12 +61,6 @@ fun RajabMonthCertificateScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                text = header,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = RajabUiTheme.titleText(),
-            )
             RajabMonthCertificateCard(
                 snapshot = snapshot,
                 sharerDisplayName = sharerDisplayName,
