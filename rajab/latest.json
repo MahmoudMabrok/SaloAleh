@@ -1,215 +1,32 @@
 {
-  "generatedAt": "2027-01-01T20:28:29.079Z",
-  "cairoDate": "2027-01-01",
+  "generatedAt": "2027-01-01T23:49:32.059Z",
+  "cairoDate": "2027-01-02",
   "counts": {
-    "khatmaWird": 1,
-    "baqara": 8,
-    "salawat1000": 20,
-    "adhkarSabah": 5,
-    "adhkarMasa": 5,
-    "sadaqah": 1,
+    "khatmaWird": 0,
+    "baqara": 0,
+    "salawat1000": 1,
+    "adhkarSabah": 0,
+    "adhkarMasa": 0,
+    "sadaqah": 0,
     "silatRahim": 0,
-    "qiyamLayl": 4
+    "qiyamLayl": 0
   },
   "finishers": {
-    "khatmaWird": [
-      {
-        "name": "اللهم بارك لنا ف رجب",
-        "country": "SA"
-      }
-    ],
-    "baqara": [
-      {
-        "name": "8d7d25",
-        "country": "DZ"
-      },
-      {
-        "name": "ام عبدالعزيز",
-        "country": "LY"
-      },
-      {
-        "name": "fcc174",
-        "country": "DZ"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "ae7973",
-        "country": "DZ"
-      },
-      {
-        "name": "🤍🪻 Yosra",
-        "country": "SD"
-      },
-      {
-        "name": "آلَحًمًدٍلَلَهّ 🥷🏻",
-        "country": "EG"
-      },
-      {
-        "name": "أحمد محمود الشويخ",
-        "country": "EG"
-      }
-    ],
+    "khatmaWird": [],
+    "baqara": [],
     "salawat1000": [
-      {
-        "name": "عصام",
-        "country": "DZ"
-      },
-      {
-        "name": "ماجده ابراهيم دسوقي",
-        "country": "EG"
-      },
-      {
-        "name": "ادعولي بظهر الغيب",
-        "country": "EG"
-      },
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "dc912e",
-        "country": "EG"
-      },
-      {
-        "name": "زهراء",
-        "country": "EG"
-      },
-      {
-        "name": "بسملة",
-        "country": "EG"
-      },
-      {
-        "name": "اللهم بارك لنا ف رجب",
-        "country": "SA"
-      },
-      {
-        "name": "محمود",
-        "country": "EG"
-      },
-      {
-        "name": "MF1979",
-        "country": "SA"
-      },
-      {
-        "name": "اللهم أشفي والدي",
-        "country": "LY"
-      },
-      {
-        "name": "توتو",
-        "country": "EG"
-      },
-      {
-        "name": "يونس",
-        "country": "EG"
-      },
       {
         "name": "سهير",
         "country": "EG"
-      },
-      {
-        "name": "🤍🪻 Yosra",
-        "country": "SD"
-      },
-      {
-        "name": "غفر الله لابيها.. 💜",
-        "country": "EG"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      },
-      {
-        "name": "سلفيه وأفتخر",
-        "country": "EG"
-      },
-      {
-        "name": "عايدة المغربى",
-        "country": "EG"
-      },
-      {
-        "name": "ذاكرة لله,",
-        "country": "TN"
       }
     ],
-    "adhkarSabah": [
-      {
-        "name": "ياسمين",
-        "country": "EG"
-      },
-      {
-        "name": "ذاكرة لله,",
-        "country": "TN"
-      },
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "غفر الله لابيها.. 💜",
-        "country": "EG"
-      },
-      {
-        "name": "آلاء",
-        "country": "EG"
-      }
-    ],
-    "adhkarMasa": [
-      {
-        "name": "ياسمين",
-        "country": "EG"
-      },
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "ذاكرة لله,",
-        "country": "TN"
-      },
-      {
-        "name": "عباد الله في الأرض",
-        "country": "EG"
-      },
-      {
-        "name": "أم مـاريـة🩷\"))..",
-        "country": "EG"
-      }
-    ],
-    "sadaqah": [
-      {
-        "name": "4184C9",
-        "country": "EG"
-      }
-    ],
+    "adhkarSabah": [],
+    "adhkarMasa": [],
+    "sadaqah": [],
     "silatRahim": [],
-    "qiyamLayl": [
-      {
-        "name": "الحمد لله ❤️",
-        "country": "EG"
-      },
-      {
-        "name": "0dfbe2",
-        "country": "MA"
-      },
-      {
-        "name": "سما العمروسي",
-        "country": "EG"
-      },
-      {
-        "name": "آلاء",
-        "country": "EG"
-      }
-    ]
+    "qiyamLayl": []
   },
-  "khatmaFinishers": [
-    {
-      "name": "اللهم بارك لنا ف رجب",
-      "country": "SA"
-    }
-  ],
+  "khatmaFinishers": [],
   "sadaqaCommunity": {
     "todayAmount": 0,
     "monthAmount": 700,
