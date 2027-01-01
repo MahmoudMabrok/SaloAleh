@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2027-01-01T05",
+  "lastFcmHourKey": "2027-01-01T09",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -58,21 +58,47 @@
     "khatma:ed5768c38a647a64430e1a785165a151217bbc0885f181892edd7081c02d8012:1:2026-12-03:2026-12-31": 1798762953516,
     "salawat1000:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2027-01-01": 1798762953516,
     "salawat1000:379839d8c1d8da1cf2c7c259eeb6723923dc29e05b11b7d01fed282a911a4560:2027-01-01": 1798775001206,
-    "salawat1000:988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6:2027-01-01": 1798775001206
+    "salawat1000:988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6:2027-01-01": 1798775001206,
+    "adhkarSabah:023ccb5cd07e0308bdbf6d28c6663e24d53e25bf8ba718bacf52f38e01025e0b:2027-01-01": 1798787067789,
+    "adhkarSabah:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2027-01-01": 1798787067789,
+    "baqara:294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08:2027-01-01": 1798787067789,
+    "qiyamLayl:023ccb5cd07e0308bdbf6d28c6663e24d53e25bf8ba718bacf52f38e01025e0b:2027-01-01": 1798787067789,
+    "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2027-01-01": 1798787067789,
+    "salawat1000:294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08:2027-01-01": 1798787067789,
+    "salawat1000:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2027-01-01": 1798787067789
   },
   "namesSentThisHour": [
-    "عايدة المغربى",
-    "سلفيه وأفتخر"
+    "آلاء",
+    "غفر الله لابيها.. 💜",
+    "🤍🪻 Yosra",
+    "آلاء",
+    "ايه",
+    "🤍🪻 Yosra",
+    "غفر الله لابيها.. 💜"
   ],
   "namesSentByWird": {
+    "adhkarSabah": [
+      "آلاء",
+      "غفر الله لابيها.. 💜"
+    ],
+    "baqara": [
+      "🤍🪻 Yosra"
+    ],
+    "qiyamLayl": [
+      "آلاء"
+    ],
     "salawat1000": [
-      "عايدة المغربى",
-      "سلفيه وأفتخر"
+      "ايه",
+      "🤍🪻 Yosra",
+      "غفر الله لابيها.. 💜"
     ]
   },
   "wirdFcmSentThisHour": {
+    "adhkarSabah": true,
+    "baqara": true,
+    "qiyamLayl": true,
     "salawat1000": true
   },
-  "namesSentHourKey": "2027-01-01T05",
-  "updatedAt": "2027-01-01T03:43:19.947Z"
+  "namesSentHourKey": "2027-01-01T09",
+  "updatedAt": "2027-01-01T07:04:26.522Z"
 }
