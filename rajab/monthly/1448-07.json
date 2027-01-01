@@ -1,6 +1,6 @@
 {
   "hijriMonthKey": "1448-07",
-  "generatedAt": "2027-01-01T10:25:32.906Z",
+  "generatedAt": "2027-01-01T13:46:39.115Z",
   "users": {
     "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9": {
       "wirdCounts": {
@@ -58,7 +58,7 @@
         "adhkarSabah": 4,
         "baqara": 2,
         "khatmaWird": 3,
-        "salawat1000": 2
+        "salawat1000": 3
       }
     },
     "498e706ae7dcb9e2875c518d995bb1f7c80e03d727db3f32d9f0478bfca84b07": {
@@ -144,7 +144,13 @@
       "wirdCounts": {
         "adhkarMasa": 1,
         "adhkarSabah": 1,
-        "baqara": 1
+        "baqara": 1,
+        "salawat1000": 1
+      }
+    },
+    "ef717ac2dc048a0dda7fdeea7d40f48a2c16aa7463fab53fa67fe18132d3ae29": {
+      "wirdCounts": {
+        "adhkarMasa": 1
       }
     },
     "4968ce77221ba7587e3f42060a0418b9579b2160d38daaabfcf80832e4842c93": {
@@ -220,7 +226,7 @@
     "c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e": {
       "wirdCounts": {
         "baqara": 8,
-        "salawat1000": 11
+        "salawat1000": 12
       }
     },
     "5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24": {
@@ -334,6 +340,11 @@
       }
     },
     "9edf60a7f42c63dda30ff46b3463944753ac4b494695d9902c7da8c5a18d6173": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "dbb42505976f4b9894632cf11262d5698b2181600e74322051b6a94bfcae7973": {
       "wirdCounts": {
         "baqara": 1
       }
@@ -481,6 +492,11 @@
       }
     },
     "379839d8c1d8da1cf2c7c259eeb6723923dc29e05b11b7d01fed282a911a4560": {
+      "wirdCounts": {
+        "salawat1000": 1
+      }
+    },
+    "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a": {
       "wirdCounts": {
         "salawat1000": 1
       }
