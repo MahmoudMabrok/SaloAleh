@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2027-01-01T00:22:32.241Z",
+  "generatedAt": "2027-01-01T03:43:19.947Z",
   "cairoDate": "2027-01-01",
   "counts": {
     "khatmaWird": 0,
     "baqara": 2,
-    "salawat1000": 1,
+    "salawat1000": 3,
     "adhkarSabah": 0,
     "adhkarMasa": 0,
     "sadaqah": 0,
@@ -24,6 +24,14 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "سلفيه وأفتخر",
+        "country": "EG"
+      },
+      {
+        "name": "عايدة المغربى",
+        "country": "EG"
+      },
       {
         "name": "ذاكرة لله,",
         "country": "TN"
