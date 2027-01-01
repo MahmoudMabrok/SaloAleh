@@ -1,0 +1,320 @@
+{
+  "round": "2027-01-01",
+  "closedAt": "2027-01-01T17:12:36+02:00",
+  "roundTotal": 610532,
+  "playerCount": 327,
+  "top10Sum": 444320,
+  "top10": [
+    {
+      "rank": 1,
+      "name": "يونس",
+      "countryCode": "EG",
+      "total": 103953
+    },
+    {
+      "rank": 2,
+      "name": "سهير",
+      "countryCode": "EG",
+      "total": 70589
+    },
+    {
+      "rank": 3,
+      "name": "ذاكرة لله,",
+      "countryCode": "TN",
+      "total": 50000
+    },
+    {
+      "rank": 4,
+      "name": "اللهم أشفي والدي",
+      "countryCode": "LY",
+      "total": 49878
+    },
+    {
+      "rank": 5,
+      "name": "ايه",
+      "countryCode": "EG",
+      "total": 38048
+    },
+    {
+      "rank": 6,
+      "name": "اسماء",
+      "countryCode": "EG",
+      "total": 32488
+    },
+    {
+      "rank": 7,
+      "name": "ام يوسف",
+      "countryCode": "EG",
+      "total": 30706
+    },
+    {
+      "rank": 8,
+      "name": "🤍🪻 Yosra",
+      "countryCode": "SD",
+      "total": 29500
+    },
+    {
+      "rank": 9,
+      "name": "ام احمد",
+      "countryCode": "EG",
+      "total": 20593
+    },
+    {
+      "rank": 10,
+      "name": "ماجده ابراهيم دسوقي",
+      "countryCode": "EG",
+      "total": 18565
+    }
+  ],
+  "groupChampion": {
+    "name": "المحبون",
+    "total": 108892,
+    "memberCount": 4
+  },
+  "competitionHeroes": {
+    "roundChampion": {
+      "labelAr": "بطل الأسبوع",
+      "name": "يونس",
+      "countryCode": "EG",
+      "roundTotal": 103953
+    },
+    "biggestRoundProgress": {
+      "labelAr": "أكبر تقدّم في الجولة",
+      "name": "🤍🪻 Yosra",
+      "countryCode": "SD",
+      "roundTotal": 29500,
+      "previousRoundTotal": 5718,
+      "progress": 23782
+    },
+    "newcomerHighlight": {
+      "labelAr": "وجه جديد",
+      "firstRound": true,
+      "name": "ام يوسف",
+      "countryCode": "EG",
+      "roundTotal": 30706
+    },
+    "round": "2027-01-01"
+  },
+  "leagues": {
+    "promoted": [
+      {
+        "name": "ام يوسف",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "وصية الرسول",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "🤍🌷",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "جنه",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "EG"
+      },
+      {
+        "name": "abit bedaso",
+        "fromTier": "baraka",
+        "toTier": "nur",
+        "flag": "ET"
+      },
+      {
+        "name": "سلفيه وأفتخر",
+        "fromTier": "nur",
+        "toTier": "fidda",
+        "flag": "EG"
+      },
+      {
+        "name": "ام نور",
+        "fromTier": "nur",
+        "toTier": "fidda",
+        "flag": "EG"
+      },
+      {
+        "name": "ذاكرة لله,",
+        "fromTier": "fidda",
+        "toTier": "dhahab",
+        "flag": "TN"
+      },
+      {
+        "name": "🤍🪻 Yosra",
+        "fromTier": "fidda",
+        "toTier": "dhahab",
+        "flag": "SD"
+      },
+      {
+        "name": "زهراء",
+        "fromTier": "dhahab",
+        "toTier": "fadaa",
+        "flag": "EG"
+      },
+      {
+        "name": "اللهم اغفر لأبى 💔H",
+        "fromTier": "dhahab",
+        "toTier": "fadaa",
+        "flag": "EG"
+      },
+      {
+        "name": "آلَحًمًدٍلَلَهّ 🥷🏻",
+        "fromTier": "dhahab",
+        "toTier": "fadaa",
+        "flag": "EG"
+      }
+    ],
+    "demoted": [
+      {
+        "name": "CADD12",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "81FB64",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "EADE24",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "91ACFC",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "68E32E",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "135496",
+        "fromTier": "nur",
+        "toTier": "baraka"
+      },
+      {
+        "name": "541C61",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "1F72FF",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "5FE774",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "BA9418",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "1F5316",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "C5ECA7",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "7040F8",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "D75ACA",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "ED0F24",
+        "fromTier": "fidda",
+        "toTier": "nur"
+      },
+      {
+        "name": "558192",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "54D8D0",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "842C93",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "B7992C",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "EE3255",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "35F34C",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "252167",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "6EF279",
+        "fromTier": "dhahab",
+        "toTier": "fidda"
+      },
+      {
+        "name": "Israa",
+        "fromTier": "fadaa",
+        "toTier": "dhahab",
+        "flag": "EG"
+      },
+      {
+        "name": "فاطمة من المغرب",
+        "fromTier": "fadaa",
+        "toTier": "dhahab",
+        "flag": "MA"
+      },
+      {
+        "name": "فطومى",
+        "fromTier": "fadaa",
+        "toTier": "dhahab",
+        "flag": "EG"
+      },
+      {
+        "name": "نوري",
+        "fromTier": "fadaa",
+        "toTier": "dhahab",
+        "flag": "EG"
+      },
+      {
+        "name": "056CED",
+        "fromTier": "fadaa",
+        "toTier": "dhahab"
+      }
+    ]
+  }
+}
