@@ -7,22 +7,23 @@
   "relegateCount": 3,
   "members": [
     {
-      "uid": "01e8b306de4924832b560ba66bf0214147104f2681bf2dbefdbf376d5c541c61",
-      "name": "541C61",
-      "score": 0,
+      "uid": "0522986cdb1ef974586f4d0ab450779160d7d26a17d48f69b68057d93b1aec42",
+      "name": "ام يوسف",
+      "flag": "EG",
+      "score": 100,
       "rank": 1,
       "zone": "promotion"
     },
     {
-      "uid": "02e511908f5d8ed6ac8c7652babec1d6bc4e1750d4b111c8a05ecf9c0ae118d9",
-      "name": "E118D9",
+      "uid": "01e8b306de4924832b560ba66bf0214147104f2681bf2dbefdbf376d5c541c61",
+      "name": "541C61",
       "score": 0,
       "rank": 2,
       "zone": "promotion"
     },
     {
-      "uid": "0522986cdb1ef974586f4d0ab450779160d7d26a17d48f69b68057d93b1aec42",
-      "name": "1AEC42",
+      "uid": "02e511908f5d8ed6ac8c7652babec1d6bc4e1750d4b111c8a05ecf9c0ae118d9",
+      "name": "E118D9",
       "score": 0,
       "rank": 3,
       "zone": "promotion"
