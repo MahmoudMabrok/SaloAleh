@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2027-01-01T13:46:37.143Z",
+  "generatedAt": "2027-01-01T17:07:40.560Z",
   "cairoDate": "2027-01-01",
   "counts": {
     "khatmaWird": 1,
-    "baqara": 4,
-    "salawat1000": 16,
-    "adhkarSabah": 2,
-    "adhkarMasa": 1,
+    "baqara": 7,
+    "salawat1000": 20,
+    "adhkarSabah": 4,
+    "adhkarMasa": 3,
     "sadaqah": 0,
     "silatRahim": 0,
-    "qiyamLayl": 1
+    "qiyamLayl": 3
   },
   "finishers": {
     "khatmaWird": [
@@ -19,6 +19,18 @@
       }
     ],
     "baqara": [
+      {
+        "name": "ام عبدالعزيز",
+        "country": "LY"
+      },
+      {
+        "name": "fcc174",
+        "country": "DZ"
+      },
+      {
+        "name": "ماجده ابراهيم دسوقي",
+        "country": "EG"
+      },
       {
         "name": "ae7973",
         "country": "DZ"
@@ -37,6 +49,22 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "عصام",
+        "country": "DZ"
+      },
+      {
+        "name": "ماجده ابراهيم دسوقي",
+        "country": "EG"
+      },
+      {
+        "name": "ادعولي بظهر الغيب",
+        "country": "EG"
+      },
+      {
+        "name": "الحمد لله ❤️",
+        "country": "EG"
+      },
       {
         "name": "dc912e",
         "country": "EG"
@@ -104,6 +132,14 @@
     ],
     "adhkarSabah": [
       {
+        "name": "ذاكرة لله,",
+        "country": "TN"
+      },
+      {
+        "name": "الحمد لله ❤️",
+        "country": "EG"
+      },
+      {
         "name": "غفر الله لابيها.. 💜",
         "country": "EG"
       },
@@ -114,6 +150,14 @@
     ],
     "adhkarMasa": [
       {
+        "name": "ذاكرة لله,",
+        "country": "TN"
+      },
+      {
+        "name": "عباد الله في الأرض",
+        "country": "EG"
+      },
+      {
         "name": "أم مـاريـة🩷\"))..",
         "country": "EG"
       }
@@ -121,6 +165,14 @@
     "sadaqah": [],
     "silatRahim": [],
     "qiyamLayl": [
+      {
+        "name": "0dfbe2",
+        "country": "MA"
+      },
+      {
+        "name": "سما العمروسي",
+        "country": "EG"
+      },
       {
         "name": "آلاء",
         "country": "EG"

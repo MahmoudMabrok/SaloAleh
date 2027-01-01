@@ -1,15 +1,15 @@
 {
   "hijriMonthKey": "1448-07",
-  "generatedAt": "2027-01-01T13:46:39.115Z",
+  "generatedAt": "2027-01-01T17:07:43.245Z",
   "users": {
     "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9": {
       "wirdCounts": {
         "adhkarMasa": 14,
-        "adhkarSabah": 16,
+        "adhkarSabah": 17,
         "khatmaWird": 10,
         "qiyamLayl": 1,
         "sadaqah": 10,
-        "salawat1000": 9
+        "salawat1000": 10
       }
     },
     "5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305": {
@@ -117,8 +117,8 @@
     },
     "8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542": {
       "wirdCounts": {
-        "adhkarMasa": 1,
-        "adhkarSabah": 11,
+        "adhkarMasa": 2,
+        "adhkarSabah": 12,
         "baqara": 2,
         "salawat1000": 16
       }
@@ -146,6 +146,11 @@
         "adhkarSabah": 1,
         "baqara": 1,
         "salawat1000": 1
+      }
+    },
+    "c4a89bd89cd6e0fc0362d1ee7bd638d30a9137467b5cb844bab3f327a9eb4598": {
+      "wirdCounts": {
+        "adhkarMasa": 1
       }
     },
     "ef717ac2dc048a0dda7fdeea7d40f48a2c16aa7463fab53fa67fe18132d3ae29": {
@@ -231,8 +236,8 @@
     },
     "5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24": {
       "wirdCounts": {
-        "baqara": 16,
-        "salawat1000": 15
+        "baqara": 17,
+        "salawat1000": 16
       }
     },
     "e19303d494c8e6a893a37f219f3904e30e34353905f8dae559af8f781401e59e": {
@@ -344,6 +349,16 @@
         "baqara": 1
       }
     },
+    "69bffc7398ebc0c9223fb3c768922667f988bae3b70cf60a65da60e5f2fcc174": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "d3739932536f7d805aa20e0069d0b5ebe6ad1397f8d2eefe0ab13b1e071083e8": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
     "dbb42505976f4b9894632cf11262d5698b2181600e74322051b6a94bfcae7973": {
       "wirdCounts": {
         "baqara": 1
@@ -358,6 +373,16 @@
       "wirdCounts": {
         "khatmaWird": 1,
         "salawat1000": 1
+      }
+    },
+    "798077b473397e55f0e6c8573984f955fedc1481b314d5eb9d3d7992020dfbe2": {
+      "wirdCounts": {
+        "qiyamLayl": 1
+      }
+    },
+    "9180a4b504f9aecdbc6fd907686890314118a5e9afb32a32ee6029593f058326": {
+      "wirdCounts": {
+        "qiyamLayl": 1
       }
     },
     "3f400620d297de4e78d4bbfe75f673a5421d129c5ffd6aacd0f4d06fba32ecde": {
@@ -448,7 +473,7 @@
     },
     "ed5768c38a647a64430e1a785165a151217bbc0885f181892edd7081c02d8012": {
       "wirdCounts": {
-        "salawat1000": 1
+        "salawat1000": 2
       }
     },
     "5f4619893374a868e11e4d38680d37a83b19a7419cbe894ace2f530923090c4c": {
@@ -497,6 +522,11 @@
       }
     },
     "71fca3a694d828a057ea3427e97568d541a68f8189d65764b414ba1e78b65f2a": {
+      "wirdCounts": {
+        "salawat1000": 1
+      }
+    },
+    "9af5c90941f6077137568dedf6643f8136ce5d83cc17c3766a00914975d56365": {
       "wirdCounts": {
         "salawat1000": 1
       }
