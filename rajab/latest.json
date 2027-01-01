@@ -1,123 +1,45 @@
 {
-  "generatedAt": "2026-12-31T17:40:21.914Z",
-  "cairoDate": "2026-12-31",
+  "generatedAt": "2027-01-01T00:22:32.241Z",
+  "cairoDate": "2027-01-01",
   "counts": {
-    "khatmaWird": 1,
-    "baqara": 4,
-    "salawat1000": 11,
-    "adhkarSabah": 1,
-    "adhkarMasa": 1,
-    "sadaqah": 1,
-    "silatRahim": 1,
+    "khatmaWird": 0,
+    "baqara": 2,
+    "salawat1000": 1,
+    "adhkarSabah": 0,
+    "adhkarMasa": 0,
+    "sadaqah": 0,
+    "silatRahim": 0,
     "qiyamLayl": 0
   },
   "finishers": {
-    "khatmaWird": [
-      {
-        "name": "شهودة",
-        "country": "EG"
-      }
-    ],
+    "khatmaWird": [],
     "baqara": [
       {
-        "name": "dc912e",
-        "country": "EG"
-      },
-      {
-        "name": "🤍🪻 Yosra",
-        "country": "SD"
-      },
-      {
-        "name": "غفر الله لابيها.. 💜",
-        "country": "EG"
-      },
-      {
         "name": "آلَحًمًدٍلَلَهّ 🥷🏻",
+        "country": "EG"
+      },
+      {
+        "name": "أحمد محمود الشويخ",
         "country": "EG"
       }
     ],
     "salawat1000": [
       {
-        "name": "5d765e",
-        "country": "YE"
-      },
-      {
-        "name": "ايه",
-        "country": "EG"
-      },
-      {
-        "name": "شهودة",
-        "country": "EG"
-      },
-      {
-        "name": "بسملة",
-        "country": "EG"
-      },
-      {
-        "name": "ام يوسف",
-        "country": "EG"
-      },
-      {
-        "name": "توتو",
-        "country": "EG"
-      },
-      {
-        "name": "سلفيه وأفتخر",
-        "country": "EG"
-      },
-      {
-        "name": "سهير",
-        "country": "EG"
-      },
-      {
-        "name": "اللهم أشفي والدي",
-        "country": "LY"
-      },
-      {
-        "name": "ذاكرة لله",
+        "name": "ذاكرة لله,",
         "country": "TN"
-      },
-      {
-        "name": "آلَحًمًدٍلَلَهّ 🥷🏻",
-        "country": "EG"
       }
     ],
-    "adhkarSabah": [
-      {
-        "name": "dc912e",
-        "country": "EG"
-      }
-    ],
-    "adhkarMasa": [
-      {
-        "name": "dc912e",
-        "country": "EG"
-      }
-    ],
-    "sadaqah": [
-      {
-        "name": "2FD00B",
-        "country": "EG"
-      }
-    ],
-    "silatRahim": [
-      {
-        "name": "محمود",
-        "country": "EG"
-      }
-    ],
+    "adhkarSabah": [],
+    "adhkarMasa": [],
+    "sadaqah": [],
+    "silatRahim": [],
     "qiyamLayl": []
   },
-  "khatmaFinishers": [
-    {
-      "name": "شهودة",
-      "country": "EG"
-    }
-  ],
+  "khatmaFinishers": [],
   "sadaqaCommunity": {
-    "todayAmount": 300,
-    "monthAmount": 300,
-    "todayDonors": 1,
-    "monthDonors": 1
+    "todayAmount": 0,
+    "monthAmount": 700,
+    "todayDonors": 0,
+    "monthDonors": 2
   }
 }
