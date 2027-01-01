@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2027-01-01T09",
+  "lastFcmHourKey": "2027-01-01T12",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -65,40 +65,41 @@
     "qiyamLayl:023ccb5cd07e0308bdbf6d28c6663e24d53e25bf8ba718bacf52f38e01025e0b:2027-01-01": 1798787067789,
     "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2027-01-01": 1798787067789,
     "salawat1000:294efacf5faf40bda8cb6d3fc512534416c01a70dcc3d5c7f908f6b9ea9d8a08:2027-01-01": 1798787067789,
-    "salawat1000:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2027-01-01": 1798787067789
+    "salawat1000:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2027-01-01": 1798787067789,
+    "khatmaWird:17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153:2027-01-01": 1798799132268,
+    "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2027-01-01": 1798799132268,
+    "salawat1000:64347670a941ba513dd1fdc507d94839a5fedb37a98074be25c4c5ff1ee091ec:2027-01-01": 1798799132268,
+    "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2027-01-01": 1798799132268,
+    "salawat1000:a6edef5b54050a0eeff694c23ec03d8ff1e6110d49bf2452f2bc7a9c52f706ba:2027-01-01": 1798799132268,
+    "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2027-01-01": 1798799132268,
+    "salawat1000:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2027-01-01": 1798799132268
   },
   "namesSentThisHour": [
-    "آلاء",
-    "غفر الله لابيها.. 💜",
-    "🤍🪻 Yosra",
-    "آلاء",
-    "ايه",
-    "🤍🪻 Yosra",
-    "غفر الله لابيها.. 💜"
+    "اللهم بارك لنا ف رجب",
+    "يونس",
+    "توتو",
+    "اللهم أشفي والدي",
+    "MF1979",
+    "سهير",
+    "محمود"
   ],
   "namesSentByWird": {
-    "adhkarSabah": [
-      "آلاء",
-      "غفر الله لابيها.. 💜"
-    ],
-    "baqara": [
-      "🤍🪻 Yosra"
-    ],
-    "qiyamLayl": [
-      "آلاء"
+    "khatmaWird": [
+      "اللهم بارك لنا ف رجب"
     ],
     "salawat1000": [
-      "ايه",
-      "🤍🪻 Yosra",
-      "غفر الله لابيها.. 💜"
+      "يونس",
+      "توتو",
+      "اللهم أشفي والدي",
+      "MF1979",
+      "سهير",
+      "محمود"
     ]
   },
   "wirdFcmSentThisHour": {
-    "adhkarSabah": true,
-    "baqara": true,
-    "qiyamLayl": true,
+    "khatmaWird": true,
     "salawat1000": true
   },
-  "namesSentHourKey": "2027-01-01T09",
-  "updatedAt": "2027-01-01T07:04:26.522Z"
+  "namesSentHourKey": "2027-01-01T12",
+  "updatedAt": "2027-01-01T10:25:31.212Z"
 }
