@@ -24,6 +24,12 @@ class DailyGoalHapticTest {
     }
 
     @Test
+    fun pulseCountMatchesCompletionOrdinalNotDelta() {
+        assertEquals(3, dailyGoalCompletionPulseCount(299, 301, 100))
+        assertNull(dailyGoalCompletionPulseCount(300, 301, 100))
+    }
+
+    @Test
     fun capAtFivePulses() {
         assertEquals(5, dailyGoalCompletionPulseCount(0, 600, 100))
         assertEquals(5, dailyGoalCompletionPulseCount(490, 550, 100))

@@ -181,7 +181,7 @@ val appModule = module {
     single { UpdateChecker(get(), get()) }
     single { EngagementStore(get()) }
     single { DailyGoalStore(get()) }
-    single { DailyGoalHapticFeedback(get(), get()) }
+    single { DailyGoalHapticFeedback(get<NotificationSettingsStore>(), get<DailyGoalStore>()) }
     single { RoundStreakStore(get()) }
     single { OsmaBadgeStore(get()) }
     single { OsmaBadgeCoordinator(get(), get(), get(), get(), get(), get()) }
