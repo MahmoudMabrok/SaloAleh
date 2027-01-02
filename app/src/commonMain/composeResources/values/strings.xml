@@ -1039,6 +1039,8 @@
     <string name="settings_hadith_on_open_subtitle">عرض حديث في فضل الصلاة على النبي ﷺ</string>
     <string name="settings_show_rank">عرض ترتيبك</string>
     <string name="settings_show_rank_subtitle">إظهار مرتبتك في المسابقة على الشاشة الرئيسية</string>
+    <string name="settings_daily_goal_haptic">اهتزاز عند تحقيق الهدف اليومي</string>
+    <string name="settings_daily_goal_haptic_subtitle">نبضات قصيرة عند إكمال الهدف اليومي أو تكراره أثناء العدّ بلا نظر للشاشة</string>
     <string name="settings_challenges_layout_label">شكل شاشة التحديات</string>
     <string name="settings_challenges_layout_list">قائمة</string>
     <string name="settings_challenges_layout_grid">شبكة</string>

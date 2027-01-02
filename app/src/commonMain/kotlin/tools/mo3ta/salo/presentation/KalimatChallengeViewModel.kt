@@ -15,6 +15,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.data.kalimat.KalimatChallengeFirebaseClient
 import tools.mo3ta.salo.data.kalimat.KalimatChallengeStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
@@ -36,6 +37,7 @@ class KalimatChallengeViewModel(
     private val sessionStore: MohamedLoversSessionStore,
     private val countryCodeProvider: CountryCodeProvider,
     private val challengeBadgeStore: ChallengeBadgeStore,
+    private val dailyGoalHaptic: DailyGoalHapticFeedback,
 ) : ViewModel() {
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
@@ -129,6 +131,7 @@ class KalimatChallengeViewModel(
         val today = today()
         val before = _todayCount.value
         val updated = store.incrementToday(today)
+        dailyGoalHaptic.onCountIncreased(before, updated, KALIMAT_CHALLENGE_DAILY_GOAL)
         _todayCount.value = updated
         _tasbihSerial.update { it + 1 }
         maybeRecordWin(today, updated)
@@ -158,6 +161,7 @@ class KalimatChallengeViewModel(
         val today = today()
         val before = store.todayCount(today)
         val updated = store.addToday(today, count, manualCapToday(today))
+        dailyGoalHaptic.onCountIncreased(before, updated, KALIMAT_CHALLENGE_DAILY_GOAL)
         _todayCount.value = updated
         _tasbihSerial.update { it + 1 }
         maybeRecordWin(today, updated)

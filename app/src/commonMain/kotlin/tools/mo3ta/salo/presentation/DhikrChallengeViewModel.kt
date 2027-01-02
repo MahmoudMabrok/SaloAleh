@@ -15,6 +15,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.domain.ChallengeManualCap
 import tools.mo3ta.salo.domain.ChallengeType
 import tools.mo3ta.salo.domain.DHIKR_CHALLENGE_DAILY_GOAL
@@ -29,6 +30,7 @@ class DhikrChallengeViewModel(
     private val sessionStore: MohamedLoversSessionStore,
     private val countryCodeProvider: CountryCodeProvider,
     private val challengeBadgeStore: ChallengeBadgeStore,
+    private val dailyGoalHaptic: DailyGoalHapticFeedback,
 ) : ViewModel() {
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
@@ -110,7 +112,9 @@ class DhikrChallengeViewModel(
 
     fun onDhikrTap() {
         val today = today()
+        val before = store.todayCount(today)
         val updated = store.incrementToday(today)
+        dailyGoalHaptic.onCountIncreased(before, updated, DHIKR_CHALLENGE_DAILY_GOAL)
         maybeRecordWin(today, updated)
         // Celebrate once when today's goal is first reached — not every extra hundred.
         val isMilestone = updated == DHIKR_CHALLENGE_DAILY_GOAL
@@ -145,6 +149,7 @@ class DhikrChallengeViewModel(
         val today = today()
         val before = store.todayCount(today)
         val updated = store.addToday(today, count, manualCapToday(today))
+        dailyGoalHaptic.onCountIncreased(before, updated, DHIKR_CHALLENGE_DAILY_GOAL)
         maybeRecordWin(today, updated)
         val crossedGoal = before < DHIKR_CHALLENGE_DAILY_GOAL && updated >= DHIKR_CHALLENGE_DAILY_GOAL
         val milestone = DHIKR_CHALLENGE_DAILY_GOAL

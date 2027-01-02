@@ -20,6 +20,7 @@ import tools.mo3ta.salo.AndroidAppContext
 import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.data.billing.PremiumStore
 import tools.mo3ta.salo.data.country.CountryCodeProvider
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.engagement.EngagementStore
 import tools.mo3ta.salo.data.engagement.RoundStreakStore
@@ -76,6 +77,7 @@ class MohamedLoversDailyPushCapReconcileRobolectricTest {
             engagementStore = EngagementStore(MapSettings()),
             hadithStore = DailyHadithStore(MapSettings()),
             dailyGoalStore = dailyGoalStore,
+            dailyGoalHaptic = DailyGoalHapticFeedback(NotificationSettingsStore(MapSettings()), dailyGoalStore),
             roundStreakStore = RoundStreakStore(MapSettings()),
             settingsStore = NotificationSettingsStore(MapSettings()),
             sessionStore = sessionStore,

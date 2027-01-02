@@ -11,6 +11,7 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import tools.mo3ta.salo.data.billing.PremiumStore
 import tools.mo3ta.salo.data.country.CountryCodeProvider
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.engagement.EngagementStore
 import tools.mo3ta.salo.data.engagement.RoundStreakStore
@@ -79,9 +80,10 @@ class MohamedLoversViewModelHeartTest {
             repository = repo,
             engagementStore = EngagementStore(MapSettings()),
             hadithStore = DailyHadithStore(MapSettings()),
-            dailyGoalStore = DailyGoalStore(MapSettings()),
+            dailyGoalStore = dailyGoalStore,
+            dailyGoalHaptic = DailyGoalHapticFeedback(settingsStore, dailyGoalStore),
             roundStreakStore = RoundStreakStore(MapSettings()),
-            settingsStore = NotificationSettingsStore(MapSettings()),
+            settingsStore = settingsStore,
             sessionStore = sessionStore,
             premiumStore = premiumStore,
             heartStore = heartStore,
