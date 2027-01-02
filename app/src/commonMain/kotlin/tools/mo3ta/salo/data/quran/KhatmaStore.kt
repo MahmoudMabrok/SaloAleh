@@ -14,11 +14,12 @@ import tools.mo3ta.salo.domain.khatmaDays
  * Firebase. Keys:
  * - `khatma_number`, `khatma_start`, `khatma_end` — the open khatma
  * - `khatma_pages` — unique pages 1..604 already read in it (sorted csv)
- * - `khatma_last_page` — last page reached, including a repeat
+ * - `khatma_last_page` — furthest new page reached in this khatma (re-reads do not move it)
  * - `khatma_today_date`, `khatma_today_pages` — pages marked today (map highlight)
  * - `khatma_history` — finished khatmas, `number|start|end` joined by `;`
  * - `khatma_seed_resolved` — device flag, kept across an account restore
  * - `khatma_log_{n}` — per-khatma daily log of NEW unique pages: `date:count,…`
+ * - `khatma_log_pages_{n}` — same days, page numbers credited that day: `date:1,2,3,…` (90-day window)
  * - `khatma_goal_date`, `khatma_goal_number` — optional finish target for the open khatma
  * - `khatma_wird_reminder_*` — optional local daily reminder time + toggle
  */
@@ -68,18 +69,23 @@ class KhatmaStore(
         val beforePages = current.pages
         val before = beforePages.size
         val merged = applyUniquePages(beforePages, valid)
-        val newUnique = (merged - beforePages).size
+        val newlyAdded = merged - beforePages
+        val newUnique = newlyAdded.size
         val completedNow = before < KHATMA_PAGE_COUNT && merged.size == KHATMA_PAGE_COUNT
+        val updatedLast = resolveLastPageAfterMark(current.lastPage, newlyAdded, valid)
         val updated = current.copy(
             pages = merged,
-            lastPage = valid.last(),
+            lastPage = updatedLast,
             end = if (merged.size == KHATMA_PAGE_COUNT) current.end ?: today else current.end,
         )
         save(updated)
         val fresh = merged.size - before
         if (countAsToday) {
             addReadToday(today, valid.toSet(), fresh)
-            if (newUnique > 0) addDailyLog(current.number, today, newUnique)
+            if (newUnique > 0) {
+                addDailyLog(current.number, today, newUnique)
+                addDailyLogPages(current.number, today, newlyAdded)
+            }
             hijriMonthDistinctPages?.recordNewPages(today, valid)
             notifyProgressChanged()
         }
@@ -123,6 +129,10 @@ class KhatmaStore(
 
     fun dailyLog(khatmaNumber: Int): Map<LocalDate, Int> =
         decodeDailyLog(settings.getStringOrNull(logKey(khatmaNumber)))
+
+    /** New unique mushaf pages credited to the khatma on each day (bounded history). */
+    fun dailyLogPages(khatmaNumber: Int): Map<LocalDate, Set<Int>> =
+        decodeDailyPageLog(settings.getStringOrNull(logPagesKey(khatmaNumber)))
 
     fun newUniquePagesOn(khatmaNumber: Int, day: LocalDate): Int =
         dailyLog(khatmaNumber)[day] ?: 0
@@ -217,6 +227,16 @@ class KhatmaStore(
         settings.putString(key, encodeDailyLog(map))
     }
 
+    private fun addDailyLogPages(khatmaNumber: Int, day: LocalDate, pages: Set<Int>) {
+        if (pages.isEmpty()) return
+        val key = logPagesKey(khatmaNumber)
+        val map = decodeDailyPageLog(settings.getStringOrNull(key)).toMutableMap()
+        map[day] = (map[day].orEmpty() + pages).filter { it in 1..KHATMA_PAGE_COUNT }.toSet()
+        val cutoff = LocalDate.fromEpochDays(day.toEpochDays() - DAILY_LOG_PAGES_MAX_DAYS)
+        val pruned = map.filterKeys { it >= cutoff }
+        settings.putString(key, encodeDailyPageLog(pruned))
+    }
+
     companion object {
         private const val DEFAULT_WIRD_TIME = "20:00"
         const val KEY_NUMBER = "khatma_number"
@@ -235,8 +255,44 @@ class KhatmaStore(
         const val KEY_WIRD_REMINDER_TIME = "khatma_wird_reminder_time"
 
         fun logKey(khatmaNumber: Int): String = "khatma_log_$khatmaNumber"
+        fun logPagesKey(khatmaNumber: Int): String = "khatma_log_pages_$khatmaNumber"
+
+        const val DAILY_LOG_PAGES_MAX_DAYS = 90
     }
 }
+
+/** Furthest forward reach only; filling gaps behind [previous] does not move the resume page. */
+internal fun resolveLastPageAfterMark(
+    previous: Int?,
+    newlyAdded: Set<Int>,
+    validOrder: List<Int>,
+): Int? {
+    if (newlyAdded.isEmpty()) return previous
+    val newInBatch = validOrder.filter { it in newlyAdded }
+    val furthestNew = newInBatch.maxOrNull() ?: return previous
+    return when (previous) {
+        null -> furthestNew
+        else -> if (furthestNew > previous) furthestNew else previous
+    }
+}
+
+internal fun encodeDailyPageLog(map: Map<LocalDate, Set<Int>>): String =
+    map.entries
+        .sortedBy { it.key }
+        .joinToString(";") { "${it.key}:${encodePages(it.value)}" }
+
+internal fun decodeDailyPageLog(raw: String?): Map<LocalDate, Set<Int>> =
+    raw.orEmpty()
+        .split(';')
+        .mapNotNull { entry ->
+            val colon = entry.indexOf(':')
+            if (colon <= 0) return@mapNotNull null
+            val date = entry.substring(0, colon).toDate() ?: return@mapNotNull null
+            val pages = decodePages(entry.substring(colon + 1))
+            if (pages.isEmpty()) return@mapNotNull null
+            date to pages
+        }
+        .toMap()
 
 internal fun encodeDailyLog(map: Map<LocalDate, Int>): String =
     map.entries

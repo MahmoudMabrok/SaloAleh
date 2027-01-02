@@ -3,6 +3,8 @@ package tools.mo3ta.salo.ui.quran
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,10 +16,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,9 +39,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.KhatmaDailyLogEncouragement
+import tools.mo3ta.salo.domain.KhatmaDailyLogEntry
 import tools.mo3ta.salo.domain.KhatmaDailyPagesLogModel
+import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.khatma_daily_log_encourage_building
 import tools.mo3ta.salo.generated.resources.khatma_daily_log_encourage_champion
@@ -56,6 +66,10 @@ import tools.mo3ta.salo.generated.resources.khatma_pulse_stat_streak_longest
 internal const val KhatmaDailyPagesLogSectionTag = "khatma_daily_pages_log"
 internal const val KhatmaDailyPagesPulseTag = "khatma_daily_pages_pulse"
 internal const val KhatmaDailyPagesEncourageTag = "khatma_daily_pages_encourage"
+private const val PULSE_BAR_WIDTH_DP = 26
+private const val PULSE_VISIBLE_BARS = 14
+private val MissedBarRed = Color(0xFFC62828)
+private val MissedBarRedSoft = Color(0xFFEF9A9A)
 
 @Composable
 internal fun KhatmaDailyPagesLogSection(
@@ -165,50 +179,19 @@ internal fun KhatmaDailyPagesLogSection(
             )
         }
 
+        val expandedDays = remember { mutableStateMapOf<LocalDate, Boolean>() }
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             log.entries.forEach { entry ->
-                val rowBackground = when {
-                    entry.isToday && entry.isMissed -> QuranColors.WarnBanner.copy(alpha = 0.55f)
-                    entry.isMissed -> Color.Transparent
-                    else -> Color.Transparent
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(rowBackground)
-                        .padding(horizontal = 4.dp, vertical = 3.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = entry.dateLabel,
-                        color = when {
-                            entry.isToday && !entry.isMissed -> QuranColors.Teal
-                            entry.isMissed -> QuranColors.Muted
-                            else -> QuranColors.Ink
-                        },
-                        fontSize = 13.sp,
-                        fontWeight = if (entry.isToday) FontWeight.Black else FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = entry.pagesLabel,
-                        color = when {
-                            entry.isMissed && entry.isToday -> QuranColors.WarnBannerInk
-                            entry.isMissed -> QuranColors.Muted
-                            else -> QuranColors.GoldDeep
-                        },
-                        fontSize = if (entry.isMissed && entry.isToday) 11.5.sp else 13.sp,
-                        fontWeight = if (entry.isMissed) FontWeight.SemiBold else FontWeight.Black,
-                        maxLines = 2,
-                        textAlign = TextAlign.End,
-                        lineHeight = if (entry.isMissed && entry.isToday) 16.sp else 18.sp,
-                        modifier = Modifier.weight(1.1f),
-                    )
-                }
+                KhatmaDailyLogRow(
+                    entry = entry,
+                    expanded = expandedDays[entry.date] == true,
+                    onToggleExpand = {
+                        if (entry.hasPageDetail && entry.pageDetailFull != entry.pageDetailCompact) {
+                            val key = entry.date
+                            expandedDays[key] = !(expandedDays[key] ?: false)
+                        }
+                    },
+                )
             }
         }
     }
@@ -268,7 +251,7 @@ private fun KhatmaPulseChartLegend() {
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(start = 4.dp, end = 12.dp),
         )
-        LegendDot(color = QuranColors.Track.copy(alpha = 0.9f))
+        LegendDot(color = MissedBarRed.copy(alpha = 0.75f))
         Text(
             text = stringResource(Res.string.khatma_daily_log_legend_missed),
             color = QuranColors.Muted,
@@ -324,72 +307,217 @@ private fun PulseStatChip(
 }
 
 @Composable
+private fun KhatmaDailyLogRow(
+    entry: KhatmaDailyLogEntry,
+    expanded: Boolean,
+    onToggleExpand: () -> Unit,
+) {
+    val rowBackground = when {
+        entry.isToday && entry.isMissed -> QuranColors.WarnBanner.copy(alpha = 0.55f)
+        else -> Color.Transparent
+    }
+    val detailText = when {
+        !entry.hasPageDetail -> null
+        expanded -> entry.pageDetailFull
+        else -> entry.pageDetailCompact
+    }
+    val canExpand = entry.hasPageDetail &&
+        entry.pageDetailFull != null &&
+        entry.pageDetailCompact != null &&
+        entry.pageDetailFull != entry.pageDetailCompact
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .background(rowBackground)
+            .then(
+                if (canExpand) {
+                    Modifier.clickable(onClick = onToggleExpand)
+                } else {
+                    Modifier
+                },
+            )
+            .padding(horizontal = 4.dp, vertical = 3.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(
+            text = entry.dateLabel,
+            color = when {
+                entry.isToday && !entry.isMissed -> QuranColors.Teal
+                entry.isMissed -> if (entry.isToday) QuranColors.WarnBannerInk else QuranColors.Muted
+                else -> QuranColors.Ink
+            },
+            fontSize = 13.sp,
+            fontWeight = if (entry.isToday) FontWeight.Black else FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Column(
+            modifier = Modifier.weight(1.15f),
+            horizontalAlignment = Alignment.End,
+        ) {
+            Text(
+                text = entry.pagesLabel,
+                color = when {
+                    entry.isMissed && entry.isToday -> QuranColors.WarnBannerInk
+                    entry.isMissed -> QuranColors.Muted
+                    else -> QuranColors.GoldDeep
+                },
+                fontSize = if (entry.isMissed && entry.isToday) 11.5.sp else 13.sp,
+                fontWeight = if (entry.isMissed) FontWeight.SemiBold else FontWeight.Black,
+                maxLines = 2,
+                textAlign = TextAlign.End,
+                lineHeight = if (entry.isMissed && entry.isToday) 16.sp else 18.sp,
+            )
+            if (detailText != null) {
+                Text(
+                    text = detailText,
+                    color = QuranColors.Muted,
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = if (expanded) 8 else 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.End,
+                    lineHeight = 15.sp,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun KhatmaPagesPulseChart(
     log: KhatmaDailyPagesLogModel,
     modifier: Modifier = Modifier,
 ) {
-    val chartHeight = 76.dp
+    val plotHeight = 52.dp
+    val labelRowHeight = 28.dp
+    val chartHeight = plotHeight + labelRowHeight + 14.dp
     val maxPages = log.pulseMaxPages.toFloat().coerceAtLeast(1f)
     val goal = log.dailyGoal
-    val missedBar = Color(0xFFD8E4DE)
-    val missedTodayBar = QuranColors.WarnBannerStroke.copy(alpha = 0.85f)
+    val barWidth = PULSE_BAR_WIDTH_DP.dp
+    val gap = 3.dp
+    val scrollState = rememberScrollState()
+
+    LaunchedEffect(log.pulseBars.size) {
+        scrollState.scrollTo(scrollState.maxValue)
+    }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        BoxWithConstraints(
-            modifier = modifier.height(chartHeight),
-        ) {
+        BoxWithConstraints(modifier = modifier.height(chartHeight)) {
             val barCount = log.pulseBars.size.coerceAtLeast(1)
-            val gap = 2.dp
-            val barWidth = (maxWidth - gap * (barCount - 1)) / barCount
-
-            if (goal > 0) {
-                Canvas(Modifier.matchParentSize()) {
-                    val goalFraction = (goal / maxPages).coerceIn(0f, 1f)
-                    val y = size.height * (1f - goalFraction)
-                    drawLine(
-                        color = QuranColors.GoldDeep.copy(alpha = 0.55f),
-                        start = Offset(0f, y),
-                        end = Offset(size.width, y),
-                        strokeWidth = 2f,
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f)),
-                    )
-                }
+            val contentWidth = barWidth * barCount + gap * (barCount - 1).coerceAtLeast(0)
+            val needsScroll = barCount > PULSE_VISIBLE_BARS
+            val scrollModifier = if (needsScroll) {
+                Modifier.horizontalScroll(scrollState)
+            } else {
+                Modifier.widthIn(max = maxWidth)
             }
 
-            Row(
-                modifier = Modifier.matchParentSize(),
-                horizontalArrangement = Arrangement.spacedBy(gap),
-                verticalAlignment = Alignment.Bottom,
+            Box(
+                modifier = scrollModifier.fillMaxWidth(),
             ) {
-                log.pulseBars.forEach { bar ->
-                    val fraction = (bar.pages / maxPages).coerceIn(0f, 1f)
-                    val barColor = when {
-                        bar.pages > 0 && bar.isToday -> QuranColors.Teal
-                        bar.pages > 0 -> QuranColors.LightTeal
-                        bar.isToday -> missedTodayBar
-                        else -> missedBar
-                    }
+                Column(Modifier.width(contentWidth)) {
                     Box(
                         modifier = Modifier
-                            .width(barWidth)
-                            .fillMaxHeight(),
-                        contentAlignment = Alignment.BottomCenter,
+                            .fillMaxWidth()
+                            .height(plotHeight + 14.dp),
                     ) {
-                        if (fraction > 0f) {
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .fillMaxHeight(fraction.coerceAtLeast(0.08f))
-                                    .clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp))
-                                    .background(barColor),
-                            )
-                        } else {
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(4.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(barColor),
+                        if (goal > 0) {
+                            Canvas(Modifier.matchParentSize()) {
+                                val plotTop = 14.dp.toPx()
+                                val plotBottom = size.height
+                                val plotH = plotBottom - plotTop
+                                val goalFraction = (goal / maxPages).coerceIn(0f, 1f)
+                                val y = plotBottom - plotH * goalFraction
+                                drawLine(
+                                    color = QuranColors.GoldDeep.copy(alpha = 0.55f),
+                                    start = Offset(0f, y),
+                                    end = Offset(size.width, y),
+                                    strokeWidth = 2f,
+                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f)),
+                                )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 14.dp)
+                                .height(plotHeight),
+                            horizontalArrangement = Arrangement.spacedBy(gap),
+                            verticalAlignment = Alignment.Bottom,
+                        ) {
+                            log.pulseBars.forEach { bar ->
+                                val fraction = (bar.pages / maxPages).coerceIn(0f, 1f)
+                                val barColor = when {
+                                    bar.pages > 0 && bar.isToday -> QuranColors.Teal
+                                    bar.pages > 0 -> QuranColors.LightTeal
+                                    bar.isToday -> MissedBarRedSoft
+                                    else -> MissedBarRed.copy(alpha = 0.35f)
+                                }
+                                Column(
+                                    modifier = Modifier.width(barWidth),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Bottom,
+                                ) {
+                                    if (bar.pages > 0) {
+                                        Text(
+                                            text = bar.pages.toArabicDigits(),
+                                            color = QuranColors.Ink,
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier.padding(bottom = 2.dp),
+                                        )
+                                    }
+                                    if (bar.isMissed) {
+                                        Text(
+                                            text = "💔",
+                                            fontSize = 8.sp,
+                                            modifier = Modifier.padding(bottom = 1.dp),
+                                        )
+                                        Box(
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .height(6.dp)
+                                                .clip(RoundedCornerShape(2.dp))
+                                                .background(barColor),
+                                        )
+                                    } else {
+                                        Box(
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .height(
+                                                    (plotHeight * fraction.coerceAtLeast(0.12f))
+                                                        .coerceAtLeast(8.dp),
+                                                )
+                                                .clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp))
+                                                .background(barColor),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(labelRowHeight),
+                        horizontalArrangement = Arrangement.spacedBy(gap),
+                    ) {
+                        log.pulseBars.forEach { bar ->
+                            Text(
+                                text = bar.label,
+                                color = if (bar.isMissed) MissedBarRed else QuranColors.Muted,
+                                fontSize = 9.sp,
+                                fontWeight = if (bar.isToday) FontWeight.Black else FontWeight.Bold,
+                                maxLines = 1,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.width(barWidth),
                             )
                         }
                     }

@@ -65,6 +65,11 @@ class KhatmaDailyPagesLogScreenshotTest {
             LocalDate(2026, 12, 21) to 2,
             today to 2,
         ),
+        dailyPageNumbers = mapOf(
+            LocalDate(2026, 12, 21) to setOf(175, 176),
+            today to setOf(179, 180),
+            LocalDate(2026, 12, 15) to setOf(150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170),
+        ),
         today = today,
         khatmaStart = start,
         dailyGoal = 10,
@@ -124,6 +129,25 @@ class KhatmaDailyPagesLogScreenshotTest {
             ),
         ),
     ).let { it.copy(dailyPagesLog = missedDaysLog()) }
+
+    @Test
+    fun dailyPagesLog_chartWithPageRangesForPr() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(
+                    Modifier
+                        .width(411.dp)
+                        .background(QuranColors.Cream)
+                        .padding(12.dp),
+                ) {
+                    KhatmaDailyPagesLogSection(log = missedDaysLog())
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag(KhatmaDailyPagesPulseTag).assertIsDisplayed()
+        activity!!.captureSectionPng("khatma-daily-log-chart-and-ranges", this)
+    }
 
     @Test
     fun dailyPagesLog_withMissedDays() = runAndroidComposeUiTest<ComponentActivity> {

@@ -28,7 +28,7 @@ class KhatmaStoreTest {
     }
 
     @Test
-    fun aRepeatDoesNotAdvanceAndTheLastPageStillMoves() {
+    fun aRepeatDoesNotAdvanceKhatmaOrMoveLastPage() {
         val store = KhatmaStore(MapSettings())
         store.markPages(today, listOf(4, 5))
         val again = store.markPages(today, listOf(5))
@@ -36,6 +36,39 @@ class KhatmaStoreTest {
         assertEquals(5, again.khatma.lastPage)
         assertFalse(again.newlyCompleted)
         assertEquals(setOf(4, 5), store.readToday(today))
+    }
+
+    @Test
+    fun rereadPagesLeaveLastPageUnchanged() {
+        val store = KhatmaStore(MapSettings())
+        store.markPages(today, listOf(1, 2, 100))
+        assertEquals(100, store.current(today).lastPage)
+        store.markPages(today, listOf(293, 294, 295, 296, 297, 298, 299, 300))
+        assertEquals(300, store.current(today).lastPage)
+        val afterKahf = store.markPages(today, listOf(293, 294, 295))
+        assertEquals(300, afterKahf.khatma.lastPage)
+        assertEquals(11, store.newUniquePagesOn(1, today))
+    }
+
+    @Test
+    fun newPageAheadOfLastPageUpdatesResume() {
+        val store = KhatmaStore(MapSettings())
+        store.markPages(today, listOf(10, 11, 50))
+        assertEquals(50, store.current(today).lastPage)
+        store.markPages(today, listOf(10, 11))
+        assertEquals(50, store.current(today).lastPage)
+        val ahead = store.markPages(today, listOf(55))
+        assertEquals(55, ahead.khatma.lastPage)
+    }
+
+    @Test
+    fun dailyLogPagesRecordsNewUniquePagesPerDay() {
+        val store = KhatmaStore(MapSettings())
+        store.markPages(today, listOf(3, 4, 5))
+        store.markPages(today, listOf(5, 6))
+        assertEquals(setOf(3, 4, 5, 6), store.dailyLogPages(1)[today])
+        store.markPages(later, listOf(7))
+        assertEquals(setOf(7), store.dailyLogPages(1)[later])
     }
 
     @Test

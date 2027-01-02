@@ -25,17 +25,34 @@ class KhatmaDailyPagesLogTest {
     }
 
     @Test
-    fun pulseBars_newestFirstAndIncludeGaps() {
+    fun pulseBars_oldestFirstThroughTodayWithGaps() {
         val log = mapOf(
             LocalDate(2026, 12, 18) to 5,
             today to 10,
         )
         val model = buildKhatmaDailyPagesLog(log, today, start, windowDays = 5)
-        assertEquals(today, model.pulseBars.first().date)
-        assertEquals(10, model.pulseBars.first().pages)
-        assertTrue(model.pulseBars.first().isToday)
-        assertEquals(0, model.pulseBars[1].pages)
+        assertEquals(today, model.pulseBars.last().date)
+        assertEquals(10, model.pulseBars.last().pages)
+        assertTrue(model.pulseBars.last().isToday)
+        assertEquals(0, model.pulseBars[model.pulseBars.size - 2].pages)
+        assertEquals("اليوم", model.pulseBars.last().label)
         assertFalse(model.isEmpty)
+    }
+
+    @Test
+    fun entries_includePageRangesWhenProvided() {
+        val log = mapOf(today to 3)
+        val pages = mapOf(today to setOf(10, 11, 20))
+        val model = buildKhatmaDailyPagesLog(
+            log,
+            today,
+            start,
+            windowDays = 3,
+            dailyPageNumbers = pages,
+        )
+        val row = model.entries.first { it.isToday }
+        assertTrue(row.hasPageDetail)
+        assertEquals("من ١٠ إلى ١١، وص ٢٠", row.pageDetailFull)
     }
 
     @Test
