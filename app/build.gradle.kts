@@ -205,4 +205,3 @@ android {
 configurations.matching { it.name.contains("compileOnly", ignoreCase = true) }.configureEach {
     exclude(group = "com.google.j2objc", module = "j2objc-annotations")
 }
-

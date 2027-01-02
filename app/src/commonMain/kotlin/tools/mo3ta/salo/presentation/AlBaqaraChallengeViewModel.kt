@@ -23,7 +23,6 @@ import tools.mo3ta.salo.data.quran.QuranChallengeStore
 import tools.mo3ta.salo.data.quran.QuranMushafMilestoneStore
 import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
-import tools.mo3ta.salo.domain.ALBAQARA_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.ALBAQARA_PAGE_COUNT
 import tools.mo3ta.salo.domain.AlBaqaraLeaderboardEntry
 import tools.mo3ta.salo.domain.BaqaraMushafCompletion

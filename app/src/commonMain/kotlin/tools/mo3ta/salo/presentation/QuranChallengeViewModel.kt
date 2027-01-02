@@ -139,9 +139,8 @@ class QuranChallengeViewModel(
 
     fun onQuranPageTap() {
         val today = today()
-        val before = store.todayCount(today)
         val updated = store.incrementToday(today)
-        publishPageCount(today, before, updated)
+        publishPageCount(today, updated)
     }
 
     /** Pages already credited from the Mushaf today, so a reopened reader does not count them again. */
@@ -153,18 +152,17 @@ class QuranChallengeViewModel(
      */
     fun onMushafPageQualified(page: Int): MushafPageCreditFeedback {
         val today = today()
-        val before = store.todayCount(today)
         val updated = store.countRenderedPage(today, page)
             ?: error("onMushafPageQualified called for a page that did not credit")
         val mark = khatmaStore.markPages(today, listOf(page))
         val pagesCountedToday = store.countedPages(today).size
         val milestone = mushafMilestoneStore.consumeThresholdIfDue(today, pagesCountedToday)
-        publishPageCount(today, before, updated)
+        publishPageCount(today, updated)
         refreshKhatma(today, celebrate = mark.newlyCompleted)
         return MushafPageCreditFeedback.fromThreshold(milestone)
     }
 
-    private fun publishPageCount(today: LocalDate, before: Int, updated: Int) {
+    private fun publishPageCount(today: LocalDate, updated: Int) {
         touchQuranRead()
         maybeRecordWin(today, updated)
         // Celebrate once when today's goal is first reached, not on every extra page.
