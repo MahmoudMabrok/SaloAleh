@@ -101,7 +101,9 @@ fun RajabWorksSection(
     onApplyRajabKhatmaGoal: () -> Unit,
     showRajabKhatmaCta: Boolean,
     onOpenMonthCertificate: () -> Unit,
+    onMonthCertificateLockedClick: () -> Unit,
     monthCertificateHighlighted: Boolean,
+    monthCertificateUnlocked: Boolean,
     modifier: Modifier = Modifier,
 ) {
     PrepWorksSection(
@@ -124,7 +126,9 @@ fun RajabWorksSection(
         khatmaGoalIsSeasonEnd = state.khatmaGoalIsRajabEnd,
         onApplyKhatmaGoal = onApplyRajabKhatmaGoal,
         onOpenMonthCertificate = onOpenMonthCertificate,
+        onMonthCertificateLockedClick = onMonthCertificateLockedClick,
         monthCertificateHighlighted = monthCertificateHighlighted,
+        monthCertificateUnlocked = monthCertificateUnlocked,
         modifier = modifier,
     )
 }
@@ -142,7 +146,9 @@ fun ShabanWorksSection(
     onApplyShabanKhatmaGoal: () -> Unit,
     showShabanKhatmaCta: Boolean,
     onOpenMonthCertificate: () -> Unit,
+    onMonthCertificateLockedClick: () -> Unit,
     monthCertificateHighlighted: Boolean,
+    monthCertificateUnlocked: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val locked = !state.shabanUnlocked
@@ -176,7 +182,9 @@ fun ShabanWorksSection(
         khatmaGoalIsSeasonEnd = state.khatmaGoalIsShabanEnd,
         onApplyKhatmaGoal = onApplyShabanKhatmaGoal,
         onOpenMonthCertificate = onOpenMonthCertificate,
+        onMonthCertificateLockedClick = onMonthCertificateLockedClick,
         monthCertificateHighlighted = monthCertificateHighlighted,
+        monthCertificateUnlocked = monthCertificateUnlocked,
         modifier = modifier,
     )
 }
@@ -202,9 +210,12 @@ private fun PrepWorksSection(
     khatmaGoalIsSeasonEnd: Boolean,
     onApplyKhatmaGoal: () -> Unit,
     onOpenMonthCertificate: () -> Unit,
+    onMonthCertificateLockedClick: () -> Unit,
     monthCertificateHighlighted: Boolean,
+    monthCertificateUnlocked: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val certLocked = !monthCertificateUnlocked
     val khatmaTitle = when (prepMonth) {
         RajabPrepMonth.Rajab -> stringResource(Res.string.rajab_khatma_title)
         RajabPrepMonth.Shaban -> stringResource(Res.string.shaban_khatma_title)
@@ -251,7 +262,9 @@ private fun PrepWorksSection(
             )
             RajabMonthCertificateEntryButton(
                 highlighted = monthCertificateHighlighted,
+                locked = certLocked,
                 onClick = onOpenMonthCertificate,
+                onLockedClick = onMonthCertificateLockedClick,
             )
             if (lockedMessage != null) {
                 Surface(

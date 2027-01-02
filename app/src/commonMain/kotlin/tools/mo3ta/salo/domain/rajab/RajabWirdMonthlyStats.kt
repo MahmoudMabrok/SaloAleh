@@ -150,3 +150,11 @@ fun hasHijriMonthEnded(today: LocalDate, hijriYear: Int, hijriMonth: Int): Boole
     if (h.year == hijriYear && h.month > hijriMonth) return true
     return false
 }
+
+/** Unlocked in the last three Hijri days of the prep month, or after that month ends. */
+fun isRajabPrepMonthCertificateUnlocked(prepMonth: RajabPrepMonth, today: LocalDate): Boolean {
+    val monthKey = hijriMonthKeyForPrepMonth(prepMonth, today) ?: return false
+    val (year, month) = parseHijriMonthKey(monthKey) ?: return false
+    return isInLastThreeDaysOfHijriMonth(today, year, month) ||
+        hasHijriMonthEnded(today, year, month)
+}

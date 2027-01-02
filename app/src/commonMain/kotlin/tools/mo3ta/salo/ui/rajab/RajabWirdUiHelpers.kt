@@ -190,7 +190,7 @@ private fun rajabSharerDisplayName(sessionStore: MohamedLoversSessionStore, wird
 fun rememberRajabMonthCertificateShareAction(
     snapshot: RajabPrepMonthStatsSnapshot,
     sharerDisplayName: String?,
-): () -> Unit {
+): (showSadaqaTotal: Boolean) -> Unit {
     val referralStore: ReferralStore = koinInject()
     val sessionStore: MohamedLoversSessionStore = koinInject()
     val firebaseApi: MohamedLoversFirebaseApi = koinInject()
@@ -208,11 +208,13 @@ fun rememberRajabMonthCertificateShareAction(
         ReferralLink.webUrl(referralCode),
     )
     var capturing by remember { mutableStateOf(false) }
+    var captureShowSadaqaTotal by remember { mutableStateOf(false) }
     val graphicsLayer = rememberGraphicsLayer()
     if (capturing) {
         RajabMonthCertificateShareCaptureSurface(
             snapshot = snapshot,
             sharerDisplayName = sharerDisplayName,
+            showSadaqaTotal = captureShowSadaqaTotal,
             graphicsLayer = graphicsLayer,
         )
         LaunchedEffect(Unit) {
@@ -222,8 +224,9 @@ fun rememberRajabMonthCertificateShareAction(
             shareBitmap(bitmap, shareMessage)
         }
     }
-    return {
+    return { showSadaqaTotal ->
         scope.launch { firebaseApi.writeReferralCode(sessionStore.getOrCreateUid(), referralCode) }
+        captureShowSadaqaTotal = showSadaqaTotal
         capturing = true
     }
 }
@@ -236,6 +239,7 @@ fun rememberRajabMonthCertificateShareAction(
 fun RajabMonthCertificateShareCaptureSurface(
     snapshot: RajabPrepMonthStatsSnapshot,
     sharerDisplayName: String?,
+    showSadaqaTotal: Boolean,
     graphicsLayer: GraphicsLayer,
     visibleForScreenshot: Boolean = false,
     modifier: Modifier = Modifier,
@@ -251,6 +255,7 @@ fun RajabMonthCertificateShareCaptureSurface(
         RajabMonthCertificateCard(
             snapshot = snapshot,
             sharerDisplayName = sharerDisplayName,
+            showSadaqaTotal = showSadaqaTotal,
         )
     }
 }

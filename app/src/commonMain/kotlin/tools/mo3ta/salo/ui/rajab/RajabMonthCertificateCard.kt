@@ -62,6 +62,7 @@ object RajabMonthCertificateCardTags {
 fun RajabMonthCertificateCard(
     snapshot: RajabPrepMonthStatsSnapshot,
     sharerDisplayName: String?,
+    showSadaqaTotal: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val title = formatRajabMonthCertificateTitle(snapshot.hijriYear, snapshot.hijriMonth)
@@ -188,7 +189,7 @@ fun RajabMonthCertificateCard(
                         label = stringResource(Res.string.rajab_month_certificate_longest_streak),
                         value = streakValue,
                     )
-                    if (snapshot.sadaqaMonthlyTotal > 0L) {
+                    if (showSadaqaTotal && snapshot.sadaqaMonthlyTotal > 0L) {
                         CertificateSummaryRow(
                             label = stringResource(Res.string.rajab_month_certificate_sadaqa_total),
                             value = formatLongArabicIndicGrouped(snapshot.sadaqaMonthlyTotal),

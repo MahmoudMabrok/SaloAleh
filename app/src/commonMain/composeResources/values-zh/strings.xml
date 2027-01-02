@@ -232,6 +232,8 @@
     <string name="rajab_month_certificate_closing">愿真主接纳你的善功</string>
     <string name="rajab_month_certificate_share_text">我在%1$s的功课证书，应用%2$s。\n%3$s</string>
     <string name="rajab_past_month_certificate_button">赖哲卜月证书</string>
+    <string name="rajab_month_certificate_locked_hint">在%1$s最后几天开放</string>
+    <string name="rajab_month_certificate_show_sadaqa_total">显示施舍合计</string>
     <string name="shaban_works_locked_opens_hijri">%1$s 开放</string>
     <string name="shaban_khatma_title">舍尔邦月完成古兰经</string>
     <string name="shaban_khatma_shaban_goal_cta">在舍尔邦结束前完成克曼（%1$s）</string>

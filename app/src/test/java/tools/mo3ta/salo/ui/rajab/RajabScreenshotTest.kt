@@ -491,6 +491,8 @@ class RajabScreenshotTest {
                 onApplyRajabKhatmaGoal = {},
                 showRajabKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
             )
             ShabanWorksSection(
@@ -505,6 +507,8 @@ class RajabScreenshotTest {
                 onApplyShabanKhatmaGoal = {},
                 showShabanKhatmaCta = false,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
             )
         }
@@ -524,6 +528,8 @@ class RajabScreenshotTest {
             onApplyShabanKhatmaGoal = {},
             showShabanKhatmaCta = false,
             onOpenMonthCertificate = {},
+            onMonthCertificateLockedClick = {},
+            monthCertificateUnlocked = false,
             monthCertificateHighlighted = false,
         )
     }
@@ -570,6 +576,8 @@ class RajabScreenshotTest {
                 onApplyShabanKhatmaGoal = {},
                 showShabanKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
             )
         }
@@ -604,6 +612,8 @@ class RajabScreenshotTest {
                 onApplyRajabKhatmaGoal = {},
                 showRajabKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
             )
         }
@@ -638,6 +648,8 @@ class RajabScreenshotTest {
                 onApplyRajabKhatmaGoal = {},
                 showRajabKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
             )
         }
@@ -1092,6 +1104,8 @@ class RajabScreenshotTest {
                 onApplyRajabKhatmaGoal = {},
                 showRajabKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
             )
             RajabFinishersSheetPreviewPane(
@@ -1348,6 +1362,8 @@ class RajabScreenshotTest {
                     onApplyRajabKhatmaGoal = {},
                     showRajabKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
                     modifier = sectionModifier,
                 )
@@ -1504,10 +1520,23 @@ class RajabScreenshotTest {
         )
 
     @Composable
-    private fun RajabMonthCertificateCardPreview(withSadaqa: Boolean) {
+    private fun RajabMonthCertificateCardPreview(withSadaqa: Boolean, showSadaqaTotal: Boolean = withSadaqa) {
         RajabMonthCertificateCard(
             snapshot = demoMonthCertificateSnapshot(withSadaqa),
             sharerDisplayName = "محمود",
+            showSadaqaTotal = showSadaqaTotal,
+        )
+    }
+
+    @Composable
+    private fun RajabMonthCertificateScreenPreview(showSadaqaTotal: Boolean) {
+        RajabMonthCertificateScreen(
+            snapshot = demoMonthCertificateSnapshot(withSadaqa = true),
+            sharerDisplayName = "محمود",
+            showSadaqaTotal = showSadaqaTotal,
+            onShowSadaqaTotalChange = {},
+            onDismiss = {},
+            onShare = {},
         )
     }
 
@@ -1525,6 +1554,8 @@ class RajabScreenshotTest {
             onApplyRajabKhatmaGoal = {},
             showRajabKhatmaCta = true,
             onOpenMonthCertificate = {},
+            onMonthCertificateLockedClick = {},
+            monthCertificateUnlocked = true,
             monthCertificateHighlighted = true,
         )
     }
@@ -1538,8 +1569,10 @@ class RajabScreenshotTest {
         ) {
             RajabMonthCertificateEntryButton(
                 highlighted = true,
+                locked = false,
                 pastRajabLabel = true,
                 onClick = {},
+                onLockedClick = {},
             )
             ShabanWorksSection(
                 state = state,
@@ -1553,6 +1586,8 @@ class RajabScreenshotTest {
                 onApplyShabanKhatmaGoal = {},
                 showShabanKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = false,
                 monthCertificateHighlighted = false,
             )
         }
@@ -1586,6 +1621,7 @@ class RajabScreenshotTest {
                     RajabMonthCertificateShareCaptureSurface(
                         snapshot = demoMonthCertificateSnapshot(withSadaqa = true),
                         sharerDisplayName = "محمود",
+                        showSadaqaTotal = true,
                         graphicsLayer = rememberGraphicsLayer(),
                         visibleForScreenshot = true,
                     )
@@ -1622,12 +1658,75 @@ class RajabScreenshotTest {
             maxHeightPx = 2_800,
             afterIdle = {
                 onNodeWithTag(RajabMonthCertificateEntryTags.PAST_RAJAB_BUTTON).assertIsDisplayed()
-                onNodeWithTag(RajabMonthCertificateEntryTags.BUTTON).assertIsDisplayed()
+                onNodeWithTag(RajabMonthCertificateEntryTags.BUTTON_LOCKED).assertIsDisplayed()
                 onNodeWithText("شهادة شهر رجب").assertIsDisplayed()
                 onNodeWithText("شهادة الشهر").assertIsDisplayed()
             },
         ) {
             ShabanDualCertificateEntriesPreview()
+        }
+
+    @Test
+    fun prCertificate_shabanLockedDuringRajab_dark() =
+        rajabScreenshot(
+            baseName = "shaban-certificate-button-locked-during-rajab",
+            dark = true,
+            cropTag = RajabWorksTags.SHABAN_SECTION,
+            maxHeightPx = 520,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateEntryTags.BUTTON_LOCKED).assertIsDisplayed()
+            },
+        ) {
+            ShabanWorksLockedPreview()
+        }
+
+    @Test
+    fun prCertificate_screenSadaqaOn_dark() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-screen-sadaqa-on",
+            dark = true,
+            cropTag = RajabMonthCertificateTags.SCREEN,
+            maxHeightPx = 2_400,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertExists()
+                onNodeWithTag(RajabMonthCertificateTags.SHOW_SADAQA_SWITCH).assertIsDisplayed()
+            },
+        ) {
+            RajabMonthCertificateScreenPreview(showSadaqaTotal = true)
+        }
+
+    @Test
+    fun prCertificate_screenSadaqaOff_dark() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-screen-sadaqa-off",
+            dark = true,
+            cropTag = RajabMonthCertificateTags.SCREEN,
+            maxHeightPx = 2_400,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertDoesNotExist()
+                onNodeWithTag(RajabMonthCertificateTags.SHOW_SADAQA_SWITCH).assertIsDisplayed()
+            },
+        ) {
+            RajabMonthCertificateScreenPreview(showSadaqaTotal = false)
+        }
+
+    @Test
+    fun prCertificate_shareCapture_sadaqaOff_hidesTotal() =
+        runAndroidComposeUiTest<ComponentActivity> {
+            activity!!.applyNightMode(true)
+            setContent {
+                RajabScreenshotTheme(dark = true) {
+                    RajabMonthCertificateShareCaptureSurface(
+                        snapshot = demoMonthCertificateSnapshot(withSadaqa = true),
+                        sharerDisplayName = "محمود",
+                        showSadaqaTotal = false,
+                        graphicsLayer = rememberGraphicsLayer(),
+                        visibleForScreenshot = true,
+                    )
+                }
+            }
+            waitForIdle()
+            onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertDoesNotExist()
         }
 
     @Composable
@@ -1644,6 +1743,8 @@ class RajabScreenshotTest {
             onApplyRajabKhatmaGoal = {},
             showRajabKhatmaCta = true,
             onOpenMonthCertificate = {},
+            onMonthCertificateLockedClick = {},
+            monthCertificateUnlocked = true,
             monthCertificateHighlighted = false,
         )
     }
@@ -1666,6 +1767,8 @@ class RajabScreenshotTest {
             onApplyShabanKhatmaGoal = {},
             showShabanKhatmaCta = true,
             onOpenMonthCertificate = {},
+            onMonthCertificateLockedClick = {},
+            monthCertificateUnlocked = true,
             monthCertificateHighlighted = false,
         )
     }

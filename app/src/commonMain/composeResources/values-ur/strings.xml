@@ -232,6 +232,8 @@
     <string name="rajab_month_certificate_closing">اللہ آپ کے نیک اعمال قبول فرمائے</string>
     <string name="rajab_month_certificate_share_text">%1$s میں میرے اعمال کی تصدیق، %2$s میں۔\n%3$s</string>
     <string name="rajab_past_month_certificate_button">رجب ماہ کی تصدیق</string>
+    <string name="rajab_month_certificate_locked_hint">%1$s کے آخری دنوں میں کھلے گی</string>
+    <string name="rajab_month_certificate_show_sadaqa_total">صدقہ کا مجموعہ دکھائیں</string>
     <string name="shaban_works_locked_opens_hijri">%1$s کو کھلے گا</string>
     <string name="shaban_khatma_title">شعبان میں ختمِ قرآن</string>
     <string name="shaban_khatma_shaban_goal_cta">شعبان کے آخر تک ختم (%1$s)</string>
