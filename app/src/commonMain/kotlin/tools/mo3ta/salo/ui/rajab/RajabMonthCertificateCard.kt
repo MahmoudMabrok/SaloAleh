@@ -64,6 +64,8 @@ fun RajabMonthCertificateCard(
     sharerDisplayName: String?,
     showSadaqaTotal: Boolean,
     modifier: Modifier = Modifier,
+    /** Share bitmap uses exact margins; drop elevation so shadow is not clipped. */
+    forShareBitmap: Boolean = false,
 ) {
     val title = formatRajabMonthCertificateTitle(snapshot.hijriYear, snapshot.hijriMonth)
     val gregRange = formatRajabMonthGregorianRangeLine(snapshot.hijriYear, snapshot.hijriMonth)
@@ -78,7 +80,7 @@ fun RajabMonthCertificateCard(
         shape = RoundedCornerShape(20.dp),
         color = RajabUiTheme.cardSurface(),
         border = BorderStroke(1.dp, RajabUiTheme.border()),
-        shadowElevation = 4.dp,
+        shadowElevation = if (forShareBitmap) 0.dp else 4.dp,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 22.dp, vertical = 24.dp),
