@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -20,19 +19,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -50,8 +47,8 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import tools.mo3ta.salo.domain.KhatmaDailyDayDetail
 import tools.mo3ta.salo.domain.KhatmaDailyLogEncouragement
-import tools.mo3ta.salo.domain.KhatmaDailyLogEntry
 import tools.mo3ta.salo.domain.KhatmaDailyPagesLogModel
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
@@ -63,6 +60,7 @@ import tools.mo3ta.salo.generated.resources.khatma_daily_log_encourage_today
 import tools.mo3ta.salo.generated.resources.khatma_daily_log_legend_missed
 import tools.mo3ta.salo.generated.resources.khatma_daily_log_legend_read
 import tools.mo3ta.salo.generated.resources.khatma_daily_log_pages_legacy
+import tools.mo3ta.salo.generated.resources.khatma_daily_log_panel_missed
 import tools.mo3ta.salo.generated.resources.khatma_daily_pages_log_empty
 import tools.mo3ta.salo.generated.resources.khatma_daily_pages_log_subtitle
 import tools.mo3ta.salo.generated.resources.khatma_daily_pages_log_title
@@ -75,6 +73,7 @@ import tools.mo3ta.salo.generated.resources.khatma_pulse_stat_streak_longest
 
 internal const val KhatmaDailyPagesLogSectionTag = "khatma_daily_pages_log"
 internal const val KhatmaDailyPagesPulseTag = "khatma_daily_pages_pulse"
+internal const val KhatmaDailyPagesDetailTag = "khatma_daily_pages_detail"
 internal const val KhatmaDailyPagesEncourageTag = "khatma_daily_pages_encourage"
 
 /** Screenshot / preview only — production uses [KhatmaDailyLogAppearance.Light]. */
@@ -101,6 +100,7 @@ private data class KhatmaDailyLogPalette(
     val warnBanner: Color,
     val warnBannerStroke: Color,
     val warnBannerInk: Color,
+    val detailFill: Color,
 )
 
 private fun KhatmaDailyLogAppearance.palette(): KhatmaDailyLogPalette = when (this) {
@@ -115,6 +115,7 @@ private fun KhatmaDailyLogAppearance.palette(): KhatmaDailyLogPalette = when (th
         warnBanner = QuranColors.WarnBanner,
         warnBannerStroke = QuranColors.WarnBannerStroke,
         warnBannerInk = QuranColors.WarnBannerInk,
+        detailFill = Color(0xFFF7FCF9),
     )
     KhatmaDailyLogAppearance.Dark -> KhatmaDailyLogPalette(
         posTile = Color(0xFF1A332B),
@@ -127,6 +128,7 @@ private fun KhatmaDailyLogAppearance.palette(): KhatmaDailyLogPalette = when (th
         warnBanner = Color(0xFF3A3220),
         warnBannerStroke = Color(0xFF5A4A28),
         warnBannerInk = Color(0xFFF0DCA6),
+        detailFill = Color(0xFF142820),
     )
 }
 
@@ -135,8 +137,23 @@ internal fun KhatmaDailyPagesLogSection(
     log: KhatmaDailyPagesLogModel,
     modifier: Modifier = Modifier,
     appearance: KhatmaDailyLogAppearance = KhatmaDailyLogAppearance.Light,
+    /** Robolectric only — production always starts on today. */
+    selectedDateForPreview: LocalDate? = null,
 ) {
     val palette = appearance.palette()
+    val defaultDate = log.pulseBars.lastOrNull()?.date
+    var selectedDate by remember(log, selectedDateForPreview) {
+        mutableStateOf(selectedDateForPreview ?: defaultDate)
+    }
+    LaunchedEffect(log.pulseBars) {
+        if (selectedDateForPreview == null) {
+            selectedDate = log.pulseBars.lastOrNull()?.date
+        }
+    }
+    val selectedDetail = selectedDate?.let { log.dayDetails[it] }
+    val legacyPagesNote = stringResource(Res.string.khatma_daily_log_pages_legacy)
+    val missedPanelNote = stringResource(Res.string.khatma_daily_log_panel_missed)
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -212,10 +229,21 @@ internal fun KhatmaDailyPagesLogSection(
         KhatmaPagesPulseChart(
             log = log,
             palette = palette,
+            selectedDate = selectedDate,
+            onSelectDate = { if (selectedDateForPreview == null) selectedDate = it },
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(KhatmaDailyPagesPulseTag),
         )
+
+        if (selectedDetail != null) {
+            KhatmaSelectedDayDetailPanel(
+                detail = selectedDetail,
+                palette = palette,
+                legacyPagesNote = legacyPagesNote,
+                missedPanelNote = missedPanelNote,
+            )
+        }
 
         KhatmaPulseChartLegend(palette = palette)
 
@@ -247,22 +275,71 @@ internal fun KhatmaDailyPagesLogSection(
                 modifier = Modifier.weight(1f),
             )
         }
+    }
+}
 
-        val expandedDays = remember { mutableStateMapOf<LocalDate, Boolean>() }
-        val legacyPagesNote = stringResource(Res.string.khatma_daily_log_pages_legacy)
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            log.entries.forEach { entry ->
-                KhatmaDailyLogRow(
-                    entry = entry,
-                    expanded = expandedDays[entry.date] == true,
-                    legacyPagesNote = legacyPagesNote,
-                    palette = palette,
-                    onToggleExpand = {
-                        if (!entry.isMissed && (entry.hasPageDetail || entry.pageDetailLegacy)) {
-                            val key = entry.date
-                            expandedDays[key] = !(expandedDays[key] ?: false)
-                        }
-                    },
+@Composable
+private fun KhatmaSelectedDayDetailPanel(
+    detail: KhatmaDailyDayDetail,
+    palette: KhatmaDailyLogPalette,
+    legacyPagesNote: String,
+    missedPanelNote: String,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(KhatmaDailyPagesDetailTag)
+            .clip(RoundedCornerShape(10.dp))
+            .background(palette.detailFill)
+            .border(1.dp, palette.stroke, RoundedCornerShape(10.dp))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = detail.dateLabel,
+            color = when {
+                detail.isMissed -> MissedBarRed
+                detail.isToday -> palette.teal
+                else -> palette.ink
+            },
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Black,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (detail.isMissed) {
+            Text(
+                text = "💔 $missedPanelNote",
+                color = MissedBarRed,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 17.sp,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else {
+            Text(
+                text = detail.pagesCountLabel,
+                color = palette.goldDeep,
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.Black,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            val pagesLine = when {
+                detail.hasPageDetail -> detail.pageDetailFull
+                detail.pageDetailLegacy -> legacyPagesNote
+                else -> null
+            }
+            if (pagesLine != null) {
+                Text(
+                    text = pagesLine,
+                    color = palette.muted,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 16.sp,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
@@ -380,121 +457,7 @@ private fun PulseStatChip(
     }
 }
 
-@Composable
-private fun KhatmaDailyLogRow(
-    entry: KhatmaDailyLogEntry,
-    expanded: Boolean,
-    legacyPagesNote: String,
-    palette: KhatmaDailyLogPalette,
-    onToggleExpand: () -> Unit,
-) {
-    val rowBackground = when {
-        entry.isToday && entry.isMissed -> palette.warnBanner.copy(alpha = 0.55f)
-        else -> Color.Transparent
-    }
-    val canExpand = !entry.isMissed && (entry.hasPageDetail || entry.pageDetailLegacy)
-    val expandedDetail = when {
-        !expanded || !canExpand -> null
-        entry.hasPageDetail -> entry.pageDetailFull
-        entry.pageDetailLegacy -> legacyPagesNote
-        else -> null
-    }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(rowBackground)
-            .then(
-                if (canExpand) {
-                    Modifier
-                        .testTag("khatma_daily_log_expand_${entry.date}")
-                        .semantics { role = Role.Button }
-                        .clickable(onClick = onToggleExpand)
-                } else {
-                    Modifier
-                },
-            )
-            .padding(horizontal = 4.dp, vertical = 3.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = entry.dateLabel,
-                color = when {
-                    entry.isMissed -> MissedBarRed
-                    entry.isToday -> palette.teal
-                    else -> palette.ink
-                },
-                fontSize = 13.sp,
-                fontWeight = if (entry.isToday) FontWeight.Black else FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End,
-            ) {
-                if (entry.isMissed) {
-                    Text(
-                        text = "💔",
-                        fontSize = 10.sp,
-                        modifier = Modifier.padding(end = 4.dp),
-                    )
-                    Text(
-                        text = entry.pagesLabel,
-                        color = if (entry.isToday) palette.warnBannerInk else MissedBarRed,
-                        fontSize = if (entry.isToday) 11.5.sp else 12.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
-                        textAlign = TextAlign.End,
-                        lineHeight = if (entry.isToday) 16.sp else 17.sp,
-                    )
-                } else {
-                    Text(
-                        text = entry.pagesLabel,
-                        color = palette.goldDeep,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Black,
-                        maxLines = 1,
-                        textAlign = TextAlign.End,
-                        lineHeight = 18.sp,
-                    )
-                    if (canExpand) {
-                        Icon(
-                            imageVector = Icons.Default.ExpandMore,
-                            contentDescription = null,
-                            tint = palette.muted.copy(alpha = 0.85f),
-                            modifier = Modifier
-                                .size(20.dp)
-                                .rotate(if (expanded) 180f else 0f)
-                                .padding(start = 2.dp),
-                        )
-                    }
-                }
-            }
-        }
-        if (expandedDetail != null) {
-            Text(
-                text = expandedDetail,
-                color = palette.muted,
-                fontSize = 10.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 16,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Start,
-                lineHeight = 15.sp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp, start = 2.dp, end = 2.dp),
-            )
-        }
-    }
-}
+internal fun khatmaPulseBarTestTag(date: LocalDate): String = "khatma_pulse_bar_$date"
 
 private fun pulseBarSlotWidth(isToday: Boolean) =
     if (isToday) PULSE_TODAY_BAR_WIDTH_DP.dp else PULSE_BAR_WIDTH_DP.dp
@@ -503,6 +466,8 @@ private fun pulseBarSlotWidth(isToday: Boolean) =
 private fun KhatmaPagesPulseChart(
     log: KhatmaDailyPagesLogModel,
     palette: KhatmaDailyLogPalette,
+    selectedDate: LocalDate?,
+    onSelectDate: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val plotHeight = 52.dp
@@ -576,6 +541,7 @@ private fun KhatmaPagesPulseChart(
                                 verticalAlignment = Alignment.Bottom,
                             ) {
                                 bars.forEach { bar ->
+                                    val selected = bar.date == selectedDate
                                     val fraction = (bar.pages / maxPages).coerceIn(0f, 1f)
                                     val barColor = when {
                                         bar.pages > 0 && bar.isToday -> palette.teal
@@ -585,7 +551,26 @@ private fun KhatmaPagesPulseChart(
                                     }
                                     val slot = pulseBarSlotWidth(bar.isToday)
                                     Column(
-                                        modifier = Modifier.width(slot),
+                                        modifier = Modifier
+                                            .width(slot)
+                                            .clip(RoundedCornerShape(4.dp))
+                                            .then(
+                                                if (selected) {
+                                                    Modifier
+                                                        .border(
+                                                            2.dp,
+                                                            palette.teal,
+                                                            RoundedCornerShape(4.dp),
+                                                        )
+                                                        .background(palette.teal.copy(alpha = 0.12f))
+                                                } else {
+                                                    Modifier
+                                                },
+                                            )
+                                            .semantics { role = Role.Button }
+                                            .clickable { onSelectDate(bar.date) }
+                                            .testTag(khatmaPulseBarTestTag(bar.date))
+                                            .padding(horizontal = 1.dp, vertical = 2.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Bottom,
                                     ) {
@@ -640,11 +625,16 @@ private fun KhatmaPagesPulseChart(
                         Spacer(Modifier.width(PulseChartHorizontalPadding))
                         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                             bars.forEach { bar ->
+                                val selected = bar.date == selectedDate
                                 Text(
                                     text = bar.label,
-                                    color = if (bar.isMissed) MissedBarRed else palette.muted,
+                                    color = when {
+                                        bar.isMissed -> MissedBarRed
+                                        selected -> palette.teal
+                                        else -> palette.muted
+                                    },
                                     fontSize = 9.sp,
-                                    fontWeight = if (bar.isToday) FontWeight.Black else FontWeight.Bold,
+                                    fontWeight = if (bar.isToday || selected) FontWeight.Black else FontWeight.Bold,
                                     maxLines = 1,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.width(pulseBarSlotWidth(bar.isToday)),

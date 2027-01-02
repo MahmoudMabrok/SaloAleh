@@ -140,8 +140,11 @@ class KhatmaDailyPagesLogScreenshotTest {
             Color(0xFF0F2A22)
         }
 
+    private val dec15 = LocalDate(2026, 12, 15)
+    private val missedDec13 = LocalDate(2026, 12, 13)
+
     @Test
-    fun dailyPagesLog_pr_collapsedLight() = runAndroidComposeUiTest<ComponentActivity> {
+    fun dailyPagesLog_pr_todaySelectedLight() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Column(
@@ -159,13 +162,13 @@ class KhatmaDailyPagesLogScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithTag(KhatmaDailyPagesPulseTag).assertIsDisplayed()
-        onNodeWithText("من ١٧٩", substring = true).assertDoesNotExist()
-        activity!!.captureSectionPng("khatma-daily-log-collapsed-light", this)
+        onNodeWithTag(KhatmaDailyPagesDetailTag).assertIsDisplayed()
+        onNodeWithText("من ١٧٩", substring = true).assertIsDisplayed()
+        activity!!.captureSectionPng("khatma-daily-log-today-light", this)
     }
 
     @Test
-    fun dailyPagesLog_pr_collapsedDark() = runAndroidComposeUiTest<ComponentActivity> {
+    fun dailyPagesLog_pr_todaySelectedDark() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Column(
@@ -183,12 +186,12 @@ class KhatmaDailyPagesLogScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithTag(KhatmaDailyPagesPulseTag).assertIsDisplayed()
-        activity!!.captureSectionPng("khatma-daily-log-collapsed-dark", this)
+        onNodeWithTag(KhatmaDailyPagesDetailTag).assertIsDisplayed()
+        activity!!.captureSectionPng("khatma-daily-log-today-dark", this)
     }
 
     @Test
-    fun dailyPagesLog_pr_expandedLight() = runAndroidComposeUiTest<ComponentActivity> {
+    fun dailyPagesLog_pr_dec15SelectedLight() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Column(
@@ -201,21 +204,19 @@ class KhatmaDailyPagesLogScreenshotTest {
                     KhatmaDailyPagesLogSection(
                         log = missedDaysLog(),
                         appearance = KhatmaDailyLogAppearance.Light,
+                        selectedDateForPreview = dec15,
                     )
                 }
             }
         }
         waitForIdle()
-        onNodeWithTag("khatma_daily_log_expand_${LocalDate(2026, 12, 15)}", useUnmergedTree = true)
-            .performScrollTo()
-            .performClick()
-        waitForIdle()
-        onNodeWithText("من ١٥٠", substring = true).assertIsDisplayed()
-        activity!!.captureSectionPng("khatma-daily-log-expanded-light", this)
+        onNodeWithText("من ١٥٠ إلى ١٥٢", substring = true).assertIsDisplayed()
+        onNodeWithText("صفحات ١٨٠", substring = true).assertIsDisplayed()
+        activity!!.captureSectionPng("khatma-daily-log-dec15-light", this)
     }
 
     @Test
-    fun dailyPagesLog_pr_expandedDark() = runAndroidComposeUiTest<ComponentActivity> {
+    fun dailyPagesLog_pr_dec15SelectedDark() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Column(
@@ -228,17 +229,79 @@ class KhatmaDailyPagesLogScreenshotTest {
                     KhatmaDailyPagesLogSection(
                         log = missedDaysLog(),
                         appearance = KhatmaDailyLogAppearance.Dark,
+                        selectedDateForPreview = dec15,
                     )
                 }
             }
         }
         waitForIdle()
-        onNodeWithTag("khatma_daily_log_expand_${LocalDate(2026, 12, 15)}", useUnmergedTree = true)
+        onNodeWithText("من ١٥٠ إلى ١٥٢", substring = true).assertIsDisplayed()
+        activity!!.captureSectionPng("khatma-daily-log-dec15-dark", this)
+    }
+
+    @Test
+    fun dailyPagesLog_pr_missedDaySelectedLight() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Column(
+                    Modifier
+                        .width(411.dp)
+                        .background(sectionBackground(KhatmaDailyLogAppearance.Light))
+                        .verticalScroll(rememberScrollState())
+                        .padding(12.dp),
+                ) {
+                    KhatmaDailyPagesLogSection(
+                        log = missedDaysLog(),
+                        appearance = KhatmaDailyLogAppearance.Light,
+                        selectedDateForPreview = missedDec13,
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag(KhatmaDailyPagesDetailTag).assertIsDisplayed()
+        onNodeWithText("١٣ ديسمبر", substring = true).assertIsDisplayed()
+        activity!!.captureSectionPng("khatma-daily-log-missed-light", this)
+    }
+
+    @Test
+    fun dailyPagesLog_pr_missedDaySelectedDark() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Column(
+                    Modifier
+                        .width(411.dp)
+                        .background(sectionBackground(KhatmaDailyLogAppearance.Dark))
+                        .verticalScroll(rememberScrollState())
+                        .padding(12.dp),
+                ) {
+                    KhatmaDailyPagesLogSection(
+                        log = missedDaysLog(),
+                        appearance = KhatmaDailyLogAppearance.Dark,
+                        selectedDateForPreview = missedDec13,
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag(KhatmaDailyPagesDetailTag).assertIsDisplayed()
+        onNodeWithText("١٣ ديسمبر", substring = true).assertIsDisplayed()
+        activity!!.captureSectionPng("khatma-daily-log-missed-dark", this)
+    }
+
+    @Test
+    fun dailyPagesLog_pulseBarTapSelectsDay() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                KhatmaDailyPagesLogSection(log = missedDaysLog())
+            }
+        }
+        waitForIdle()
+        onNodeWithTag(khatmaPulseBarTestTag(dec15), useUnmergedTree = true)
             .performScrollTo()
             .performClick()
         waitForIdle()
         onNodeWithText("من ١٥٠", substring = true).assertIsDisplayed()
-        activity!!.captureSectionPng("khatma-daily-log-expanded-dark", this)
     }
 
     @Test

@@ -16,8 +16,8 @@ class KhatmaDailyPagesLogTest {
         val shortStart = LocalDate(2026, 12, 14)
         val model = buildKhatmaDailyPagesLog(emptyMap(), today, shortStart, windowDays = 7)
         assertTrue(model.isEmpty)
-        assertEquals(7, model.entries.size)
-        assertTrue(model.entries.all { it.isMissed })
+        assertEquals(7, model.dayDetails.size)
+        assertTrue(model.dayDetails.values.all { it.isMissed })
         assertEquals(7, model.pulseBars.size)
         assertEquals("٠", model.summary.averagePagesLabel)
         assertEquals(0, model.summary.bestDayPages)
@@ -50,7 +50,7 @@ class KhatmaDailyPagesLogTest {
             windowDays = 3,
             dailyPageNumbers = pages,
         )
-        val row = model.entries.first { it.isToday }
+        val row = model.dayDetails.getValue(today)
         assertTrue(row.hasPageDetail)
         assertEquals("من ١٠ إلى ١١، وصفحة ٢٠", row.pageDetailFull)
         assertFalse(row.pageDetailLegacy)
@@ -66,27 +66,23 @@ class KhatmaDailyPagesLogTest {
             windowDays = 3,
             dailyPageNumbers = emptyMap(),
         )
-        val row = model.entries.first { it.date == day }
+        val row = model.dayDetails.getValue(day)
         assertFalse(row.hasPageDetail)
         assertTrue(row.pageDetailLegacy)
         assertEquals(null, row.pageDetailFull)
     }
 
     @Test
-    fun entries_includeMissedDaysNewestFirst() {
+    fun dayDetails_coverEveryPulseBar() {
         val log = mapOf(
             LocalDate(2026, 12, 19) to 1,
             today to 3,
             LocalDate(2026, 12, 17) to 11,
         )
         val model = buildKhatmaDailyPagesLog(log, today, start, windowDays = 5)
-        assertEquals(today, model.entries.first().date)
-        assertFalse(model.entries.first().isMissed)
-        assertEquals("٣ صفحات", model.entries.first().pagesLabel)
-        assertEquals(LocalDate(2026, 12, 19), model.entries[1].date)
-        assertEquals("صفحة واحدة", model.entries[1].pagesLabel)
-        assertTrue(model.entries.first { it.date == LocalDate(2026, 12, 18) }.isMissed)
-        assertEquals(LocalDate(2026, 12, 17), model.entries[3].date)
+        assertEquals(model.pulseBars.map { it.date }.toSet(), model.dayDetails.keys)
+        assertEquals("٣ صفحات", model.dayDetails.getValue(today).pagesCountLabel)
+        assertTrue(model.dayDetails.getValue(LocalDate(2026, 12, 18)).isMissed)
     }
 
     @Test

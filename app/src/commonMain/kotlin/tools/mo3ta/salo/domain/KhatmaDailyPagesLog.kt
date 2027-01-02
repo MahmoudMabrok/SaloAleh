@@ -5,11 +5,8 @@ import tools.mo3ta.salo.domain.rajab.formatGregorianDateLine
 import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 
-/** Pulse chart span (Cairo days, inclusive of today). */
-const val KHATMA_PULSE_WINDOW_DAYS = 21
-
-/** Max rows in the daily reading log list. */
-const val KHATMA_LOG_MAX_ENTRIES = 14
+/** Pulse chart span (Cairo days, inclusive of today); scroll to browse full history. */
+const val KHATMA_PULSE_WINDOW_DAYS = 90
 
 data class KhatmaPulseBar(
     val date: LocalDate,
@@ -19,17 +16,16 @@ data class KhatmaPulseBar(
     val label: String,
 )
 
-data class KhatmaDailyLogEntry(
+/** Per-day copy for the chart selection detail panel. */
+data class KhatmaDailyDayDetail(
     val date: LocalDate,
     val pages: Int,
     val isToday: Boolean,
     val isMissed: Boolean,
     val dateLabel: String,
-    val pagesLabel: String,
-    /** Full page list for the expanded row (ranges / صفحات …). */
+    val pagesCountLabel: String,
     val pageDetailFull: String? = null,
     val hasPageDetail: Boolean = false,
-    /** Count present but no per-day page log (installs before per-day storage). */
     val pageDetailLegacy: Boolean = false,
 )
 
@@ -66,7 +62,7 @@ enum class KhatmaDailyLogEncouragement {
 
 data class KhatmaDailyPagesLogModel(
     val pulseBars: List<KhatmaPulseBar>,
-    val entries: List<KhatmaDailyLogEntry>,
+    val dayDetails: Map<LocalDate, KhatmaDailyDayDetail>,
     val summary: KhatmaDailyPagesLogSummary,
     val consistency: KhatmaReadingConsistency,
     val encouragement: KhatmaDailyLogEncouragement,
@@ -93,6 +89,7 @@ fun buildKhatmaDailyPagesLog(
         if (d < khatmaStart) khatmaStart else d
     }
     val bars = ArrayList<KhatmaPulseBar>(span)
+    val dayDetails = linkedMapOf<LocalDate, KhatmaDailyDayDetail>()
     var cursor = firstDay
     while (cursor <= today) {
         val pages = (dailyNewPages[cursor] ?: 0).coerceAtLeast(0)
@@ -106,36 +103,18 @@ fun buildKhatmaDailyPagesLog(
                 label = formatKhatmaPulseBarLabel(cursor, today),
             ),
         )
+        dayDetails[cursor] = KhatmaDailyDayDetail(
+            date = cursor,
+            pages = pages,
+            isToday = cursor == today,
+            isMissed = missed,
+            dateLabel = formatKhatmaDailyLogDateLabel(cursor, today),
+            pagesCountLabel = formatKhatmaNewPagesCountLabel(pages),
+            pageDetailFull = pageDetailForDay(dailyPageNumbers[cursor]),
+            hasPageDetail = dailyPageNumbers[cursor].orEmpty().isNotEmpty(),
+            pageDetailLegacy = pages > 0 && dailyPageNumbers[cursor].orEmpty().isEmpty(),
+        )
         cursor = LocalDate.fromEpochDays(cursor.toEpochDays() + 1)
-    }
-
-    val listSpan = minOf(KHATMA_LOG_MAX_ENTRIES, khatmaDays(khatmaStart, today)).coerceAtLeast(1)
-    val entries = ArrayList<KhatmaDailyLogEntry>(listSpan)
-    var listCursor = today
-    repeat(listSpan) {
-        if (listCursor >= khatmaStart) {
-            val pages = (dailyNewPages[listCursor] ?: 0).coerceAtLeast(0)
-            val missed = pages == 0
-            entries.add(
-                KhatmaDailyLogEntry(
-                    date = listCursor,
-                    pages = pages,
-                    isToday = listCursor == today,
-                    isMissed = missed,
-                    dateLabel = formatKhatmaDailyLogDateLabel(listCursor, today),
-                    pagesLabel = if (missed) {
-                        formatKhatmaMissedReadingLabel(listCursor == today)
-                    } else {
-                        formatKhatmaNewPagesCountLabel(pages)
-                    },
-                    pageDetailFull = pageDetailForDay(dailyPageNumbers[listCursor]),
-                    hasPageDetail = dailyPageNumbers[listCursor].orEmpty().isNotEmpty(),
-                    pageDetailLegacy = pages > 0 &&
-                        dailyPageNumbers[listCursor].orEmpty().isEmpty(),
-                ),
-            )
-        }
-        listCursor = LocalDate.fromEpochDays(listCursor.toEpochDays() - 1)
     }
 
     val countsInWindow = bars.map { it.pages }
@@ -164,7 +143,7 @@ fun buildKhatmaDailyPagesLog(
 
     return KhatmaDailyPagesLogModel(
         pulseBars = bars,
-        entries = entries,
+        dayDetails = dayDetails,
         summary = summary,
         consistency = consistency,
         encouragement = encouragement,

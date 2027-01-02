@@ -536,6 +536,7 @@
     <string name="khatma_daily_log_legend_read">پڑھائی</string>
     <string name="khatma_daily_log_legend_missed">بغیر پڑھائی</string>
     <string name="khatma_daily_log_pages_legacy">صفحات اس اپڈیٹ سے پہلے درج نہیں تھے</string>
+    <string name="khatma_daily_log_panel_missed">پڑھائی درج نہیں ہوئی</string>
     <string name="khatma_progress_big">%1$d</string>
     <string name="khatma_progress_of">%1$d صفحات میں سے</string>
     <string name="khatma_juz_label">پارہ</string>
