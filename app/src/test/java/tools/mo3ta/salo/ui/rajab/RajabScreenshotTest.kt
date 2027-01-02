@@ -1712,21 +1712,22 @@ class RajabScreenshotTest {
 
     @Test
     fun prCertificate_shareCapture_sadaqaOff_hidesTotal() =
-        runAndroidComposeUiTest<ComponentActivity> {
-            activity!!.applyNightMode(true)
-            setContent {
-                RajabScreenshotTheme(dark = true) {
-                    RajabMonthCertificateShareCaptureSurface(
-                        snapshot = demoMonthCertificateSnapshot(withSadaqa = true),
-                        sharerDisplayName = "محمود",
-                        showSadaqaTotal = false,
-                        graphicsLayer = rememberGraphicsLayer(),
-                        visibleForScreenshot = true,
-                    )
-                }
-            }
-            waitForIdle()
-            onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertDoesNotExist()
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-share-sadaqa-off",
+            dark = true,
+            cropTag = RajabMonthCertificateCardTags.SHARE_CAPTURE_ROOT,
+            maxHeightPx = 3_600,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertDoesNotExist()
+            },
+        ) {
+            RajabMonthCertificateShareCaptureSurface(
+                snapshot = demoMonthCertificateSnapshot(withSadaqa = true),
+                sharerDisplayName = "محمود",
+                showSadaqaTotal = false,
+                graphicsLayer = rememberGraphicsLayer(),
+                visibleForScreenshot = true,
+            )
         }
 
     @Composable
