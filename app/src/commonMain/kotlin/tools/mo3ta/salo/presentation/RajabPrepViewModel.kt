@@ -27,9 +27,8 @@ import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
 import tools.mo3ta.salo.data.rajab.RajabWirdMonthlyStatsStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonthStatsSnapshot
-import tools.mo3ta.salo.domain.rajab.hasHijriMonthEnded
 import tools.mo3ta.salo.domain.rajab.hijriMonthKeyForPrepMonth
-import tools.mo3ta.salo.domain.rajab.isInLastThreeDaysOfHijriMonth
+import tools.mo3ta.salo.domain.rajab.isRajabPrepMonthCertificateUnlocked
 import tools.mo3ta.salo.domain.rajab.parseHijriMonthKey
 import tools.mo3ta.salo.domain.rajab.rajabAlBaqaraDayProgress
 import tools.mo3ta.salo.domain.rajab.rajabKhatmaWirdProgress
@@ -360,13 +359,11 @@ class RajabPrepViewModel(
         return monthlyStatsStore.snapshot(monthKey)
     }
 
-    fun monthCertificateHighlight(prepMonth: RajabPrepMonth): Boolean {
-        val today = cairoToday
-        val monthKey = hijriMonthKeyForPrepMonth(prepMonth, today) ?: return false
-        val (year, month) = parseHijriMonthKey(monthKey) ?: return false
-        return isInLastThreeDaysOfHijriMonth(today, year, month) ||
-            hasHijriMonthEnded(today, year, month)
-    }
+    fun monthCertificateHighlight(prepMonth: RajabPrepMonth): Boolean =
+        monthCertificateUnlocked(prepMonth)
+
+    fun monthCertificateUnlocked(prepMonth: RajabPrepMonth): Boolean =
+        isRajabPrepMonthCertificateUnlocked(prepMonth, cairoToday)
 
     fun addSadaqaAmount(amount: Long) {
         recordSadaqaAmount(amount)

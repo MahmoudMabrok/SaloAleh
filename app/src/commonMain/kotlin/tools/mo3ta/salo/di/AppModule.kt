@@ -152,6 +152,7 @@ import tools.mo3ta.salo.data.rajab.RajabWirdAttestationStore
 import tools.mo3ta.salo.data.rajab.RajabWirdMonthlyStatsStore
 import tools.mo3ta.salo.domain.rajab.RajabPrepPrivateMonthTotals
 import tools.mo3ta.salo.data.rajab.RajabWirdCompletionsWriter
+import tools.mo3ta.salo.data.rajab.RajabMonthCertificateDisplayStore
 import tools.mo3ta.salo.data.rajab.RajabWorksIntroStore
 import tools.mo3ta.salo.data.rajab.RajabKhatmaReportStore
 import tools.mo3ta.salo.rajab.RajabNavigator
@@ -327,6 +328,7 @@ val appModule = module {
     single<RajabLatestRemote> { RajabLatestRemoteDataSource(get()) }
     single { RajabLatestRepository(get(), get()) }
     single { RajabWorksIntroStore(get()) }
+    single { RajabMonthCertificateDisplayStore(get()) }
     single { RajabWorksCoachController(get()) }
     single { RajabNavigator() }
     viewModel {
