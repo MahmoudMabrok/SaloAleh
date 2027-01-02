@@ -45,6 +45,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -1802,9 +1803,21 @@ class RajabScreenshotTest {
             dark = true,
             cropTag = RajabMonthCertificateCardTags.SHARE_CAPTURE_ROOT,
             maxHeightPx = 3_600,
-            wrapInScreenshotTheme = false,
             afterIdle = {
                 onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertDoesNotExist()
+                val activity = checkNotNull(activity)
+                val density = activity.resources.displayMetrics.density
+                val expectedWidthPx =
+                    (RajabMonthCertificateShareBitmapWidth.value * density).roundToInt()
+                val bounds =
+                    onNodeWithTag(RajabMonthCertificateCardTags.SHARE_CAPTURE_ROOT)
+                        .getUnclippedBoundsInRoot()
+                val widthPx =
+                    ((bounds.right - bounds.left).value * density).roundToInt()
+                assertTrue(
+                    "Share capture width ${widthPx}px, expected $expectedWidthPx px",
+                    kotlin.math.abs(widthPx - expectedWidthPx) <= 2,
+                )
             },
         ) {
             RajabMonthCertificateShareCaptureSurface(
