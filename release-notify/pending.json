@@ -3,8 +3,12 @@
     "versionCode": 237,
     "versionName": "5.2.10",
     "playUrl": "https://play.google.com/store/apps/details?id=tools.mo3ta.salo",
-    "status": "pending",
+    "status": "notified",
     "createdAt": "2027-01-02T10:21:32.276Z",
-    "notifiedAt": null
+    "notifiedAt": "2027-01-02T11:08:57.706Z",
+    "fcmMessageId": "projects/kamapp-3b3ac/messages/4094837096012307419",
+    "fcmTopic": "general",
+    "pushTitle": "إصدار جديد من صلوا عليه 🌙",
+    "pushBody": "حدّث التطبيق الآن من متجر Google Play (الإصدار 5.2.10)"
   }
 }
