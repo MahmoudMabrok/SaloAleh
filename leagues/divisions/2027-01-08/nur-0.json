@@ -10,34 +10,35 @@
       "uid": "0522986cdb1ef974586f4d0ab450779160d7d26a17d48f69b68057d93b1aec42",
       "name": "ام يوسف",
       "flag": "EG",
-      "score": 100,
+      "score": 3504,
       "rank": 1,
+      "zone": "promotion"
+    },
+    {
+      "uid": "26bfae6205515fea7f75bbc650ecd70db2be26b01a9f82bc84e2a12ef9838355",
+      "name": "سدرة المنتهى",
+      "flag": "EG",
+      "score": 500,
+      "rank": 2,
       "zone": "promotion"
     },
     {
       "uid": "01e8b306de4924832b560ba66bf0214147104f2681bf2dbefdbf376d5c541c61",
       "name": "541C61",
       "score": 0,
-      "rank": 2,
+      "rank": 3,
       "zone": "promotion"
     },
     {
       "uid": "02e511908f5d8ed6ac8c7652babec1d6bc4e1750d4b111c8a05ecf9c0ae118d9",
       "name": "E118D9",
       "score": 0,
-      "rank": 3,
-      "zone": "promotion"
-    },
-    {
-      "uid": "1207eddce82c75a43b53c89b416c4846b8a78f126d73d1aed26941324b899ce1",
-      "name": "899CE1",
-      "score": 0,
       "rank": 4,
       "zone": "safe"
     },
     {
-      "uid": "26bfae6205515fea7f75bbc650ecd70db2be26b01a9f82bc84e2a12ef9838355",
-      "name": "838355",
+      "uid": "1207eddce82c75a43b53c89b416c4846b8a78f126d73d1aed26941324b899ce1",
+      "name": "899CE1",
       "score": 0,
       "rank": 5,
       "zone": "safe"
