@@ -146,6 +146,7 @@ fun SettingsScreen(
     var mushafMarks by remember { mutableStateOf(mushafPrefs.divisionMarks) }
     var mushafPageNumber by remember { mutableStateOf(mushafPrefs.pageNumberSize) }
     var mushafFrameSpacing by remember { mutableStateOf(mushafPrefs.frameSpacing) }
+    var mushafPageLetters by remember { mutableStateOf(mushafPrefs.showPageLettersAfterCredit) }
     val salawatVariantStore: SalawatVariantStore = koinInject()
     var selectedSalawatVariant by remember { mutableStateOf(salawatVariantStore.variantIndex) }
     val analyticsManager: AnalyticsManager = koinInject()
@@ -286,6 +287,11 @@ fun SettingsScreen(
                 onDivisionMarks = { checked ->
                     mushafMarks = checked
                     mushafPrefs.divisionMarks = checked
+                },
+                showPageLettersAfterCredit = mushafPageLetters,
+                onShowPageLettersAfterCredit = { checked ->
+                    mushafPageLetters = checked
+                    mushafPrefs.showPageLettersAfterCredit = checked
                 },
                 textSize = mushafTextSize,
                 onTextSize = { size ->

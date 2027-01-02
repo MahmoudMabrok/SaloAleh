@@ -360,10 +360,12 @@ internal fun SettingToggleRow(
     subtitle: String,
     checked: Boolean,
     onToggle: (Boolean) -> Unit,
+    testTag: String? = null,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -486,6 +488,8 @@ internal fun MushafSettingsSection(
     onTwoPageSpread: (Boolean) -> Unit,
     divisionMarks: Boolean,
     onDivisionMarks: (Boolean) -> Unit,
+    showPageLettersAfterCredit: Boolean,
+    onShowPageLettersAfterCredit: (Boolean) -> Unit,
     textSize: MushafTextSize,
     onTextSize: (MushafTextSize) -> Unit,
     lineSpacing: MushafLineSpacing,
@@ -529,6 +533,13 @@ internal fun MushafSettingsSection(
         subtitle = stringResource(Res.string.settings_mushaf_marks_subtitle),
         checked = divisionMarks,
         onToggle = onDivisionMarks,
+    )
+    SettingToggleRow(
+        label = stringResource(Res.string.settings_mushaf_page_letters),
+        subtitle = stringResource(Res.string.settings_mushaf_page_letters_subtitle),
+        checked = showPageLettersAfterCredit,
+        onToggle = onShowPageLettersAfterCredit,
+        testTag = "settings_mushaf_page_letters",
     )
     Text(
         text = stringResource(Res.string.settings_mushaf_text_size),

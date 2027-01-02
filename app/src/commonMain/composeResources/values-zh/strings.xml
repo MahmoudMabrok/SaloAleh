@@ -478,6 +478,11 @@
     <string name="quran_page_prompt_invalid">请输入 1 到 604 的页码</string>
     <string name="quran_mushaf_close">关闭穆沙夫</string>
     <string name="mushaf_page_credited">做得好</string>
+    <string name="mushaf_page_credit_letters_with_today">做得好，%1$s，今日 %2$s</string>
+    <string name="mushaf_page_letters_intro_title">新功能</string>
+    <string name="mushaf_page_letters_intro_body">每读完一页会显示该页字母数和今日合计。可在穆沙夫设置中关闭。</string>
+    <string name="mushaf_page_letters_intro_settings">穆沙夫设置</string>
+    <string name="mushaf_page_letters_intro_ok">好的</string>
     <string name="quran_daily_goal">每日目标：%1$d 页</string>
     <string name="quran_progress_count">%1$d / %2$d</string>
     <string name="quran_rewards_title">诵读古兰经的美德</string>
@@ -1023,6 +1028,8 @@
     <string name="settings_mushaf_spread_subtitle">宽屏上并排显示对页</string>
     <string name="settings_mushaf_marks">希兹布标记</string>
     <string name="settings_mushaf_marks_subtitle">边框页边的卷、希兹布和叩头标记</string>
+    <string name="settings_mushaf_page_letters">每页后显示字母数</string>
+    <string name="settings_mushaf_page_letters_subtitle">页面计为已读时的简短提示</string>
     <string name="settings_mushaf_page_number">页码大小</string>
     <string name="settings_mushaf_page_number_subtitle">边框圆章内数字的大小</string>
     <string name="settings_mushaf_page_number_compact">较小</string>

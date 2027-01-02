@@ -21,6 +21,8 @@ import tools.mo3ta.salo.data.ghars.GharsChallengeStore
 import tools.mo3ta.salo.data.quran.HijriMonthDistinctMushafPagesStore
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
+import tools.mo3ta.salo.data.quran.MushafLettersTodayStore
+import tools.mo3ta.salo.data.quran.MushafPageLettersIntroStore
 import tools.mo3ta.salo.data.quran.MushafTapTurnOnboardingStore
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
@@ -203,6 +205,8 @@ val appModule = module {
     single { QuranReadActivityStore(get()) }
     single { MushafReaderPreferences(get()) }
     single { MushafTapTurnOnboardingStore(get()) }
+    single { MushafPageLettersIntroStore(get()) }
+    single { MushafLettersTodayStore(get()) }
     single { QuranChallengeFirebaseClient(get(), get()) }
     single { AlfHasanaChallengeStore(get()) }
     single { AlfHasanaChallengeFirebaseClient(get()) }
@@ -275,14 +279,14 @@ val appModule = module {
     viewModel { params -> GroupDetailViewModel(get(), get(), params.get()) }
     viewModel { DhikrChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { IstighfarChallengeViewModel(get(), get(), get(), get(), get()) }
-    viewModel { AlBaqaraChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { AlBaqaraChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { ZabadChallengeViewModel(get(), get(), get(), get(), get()) }
     viewModel { GharsChallengeViewModel(get(), get(), get(), get(), get()) }
     single { RajabKhatmaReportStore(get()) }
     single { RajabCompletionsFirebaseClient(get(), get()) } bind RajabWirdCompletionsWriter::class
     viewModel {
         QuranChallengeViewModel(
-            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
         )
     }
     viewModel { AlfHasanaChallengeViewModel(get(), get(), get(), get(), get()) }

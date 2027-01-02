@@ -22,6 +22,9 @@ import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.MushafLastPageReader
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
+import tools.mo3ta.salo.data.quran.MushafLettersTodayStore
+import tools.mo3ta.salo.data.quran.MushafPageLetterCounts
+import tools.mo3ta.salo.data.quran.MushafReaderPreferences
 import tools.mo3ta.salo.data.quran.QuranMushafMilestoneStore
 import tools.mo3ta.salo.data.quran.QuranReadActivityStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
@@ -45,6 +48,8 @@ class QuranChallengeViewModel(
     private val mushafLastPage: MushafLastPageReader,
     private val quranReadActivityStore: QuranReadActivityStore,
     private val mushafMilestoneStore: QuranMushafMilestoneStore,
+    private val mushafLettersTodayStore: MushafLettersTodayStore,
+    private val mushafReaderPreferences: MushafReaderPreferences,
     private val rajabKhatmaReportStore: RajabKhatmaReportStore,
     private val rajabCompletionsClient: RajabCompletionsFirebaseClient,
 ) : ViewModel() {
@@ -150,16 +155,24 @@ class QuranChallengeViewModel(
      * A Mushaf page that stayed rendered longer than [tools.mo3ta.salo.data.quran.PageDwellCounter.MIN_VISIBLE_MS].
      * Duplicates — the same page again today — are ignored.
      */
-    fun onMushafPageQualified(page: Int): MushafPageCreditFeedback {
+    fun onMushafPageQualified(page: Int): MushafPageCreditFeedback? {
         val today = today()
-        val updated = store.countRenderedPage(today, page)
-            ?: error("onMushafPageQualified called for a page that did not credit")
+        val updated = store.countRenderedPage(today, page) ?: return null
         val mark = khatmaStore.markPages(today, listOf(page))
         val pagesCountedToday = store.countedPages(today).size
         val milestone = mushafMilestoneStore.consumeThresholdIfDue(today, pagesCountedToday)
+        val todayLetters = mushafLettersTodayStore.addLetters(
+            today,
+            MushafPageLetterCounts.letterCount(page),
+        )
         publishPageCount(today, updated)
         refreshKhatma(today, celebrate = mark.newlyCompleted)
-        return MushafPageCreditFeedback.fromThreshold(milestone)
+        return MushafPageCreditFeedback.forCreditedPage(
+            milestoneThreshold = milestone,
+            page = page,
+            todayLetters = todayLetters,
+            showLetterChip = mushafReaderPreferences.showPageLettersAfterCredit,
+        )
     }
 
     private fun publishPageCount(today: LocalDate, updated: Int) {

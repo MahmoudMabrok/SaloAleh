@@ -120,6 +120,17 @@ class MushafReaderPreferences(private val settings: Settings) {
 
     val lineSpacingFlow: StateFlow<MushafLineSpacing> = lineSpacingState.asStateFlow()
 
+    /**
+     * After each credited page, show a chip with that page's Arabic letter count.
+     * Absent key defaults to on.
+     */
+    var showPageLettersAfterCredit: Boolean
+        get() = settings.getBoolean(KEY_PAGE_LETTERS_CHIP, true)
+        set(value) {
+            settings.putBoolean(KEY_PAGE_LETTERS_CHIP, value)
+            bumpRevision()
+        }
+
     private companion object {
         const val KEY_STYLE = "mushaf_style"
         const val KEY_DARK = "mushaf_dark"
@@ -130,6 +141,7 @@ class MushafReaderPreferences(private val settings: Settings) {
         const val KEY_FRAME_SPACING = "mushaf_frame_spacing"
         const val KEY_TEXT_SIZE = "mushaf_text_size"
         const val KEY_LINE_SPACING = "mushaf_line_spacing"
+        const val KEY_PAGE_LETTERS_CHIP = "mushaf_page_letters_chip"
     }
 }
 

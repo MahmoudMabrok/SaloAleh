@@ -503,6 +503,11 @@
     <string name="quran_page_prompt_invalid">Enter a page from 1 to 604</string>
     <string name="quran_mushaf_close">Close the Mushaf</string>
     <string name="mushaf_page_credited">Well done</string>
+    <string name="mushaf_page_credit_letters_with_today">Well done, %1$s, today %2$s</string>
+    <string name="mushaf_page_letters_intro_title">New feature</string>
+    <string name="mushaf_page_letters_intro_body">After each page we show how many letters you read on that page and your daily total. You can turn this off in Mushaf settings.</string>
+    <string name="mushaf_page_letters_intro_settings">Mushaf settings</string>
+    <string name="mushaf_page_letters_intro_ok">OK</string>
     <string name="quran_daily_goal">Daily goal: %1$d pages</string>
     <string name="quran_progress_count">%1$d / %2$d</string>
     <string name="quran_rewards_title">Virtues of reciting the Quran</string>
@@ -1052,6 +1057,8 @@
     <string name="settings_mushaf_spread_subtitle">On wide screens, show the page beside its pair</string>
     <string name="settings_mushaf_marks">Hizb marks</string>
     <string name="settings_mushaf_marks_subtitle">Juz, hizb, and sajdah medallions in the frame margin</string>
+    <string name="settings_mushaf_page_letters">Show letter count after each page</string>
+    <string name="settings_mushaf_page_letters_subtitle">Short message when a page is credited</string>
     <string name="settings_mushaf_page_number">Page number size</string>
     <string name="settings_mushaf_page_number_subtitle">Size of the digits inside the frame medallion</string>
     <string name="settings_mushaf_page_number_compact">Smaller</string>
