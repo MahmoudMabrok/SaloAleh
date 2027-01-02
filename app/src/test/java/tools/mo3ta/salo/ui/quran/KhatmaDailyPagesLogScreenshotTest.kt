@@ -19,6 +19,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
@@ -68,7 +70,7 @@ class KhatmaDailyPagesLogScreenshotTest {
         dailyPageNumbers = mapOf(
             LocalDate(2026, 12, 21) to setOf(175, 176),
             today to setOf(179, 180),
-            LocalDate(2026, 12, 15) to setOf(150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170),
+            LocalDate(2026, 12, 15) to (150..170 step 2).toSet() + setOf(180, 190, 200),
         ),
         today = today,
         khatmaStart = start,
@@ -146,7 +148,30 @@ class KhatmaDailyPagesLogScreenshotTest {
         }
         waitForIdle()
         onNodeWithTag(KhatmaDailyPagesPulseTag).assertIsDisplayed()
-        activity!!.captureSectionPng("khatma-daily-log-chart-and-ranges", this)
+        activity!!.captureSectionPng("khatma-daily-log-chart-and-ranges-light", this)
+    }
+
+    @Test
+    fun dailyPagesLog_expandedPageRangeRow() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Column(
+                    Modifier
+                        .width(411.dp)
+                        .background(QuranColors.Cream)
+                        .verticalScroll(rememberScrollState())
+                        .padding(12.dp),
+                ) {
+                    KhatmaDailyPagesLogSection(log = missedDaysLog())
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag("khatma_daily_log_expand_${LocalDate(2026, 12, 15)}", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
+        waitForIdle()
+        activity!!.captureSectionPng("khatma-daily-log-expanded-pages-light", this)
     }
 
     @Test
