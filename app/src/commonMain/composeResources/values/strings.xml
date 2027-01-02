@@ -234,6 +234,8 @@
     <string name="rajab_month_certificate_closing">تقبّل الله منك صالح الأعمال</string>
     <string name="rajab_month_certificate_share_text">شهادتي في أعمال %1$s عبر تطبيق %2$s.\n%3$s</string>
     <string name="rajab_past_month_certificate_button">شهادة شهر رجب</string>
+    <string name="rajab_month_certificate_locked_hint">تُفتح في آخر ٣ أيام من %1$s</string>
+    <string name="rajab_month_certificate_show_sadaqa_total">إظهار إجمالي الصدقة</string>
     <string name="shaban_works_locked_opens_hijri">يُفتح في %1$s</string>
     <string name="shaban_khatma_title">ختم القرآن في شعبان</string>
     <string name="shaban_khatma_shaban_goal_cta">إنهاء الختم آخر شعبان (%1$s)</string>
@@ -565,6 +567,8 @@
     <string name="khatma_daily_log_encourage_champion">تتابع مبارك، بارك الله في جهدك وواصل</string>
     <string name="khatma_daily_log_legend_read">قراءة</string>
     <string name="khatma_daily_log_legend_missed">يوم بلا قراءة</string>
+    <string name="khatma_daily_log_pages_legacy">الصفحات غير مسجلة قبل التحديث</string>
+    <string name="khatma_daily_log_panel_missed">لم تُسجّل قراءة</string>
     <string name="khatma_progress_big">%1$d</string>
     <string name="khatma_progress_of">من %1$d صفحة</string>
     <string name="khatma_juz_label">الجزء</string>

@@ -2,27 +2,31 @@ package tools.mo3ta.salo.domain
 
 import kotlinx.datetime.LocalDate
 import tools.mo3ta.salo.domain.rajab.formatGregorianDateLine
+import tools.mo3ta.salo.domain.KHATMA_PAGE_COUNT
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 
-/** Pulse chart span (Cairo days, inclusive of today). */
-const val KHATMA_PULSE_WINDOW_DAYS = 21
-
-/** Max rows in the daily reading log list. */
-const val KHATMA_LOG_MAX_ENTRIES = 14
+/** Pulse chart span (Cairo days, inclusive of today); scroll to browse full history. */
+const val KHATMA_PULSE_WINDOW_DAYS = 90
 
 data class KhatmaPulseBar(
     val date: LocalDate,
     val pages: Int,
     val isToday: Boolean,
+    val isMissed: Boolean,
+    val label: String,
 )
 
-data class KhatmaDailyLogEntry(
+/** Per-day copy for the chart selection detail panel. */
+data class KhatmaDailyDayDetail(
     val date: LocalDate,
     val pages: Int,
     val isToday: Boolean,
     val isMissed: Boolean,
     val dateLabel: String,
-    val pagesLabel: String,
+    val pagesCountLabel: String,
+    val pageDetailFull: String? = null,
+    val hasPageDetail: Boolean = false,
+    val pageDetailLegacy: Boolean = false,
 )
 
 data class KhatmaDailyPagesLogSummary(
@@ -58,7 +62,7 @@ enum class KhatmaDailyLogEncouragement {
 
 data class KhatmaDailyPagesLogModel(
     val pulseBars: List<KhatmaPulseBar>,
-    val entries: List<KhatmaDailyLogEntry>,
+    val dayDetails: Map<LocalDate, KhatmaDailyDayDetail>,
     val summary: KhatmaDailyPagesLogSummary,
     val consistency: KhatmaReadingConsistency,
     val encouragement: KhatmaDailyLogEncouragement,
@@ -78,46 +82,39 @@ fun buildKhatmaDailyPagesLog(
     khatmaStart: LocalDate,
     windowDays: Int = KHATMA_PULSE_WINDOW_DAYS,
     dailyGoal: Int = 0,
+    dailyPageNumbers: Map<LocalDate, Set<Int>> = emptyMap(),
 ): KhatmaDailyPagesLogModel {
     val span = minOf(windowDays, khatmaDays(khatmaStart, today)).coerceAtLeast(1)
-    val bars = ArrayList<KhatmaPulseBar>(span)
-    var cursor = today
-    repeat(span) {
-        if (cursor >= khatmaStart) {
-            bars.add(
-                KhatmaPulseBar(
-                    date = cursor,
-                    pages = (dailyNewPages[cursor] ?: 0).coerceAtLeast(0),
-                    isToday = cursor == today,
-                ),
-            )
-        }
-        cursor = LocalDate.fromEpochDays(cursor.toEpochDays() - 1)
+    val firstDay = LocalDate.fromEpochDays(today.toEpochDays() - (span - 1)).let { d ->
+        if (d < khatmaStart) khatmaStart else d
     }
-
-    val listSpan = minOf(KHATMA_LOG_MAX_ENTRIES, khatmaDays(khatmaStart, today)).coerceAtLeast(1)
-    val entries = ArrayList<KhatmaDailyLogEntry>(listSpan)
-    var listCursor = today
-    repeat(listSpan) {
-        if (listCursor >= khatmaStart) {
-            val pages = (dailyNewPages[listCursor] ?: 0).coerceAtLeast(0)
-            val missed = pages == 0
-            entries.add(
-                KhatmaDailyLogEntry(
-                    date = listCursor,
-                    pages = pages,
-                    isToday = listCursor == today,
-                    isMissed = missed,
-                    dateLabel = formatKhatmaDailyLogDateLabel(listCursor, today),
-                    pagesLabel = if (missed) {
-                        formatKhatmaMissedReadingLabel(listCursor == today)
-                    } else {
-                        formatKhatmaNewPagesCountLabel(pages)
-                    },
-                ),
-            )
-        }
-        listCursor = LocalDate.fromEpochDays(listCursor.toEpochDays() - 1)
+    val bars = ArrayList<KhatmaPulseBar>(span)
+    val dayDetails = linkedMapOf<LocalDate, KhatmaDailyDayDetail>()
+    var cursor = firstDay
+    while (cursor <= today) {
+        val pages = (dailyNewPages[cursor] ?: 0).coerceAtLeast(0)
+        val missed = pages == 0
+        bars.add(
+            KhatmaPulseBar(
+                date = cursor,
+                pages = pages,
+                isToday = cursor == today,
+                isMissed = missed,
+                label = formatKhatmaPulseBarLabel(cursor, today),
+            ),
+        )
+        dayDetails[cursor] = KhatmaDailyDayDetail(
+            date = cursor,
+            pages = pages,
+            isToday = cursor == today,
+            isMissed = missed,
+            dateLabel = formatKhatmaDailyLogDateLabel(cursor, today),
+            pagesCountLabel = formatKhatmaNewPagesCountLabel(pages),
+            pageDetailFull = pageDetailForDay(dailyPageNumbers[cursor]),
+            hasPageDetail = dailyPageNumbers[cursor].orEmpty().isNotEmpty(),
+            pageDetailLegacy = pages > 0 && dailyPageNumbers[cursor].orEmpty().isEmpty(),
+        )
+        cursor = LocalDate.fromEpochDays(cursor.toEpochDays() + 1)
     }
 
     val countsInWindow = bars.map { it.pages }
@@ -146,7 +143,7 @@ fun buildKhatmaDailyPagesLog(
 
     return KhatmaDailyPagesLogModel(
         pulseBars = bars,
-        entries = entries,
+        dayDetails = dayDetails,
         summary = summary,
         consistency = consistency,
         encouragement = encouragement,
@@ -294,6 +291,74 @@ fun formatKhatmaMissedDaysLabel(n: Int): String {
 }
 
 /** Consecutive active reading days (for streak chips). */
+fun formatKhatmaPulseBarLabel(date: LocalDate, today: LocalDate): String {
+    if (date == today) return "اليوم"
+    val yesterday = LocalDate.fromEpochDays(today.toEpochDays() - 1)
+    if (date == yesterday) return "أمس"
+    return date.dayOfMonth.toArabicDigits()
+}
+
+/**
+ * Credit lines for one day's new mushaf pages (Arabic-Indic digits, no en-dash).
+ * Singles batch as «صفحات ١٥٠، ١٥٢» or lone «صفحة ١٥٠»; ranges as «من … إلى …».
+ */
+fun formatKhatmaDailyPageRanges(pages: Set<Int>, maxParts: Int = Int.MAX_VALUE): String {
+    if (pages.isEmpty()) return ""
+    val segments = buildKhatmaDailyPageSegments(pages)
+    val shown = if (maxParts >= segments.size) segments else segments.take(maxParts)
+    val joined = shown.joinToString("، و")
+    return if (maxParts < segments.size) "$joined …" else joined
+}
+
+internal fun buildKhatmaDailyPageSegments(pages: Set<Int>): List<String> {
+    val ranges = compressSortedPageRanges(pages.filter { it in 1..KHATMA_PAGE_COUNT }.sorted())
+    if (ranges.isEmpty()) return emptyList()
+    val segments = ArrayList<String>()
+    val singles = ArrayList<Int>()
+    fun flushSingles() {
+        if (singles.isEmpty()) return
+        segments += when (singles.size) {
+            1 -> "صفحة ${singles.single().toArabicDigits()}"
+            else -> "صفحات ${singles.joinToString("، ") { it.toArabicDigits() }}"
+        }
+        singles.clear()
+    }
+    for (range in ranges) {
+        if (range.first == range.last) {
+            singles += range.first
+        } else {
+            flushSingles()
+            segments += "من ${range.first.toArabicDigits()} إلى ${range.last.toArabicDigits()}"
+        }
+    }
+    flushSingles()
+    return segments
+}
+
+private fun pageDetailForDay(pages: Set<Int>?): String? {
+    val set = pages?.filter { it in 1..KHATMA_PAGE_COUNT }?.toSet().orEmpty()
+    if (set.isEmpty()) return null
+    return formatKhatmaDailyPageRanges(set)
+}
+
+internal fun compressSortedPageRanges(sorted: List<Int>): List<IntRange> {
+    if (sorted.isEmpty()) return emptyList()
+    val ranges = ArrayList<IntRange>()
+    var start = sorted.first()
+    var end = start
+    for (page in sorted.drop(1)) {
+        if (page == end + 1) {
+            end = page
+        } else {
+            ranges += start..end
+            start = page
+            end = page
+        }
+    }
+    ranges += start..end
+    return ranges
+}
+
 fun formatKhatmaConsecutiveDaysLabel(n: Int): String {
     val mod100 = n % 100
     return when {

@@ -44,6 +44,7 @@ import tools.mo3ta.salo.domain.rajab.formatRajabDistinctMushafPagesPhrase
 import tools.mo3ta.salo.domain.rajab.formatRajabKhatmaDailyProgress
 import tools.mo3ta.salo.domain.rajab.formatRajabPagesPerDay
 import tools.mo3ta.salo.domain.rajab.formatRajabSalawatDailyProgress
+import tools.mo3ta.salo.domain.rajab.rajabPrepMonthCertificateLockHintMonthName
 import tools.mo3ta.salo.domain.rajab.toArabicDigits
 import tools.mo3ta.salo.generated.resources.Res
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_evening_short
@@ -67,6 +68,7 @@ import tools.mo3ta.salo.generated.resources.rajab_khatma_distinct_pages_month
 import tools.mo3ta.salo.generated.resources.rajab_khatma_progress
 import tools.mo3ta.salo.generated.resources.rajab_khatma_rajab_goal_cta
 import tools.mo3ta.salo.generated.resources.rajab_khatma_title
+import tools.mo3ta.salo.generated.resources.rajab_month_certificate_locked_hint
 import tools.mo3ta.salo.generated.resources.rajab_salawat_progress
 import tools.mo3ta.salo.generated.resources.rajab_salawat_title
 import tools.mo3ta.salo.generated.resources.rajab_works_section_subtitle
@@ -84,6 +86,7 @@ object RajabWorksTags {
     const val SECTION = "rajab_works_section"
     const val SHABAN_SECTION = "shaban_works_section"
     const val SHABAN_LOCKED = "shaban_works_locked"
+    const val MONTH_CERTIFICATE_LOCKED_HINT = "rajab_month_certificate_locked_hint"
 
     fun workCard(wirdId: RajabWirdId): String = "rajab_work_card_${wirdId.name}"
 }
@@ -101,7 +104,9 @@ fun RajabWorksSection(
     onApplyRajabKhatmaGoal: () -> Unit,
     showRajabKhatmaCta: Boolean,
     onOpenMonthCertificate: () -> Unit,
+    onMonthCertificateLockedClick: () -> Unit,
     monthCertificateHighlighted: Boolean,
+    monthCertificateUnlocked: Boolean,
     modifier: Modifier = Modifier,
 ) {
     PrepWorksSection(
@@ -124,7 +129,9 @@ fun RajabWorksSection(
         khatmaGoalIsSeasonEnd = state.khatmaGoalIsRajabEnd,
         onApplyKhatmaGoal = onApplyRajabKhatmaGoal,
         onOpenMonthCertificate = onOpenMonthCertificate,
+        onMonthCertificateLockedClick = onMonthCertificateLockedClick,
         monthCertificateHighlighted = monthCertificateHighlighted,
+        monthCertificateUnlocked = monthCertificateUnlocked,
         modifier = modifier,
     )
 }
@@ -142,7 +149,9 @@ fun ShabanWorksSection(
     onApplyShabanKhatmaGoal: () -> Unit,
     showShabanKhatmaCta: Boolean,
     onOpenMonthCertificate: () -> Unit,
+    onMonthCertificateLockedClick: () -> Unit,
     monthCertificateHighlighted: Boolean,
+    monthCertificateUnlocked: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val locked = !state.shabanUnlocked
@@ -176,7 +185,9 @@ fun ShabanWorksSection(
         khatmaGoalIsSeasonEnd = state.khatmaGoalIsShabanEnd,
         onApplyKhatmaGoal = onApplyShabanKhatmaGoal,
         onOpenMonthCertificate = onOpenMonthCertificate,
+        onMonthCertificateLockedClick = onMonthCertificateLockedClick,
         monthCertificateHighlighted = monthCertificateHighlighted,
+        monthCertificateUnlocked = monthCertificateUnlocked,
         modifier = modifier,
     )
 }
@@ -202,9 +213,12 @@ private fun PrepWorksSection(
     khatmaGoalIsSeasonEnd: Boolean,
     onApplyKhatmaGoal: () -> Unit,
     onOpenMonthCertificate: () -> Unit,
+    onMonthCertificateLockedClick: () -> Unit,
     monthCertificateHighlighted: Boolean,
+    monthCertificateUnlocked: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val certLocked = !monthCertificateUnlocked
     val khatmaTitle = when (prepMonth) {
         RajabPrepMonth.Rajab -> stringResource(Res.string.rajab_khatma_title)
         RajabPrepMonth.Shaban -> stringResource(Res.string.shaban_khatma_title)
@@ -251,8 +265,24 @@ private fun PrepWorksSection(
             )
             RajabMonthCertificateEntryButton(
                 highlighted = monthCertificateHighlighted,
+                locked = certLocked,
                 onClick = onOpenMonthCertificate,
+                onLockedClick = onMonthCertificateLockedClick,
             )
+            if (certLocked) {
+                Text(
+                    text = stringResource(
+                        Res.string.rajab_month_certificate_locked_hint,
+                        rajabPrepMonthCertificateLockHintMonthName(prepMonth),
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(RajabWorksTags.MONTH_CERTIFICATE_LOCKED_HINT),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RajabUiTheme.mutedText(),
+                    lineHeight = 20.sp,
+                )
+            }
             if (lockedMessage != null) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),

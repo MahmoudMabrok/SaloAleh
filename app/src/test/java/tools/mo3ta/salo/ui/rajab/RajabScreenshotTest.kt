@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -44,9 +45,16 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -66,6 +74,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.io.File
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.junit.Assert.assertTrue
@@ -105,6 +116,7 @@ import tools.mo3ta.salo.generated.resources.rajab_adhkar_tab_evening
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_tab_morning
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
 import tools.mo3ta.salo.generated.resources.khatma_continue_last
+import tools.mo3ta.salo.generated.resources.rajab_month_certificate_show_sadaqa_total
 import tools.mo3ta.salo.generated.resources.rajab_deed_attest_cta
 import tools.mo3ta.salo.generated.resources.rajab_deed_detail_title
 import tools.mo3ta.salo.generated.resources.rajab_deed_tab_sadaqah
@@ -350,6 +362,38 @@ class RajabScreenshotTest {
         }
     }
 
+    /** Crops decor to card bounds ± share margin (matches production W + 2×margin sizing). */
+    private fun AndroidComposeUiTest<ComponentActivity>.captureRajabCertificateShareBitmap(): Bitmap {
+        ensureWindowFitsTag(RajabMonthCertificateCardTags.SHARE_CAPTURE_ROOT)
+        ensureWindowFitsTag(RajabMonthCertificateCardTags.CARD)
+        waitForIdle()
+        val cardBounds = onNodeWithTag(RajabMonthCertificateCardTags.CARD).getUnclippedBoundsInRoot()
+        val activity = checkNotNull(activity)
+        val density = activity.resources.displayMetrics.density
+        val marginPx =
+            (RajabMonthCertificateShareBitmapPadding.value * density).roundToInt()
+        val decor = activity.window.decorView
+        val full = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
+        decor.draw(Canvas(full))
+        val left =
+            (cardBounds.left.value * density).roundToInt()
+                .minus(marginPx)
+                .coerceIn(0, full.width - 1)
+        val top =
+            (cardBounds.top.value * density).roundToInt()
+                .minus(marginPx)
+                .coerceIn(0, full.height - 1)
+        val width =
+            ((cardBounds.right - cardBounds.left).value * density).roundToInt()
+                .plus(marginPx * 2)
+                .coerceIn(1, full.width - left)
+        val height =
+            ((cardBounds.bottom - cardBounds.top).value * density).roundToInt()
+                .plus(marginPx * 2)
+                .coerceIn(1, full.height - top)
+        return Bitmap.createBitmap(full, left, top, width, height)
+    }
+
     private fun AndroidComposeUiTest<ComponentActivity>.ensureWindowFitsTag(tag: String) {
         val bounds = onNodeWithTag(tag).getUnclippedBoundsInRoot()
         val activity = checkNotNull(activity)
@@ -374,6 +418,7 @@ class RajabScreenshotTest {
         dark: Boolean,
         tag: String,
         maxHeightPx: Int = 2_400,
+        verifyBitmap: (Bitmap) -> Unit = {},
     ) {
         ensureWindowFitsTag(tag)
         waitForIdle()
@@ -402,6 +447,7 @@ class RajabScreenshotTest {
             "Screenshot too tall (likely uncropped): ${bitmap.height}px tag=$tag",
             bitmap.height < maxHeightPx,
         )
+        verifyBitmap(bitmap)
         val out = File(PrMediaScreenshotPaths.outputDir(), screenshotFileName(baseName, dark))
         out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         assertTrue("PNG too small: ${out.absolutePath}", out.length() > 4_000)
@@ -412,11 +458,24 @@ class RajabScreenshotTest {
         dark: Boolean,
         cropTag: String? = null,
         maxHeightPx: Int = 2_400,
+        wrapInScreenshotTheme: Boolean = true,
         afterIdle: AndroidComposeUiTest<ComponentActivity>.() -> Unit = {},
+        verifyCapturedBitmap: (Bitmap) -> Unit = {},
         content: @Composable () -> Unit,
     ) = runAndroidComposeUiTest<ComponentActivity> {
         activity!!.applyNightMode(dark)
-        setContent { RajabScreenshotTheme(dark = dark, content = content) }
+        setContent {
+            if (wrapInScreenshotTheme) {
+                RajabScreenshotTheme(dark = dark, content = content)
+            } else {
+                val scheme = if (dark) darkColorScheme() else lightColorScheme()
+                MaterialTheme(colorScheme = scheme) {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        content()
+                    }
+                }
+            }
+        }
         waitForIdle()
         if (cropTag != null) {
             ensureWindowFitsTag(cropTag)
@@ -429,6 +488,7 @@ class RajabScreenshotTest {
                 dark = dark,
                 tag = cropTag,
                 maxHeightPx = maxHeightPx,
+                verifyBitmap = verifyCapturedBitmap,
             )
         } else {
             captureRajabPng(baseName, dark = dark)
@@ -491,6 +551,8 @@ class RajabScreenshotTest {
                 onApplyRajabKhatmaGoal = {},
                 showRajabKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
             )
             ShabanWorksSection(
@@ -505,6 +567,8 @@ class RajabScreenshotTest {
                 onApplyShabanKhatmaGoal = {},
                 showShabanKhatmaCta = false,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
             )
         }
@@ -524,6 +588,8 @@ class RajabScreenshotTest {
             onApplyShabanKhatmaGoal = {},
             showShabanKhatmaCta = false,
             onOpenMonthCertificate = {},
+            onMonthCertificateLockedClick = {},
+            monthCertificateUnlocked = false,
             monthCertificateHighlighted = false,
         )
     }
@@ -570,6 +636,8 @@ class RajabScreenshotTest {
                 onApplyShabanKhatmaGoal = {},
                 showShabanKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
             )
         }
@@ -604,6 +672,8 @@ class RajabScreenshotTest {
                 onApplyRajabKhatmaGoal = {},
                 showRajabKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
             )
         }
@@ -638,6 +708,8 @@ class RajabScreenshotTest {
                 onApplyRajabKhatmaGoal = {},
                 showRajabKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
             )
         }
@@ -1092,6 +1164,8 @@ class RajabScreenshotTest {
                 onApplyRajabKhatmaGoal = {},
                 showRajabKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
             )
             RajabFinishersSheetPreviewPane(
@@ -1348,6 +1422,8 @@ class RajabScreenshotTest {
                     onApplyRajabKhatmaGoal = {},
                     showRajabKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = true,
                 monthCertificateHighlighted = false,
                     modifier = sectionModifier,
                 )
@@ -1504,10 +1580,11 @@ class RajabScreenshotTest {
         )
 
     @Composable
-    private fun RajabMonthCertificateCardPreview(withSadaqa: Boolean) {
+    private fun RajabMonthCertificateCardPreview(withSadaqa: Boolean, showSadaqaTotal: Boolean = withSadaqa) {
         RajabMonthCertificateCard(
             snapshot = demoMonthCertificateSnapshot(withSadaqa),
             sharerDisplayName = "محمود",
+            showSadaqaTotal = showSadaqaTotal,
         )
     }
 
@@ -1525,6 +1602,8 @@ class RajabScreenshotTest {
             onApplyRajabKhatmaGoal = {},
             showRajabKhatmaCta = true,
             onOpenMonthCertificate = {},
+            onMonthCertificateLockedClick = {},
+            monthCertificateUnlocked = true,
             monthCertificateHighlighted = true,
         )
     }
@@ -1538,8 +1617,10 @@ class RajabScreenshotTest {
         ) {
             RajabMonthCertificateEntryButton(
                 highlighted = true,
+                locked = false,
                 pastRajabLabel = true,
                 onClick = {},
+                onLockedClick = {},
             )
             ShabanWorksSection(
                 state = state,
@@ -1553,6 +1634,8 @@ class RajabScreenshotTest {
                 onApplyShabanKhatmaGoal = {},
                 showShabanKhatmaCta = true,
                 onOpenMonthCertificate = {},
+                onMonthCertificateLockedClick = {},
+                monthCertificateUnlocked = false,
                 monthCertificateHighlighted = false,
             )
         }
@@ -1586,6 +1669,7 @@ class RajabScreenshotTest {
                     RajabMonthCertificateShareCaptureSurface(
                         snapshot = demoMonthCertificateSnapshot(withSadaqa = true),
                         sharerDisplayName = "محمود",
+                        showSadaqaTotal = true,
                         graphicsLayer = rememberGraphicsLayer(),
                         visibleForScreenshot = true,
                     )
@@ -1622,13 +1706,284 @@ class RajabScreenshotTest {
             maxHeightPx = 2_800,
             afterIdle = {
                 onNodeWithTag(RajabMonthCertificateEntryTags.PAST_RAJAB_BUTTON).assertIsDisplayed()
-                onNodeWithTag(RajabMonthCertificateEntryTags.BUTTON).assertIsDisplayed()
+                onNodeWithTag(RajabMonthCertificateEntryTags.BUTTON_LOCKED).assertIsDisplayed()
                 onNodeWithText("شهادة شهر رجب").assertIsDisplayed()
                 onNodeWithText("شهادة الشهر").assertIsDisplayed()
             },
         ) {
             ShabanDualCertificateEntriesPreview()
         }
+
+    @Composable
+    private fun PrCertificateShabanSectionCertLockedPreview() {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(RajabUiTheme.pageBackground()),
+        ) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ShabanWorksSection(
+                    state = demoShabanWorksState(),
+                    onOpenKhatma = {},
+                    onOpenAlBaqara = {},
+                    onOpenSalawat = {},
+                    onOpenAdhkar = {},
+                    onOpenSadaqah = {},
+                    onOpenSilatRahim = {},
+                    onOpenQiyam = {},
+                    onApplyShabanKhatmaGoal = {},
+                    showShabanKhatmaCta = true,
+                    onOpenMonthCertificate = {},
+                    onMonthCertificateLockedClick = {},
+                    monthCertificateUnlocked = false,
+                    monthCertificateHighlighted = false,
+                )
+            }
+        }
+    }
+
+    @Composable
+    private fun PrCertificateFullScreenPreview(showSadaqaTotal: Boolean) {
+        RajabMonthCertificateScreen(
+            snapshot = demoMonthCertificateSnapshot(withSadaqa = true),
+            sharerDisplayName = "محمود",
+            showSadaqaTotal = showSadaqaTotal,
+            onShowSadaqaTotalChange = {},
+            onDismiss = {},
+            onShare = {},
+        )
+    }
+
+    @Test
+    fun prCertificate_shabanLockedDuringRajab_dark() =
+        rajabScreenshot(
+            baseName = "shaban-certificate-button-locked-during-rajab",
+            dark = true,
+            cropTag = RajabWorksTags.SHABAN_SECTION,
+            maxHeightPx = 2_800,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateEntryTags.BUTTON_LOCKED).assertIsDisplayed()
+                onNodeWithTag(RajabWorksTags.MONTH_CERTIFICATE_LOCKED_HINT).assertIsDisplayed()
+            },
+        ) {
+            PrCertificateShabanSectionCertLockedPreview()
+        }
+
+    @Test
+    fun prCertificate_cardSadaqaOn_dark() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-card-sadaqa-on",
+            dark = true,
+            cropTag = RajabMonthCertificateCardTags.CARD,
+            maxHeightPx = 3_600,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertExists()
+            },
+        ) {
+            RajabMonthCertificateCardPreview(withSadaqa = true, showSadaqaTotal = true)
+        }
+
+    @Test
+    fun prCertificate_cardSadaqaOff_dark() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-card-sadaqa-off",
+            dark = true,
+            cropTag = RajabMonthCertificateCardTags.CARD,
+            maxHeightPx = 3_600,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertDoesNotExist()
+            },
+        ) {
+            RajabMonthCertificateCardPreview(withSadaqa = true, showSadaqaTotal = false)
+        }
+
+    @Test
+    fun prCertificate_screenSadaqaSwitchOn_dark() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-screen-sadaqa-on",
+            dark = true,
+            cropTag = RajabMonthCertificateTags.SCREEN,
+            maxHeightPx = 4_000,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateTags.SHOW_SADAQA_SWITCH).performScrollTo()
+                waitForIdle()
+                ensureWindowFitsTag(RajabMonthCertificateTags.SCREEN)
+                waitForIdle()
+                onNodeWithTag(RajabMonthCertificateTags.SHOW_SADAQA_SWITCH).assertIsDisplayed()
+                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertExists()
+            },
+        ) {
+            PrCertificateFullScreenPreview(showSadaqaTotal = true)
+        }
+
+    @Test
+    fun prCertificate_screenSadaqaSwitchOff_dark() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-screen-sadaqa-off",
+            dark = true,
+            cropTag = RajabMonthCertificateTags.SCREEN,
+            maxHeightPx = 4_000,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateTags.SHOW_SADAQA_SWITCH).performScrollTo()
+                waitForIdle()
+                ensureWindowFitsTag(RajabMonthCertificateTags.SCREEN)
+                waitForIdle()
+                onNodeWithTag(RajabMonthCertificateTags.SHOW_SADAQA_SWITCH).assertIsDisplayed()
+                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertDoesNotExist()
+            },
+        ) {
+            PrCertificateFullScreenPreview(showSadaqaTotal = false)
+        }
+
+    @Test
+    fun prCertificate_shareCapture_sadaqaOff_hidesTotal() =
+        runAndroidComposeUiTest<ComponentActivity> {
+            activity!!.applyNightMode(true)
+            val shareBitmapDeferred = CompletableDeferred<ImageBitmap?>()
+            setContent {
+                val graphicsLayer = rememberGraphicsLayer()
+                val shareBackdrop = Color(0xFF0E1614)
+                MaterialTheme(colorScheme = darkColorScheme()) {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(shareBackdrop),
+                            contentAlignment = Alignment.TopStart,
+                        ) {
+                            RajabMonthCertificateShareCaptureSurface(
+                                snapshot = demoMonthCertificateSnapshot(withSadaqa = true),
+                                sharerDisplayName = "محمود",
+                                showSadaqaTotal = false,
+                                graphicsLayer = graphicsLayer,
+                                visibleForScreenshot = true,
+                            )
+                        }
+                        LaunchedEffect(graphicsLayer) {
+                            withFrameMillis { }
+                            withFrameMillis { }
+                            withFrameMillis { }
+                            val exported =
+                                runCatching { graphicsLayer.toImageBitmap() }
+                                    .getOrNull()
+                                    ?.takeIf { it.asAndroidBitmap().width > 0 }
+                            shareBitmapDeferred.complete(exported)
+                        }
+                    }
+                }
+            }
+            waitForIdle()
+            for (i in 0 until 12) {
+                mainClock.advanceTimeByFrame()
+                waitForIdle()
+                if (shareBitmapDeferred.isCompleted) break
+            }
+            if (!shareBitmapDeferred.isCompleted) {
+                shareBitmapDeferred.complete(null)
+            }
+            onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertDoesNotExist()
+            onNodeWithTag(RajabMonthCertificateCardTags.CLOSING_LINE).assertExists()
+            onNodeWithTag(RajabMonthCertificateCardTags.FOOTER_LINE).assertExists()
+            val rootBounds =
+                onNodeWithTag(RajabMonthCertificateCardTags.SHARE_CAPTURE_ROOT)
+                    .getUnclippedBoundsInRoot()
+            val activity = checkNotNull(activity)
+            val density = activity.resources.displayMetrics.density
+            val neededWidthPx =
+                ((rootBounds.right - rootBounds.left).value * density).roundToInt().coerceAtLeast(1)
+            val neededHeightPx =
+                ((rootBounds.bottom - rootBounds.top).value * density).roundToInt().coerceAtLeast(1)
+            activity.window.setLayout(neededWidthPx, neededHeightPx)
+            val decor = activity.window.decorView
+            decor.measure(
+                MeasureSpec.makeMeasureSpec(neededWidthPx, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(neededHeightPx, MeasureSpec.EXACTLY),
+            )
+            decor.layout(0, 0, neededWidthPx, neededHeightPx)
+            waitForIdle()
+            val imageBitmap = runBlocking { withTimeout(8_000) { shareBitmapDeferred.await() } }
+            val bitmap =
+                imageBitmap?.takeIf { it.asAndroidBitmap().width > 0 }?.asAndroidBitmap()
+                    ?: run {
+                        val full = Bitmap.createBitmap(neededWidthPx, neededHeightPx, Bitmap.Config.ARGB_8888)
+                        decor.draw(Canvas(full))
+                        full
+                    }
+            val expectedWidthPx =
+                (RajabMonthCertificateShareBitmapWidth.value * density).roundToInt()
+            assertTrue(
+                "Share bitmap width ${bitmap.width}px, expected $expectedWidthPx px",
+                kotlin.math.abs(bitmap.width - expectedWidthPx) <= 14,
+            )
+            assertRajabShareBitmapSymmetricMargins(bitmap, backdropArgb = 0xFF0E1614.toInt())
+            val out = File(
+                PrMediaScreenshotPaths.outputDir(),
+                screenshotFileName("rajab-month-certificate-share-sadaqa-off", dark = true),
+            )
+            out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            assertTrue("PNG too small: ${out.absolutePath}", out.length() > 4_000)
+        }
+
+    private fun assertRajabShareBitmapSymmetricMargins(bitmap: Bitmap, backdropArgb: Int) {
+        val yBand = (bitmap.height * 0.35).toInt()..(bitmap.height * 0.55).toInt()
+        fun columnMostlyBackdrop(x: Int): Boolean {
+            var backdropSamples = 0
+            var total = 0
+            for (y in yBand) {
+                if (y !in 0 until bitmap.height) continue
+                total++
+                if (colorNearArgb(bitmap.getPixel(x, y), backdropArgb, threshold = 40)) {
+                    backdropSamples++
+                }
+            }
+            return total > 0 && backdropSamples * 100 / total >= 85
+        }
+        var leftMargin = 0
+        while (leftMargin < bitmap.width && columnMostlyBackdrop(leftMargin)) {
+            leftMargin++
+        }
+        var rightMargin = 0
+        var x = bitmap.width - 1
+        while (x >= 0 && columnMostlyBackdrop(x)) {
+            rightMargin++
+            x--
+        }
+        assertTrue(
+            "Left margin ${leftMargin}px should equal right margin ${rightMargin}px (bitmap ${bitmap.width}×${bitmap.height})",
+            leftMargin == rightMargin,
+        )
+        val expectedMarginPx =
+            (
+                bitmap.width * RajabMonthCertificateShareBitmapPadding.value /
+                    RajabMonthCertificateShareBitmapWidth.value
+                ).roundToInt()
+        assertTrue(
+            "Expected ~$expectedMarginPx px margin, got left=$leftMargin right=$rightMargin",
+            kotlin.math.abs(leftMargin - expectedMarginPx) <= 3 &&
+                kotlin.math.abs(rightMargin - expectedMarginPx) <= 3,
+        )
+    }
+
+    private fun colorNearArgb(pixel: Int, expected: Int, threshold: Int): Boolean {
+        val a1 = pixel ushr 24 and 0xFF
+        val r1 = pixel shr 16 and 0xFF
+        val g1 = pixel shr 8 and 0xFF
+        val b1 = pixel and 0xFF
+        val a2 = expected ushr 24 and 0xFF
+        val r2 = expected shr 16 and 0xFF
+        val g2 = expected shr 8 and 0xFF
+        val b2 = expected and 0xFF
+        return kotlin.math.abs(a1 - a2) <= threshold &&
+            kotlin.math.abs(r1 - r2) <= threshold &&
+            kotlin.math.abs(g1 - g2) <= threshold &&
+            kotlin.math.abs(b1 - b2) <= threshold
+    }
 
     @Composable
     private fun Pr382RajabSectionPreview() {
@@ -1644,6 +1999,8 @@ class RajabScreenshotTest {
             onApplyRajabKhatmaGoal = {},
             showRajabKhatmaCta = true,
             onOpenMonthCertificate = {},
+            onMonthCertificateLockedClick = {},
+            monthCertificateUnlocked = true,
             monthCertificateHighlighted = false,
         )
     }
@@ -1666,6 +2023,8 @@ class RajabScreenshotTest {
             onApplyShabanKhatmaGoal = {},
             showShabanKhatmaCta = true,
             onOpenMonthCertificate = {},
+            onMonthCertificateLockedClick = {},
+            monthCertificateUnlocked = true,
             monthCertificateHighlighted = false,
         )
     }

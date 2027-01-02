@@ -15,10 +15,13 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
-        // Robolectric artifacts hit Maven Central rate limits in CI; mirror only this group.
-        maven("https://maven.aliyun.com/repository/central") {
+        // Prefer Google's Maven Central mirror (avoids repo.maven.apache.org rate limits in CI/agents).
+        maven {
+            url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
             content {
-                includeGroup("org.robolectric")
+                excludeGroupByRegex("com\\.android.*")
+                excludeGroupByRegex("com\\.google.*")
+                excludeGroupByRegex("androidx.*")
             }
         }
         mavenCentral()

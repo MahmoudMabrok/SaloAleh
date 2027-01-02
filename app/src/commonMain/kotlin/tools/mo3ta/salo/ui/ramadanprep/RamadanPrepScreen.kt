@@ -58,6 +58,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import tools.mo3ta.salo.domain.rajab.RajabPrepMonth
 import tools.mo3ta.salo.domain.rajab.isRajabMonthOn
+import tools.mo3ta.salo.domain.rajab.rajabPrepMonthCertificateLockHintMonthName
 import tools.mo3ta.salo.presentation.RajabPrepViewModel
 import tools.mo3ta.salo.rajab.RajabNavigator
 import tools.mo3ta.salo.rajab.RajabWorksCoachController
@@ -99,6 +100,9 @@ import tools.mo3ta.salo.ramadanprep.RamadanPrepItemType
 import tools.mo3ta.salo.ramadanprep.RamadanPrepSeries
 import tools.mo3ta.salo.ramadanprep.RamadanPrepWeekPlan
 import tools.mo3ta.salo.ramadanprep.openUrl
+import tools.mo3ta.salo.generated.resources.rajab_month_certificate_locked_hint
+import tools.mo3ta.salo.ui.showPlatformToast
+import tools.mo3ta.salo.data.rajab.RajabMonthCertificateDisplayStore
 
 @Composable
 fun RamadanPrepScreen(
@@ -114,6 +118,10 @@ fun RamadanPrepScreen(
     val coachController: RajabWorksCoachController = koinInject()
     val coachPhase by coachController.phase.collectAsStateWithLifecycle()
     var monthCertificateMonth by remember { mutableStateOf<RajabPrepMonth?>(null) }
+    val certificateDisplayStore: RajabMonthCertificateDisplayStore = koinInject()
+    var certificateShowSadaqaTotal by remember {
+        mutableStateOf(certificateDisplayStore.showSadaqaTotalOnCertificate())
+    }
     val highlightRajab = coachPhase == RajabWorksCoachPhase.HighlightRajabSection && rajabState.showRajabSection
     val (rajabWorksTarget, rajabWorksModifier) = rememberCoachMarkTarget(highlightRajab)
     val finishCoach = remember(coachController) { { coachController.finishCoach() } }
@@ -123,9 +131,29 @@ fun RamadanPrepScreen(
         rajabViewModel.onScreenEntered()
     }
 
+    val lockedCertificateHint = stringResource(
+        Res.string.rajab_month_certificate_locked_hint,
+        rajabPrepMonthCertificateLockHintMonthName(RajabPrepMonth.Rajab),
+    )
+    val lockedShabanCertificateHint = stringResource(
+        Res.string.rajab_month_certificate_locked_hint,
+        rajabPrepMonthCertificateLockHintMonthName(RajabPrepMonth.Shaban),
+    )
+    val onMonthCertificateLockedClick: (RajabPrepMonth) -> Unit = { month ->
+        val hint = when (month) {
+            RajabPrepMonth.Rajab -> lockedCertificateHint
+            RajabPrepMonth.Shaban -> lockedShabanCertificateHint
+        }
+        showPlatformToast(hint)
+    }
     val openCertificate: (RajabPrepMonth) -> Unit = { month ->
-        rajabViewModel.setActivePrepMonth(month)
-        monthCertificateMonth = month
+        if (!rajabViewModel.monthCertificateUnlocked(month)) {
+            onMonthCertificateLockedClick(month)
+        } else {
+            rajabViewModel.setActivePrepMonth(month)
+            certificateShowSadaqaTotal = certificateDisplayStore.showSadaqaTotalOnCertificate()
+            monthCertificateMonth = month
+        }
     }
     val sharerName = rememberRajabMonthCertificateSharerDisplayName()
 
@@ -174,13 +202,19 @@ fun RamadanPrepScreen(
                                 onApplyRajabKhatmaGoal = rajabViewModel::applyRajabKhatmaGoal,
                                 showRajabKhatmaCta = isRajabMonthOn(rajabState.today),
                                 onOpenMonthCertificate = { openCertificate(RajabPrepMonth.Rajab) },
+                                onMonthCertificateLockedClick = {
+                                    onMonthCertificateLockedClick(RajabPrepMonth.Rajab)
+                                },
                                 monthCertificateHighlighted = rajabViewModel.monthCertificateHighlight(RajabPrepMonth.Rajab),
+                                monthCertificateUnlocked = rajabViewModel.monthCertificateUnlocked(RajabPrepMonth.Rajab),
                                 modifier = Modifier.then(rajabWorksModifier),
                             )
                         } else if (isShabanMonthOn(rajabState.today)) {
                             RajabMonthCertificateEntryButton(
                                 highlighted = rajabViewModel.monthCertificateHighlight(RajabPrepMonth.Rajab),
+                                locked = !rajabViewModel.monthCertificateUnlocked(RajabPrepMonth.Rajab),
                                 onClick = { openCertificate(RajabPrepMonth.Rajab) },
+                                onLockedClick = { onMonthCertificateLockedClick(RajabPrepMonth.Rajab) },
                                 pastRajabLabel = true,
                             )
                         }
@@ -218,7 +252,11 @@ fun RamadanPrepScreen(
                                 onApplyShabanKhatmaGoal = rajabViewModel::applyShabanKhatmaGoal,
                                 showShabanKhatmaCta = isShabanMonthOn(rajabState.today),
                                 onOpenMonthCertificate = { openCertificate(RajabPrepMonth.Shaban) },
+                                onMonthCertificateLockedClick = {
+                                    onMonthCertificateLockedClick(RajabPrepMonth.Shaban)
+                                },
                                 monthCertificateHighlighted = rajabViewModel.monthCertificateHighlight(RajabPrepMonth.Shaban),
+                                monthCertificateUnlocked = rajabViewModel.monthCertificateUnlocked(RajabPrepMonth.Shaban),
                             )
                         }
                     }
@@ -233,6 +271,11 @@ fun RamadanPrepScreen(
             RajabMonthCertificateScreen(
                 snapshot = snapshot,
                 sharerDisplayName = sharerName,
+                showSadaqaTotal = certificateShowSadaqaTotal,
+                onShowSadaqaTotalChange = { checked ->
+                    certificateShowSadaqaTotal = checked
+                    certificateDisplayStore.setShowSadaqaTotalOnCertificate(checked)
+                },
                 onDismiss = { monthCertificateMonth = null },
                 onShare = shareAction,
             )

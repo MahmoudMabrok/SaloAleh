@@ -5,6 +5,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import tools.mo3ta.salo.domain.ramadan.HIJRI_MONTH_RAMADAN
 import tools.mo3ta.salo.domain.ramadan.HijriParts
+import tools.mo3ta.salo.domain.rajab.HIJRI_MONTH_RAJAB
+import tools.mo3ta.salo.domain.rajab.HIJRI_MONTH_SHABAN
 import tools.mo3ta.salo.platform.HijriCalendarPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -66,5 +68,39 @@ class RajabCalendarTest {
         val daysInMonth = HijriCalendarPlatform.daysInHijriMonth(1448, HIJRI_MONTH_RAJAB)
         assertEquals(daysInMonth, hijri.day)
         assertTrue(end >= LocalDate(2026, 12, 13))
+    }
+
+    @Test
+    fun monthCertificate_unlockedOnlyInLastThreeRajabDaysOrAfter() {
+        val year = 1448
+        val lastDay = lastDayOfRajabGregorian(year)
+        val daysInRajab = HijriCalendarPlatform.daysInHijriMonth(year, HIJRI_MONTH_RAJAB)
+        val firstOfLastThree = HijriCalendarPlatform.hijriToGregorian(
+            HijriParts(year, HIJRI_MONTH_RAJAB, daysInRajab - 2),
+        )
+        val midRajab = LocalDate(2026, 12, 20)
+        assertFalse(isRajabPrepMonthCertificateUnlocked(RajabPrepMonth.Rajab, midRajab))
+        assertFalse(
+            isRajabPrepMonthCertificateUnlocked(
+                RajabPrepMonth.Rajab,
+                firstOfLastThree.minus(DatePeriod(days = 1)),
+            ),
+        )
+        assertTrue(isRajabPrepMonthCertificateUnlocked(RajabPrepMonth.Rajab, firstOfLastThree))
+        assertTrue(isRajabPrepMonthCertificateUnlocked(RajabPrepMonth.Rajab, lastDay))
+        assertTrue(
+            isRajabPrepMonthCertificateUnlocked(
+                RajabPrepMonth.Rajab,
+                firstDayOfShabanGregorian(year),
+            ),
+        )
+    }
+
+    @Test
+    fun monthCertificate_shabanLockedDuringRajab() {
+        val rajabDay = LocalDate(2026, 12, 13)
+        assertFalse(isRajabPrepMonthCertificateUnlocked(RajabPrepMonth.Shaban, rajabDay))
+        val shabanMid = LocalDate(2027, 1, 20)
+        assertFalse(isRajabPrepMonthCertificateUnlocked(RajabPrepMonth.Shaban, shabanMid))
     }
 }

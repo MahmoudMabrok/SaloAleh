@@ -39,9 +39,21 @@ fun formatRajabMonthCertificateMonthName(hijriYear: Int, hijriMonth: Int): Strin
     }
 }
 
+/** Short Hijri month name for locked-certificate toast copy («تُفتح في آخر رجب»). */
+fun rajabPrepMonthCertificateLockHintMonthName(prepMonth: RajabPrepMonth): String =
+    when (prepMonth) {
+        RajabPrepMonth.Rajab -> "رجب"
+        RajabPrepMonth.Shaban -> "شعبان"
+    }
+
 fun formatRajabMonthGregorianRangeLine(hijriYear: Int, hijriMonth: Int): String {
     val first = HijriCalendarPlatform.hijriToGregorian(HijriParts(hijriYear, hijriMonth, 1))
     val days = HijriCalendarPlatform.daysInHijriMonth(hijriYear, hijriMonth)
     val last = HijriCalendarPlatform.hijriToGregorian(HijriParts(hijriYear, hijriMonth, days))
-    return "${formatGregorianDateLine(first)} ، ${formatGregorianDateLine(last)}"
+    return buildString {
+        append("من ")
+        append(formatGregorianDateLine(first))
+        append(" إلى ")
+        append(formatGregorianDateLine(last))
+    }
 }

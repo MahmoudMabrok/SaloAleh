@@ -16,8 +16,8 @@ class KhatmaDailyPagesLogTest {
         val shortStart = LocalDate(2026, 12, 14)
         val model = buildKhatmaDailyPagesLog(emptyMap(), today, shortStart, windowDays = 7)
         assertTrue(model.isEmpty)
-        assertEquals(7, model.entries.size)
-        assertTrue(model.entries.all { it.isMissed })
+        assertEquals(7, model.dayDetails.size)
+        assertTrue(model.dayDetails.values.all { it.isMissed })
         assertEquals(7, model.pulseBars.size)
         assertEquals("٠", model.summary.averagePagesLabel)
         assertEquals(0, model.summary.bestDayPages)
@@ -25,34 +25,64 @@ class KhatmaDailyPagesLogTest {
     }
 
     @Test
-    fun pulseBars_newestFirstAndIncludeGaps() {
+    fun pulseBars_oldestFirstThroughTodayWithGaps() {
         val log = mapOf(
             LocalDate(2026, 12, 18) to 5,
             today to 10,
         )
         val model = buildKhatmaDailyPagesLog(log, today, start, windowDays = 5)
-        assertEquals(today, model.pulseBars.first().date)
-        assertEquals(10, model.pulseBars.first().pages)
-        assertTrue(model.pulseBars.first().isToday)
-        assertEquals(0, model.pulseBars[1].pages)
+        assertEquals(today, model.pulseBars.last().date)
+        assertEquals(10, model.pulseBars.last().pages)
+        assertTrue(model.pulseBars.last().isToday)
+        assertEquals(0, model.pulseBars[model.pulseBars.size - 2].pages)
+        assertEquals("اليوم", model.pulseBars.last().label)
         assertFalse(model.isEmpty)
     }
 
     @Test
-    fun entries_includeMissedDaysNewestFirst() {
+    fun entries_includePageRangesWhenProvided() {
+        val log = mapOf(today to 3)
+        val pages = mapOf(today to setOf(10, 11, 20))
+        val model = buildKhatmaDailyPagesLog(
+            log,
+            today,
+            start,
+            windowDays = 3,
+            dailyPageNumbers = pages,
+        )
+        val row = model.dayDetails.getValue(today)
+        assertTrue(row.hasPageDetail)
+        assertEquals("من ١٠ إلى ١١، وصفحة ٢٠", row.pageDetailFull)
+        assertFalse(row.pageDetailLegacy)
+    }
+
+    @Test
+    fun entries_markLegacyWhenPagesButNoStoredPageList() {
+        val day = LocalDate(2026, 12, 19)
+        val model = buildKhatmaDailyPagesLog(
+            mapOf(day to 4),
+            today,
+            start,
+            windowDays = 3,
+            dailyPageNumbers = emptyMap(),
+        )
+        val row = model.dayDetails.getValue(day)
+        assertFalse(row.hasPageDetail)
+        assertTrue(row.pageDetailLegacy)
+        assertEquals(null, row.pageDetailFull)
+    }
+
+    @Test
+    fun dayDetails_coverEveryPulseBar() {
         val log = mapOf(
             LocalDate(2026, 12, 19) to 1,
             today to 3,
             LocalDate(2026, 12, 17) to 11,
         )
         val model = buildKhatmaDailyPagesLog(log, today, start, windowDays = 5)
-        assertEquals(today, model.entries.first().date)
-        assertFalse(model.entries.first().isMissed)
-        assertEquals("٣ صفحات", model.entries.first().pagesLabel)
-        assertEquals(LocalDate(2026, 12, 19), model.entries[1].date)
-        assertEquals("صفحة واحدة", model.entries[1].pagesLabel)
-        assertTrue(model.entries.first { it.date == LocalDate(2026, 12, 18) }.isMissed)
-        assertEquals(LocalDate(2026, 12, 17), model.entries[3].date)
+        assertEquals(model.pulseBars.map { it.date }.toSet(), model.dayDetails.keys)
+        assertEquals("٣ صفحات", model.dayDetails.getValue(today).pagesCountLabel)
+        assertTrue(model.dayDetails.getValue(LocalDate(2026, 12, 18)).isMissed)
     }
 
     @Test
@@ -128,6 +158,30 @@ class KhatmaDailyPagesLogTest {
         val model = buildKhatmaDailyPagesLog(mapOf(today to 3), today, youngStart, windowDays = 21)
         assertEquals(2, model.windowDays)
         assertEquals(2, model.pulseBars.size)
+    }
+
+    @Test
+    fun dailyPageListFormatting_scatteredRangesAndSingles() {
+        assertEquals(
+            "من ١٠ إلى ١١، وصفحة ٢٠",
+            formatKhatmaDailyPageRanges(setOf(10, 11, 20)),
+        )
+        assertEquals(
+            "صفحة ١٥٠",
+            formatKhatmaDailyPageRanges(setOf(150)),
+        )
+        assertEquals(
+            "صفحات ١٥٠، ١٥٢، ١٥٤",
+            formatKhatmaDailyPageRanges(setOf(150, 152, 154)),
+        )
+        assertEquals(
+            "من ١٧٩ إلى ١٨٥، وصفحة ٢٠٠",
+            formatKhatmaDailyPageRanges(setOf(179, 180, 181, 182, 183, 184, 185, 200)),
+        )
+        assertEquals(
+            "من ١ إلى ٢، وصفحة ٥٠ …",
+            formatKhatmaDailyPageRanges(setOf(1, 2, 50, 100, 101, 200), maxParts = 2),
+        )
     }
 
     @Test

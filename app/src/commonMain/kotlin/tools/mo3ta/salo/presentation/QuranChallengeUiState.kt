@@ -133,6 +133,7 @@ fun KhatmaStore.toKhatmaUi(today: LocalDate): KhatmaUi {
         today = today,
         khatmaStart = current.start,
         dailyGoal = phase2.dailyWirdTarget,
+        dailyPageNumbers = dailyLogPages(current.number),
     )
     return ui.copy(phase2 = phase2, dailyPagesLog = dailyPagesLog)
 }
