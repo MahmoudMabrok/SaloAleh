@@ -70,7 +70,7 @@ class KhatmaDailyPagesLogScreenshotTest {
         dailyPageNumbers = mapOf(
             LocalDate(2026, 12, 21) to setOf(175, 176),
             today to setOf(179, 180),
-            LocalDate(2026, 12, 15) to (150..170 step 2).toSet() + setOf(180, 190, 200),
+            LocalDate(2026, 12, 15) to setOf(150, 151, 152) + (160..170).toSet() + setOf(180, 190, 200),
         ),
         today = today,
         khatmaStart = start,
