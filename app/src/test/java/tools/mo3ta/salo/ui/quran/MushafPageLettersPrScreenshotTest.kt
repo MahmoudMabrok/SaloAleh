@@ -6,7 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -33,13 +35,6 @@ import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
 import tools.mo3ta.salo.domain.MushafPageCreditFeedback
-import tools.mo3ta.salo.ui.settings.SettingsCategoryScaffold
-import tools.mo3ta.salo.ui.settings.MushafSettingsSection
-import tools.mo3ta.salo.data.quran.MushafFrameSpacing
-import tools.mo3ta.salo.data.quran.MushafLineSpacing
-import tools.mo3ta.salo.data.quran.MushafPageNumberSize
-import tools.mo3ta.salo.data.quran.MushafStyle
-import tools.mo3ta.salo.data.quran.MushafTextSize
 
 /** PNGs for the PR `pr-media` branch (see test output dir name). */
 @RunWith(RobolectricTestRunner::class)
@@ -69,38 +64,13 @@ class MushafPageLettersPrScreenshotTest {
         setContent {
             KoinContext {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    SettingsCategoryScaffold(
-                        title = "المصحف",
-                        onBack = {},
-                        testTag = "settings_category_mushaf",
+                    Box(
+                        Modifier
+                            .width(411.dp)
+                            .height(820.dp)
+                            .background(mushafColors(darkPaper = true).paper),
                     ) {
-                        var style = MushafStyle.Classic
-                        var dark = false
-                        var spread = false
-                        var marks = false
-                        var pageLetters = true
-                        MushafSettingsSection(
-                            style = style,
-                            onStyle = { style = it },
-                            darkPaper = dark,
-                            onDarkPaper = { dark = it },
-                            pageCurl = true,
-                            onPageCurl = {},
-                            twoPageSpread = spread,
-                            onTwoPageSpread = { spread = it },
-                            divisionMarks = marks,
-                            onDivisionMarks = { marks = it },
-                            showPageLettersAfterCredit = pageLetters,
-                            onShowPageLettersAfterCredit = { pageLetters = it },
-                            textSize = MushafTextSize.Default,
-                            onTextSize = {},
-                            lineSpacing = MushafLineSpacing.Compact,
-                            onLineSpacing = {},
-                            pageNumberSize = MushafPageNumberSize.Default,
-                            onPageNumberSize = {},
-                            frameSpacing = MushafFrameSpacing.Default,
-                            onFrameSpacing = {},
-                        )
+                        MushafReaderSettingsPanel(paperIsDark = true, modifier = Modifier.fillMaxSize())
                     }
                 }
             }
@@ -125,10 +95,18 @@ class MushafPageLettersPrScreenshotTest {
                             .height(780.dp)
                             .background(mushafColors(darkPaper = true).paper),
                     ) {
-                        MushafPageLettersIntroOverlay(
-                            darkPaper = true,
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(mushafPageLettersIntroScrim(darkPaper = true)),
+                        )
+                        MushafPageLettersIntroCard(
                             onOpenSettings = {},
                             onDismiss = {},
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp),
                         )
                     }
                 }
@@ -180,6 +158,7 @@ class MushafPageLettersPrScreenshotTest {
         mainClock.advanceTimeBy(2_000)
         waitForIdle()
         onNodeWithTag(MUSHAF_PAGE_CREDIT_TOAST_TAG).assertIsDisplayed()
+        onNodeWithText("أحسنت، ١٣٩ حرفًا، واليوم ٣٬٢١٠", substring = false).assertIsDisplayed()
         captureDecor("mushaf-page-with-letters-chip.png")
     }
 

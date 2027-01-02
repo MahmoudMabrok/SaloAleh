@@ -30,65 +30,79 @@ import tools.mo3ta.salo.generated.resources.mushaf_page_letters_intro_title
 
 internal const val MUSHAF_PAGE_LETTERS_INTRO_TAG = "mushaf_page_letters_intro"
 
+internal fun mushafPageLettersIntroScrim(darkPaper: Boolean): Color =
+    Color.Black.copy(alpha = if (darkPaper) 0.55f else 0.45f)
+
+@Composable
+internal fun MushafPageLettersIntroCard(
+    onOpenSettings: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val forest = Color(0xFF1A3D2E)
+    val gold = Color(0xFFC9A227)
+    val goldSoft = Color(0xFFE8D5A3)
+
+    Surface(
+        modifier = modifier.testTag(MUSHAF_PAGE_LETTERS_INTRO_TAG),
+        shape = RoundedCornerShape(20.dp),
+        color = forest,
+    ) {
+        Column(
+            Modifier.padding(horizontal = 20.dp, vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(Res.string.mushaf_page_letters_intro_title),
+                color = gold,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(Res.string.mushaf_page_letters_intro_body),
+                color = goldSoft,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                textAlign = TextAlign.Center,
+            )
+            Button(
+                onClick = {
+                    onDismiss()
+                    onOpenSettings()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = forest),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(Res.string.mushaf_page_letters_intro_settings))
+            }
+            TextButton(onClick = onDismiss) {
+                Text(
+                    stringResource(Res.string.mushaf_page_letters_intro_ok),
+                    color = goldSoft,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 internal fun MushafPageLettersIntroOverlay(
     darkPaper: Boolean,
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val forest = Color(0xFF1A3D2E)
-    val gold = Color(0xFFC9A227)
-    val goldSoft = Color(0xFFE8D5A3)
-    val scrim = Color.Black.copy(alpha = if (darkPaper) 0.55f else 0.45f)
-
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Surface(
+        MushafPageLettersIntroCard(
+            onOpenSettings = onOpenSettings,
+            onDismiss = onDismiss,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .testTag(MUSHAF_PAGE_LETTERS_INTRO_TAG),
-            shape = RoundedCornerShape(20.dp),
-            color = forest,
-        ) {
-            Column(
-                Modifier.padding(horizontal = 20.dp, vertical = 22.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    text = stringResource(Res.string.mushaf_page_letters_intro_title),
-                    color = gold,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = stringResource(Res.string.mushaf_page_letters_intro_body),
-                    color = goldSoft,
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
-                    textAlign = TextAlign.Center,
-                )
-                Button(
-                    onClick = {
-                        onDismiss()
-                        onOpenSettings()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = forest),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(Res.string.mushaf_page_letters_intro_settings))
-                }
-                TextButton(onClick = onDismiss) {
-                    Text(
-                        stringResource(Res.string.mushaf_page_letters_intro_ok),
-                        color = goldSoft,
-                    )
-                }
-            }
-        }
+                .padding(horizontal = 24.dp),
+        )
     }
 }

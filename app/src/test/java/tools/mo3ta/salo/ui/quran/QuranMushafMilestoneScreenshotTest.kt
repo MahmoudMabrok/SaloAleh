@@ -108,7 +108,7 @@ class QuranMushafMilestoneScreenshotTest {
     fun mushafPageCredit_letters_dark() = runToastShot(
         fileName = "mushaf-page-credit-letters-dark.png",
         feedback = MushafPageCreditFeedback.PageLetters(pageLetters = 139, todayLetters = 139),
-        assertText = "أحسنت، ١٣٩ حرفًا، واليوم ١٣٩ حرفًا",
+        assertText = "أحسنت، ١٣٩ حرفًا، واليوم ١٣٩",
         widthDp = 411,
     )
 

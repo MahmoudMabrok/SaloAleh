@@ -15,6 +15,12 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        // Robolectric artifacts hit Maven Central rate limits in CI; mirror only this group.
+        maven("https://maven.aliyun.com/repository/central") {
+            content {
+                includeGroup("org.robolectric")
+            }
+        }
         mavenCentral()
         // Only the Mushaf text library (MahmoudMabrok/mushaf-text-customizable).
         // Every other coordinate is excluded, so JitPack cannot satisfy a
