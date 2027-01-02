@@ -52,7 +52,7 @@ class KhatmaDailyPagesLogTest {
         )
         val row = model.entries.first { it.isToday }
         assertTrue(row.hasPageDetail)
-        assertEquals("من ١٠ إلى ١١، وص ٢٠", row.pageDetailFull)
+        assertEquals("من ١٠ إلى ١١، وصفحة ٢٠", row.pageDetailFull)
     }
 
     @Test
@@ -145,6 +145,30 @@ class KhatmaDailyPagesLogTest {
         val model = buildKhatmaDailyPagesLog(mapOf(today to 3), today, youngStart, windowDays = 21)
         assertEquals(2, model.windowDays)
         assertEquals(2, model.pulseBars.size)
+    }
+
+    @Test
+    fun dailyPageListFormatting_scatteredRangesAndSingles() {
+        assertEquals(
+            "من ١٠ إلى ١١، وصفحة ٢٠",
+            formatKhatmaDailyPageRanges(setOf(10, 11, 20)),
+        )
+        assertEquals(
+            "صفحة ١٥٠",
+            formatKhatmaDailyPageRanges(setOf(150)),
+        )
+        assertEquals(
+            "صفحات ١٥٠، ١٥٢، ١٥٤",
+            formatKhatmaDailyPageRanges(setOf(150, 152, 154)),
+        )
+        assertEquals(
+            "من ١٧٩ إلى ١٨٥، وصفحة ٢٠٠",
+            formatKhatmaDailyPageRanges(setOf(179, 180, 181, 182, 183, 184, 185, 200)),
+        )
+        assertEquals(
+            "من ١ إلى ٢، وصفحة ٥٠ …",
+            formatKhatmaDailyPageRanges(setOf(1, 2, 50, 100, 101, 200), maxParts = 2),
+        )
     }
 
     @Test

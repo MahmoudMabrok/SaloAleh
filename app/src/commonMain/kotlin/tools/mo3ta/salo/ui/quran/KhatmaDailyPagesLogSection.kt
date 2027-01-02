@@ -19,7 +19,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.draw.rotate
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -71,6 +75,7 @@ internal const val KhatmaDailyPagesPulseTag = "khatma_daily_pages_pulse"
 internal const val KhatmaDailyPagesEncourageTag = "khatma_daily_pages_encourage"
 private const val PULSE_BAR_WIDTH_DP = 26
 private const val PULSE_VISIBLE_BARS = 14
+private val PulseChartEndPadding = 12.dp
 private val MissedBarRed = Color(0xFFC62828)
 private val MissedBarRedSoft = Color(0xFFEF9A9A)
 
@@ -350,8 +355,8 @@ private fun KhatmaDailyLogRow(
         Text(
             text = entry.dateLabel,
             color = when {
-                entry.isToday && !entry.isMissed -> QuranColors.Teal
-                entry.isMissed -> if (entry.isToday) QuranColors.WarnBannerInk else QuranColors.Muted
+                entry.isMissed -> MissedBarRed
+                entry.isToday -> QuranColors.Teal
                 else -> QuranColors.Ink
             },
             fontSize = 13.sp,
@@ -364,31 +369,67 @@ private fun KhatmaDailyLogRow(
             modifier = Modifier.weight(1.15f),
             horizontalAlignment = Alignment.End,
         ) {
-            Text(
-                text = entry.pagesLabel,
-                color = when {
-                    entry.isMissed && entry.isToday -> QuranColors.WarnBannerInk
-                    entry.isMissed -> QuranColors.Muted
-                    else -> QuranColors.GoldDeep
-                },
-                fontSize = if (entry.isMissed && entry.isToday) 11.5.sp else 13.sp,
-                fontWeight = if (entry.isMissed) FontWeight.SemiBold else FontWeight.Black,
-                maxLines = 2,
-                textAlign = TextAlign.End,
-                lineHeight = if (entry.isMissed && entry.isToday) 16.sp else 18.sp,
-            )
-            if (detailText != null) {
+            if (entry.isMissed) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    Text(
+                        text = "💔",
+                        fontSize = 10.sp,
+                        modifier = Modifier.padding(end = 4.dp),
+                    )
+                    Text(
+                        text = entry.pagesLabel,
+                        color = if (entry.isToday) QuranColors.WarnBannerInk else MissedBarRed,
+                        fontSize = if (entry.isToday) 11.5.sp else 12.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        textAlign = TextAlign.End,
+                        lineHeight = if (entry.isToday) 16.sp else 17.sp,
+                    )
+                }
+            } else {
                 Text(
-                    text = detailText,
-                    color = QuranColors.Muted,
-                    fontSize = 10.5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = if (expanded) 8 else 2,
-                    overflow = TextOverflow.Ellipsis,
+                    text = entry.pagesLabel,
+                    color = QuranColors.GoldDeep,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Black,
+                    maxLines = 2,
                     textAlign = TextAlign.End,
-                    lineHeight = 15.sp,
-                    modifier = Modifier.padding(top = 2.dp),
+                    lineHeight = 18.sp,
                 )
+            }
+            if (detailText != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 2.dp),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    if (canExpand) {
+                        Icon(
+                            imageVector = Icons.Default.ExpandMore,
+                            contentDescription = null,
+                            tint = QuranColors.Muted.copy(alpha = 0.85f),
+                            modifier = Modifier
+                                .size(16.dp)
+                                .rotate(if (expanded) 180f else 0f)
+                                .padding(end = 2.dp),
+                        )
+                    }
+                    Text(
+                        text = detailText,
+                        color = QuranColors.Muted,
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = if (expanded) 12 else 3,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.End,
+                        lineHeight = 15.sp,
+                    )
+                }
             }
         }
     }
@@ -426,7 +467,11 @@ private fun KhatmaPagesPulseChart(
             Box(
                 modifier = scrollModifier.fillMaxWidth(),
             ) {
-                Column(Modifier.width(contentWidth)) {
+                Column(
+                    Modifier
+                        .width(contentWidth)
+                        .padding(horizontal = PulseChartEndPadding),
+                ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()

@@ -317,26 +317,47 @@ fun formatKhatmaPulseBarLabel(date: LocalDate, today: LocalDate): String {
     return date.dayOfMonth.toArabicDigits()
 }
 
-/** Contiguous mushaf page ranges for one day's log (no en-dash; Arabic-Indic digits). */
-fun formatKhatmaDailyPageRanges(pages: Set<Int>, maxRanges: Int = Int.MAX_VALUE): String {
+/**
+ * Credit lines for one day's new mushaf pages (Arabic-Indic digits, no en-dash).
+ * Singles batch as «صفحات ١٥٠، ١٥٢» or lone «صفحة ١٥٠»; ranges as «من … إلى …».
+ */
+fun formatKhatmaDailyPageRanges(pages: Set<Int>, maxParts: Int = Int.MAX_VALUE): String {
     if (pages.isEmpty()) return ""
+    val segments = buildKhatmaDailyPageSegments(pages)
+    val shown = if (maxParts >= segments.size) segments else segments.take(maxParts)
+    val joined = shown.joinToString("، و")
+    return if (maxParts < segments.size) "$joined …" else joined
+}
+
+internal fun buildKhatmaDailyPageSegments(pages: Set<Int>): List<String> {
     val ranges = compressSortedPageRanges(pages.filter { it in 1..KHATMA_PAGE_COUNT }.sorted())
-    val formatted = ranges.map { range ->
+    if (ranges.isEmpty()) return emptyList()
+    val segments = ArrayList<String>()
+    val singles = ArrayList<Int>()
+    fun flushSingles() {
+        if (singles.isEmpty()) return
+        segments += when (singles.size) {
+            1 -> "صفحة ${singles.single().toArabicDigits()}"
+            else -> "صفحات ${singles.joinToString("، ") { it.toArabicDigits() }}"
+        }
+        singles.clear()
+    }
+    for (range in ranges) {
         if (range.first == range.last) {
-            "ص ${range.first.toArabicDigits()}"
+            singles += range.first
         } else {
-            "من ${range.first.toArabicDigits()} إلى ${range.last.toArabicDigits()}"
+            flushSingles()
+            segments += "من ${range.first.toArabicDigits()} إلى ${range.last.toArabicDigits()}"
         }
     }
-    val shown = if (maxRanges >= formatted.size) formatted else formatted.take(maxRanges)
-    val joined = shown.joinToString("، و")
-    return if (maxRanges < formatted.size) "$joined…" else joined
+    flushSingles()
+    return segments
 }
 
 private fun pageDetailForDay(pages: Set<Int>?, compact: Boolean): String? {
     val set = pages?.filter { it in 1..KHATMA_PAGE_COUNT }?.toSet().orEmpty()
     if (set.isEmpty()) return null
-    return formatKhatmaDailyPageRanges(set, maxRanges = if (compact) 2 else Int.MAX_VALUE)
+    return formatKhatmaDailyPageRanges(set, maxParts = if (compact) 2 else Int.MAX_VALUE)
 }
 
 internal fun compressSortedPageRanges(sorted: List<Int>): List<IntRange> {
