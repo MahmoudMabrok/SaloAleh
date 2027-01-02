@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2027-01-02T09:52:33.497Z",
+  "generatedAt": "2027-01-02T13:13:19.993Z",
   "cairoDate": "2027-01-02",
   "counts": {
-    "khatmaWird": 2,
+    "khatmaWird": 3,
     "baqara": 3,
     "salawat1000": 6,
     "adhkarSabah": 4,
@@ -13,6 +13,10 @@
   },
   "finishers": {
     "khatmaWird": [
+      {
+        "name": "ايه",
+        "country": "EG"
+      },
       {
         "name": "شهودة",
         "country": "EG"
@@ -86,6 +90,10 @@
     "qiyamLayl": []
   },
   "khatmaFinishers": [
+    {
+      "name": "ايه",
+      "country": "EG"
+    },
     {
       "name": "شهودة",
       "country": "EG"

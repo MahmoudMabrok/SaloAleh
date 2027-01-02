@@ -1,6 +1,6 @@
 {
   "hijriMonthKey": "1448-07",
-  "generatedAt": "2027-01-02T09:52:35.649Z",
+  "generatedAt": "2027-01-02T13:13:21.557Z",
   "users": {
     "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9": {
       "wirdCounts": {
@@ -111,7 +111,7 @@
         "adhkarMasa": 1,
         "adhkarSabah": 8,
         "baqara": 4,
-        "khatmaWird": 5,
+        "khatmaWird": 6,
         "salawat1000": 19
       }
     },
