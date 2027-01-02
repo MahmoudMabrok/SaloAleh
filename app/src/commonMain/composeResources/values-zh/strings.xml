@@ -478,7 +478,7 @@
     <string name="quran_page_prompt_invalid">请输入 1 到 604 的页码</string>
     <string name="quran_mushaf_close">关闭穆沙夫</string>
     <string name="mushaf_page_credited">做得好</string>
-    <string name="mushaf_page_credit_letters_with_today">做得好，%1$s，今日 %2$s</string>
+    <string name="mushaf_page_credit_letters_with_today">做得好，%1$s，今日共 %2$s</string>
     <string name="mushaf_page_letters_intro_title">新功能</string>
     <string name="mushaf_page_letters_intro_body">每读完一页会显示该页字母数和今日合计。可在穆沙夫设置中关闭。</string>
     <string name="mushaf_page_letters_intro_settings">穆沙夫设置</string>

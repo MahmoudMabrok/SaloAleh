@@ -478,7 +478,7 @@
     <string name="quran_page_prompt_invalid">۱ سے ۶۰۴ کے درمیان صفحہ لکھیں</string>
     <string name="quran_mushaf_close">مصحف بند کریں</string>
     <string name="mushaf_page_credited">شاباش</string>
-    <string name="mushaf_page_credit_letters_with_today">شاباش، %1$s، آج %2$s</string>
+    <string name="mushaf_page_credit_letters_with_today">شاباش، %1$s، اور آج %2$s</string>
     <string name="mushaf_page_letters_intro_title">نئی خصوصیت</string>
     <string name="mushaf_page_letters_intro_body">ہر صفحے کے بعد آپ کو اس صفحے کے حروف اور آج کا مجموعہ دکھائیں گے۔ مصحف کی ترتیبات سے بند کر سکتے ہیں۔</string>
     <string name="mushaf_page_letters_intro_settings">مصحف کی ترتیبات</string>

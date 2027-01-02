@@ -21,6 +21,6 @@ internal fun mushafHarfCountPhrase(count: Int): String {
 @Composable
 internal fun mushafPageLettersChipText(pageLetters: Int, todayLetters: Int): String {
     val pagePhrase = mushafHarfCountPhrase(pageLetters)
-    val todayDigits = formatLongArabicIndicGrouped(todayLetters.toLong())
-    return stringResource(Res.string.mushaf_page_credit_letters_with_today, pagePhrase, todayDigits)
+    val todayPhrase = mushafHarfCountPhrase(todayLetters)
+    return stringResource(Res.string.mushaf_page_credit_letters_with_today, pagePhrase, todayPhrase)
 }

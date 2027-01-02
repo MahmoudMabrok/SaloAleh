@@ -503,7 +503,7 @@
     <string name="quran_page_prompt_invalid">اكتب رقم صفحة من ١ إلى ٦٠٤</string>
     <string name="quran_mushaf_close">إغلاق المصحف</string>
     <string name="mushaf_page_credited">أحسنت</string>
-    <string name="mushaf_page_credit_letters_with_today">أحسنت، %1$s ، اليوم %2$s</string>
+    <string name="mushaf_page_credit_letters_with_today">أحسنت، %1$s، واليوم %2$s</string>
     <string name="mushaf_page_letters_intro_title">ميزة جديدة</string>
     <string name="mushaf_page_letters_intro_body">بعد كل صفحة نعرض لك عدد الحروف التي قرأتها، ومجموع اليوم. يمكنك إيقاف ذلك من إعدادات المصحف.</string>
     <string name="mushaf_page_letters_intro_settings">إعدادات المصحف</string>

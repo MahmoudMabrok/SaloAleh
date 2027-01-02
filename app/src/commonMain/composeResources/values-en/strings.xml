@@ -503,7 +503,7 @@
     <string name="quran_page_prompt_invalid">Enter a page from 1 to 604</string>
     <string name="quran_mushaf_close">Close the Mushaf</string>
     <string name="mushaf_page_credited">Well done</string>
-    <string name="mushaf_page_credit_letters_with_today">Well done, %1$s, today %2$s</string>
+    <string name="mushaf_page_credit_letters_with_today">Well done, %1$s, and today %2$s</string>
     <string name="mushaf_page_letters_intro_title">New feature</string>
     <string name="mushaf_page_letters_intro_body">After each page we show how many letters you read on that page and your daily total. You can turn this off in Mushaf settings.</string>
     <string name="mushaf_page_letters_intro_settings">Mushaf settings</string>
