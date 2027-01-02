@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2027-01-02T15",
+  "lastFcmHourKey": "2027-01-02T18",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -85,19 +85,44 @@
     "khatmaWird:0e3b57bf770b0da5e6e0edc30a4882231b5f2de2b93b6d78b6a9dd00f4a21597:2027-01-02": 1798883554664,
     "salawat1000:0e3b57bf770b0da5e6e0edc30a4882231b5f2de2b93b6d78b6a9dd00f4a21597:2027-01-02": 1798883554664,
     "salawat1000:c279bfb7544bfcfe766419f210267c2de0c6c428a9090ff017a6049e82fdcb3e:2027-01-02": 1798883554664,
-    "khatmaWird:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2027-01-02": 1798895601282
+    "khatmaWird:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2027-01-02": 1798895601282,
+    "baqara:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2027-01-02": 1798907664599,
+    "baqara:80570a5c1b4619670d48d52ae05fdb87393a817958149af0d37fd671e0ba9418:2027-01-02": 1798907664599,
+    "salawat1000:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:2027-01-02": 1798907664599,
+    "salawat1000:5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24:2027-01-02": 1798907664599,
+    "salawat1000:5a4b1d0ed314c539aefe3fedeb07054b2acf361dd98189761e80e047fbf80305:2027-01-02": 1798907664599,
+    "salawat1000:9af5c90941f6077137568dedf6643f8136ce5d83cc17c3766a00914975d56365:2027-01-02": 1798907664599,
+    "silatRahim:cf0116cf9c1bf2ef2965b238768139059a0088bbb734739297ac650ede2fd00b:2027-01-02": 1798907664599
   },
   "namesSentThisHour": [
-    "ايه"
+    "ماجده ابراهيم دسوقي",
+    "اللهم صلِّ على محمد♡",
+    "ايه",
+    "ماجده ابراهيم دسوقي",
+    "يونس",
+    "عصام",
+    "محمود"
   ],
   "namesSentByWird": {
-    "khatmaWird": [
-      "ايه"
+    "baqara": [
+      "ماجده ابراهيم دسوقي",
+      "اللهم صلِّ على محمد♡"
+    ],
+    "salawat1000": [
+      "ايه",
+      "ماجده ابراهيم دسوقي",
+      "يونس",
+      "عصام"
+    ],
+    "silatRahim": [
+      "محمود"
     ]
   },
   "wirdFcmSentThisHour": {
-    "khatmaWird": true
+    "baqara": true,
+    "salawat1000": true,
+    "silatRahim": true
   },
-  "namesSentHourKey": "2027-01-02T15",
-  "updatedAt": "2027-01-02T13:13:19.993Z"
+  "namesSentHourKey": "2027-01-02T18",
+  "updatedAt": "2027-01-02T16:34:23.501Z"
 }

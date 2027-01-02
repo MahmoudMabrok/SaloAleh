@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2027-01-02T13:13:19.993Z",
+  "generatedAt": "2027-01-02T16:34:23.501Z",
   "cairoDate": "2027-01-02",
   "counts": {
     "khatmaWird": 3,
-    "baqara": 3,
-    "salawat1000": 6,
+    "baqara": 5,
+    "salawat1000": 10,
     "adhkarSabah": 4,
     "adhkarMasa": 0,
     "sadaqah": 0,
-    "silatRahim": 0,
+    "silatRahim": 1,
     "qiyamLayl": 0
   },
   "finishers": {
@@ -28,6 +28,14 @@
     ],
     "baqara": [
       {
+        "name": "ماجده ابراهيم دسوقي",
+        "country": "EG"
+      },
+      {
+        "name": "اللهم صلِّ على محمد♡",
+        "country": "EG"
+      },
+      {
         "name": "🤍🪻 Yosra",
         "country": "SD"
       },
@@ -41,6 +49,22 @@
       }
     ],
     "salawat1000": [
+      {
+        "name": "عصام",
+        "country": "DZ"
+      },
+      {
+        "name": "ماجده ابراهيم دسوقي",
+        "country": "EG"
+      },
+      {
+        "name": "يونس",
+        "country": "EG"
+      },
+      {
+        "name": "ايه",
+        "country": "EG"
+      },
       {
         "name": "بسملة",
         "country": "EG"
@@ -86,7 +110,12 @@
     ],
     "adhkarMasa": [],
     "sadaqah": [],
-    "silatRahim": [],
+    "silatRahim": [
+      {
+        "name": "محمود",
+        "country": "EG"
+      }
+    ],
     "qiyamLayl": []
   },
   "khatmaFinishers": [

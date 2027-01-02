@@ -1,6 +1,6 @@
 {
   "hijriMonthKey": "1448-07",
-  "generatedAt": "2027-01-02T13:13:21.557Z",
+  "generatedAt": "2027-01-02T16:34:25.344Z",
   "users": {
     "09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9": {
       "wirdCounts": {
@@ -18,7 +18,7 @@
         "adhkarSabah": 6,
         "baqara": 5,
         "khatmaWird": 14,
-        "salawat1000": 19,
+        "salawat1000": 20,
         "silatRahim": 3
       }
     },
@@ -49,7 +49,7 @@
         "khatmaWird": 1,
         "sadaqah": 2,
         "salawat1000": 10,
-        "silatRahim": 6
+        "silatRahim": 7
       }
     },
     "17ce92d704c1ec31092304af7633f1306481c22b11db23d29ce1c2561b08e153": {
@@ -112,7 +112,7 @@
         "adhkarSabah": 8,
         "baqara": 4,
         "khatmaWird": 6,
-        "salawat1000": 19
+        "salawat1000": 20
       }
     },
     "8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542": {
@@ -238,8 +238,8 @@
     },
     "5472bc710d53758f8681367b9a447e30b6e89833cf0970dd52cbdae297c84f24": {
       "wirdCounts": {
-        "baqara": 17,
-        "salawat1000": 16
+        "baqara": 18,
+        "salawat1000": 17
       }
     },
     "e19303d494c8e6a893a37f219f3904e30e34353905f8dae559af8f781401e59e": {
@@ -372,6 +372,11 @@
       }
     },
     "e522d5f40a13145c11e1798ec95ae6aced7fb3768dc7cc7d02f5f18f61326300": {
+      "wirdCounts": {
+        "baqara": 1
+      }
+    },
+    "80570a5c1b4619670d48d52ae05fdb87393a817958149af0d37fd671e0ba9418": {
       "wirdCounts": {
         "baqara": 1
       }
@@ -545,7 +550,7 @@
     },
     "9af5c90941f6077137568dedf6643f8136ce5d83cc17c3766a00914975d56365": {
       "wirdCounts": {
-        "salawat1000": 1
+        "salawat1000": 2
       }
     }
   }
