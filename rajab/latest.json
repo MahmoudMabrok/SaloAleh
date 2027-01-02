@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-02T06:31:30.531Z",
+  "generatedAt": "2027-01-02T09:52:33.497Z",
   "cairoDate": "2027-01-02",
   "counts": {
-    "khatmaWird": 1,
-    "baqara": 1,
-    "salawat1000": 4,
-    "adhkarSabah": 3,
+    "khatmaWird": 2,
+    "baqara": 3,
+    "salawat1000": 6,
+    "adhkarSabah": 4,
     "adhkarMasa": 0,
     "sadaqah": 0,
     "silatRahim": 0,
@@ -14,17 +14,37 @@
   "finishers": {
     "khatmaWird": [
       {
+        "name": "شهودة",
+        "country": "EG"
+      },
+      {
         "name": "أم مـاريـة🩷\"))..",
         "country": "EG"
       }
     ],
     "baqara": [
       {
+        "name": "🤍🪻 Yosra",
+        "country": "SD"
+      },
+      {
+        "name": "انس عادل",
+        "country": "EG"
+      },
+      {
         "name": "غفر الله لابيها.. 💜",
         "country": "EG"
       }
     ],
     "salawat1000": [
+      {
+        "name": "بسملة",
+        "country": "EG"
+      },
+      {
+        "name": "شهودة",
+        "country": "EG"
+      },
       {
         "name": "اللهم أشفي والدي",
         "country": "LY"
@@ -44,6 +64,10 @@
     ],
     "adhkarSabah": [
       {
+        "name": "محمود",
+        "country": "EG"
+      },
+      {
         "name": "ذاكرة لله,",
         "country": "TN"
       },
@@ -62,6 +86,10 @@
     "qiyamLayl": []
   },
   "khatmaFinishers": [
+    {
+      "name": "شهودة",
+      "country": "EG"
+    },
     {
       "name": "أم مـاريـة🩷\"))..",
       "country": "EG"
