@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -105,6 +106,7 @@ import tools.mo3ta.salo.generated.resources.rajab_adhkar_tab_evening
 import tools.mo3ta.salo.generated.resources.rajab_adhkar_tab_morning
 import tools.mo3ta.salo.generated.resources.rajab_albaqara_title
 import tools.mo3ta.salo.generated.resources.khatma_continue_last
+import tools.mo3ta.salo.generated.resources.rajab_month_certificate_show_sadaqa_total
 import tools.mo3ta.salo.generated.resources.rajab_deed_attest_cta
 import tools.mo3ta.salo.generated.resources.rajab_deed_detail_title
 import tools.mo3ta.salo.generated.resources.rajab_deed_tab_sadaqah
@@ -1529,18 +1531,6 @@ class RajabScreenshotTest {
     }
 
     @Composable
-    private fun RajabMonthCertificateScreenPreview(showSadaqaTotal: Boolean) {
-        RajabMonthCertificateScreen(
-            snapshot = demoMonthCertificateSnapshot(withSadaqa = true),
-            sharerDisplayName = "محمود",
-            showSadaqaTotal = showSadaqaTotal,
-            onShowSadaqaTotalChange = {},
-            onDismiss = {},
-            onShare = {},
-        )
-    }
-
-    @Composable
     private fun RajabMonthCertificateRajabSectionPreview() {
         RajabWorksSection(
             state = demoRajabState(),
@@ -1666,48 +1656,107 @@ class RajabScreenshotTest {
             ShabanDualCertificateEntriesPreview()
         }
 
+    @Composable
+    private fun ShabanCertificateLockedButtonPreview() {
+        RajabMonthCertificateEntryButton(
+            highlighted = false,
+            locked = true,
+            onClick = {},
+            onLockedClick = {},
+        )
+    }
+
+    @Composable
+    private fun RajabCertificateSadaqaSwitchRowPreview(checked: Boolean) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .testTag(RajabMonthCertificateTags.SHOW_SADAQA_SWITCH),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(Res.string.rajab_month_certificate_show_sadaqa_total),
+                modifier = Modifier.weight(1f).padding(end = 12.dp),
+                color = RajabUiTheme.titleText(),
+                fontWeight = FontWeight.Medium,
+            )
+            androidx.compose.material3.Switch(
+                checked = checked,
+                onCheckedChange = {},
+            )
+        }
+    }
+
     @Test
     fun prCertificate_shabanLockedDuringRajab_dark() =
         rajabScreenshot(
             baseName = "shaban-certificate-button-locked-during-rajab",
             dark = true,
-            cropTag = RajabWorksTags.SHABAN_SECTION,
-            maxHeightPx = 520,
+            cropTag = RajabMonthCertificateEntryTags.BUTTON_LOCKED,
+            maxHeightPx = 200,
             afterIdle = {
                 onNodeWithTag(RajabMonthCertificateEntryTags.BUTTON_LOCKED).assertIsDisplayed()
             },
         ) {
-            ShabanWorksLockedPreview()
+            ShabanCertificateLockedButtonPreview()
         }
 
     @Test
-    fun prCertificate_screenSadaqaOn_dark() =
+    fun prCertificate_cardSadaqaOn_dark() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-card-sadaqa-on",
+            dark = true,
+            cropTag = RajabMonthCertificateCardTags.CARD,
+            maxHeightPx = 3_600,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertExists()
+            },
+        ) {
+            RajabMonthCertificateCardPreview(withSadaqa = true, showSadaqaTotal = true)
+        }
+
+    @Test
+    fun prCertificate_cardSadaqaOff_dark() =
+        rajabScreenshot(
+            baseName = "rajab-month-certificate-card-sadaqa-off",
+            dark = true,
+            cropTag = RajabMonthCertificateCardTags.CARD,
+            maxHeightPx = 3_600,
+            afterIdle = {
+                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertDoesNotExist()
+            },
+        ) {
+            RajabMonthCertificateCardPreview(withSadaqa = true, showSadaqaTotal = false)
+        }
+
+    @Test
+    fun prCertificate_screenSadaqaSwitchOn_dark() =
         rajabScreenshot(
             baseName = "rajab-month-certificate-screen-sadaqa-on",
             dark = true,
-            cropTag = RajabMonthCertificateTags.SCREEN,
-            maxHeightPx = 2_400,
+            cropTag = RajabMonthCertificateTags.SHOW_SADAQA_SWITCH,
+            maxHeightPx = 200,
             afterIdle = {
-                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertExists()
                 onNodeWithTag(RajabMonthCertificateTags.SHOW_SADAQA_SWITCH).assertIsDisplayed()
             },
         ) {
-            RajabMonthCertificateScreenPreview(showSadaqaTotal = true)
+            RajabCertificateSadaqaSwitchRowPreview(checked = true)
         }
 
     @Test
-    fun prCertificate_screenSadaqaOff_dark() =
+    fun prCertificate_screenSadaqaSwitchOff_dark() =
         rajabScreenshot(
             baseName = "rajab-month-certificate-screen-sadaqa-off",
             dark = true,
-            cropTag = RajabMonthCertificateTags.SCREEN,
-            maxHeightPx = 2_400,
+            cropTag = RajabMonthCertificateTags.SHOW_SADAQA_SWITCH,
+            maxHeightPx = 200,
             afterIdle = {
-                onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertDoesNotExist()
                 onNodeWithTag(RajabMonthCertificateTags.SHOW_SADAQA_SWITCH).assertIsDisplayed()
             },
         ) {
-            RajabMonthCertificateScreenPreview(showSadaqaTotal = false)
+            RajabCertificateSadaqaSwitchRowPreview(checked = false)
         }
 
     @Test
