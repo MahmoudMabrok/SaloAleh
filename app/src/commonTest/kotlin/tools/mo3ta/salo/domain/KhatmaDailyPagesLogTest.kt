@@ -53,6 +53,23 @@ class KhatmaDailyPagesLogTest {
         val row = model.entries.first { it.isToday }
         assertTrue(row.hasPageDetail)
         assertEquals("من ١٠ إلى ١١، وصفحة ٢٠", row.pageDetailFull)
+        assertFalse(row.pageDetailLegacy)
+    }
+
+    @Test
+    fun entries_markLegacyWhenPagesButNoStoredPageList() {
+        val day = LocalDate(2026, 12, 19)
+        val model = buildKhatmaDailyPagesLog(
+            mapOf(day to 4),
+            today,
+            start,
+            windowDays = 3,
+            dailyPageNumbers = emptyMap(),
+        )
+        val row = model.entries.first { it.date == day }
+        assertFalse(row.hasPageDetail)
+        assertTrue(row.pageDetailLegacy)
+        assertEquals(null, row.pageDetailFull)
     }
 
     @Test

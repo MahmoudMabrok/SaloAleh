@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -132,37 +133,75 @@ class KhatmaDailyPagesLogScreenshotTest {
         ),
     ).let { it.copy(dailyPagesLog = missedDaysLog()) }
 
-    @Test
-    fun dailyPagesLog_chartWithPageRangesForPr() = runAndroidComposeUiTest<ComponentActivity> {
-        setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Box(
-                    Modifier
-                        .width(411.dp)
-                        .background(QuranColors.Cream)
-                        .padding(12.dp),
-                ) {
-                    KhatmaDailyPagesLogSection(log = missedDaysLog())
-                }
-            }
+    private fun sectionBackground(appearance: KhatmaDailyLogAppearance) =
+        if (appearance == KhatmaDailyLogAppearance.Light) {
+            QuranColors.Cream
+        } else {
+            Color(0xFF0F2A22)
         }
-        waitForIdle()
-        onNodeWithTag(KhatmaDailyPagesPulseTag).assertIsDisplayed()
-        activity!!.captureSectionPng("khatma-daily-log-chart-and-ranges-light", this)
-    }
 
     @Test
-    fun dailyPagesLog_expandedPageRangeRow() = runAndroidComposeUiTest<ComponentActivity> {
+    fun dailyPagesLog_pr_collapsedLight() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Column(
                     Modifier
                         .width(411.dp)
-                        .background(QuranColors.Cream)
+                        .background(sectionBackground(KhatmaDailyLogAppearance.Light))
                         .verticalScroll(rememberScrollState())
                         .padding(12.dp),
                 ) {
-                    KhatmaDailyPagesLogSection(log = missedDaysLog())
+                    KhatmaDailyPagesLogSection(
+                        log = missedDaysLog(),
+                        appearance = KhatmaDailyLogAppearance.Light,
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag(KhatmaDailyPagesPulseTag).assertIsDisplayed()
+        onNodeWithText("من ١٧٩", substring = true).assertDoesNotExist()
+        activity!!.captureSectionPng("khatma-daily-log-collapsed-light", this)
+    }
+
+    @Test
+    fun dailyPagesLog_pr_collapsedDark() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Column(
+                    Modifier
+                        .width(411.dp)
+                        .background(sectionBackground(KhatmaDailyLogAppearance.Dark))
+                        .verticalScroll(rememberScrollState())
+                        .padding(12.dp),
+                ) {
+                    KhatmaDailyPagesLogSection(
+                        log = missedDaysLog(),
+                        appearance = KhatmaDailyLogAppearance.Dark,
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag(KhatmaDailyPagesPulseTag).assertIsDisplayed()
+        activity!!.captureSectionPng("khatma-daily-log-collapsed-dark", this)
+    }
+
+    @Test
+    fun dailyPagesLog_pr_expandedLight() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Column(
+                    Modifier
+                        .width(411.dp)
+                        .background(sectionBackground(KhatmaDailyLogAppearance.Light))
+                        .verticalScroll(rememberScrollState())
+                        .padding(12.dp),
+                ) {
+                    KhatmaDailyPagesLogSection(
+                        log = missedDaysLog(),
+                        appearance = KhatmaDailyLogAppearance.Light,
+                    )
                 }
             }
         }
@@ -171,7 +210,35 @@ class KhatmaDailyPagesLogScreenshotTest {
             .performScrollTo()
             .performClick()
         waitForIdle()
-        activity!!.captureSectionPng("khatma-daily-log-expanded-pages-light", this)
+        onNodeWithText("من ١٥٠", substring = true).assertIsDisplayed()
+        activity!!.captureSectionPng("khatma-daily-log-expanded-light", this)
+    }
+
+    @Test
+    fun dailyPagesLog_pr_expandedDark() = runAndroidComposeUiTest<ComponentActivity> {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Column(
+                    Modifier
+                        .width(411.dp)
+                        .background(sectionBackground(KhatmaDailyLogAppearance.Dark))
+                        .verticalScroll(rememberScrollState())
+                        .padding(12.dp),
+                ) {
+                    KhatmaDailyPagesLogSection(
+                        log = missedDaysLog(),
+                        appearance = KhatmaDailyLogAppearance.Dark,
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag("khatma_daily_log_expand_${LocalDate(2026, 12, 15)}", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
+        waitForIdle()
+        onNodeWithText("من ١٥٠", substring = true).assertIsDisplayed()
+        activity!!.captureSectionPng("khatma-daily-log-expanded-dark", this)
     }
 
     @Test

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.ui.draw.rotate
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import tools.mo3ta.salo.domain.KhatmaDailyLogEncouragement
@@ -60,6 +62,7 @@ import tools.mo3ta.salo.generated.resources.khatma_daily_log_encourage_roll
 import tools.mo3ta.salo.generated.resources.khatma_daily_log_encourage_today
 import tools.mo3ta.salo.generated.resources.khatma_daily_log_legend_missed
 import tools.mo3ta.salo.generated.resources.khatma_daily_log_legend_read
+import tools.mo3ta.salo.generated.resources.khatma_daily_log_pages_legacy
 import tools.mo3ta.salo.generated.resources.khatma_daily_pages_log_empty
 import tools.mo3ta.salo.generated.resources.khatma_daily_pages_log_subtitle
 import tools.mo3ta.salo.generated.resources.khatma_daily_pages_log_title
@@ -73,36 +76,86 @@ import tools.mo3ta.salo.generated.resources.khatma_pulse_stat_streak_longest
 internal const val KhatmaDailyPagesLogSectionTag = "khatma_daily_pages_log"
 internal const val KhatmaDailyPagesPulseTag = "khatma_daily_pages_pulse"
 internal const val KhatmaDailyPagesEncourageTag = "khatma_daily_pages_encourage"
+
+/** Screenshot / preview only — production uses [KhatmaDailyLogAppearance.Light]. */
+internal enum class KhatmaDailyLogAppearance {
+    Light,
+    Dark,
+}
+
 private const val PULSE_BAR_WIDTH_DP = 26
+private const val PULSE_TODAY_BAR_WIDTH_DP = 36
 private const val PULSE_VISIBLE_BARS = 14
-private val PulseChartEndPadding = 12.dp
+private val PulseChartHorizontalPadding = 16.dp
 private val MissedBarRed = Color(0xFFC62828)
 private val MissedBarRedSoft = Color(0xFFEF9A9A)
+
+private data class KhatmaDailyLogPalette(
+    val posTile: Color,
+    val ink: Color,
+    val muted: Color,
+    val teal: Color,
+    val lightTeal: Color,
+    val goldDeep: Color,
+    val stroke: Color,
+    val warnBanner: Color,
+    val warnBannerStroke: Color,
+    val warnBannerInk: Color,
+)
+
+private fun KhatmaDailyLogAppearance.palette(): KhatmaDailyLogPalette = when (this) {
+    KhatmaDailyLogAppearance.Light -> KhatmaDailyLogPalette(
+        posTile = QuranColors.PosTile,
+        ink = QuranColors.Ink,
+        muted = QuranColors.Muted,
+        teal = QuranColors.Teal,
+        lightTeal = QuranColors.LightTeal,
+        goldDeep = QuranColors.GoldDeep,
+        stroke = QuranColors.Stroke,
+        warnBanner = QuranColors.WarnBanner,
+        warnBannerStroke = QuranColors.WarnBannerStroke,
+        warnBannerInk = QuranColors.WarnBannerInk,
+    )
+    KhatmaDailyLogAppearance.Dark -> KhatmaDailyLogPalette(
+        posTile = Color(0xFF1A332B),
+        ink = Color(0xFFE8F4EE),
+        muted = Color(0xFF94B5A8),
+        teal = Color(0xFF5FD4A8),
+        lightTeal = Color(0xFF3EAA82),
+        goldDeep = Color(0xFFE8C46A),
+        stroke = Color(0xFF2D5A48),
+        warnBanner = Color(0xFF3A3220),
+        warnBannerStroke = Color(0xFF5A4A28),
+        warnBannerInk = Color(0xFFF0DCA6),
+    )
+}
 
 @Composable
 internal fun KhatmaDailyPagesLogSection(
     log: KhatmaDailyPagesLogModel,
     modifier: Modifier = Modifier,
+    appearance: KhatmaDailyLogAppearance = KhatmaDailyLogAppearance.Light,
 ) {
+    val palette = appearance.palette()
     Column(
         modifier = modifier
             .fillMaxWidth()
             .testTag(KhatmaDailyPagesLogSectionTag)
             .clip(RoundedCornerShape(14.dp))
-            .background(QuranColors.PosTile)
+            .background(palette.posTile)
             .padding(horizontal = 12.dp, vertical = 11.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = stringResource(Res.string.khatma_daily_pages_log_title),
-                color = QuranColors.Ink,
+                color = palette.ink,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Black,
             )
             Text(
                 text = stringResource(Res.string.khatma_daily_pages_log_subtitle),
-                color = QuranColors.Muted,
+                color = palette.muted,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 lineHeight = 16.sp,
@@ -112,7 +165,7 @@ internal fun KhatmaDailyPagesLogSection(
         if (log.isEmpty) {
             Text(
                 text = stringResource(Res.string.khatma_daily_pages_log_empty),
-                color = QuranColors.Muted,
+                color = palette.muted,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 lineHeight = 18.sp,
@@ -124,6 +177,7 @@ internal fun KhatmaDailyPagesLogSection(
         KhatmaLogEncouragementBanner(
             encouragement = log.encouragement,
             streakAtRisk = log.consistency.streakAtRiskToday,
+            palette = palette,
         )
 
         Row(
@@ -134,32 +188,36 @@ internal fun KhatmaDailyPagesLogSection(
                 label = stringResource(Res.string.khatma_pulse_stat_streak_current),
                 value = log.consistency.currentStreakLabel,
                 valueColor = if (log.consistency.currentStreakDays > 0) {
-                    QuranColors.Teal
+                    palette.teal
                 } else {
-                    QuranColors.Ink
+                    palette.ink
                 },
+                palette = palette,
                 modifier = Modifier.weight(1f),
             )
             PulseStatChip(
                 label = stringResource(Res.string.khatma_pulse_stat_streak_longest),
                 value = log.consistency.longestStreakLabel,
+                palette = palette,
                 modifier = Modifier.weight(1f),
             )
             PulseStatChip(
                 label = stringResource(Res.string.khatma_pulse_stat_consistency),
                 value = log.consistency.consistencyLabel,
+                palette = palette,
                 modifier = Modifier.weight(1f),
             )
         }
 
         KhatmaPagesPulseChart(
             log = log,
+            palette = palette,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(KhatmaDailyPagesPulseTag),
         )
 
-        KhatmaPulseChartLegend()
+        KhatmaPulseChartLegend(palette = palette)
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -168,33 +226,39 @@ internal fun KhatmaDailyPagesLogSection(
             PulseStatChip(
                 label = stringResource(Res.string.khatma_pulse_stat_best),
                 value = log.summary.bestDayLabel,
+                palette = palette,
                 modifier = Modifier.weight(1f),
             )
             PulseStatChip(
                 label = stringResource(Res.string.khatma_pulse_stat_average),
                 value = log.summary.averagePagesLabel,
+                palette = palette,
                 modifier = Modifier.weight(1f),
             )
             PulseStatChip(
                 label = stringResource(Res.string.khatma_pulse_stat_missed),
                 value = log.summary.missedDaysLabel,
                 valueColor = if (log.summary.missedDaysInWindow > 0) {
-                    QuranColors.Muted
+                    palette.muted
                 } else {
-                    QuranColors.Ink
+                    palette.ink
                 },
+                palette = palette,
                 modifier = Modifier.weight(1f),
             )
         }
 
         val expandedDays = remember { mutableStateMapOf<LocalDate, Boolean>() }
+        val legacyPagesNote = stringResource(Res.string.khatma_daily_log_pages_legacy)
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             log.entries.forEach { entry ->
                 KhatmaDailyLogRow(
                     entry = entry,
                     expanded = expandedDays[entry.date] == true,
+                    legacyPagesNote = legacyPagesNote,
+                    palette = palette,
                     onToggleExpand = {
-                        if (entry.hasPageDetail && entry.pageDetailFull != entry.pageDetailCompact) {
+                        if (!entry.isMissed && (entry.hasPageDetail || entry.pageDetailLegacy)) {
                             val key = entry.date
                             expandedDays[key] = !(expandedDays[key] ?: false)
                         }
@@ -209,6 +273,7 @@ internal fun KhatmaDailyPagesLogSection(
 private fun KhatmaLogEncouragementBanner(
     encouragement: KhatmaDailyLogEncouragement,
     streakAtRisk: Boolean,
+    palette: KhatmaDailyLogPalette,
 ) {
     val message = when (encouragement) {
         KhatmaDailyLogEncouragement.FreshStart ->
@@ -223,13 +288,13 @@ private fun KhatmaLogEncouragementBanner(
             stringResource(Res.string.khatma_daily_log_encourage_champion)
     }
     val colors = if (streakAtRisk) {
-        QuranColors.WarnBanner to QuranColors.WarnBannerStroke
+        palette.warnBanner to palette.warnBannerStroke
     } else {
-        QuranColors.PosTile to QuranColors.Stroke
+        palette.posTile to palette.stroke
     }
     Text(
         text = message,
-        color = if (streakAtRisk) QuranColors.WarnBannerInk else QuranColors.Teal,
+        color = if (streakAtRisk) palette.warnBannerInk else palette.teal,
         fontSize = 11.5.sp,
         fontWeight = FontWeight.Bold,
         lineHeight = 17.sp,
@@ -245,16 +310,16 @@ private fun KhatmaLogEncouragementBanner(
 }
 
 @Composable
-private fun KhatmaPulseChartLegend() {
+private fun KhatmaPulseChartLegend(palette: KhatmaDailyLogPalette) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LegendDot(color = QuranColors.LightTeal)
+        LegendDot(color = palette.lightTeal)
         Text(
             text = stringResource(Res.string.khatma_daily_log_legend_read),
-            color = QuranColors.Muted,
+            color = palette.muted,
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(start = 4.dp, end = 12.dp),
@@ -262,7 +327,7 @@ private fun KhatmaPulseChartLegend() {
         LegendDot(color = MissedBarRed.copy(alpha = 0.75f))
         Text(
             text = stringResource(Res.string.khatma_daily_log_legend_missed),
-            color = QuranColors.Muted,
+            color = palette.muted,
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(start = 4.dp),
@@ -284,8 +349,9 @@ private fun LegendDot(color: Color) {
 private fun PulseStatChip(
     label: String,
     value: String,
+    palette: KhatmaDailyLogPalette,
     modifier: Modifier = Modifier,
-    valueColor: Color = QuranColors.Ink,
+    valueColor: Color = palette.ink,
 ) {
     Column(
         modifier = modifier.padding(horizontal = 2.dp),
@@ -293,7 +359,7 @@ private fun PulseStatChip(
     ) {
         Text(
             text = label,
-            color = QuranColors.Muted,
+            color = palette.muted,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 2,
@@ -318,22 +384,22 @@ private fun PulseStatChip(
 private fun KhatmaDailyLogRow(
     entry: KhatmaDailyLogEntry,
     expanded: Boolean,
+    legacyPagesNote: String,
+    palette: KhatmaDailyLogPalette,
     onToggleExpand: () -> Unit,
 ) {
     val rowBackground = when {
-        entry.isToday && entry.isMissed -> QuranColors.WarnBanner.copy(alpha = 0.55f)
+        entry.isToday && entry.isMissed -> palette.warnBanner.copy(alpha = 0.55f)
         else -> Color.Transparent
     }
-    val detailText = when {
-        !entry.hasPageDetail -> null
-        expanded -> entry.pageDetailFull
-        else -> entry.pageDetailCompact
+    val canExpand = !entry.isMissed && (entry.hasPageDetail || entry.pageDetailLegacy)
+    val expandedDetail = when {
+        !expanded || !canExpand -> null
+        entry.hasPageDetail -> entry.pageDetailFull
+        entry.pageDetailLegacy -> legacyPagesNote
+        else -> null
     }
-    val canExpand = entry.hasPageDetail &&
-        entry.pageDetailFull != null &&
-        entry.pageDetailCompact != null &&
-        entry.pageDetailFull != entry.pageDetailCompact
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
@@ -349,31 +415,31 @@ private fun KhatmaDailyLogRow(
                 },
             )
             .padding(horizontal = 4.dp, vertical = 3.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top,
     ) {
-        Text(
-            text = entry.dateLabel,
-            color = when {
-                entry.isMissed -> MissedBarRed
-                entry.isToday -> QuranColors.Teal
-                else -> QuranColors.Ink
-            },
-            fontSize = 13.sp,
-            fontWeight = if (entry.isToday) FontWeight.Black else FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Column(
-            modifier = Modifier.weight(1.15f),
-            horizontalAlignment = Alignment.End,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (entry.isMissed) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.End,
-                ) {
+            Text(
+                text = entry.dateLabel,
+                color = when {
+                    entry.isMissed -> MissedBarRed
+                    entry.isToday -> palette.teal
+                    else -> palette.ink
+                },
+                fontSize = 13.sp,
+                fontWeight = if (entry.isToday) FontWeight.Black else FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
+            ) {
+                if (entry.isMissed) {
                     Text(
                         text = "💔",
                         fontSize = 10.sp,
@@ -381,63 +447,62 @@ private fun KhatmaDailyLogRow(
                     )
                     Text(
                         text = entry.pagesLabel,
-                        color = if (entry.isToday) QuranColors.WarnBannerInk else MissedBarRed,
+                        color = if (entry.isToday) palette.warnBannerInk else MissedBarRed,
                         fontSize = if (entry.isToday) 11.5.sp else 12.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
                         textAlign = TextAlign.End,
                         lineHeight = if (entry.isToday) 16.sp else 17.sp,
                     )
-                }
-            } else {
-                Text(
-                    text = entry.pagesLabel,
-                    color = QuranColors.GoldDeep,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
-                    maxLines = 2,
-                    textAlign = TextAlign.End,
-                    lineHeight = 18.sp,
-                )
-            }
-            if (detailText != null) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 2.dp),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.End,
-                ) {
+                } else {
+                    Text(
+                        text = entry.pagesLabel,
+                        color = palette.goldDeep,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Black,
+                        maxLines = 1,
+                        textAlign = TextAlign.End,
+                        lineHeight = 18.sp,
+                    )
                     if (canExpand) {
                         Icon(
                             imageVector = Icons.Default.ExpandMore,
                             contentDescription = null,
-                            tint = QuranColors.Muted.copy(alpha = 0.85f),
+                            tint = palette.muted.copy(alpha = 0.85f),
                             modifier = Modifier
-                                .size(16.dp)
+                                .size(20.dp)
                                 .rotate(if (expanded) 180f else 0f)
-                                .padding(end = 2.dp),
+                                .padding(start = 2.dp),
                         )
                     }
-                    Text(
-                        text = detailText,
-                        color = QuranColors.Muted,
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = if (expanded) 12 else 3,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.End,
-                        lineHeight = 15.sp,
-                    )
                 }
             }
+        }
+        if (expandedDetail != null) {
+            Text(
+                text = expandedDetail,
+                color = palette.muted,
+                fontSize = 10.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 16,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Start,
+                lineHeight = 15.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp, start = 2.dp, end = 2.dp),
+            )
         }
     }
 }
 
+private fun pulseBarSlotWidth(isToday: Boolean) =
+    if (isToday) PULSE_TODAY_BAR_WIDTH_DP.dp else PULSE_BAR_WIDTH_DP.dp
+
 @Composable
 private fun KhatmaPagesPulseChart(
     log: KhatmaDailyPagesLogModel,
+    palette: KhatmaDailyLogPalette,
     modifier: Modifier = Modifier,
 ) {
     val plotHeight = 52.dp
@@ -445,18 +510,28 @@ private fun KhatmaPagesPulseChart(
     val chartHeight = plotHeight + labelRowHeight + 14.dp
     val maxPages = log.pulseMaxPages.toFloat().coerceAtLeast(1f)
     val goal = log.dailyGoal
-    val barWidth = PULSE_BAR_WIDTH_DP.dp
     val gap = 3.dp
     val scrollState = rememberScrollState()
+    val bars = log.pulseBars
 
-    LaunchedEffect(log.pulseBars.size) {
+    LaunchedEffect(bars.size) {
+        repeat(8) {
+            if (scrollState.maxValue > 0) {
+                scrollState.scrollTo(scrollState.maxValue)
+                return@LaunchedEffect
+            }
+            delay(32)
+        }
         scrollState.scrollTo(scrollState.maxValue)
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         BoxWithConstraints(modifier = modifier.height(chartHeight)) {
-            val barCount = log.pulseBars.size.coerceAtLeast(1)
-            val contentWidth = barWidth * barCount + gap * (barCount - 1).coerceAtLeast(0)
+            val barCount = bars.size.coerceAtLeast(1)
+            val slotsWidth = bars.fold(0.dp) { acc, bar ->
+                acc + pulseBarSlotWidth(bar.isToday)
+            } + gap * (barCount - 1).coerceAtLeast(0)
+            val contentWidth = PulseChartHorizontalPadding * 2 + slotsWidth
             val needsScroll = barCount > PULSE_VISIBLE_BARS
             val scrollModifier = if (needsScroll) {
                 Modifier.horizontalScroll(scrollState)
@@ -464,14 +539,8 @@ private fun KhatmaPagesPulseChart(
                 Modifier.widthIn(max = maxWidth)
             }
 
-            Box(
-                modifier = scrollModifier.fillMaxWidth(),
-            ) {
-                Column(
-                    Modifier
-                        .width(contentWidth)
-                        .padding(horizontal = PulseChartEndPadding),
-                ) {
+            Box(modifier = scrollModifier.fillMaxWidth()) {
+                Column(Modifier.width(contentWidth)) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -484,10 +553,11 @@ private fun KhatmaPagesPulseChart(
                                 val plotH = plotBottom - plotTop
                                 val goalFraction = (goal / maxPages).coerceIn(0f, 1f)
                                 val y = plotBottom - plotH * goalFraction
+                                val padPx = PulseChartHorizontalPadding.toPx()
                                 drawLine(
-                                    color = QuranColors.GoldDeep.copy(alpha = 0.55f),
-                                    start = Offset(0f, y),
-                                    end = Offset(size.width, y),
+                                    color = palette.goldDeep.copy(alpha = 0.55f),
+                                    start = Offset(padPx, y),
+                                    end = Offset(size.width - padPx, y),
                                     strokeWidth = 2f,
                                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f)),
                                 )
@@ -498,79 +568,90 @@ private fun KhatmaPagesPulseChart(
                                 .fillMaxWidth()
                                 .padding(top = 14.dp)
                                 .height(plotHeight),
-                            horizontalArrangement = Arrangement.spacedBy(gap),
                             verticalAlignment = Alignment.Bottom,
                         ) {
-                            log.pulseBars.forEach { bar ->
-                                val fraction = (bar.pages / maxPages).coerceIn(0f, 1f)
-                                val barColor = when {
-                                    bar.pages > 0 && bar.isToday -> QuranColors.Teal
-                                    bar.pages > 0 -> QuranColors.LightTeal
-                                    bar.isToday -> MissedBarRedSoft
-                                    else -> MissedBarRed.copy(alpha = 0.35f)
-                                }
-                                Column(
-                                    modifier = Modifier.width(barWidth),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Bottom,
-                                ) {
-                                    if (bar.pages > 0) {
-                                        Text(
-                                            text = bar.pages.toArabicDigits(),
-                                            color = QuranColors.Ink,
-                                            fontSize = 9.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 1,
-                                            textAlign = TextAlign.Center,
-                                            modifier = Modifier.padding(bottom = 2.dp),
-                                        )
+                            Spacer(Modifier.width(PulseChartHorizontalPadding))
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(gap),
+                                verticalAlignment = Alignment.Bottom,
+                            ) {
+                                bars.forEach { bar ->
+                                    val fraction = (bar.pages / maxPages).coerceIn(0f, 1f)
+                                    val barColor = when {
+                                        bar.pages > 0 && bar.isToday -> palette.teal
+                                        bar.pages > 0 -> palette.lightTeal
+                                        bar.isToday -> MissedBarRedSoft
+                                        else -> MissedBarRed.copy(alpha = 0.35f)
                                     }
-                                    if (bar.isMissed) {
-                                        Text(
-                                            text = "💔",
-                                            fontSize = 8.sp,
-                                            modifier = Modifier.padding(bottom = 1.dp),
-                                        )
-                                        Box(
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .height(6.dp)
-                                                .clip(RoundedCornerShape(2.dp))
-                                                .background(barColor),
-                                        )
-                                    } else {
-                                        Box(
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .height(
-                                                    (plotHeight * fraction.coerceAtLeast(0.12f))
-                                                        .coerceAtLeast(8.dp),
-                                                )
-                                                .clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp))
-                                                .background(barColor),
-                                        )
+                                    val slot = pulseBarSlotWidth(bar.isToday)
+                                    Column(
+                                        modifier = Modifier.width(slot),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Bottom,
+                                    ) {
+                                        if (bar.pages > 0) {
+                                            Text(
+                                                text = bar.pages.toArabicDigits(),
+                                                color = palette.ink,
+                                                fontSize = 9.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                textAlign = TextAlign.Center,
+                                                modifier = Modifier.padding(bottom = 2.dp),
+                                            )
+                                        }
+                                        if (bar.isMissed) {
+                                            Text(
+                                                text = "💔",
+                                                fontSize = 8.sp,
+                                                modifier = Modifier.padding(bottom = 1.dp),
+                                            )
+                                            Box(
+                                                Modifier
+                                                    .fillMaxWidth()
+                                                    .height(6.dp)
+                                                    .clip(RoundedCornerShape(2.dp))
+                                                    .background(barColor),
+                                            )
+                                        } else {
+                                            Box(
+                                                Modifier
+                                                    .fillMaxWidth()
+                                                    .height(
+                                                        (plotHeight * fraction.coerceAtLeast(0.12f))
+                                                            .coerceAtLeast(8.dp),
+                                                    )
+                                                    .clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp))
+                                                    .background(barColor),
+                                            )
+                                        }
                                     }
                                 }
                             }
+                            Spacer(Modifier.width(PulseChartHorizontalPadding))
                         }
                     }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(labelRowHeight),
-                        horizontalArrangement = Arrangement.spacedBy(gap),
+                        verticalAlignment = Alignment.Top,
                     ) {
-                        log.pulseBars.forEach { bar ->
-                            Text(
-                                text = bar.label,
-                                color = if (bar.isMissed) MissedBarRed else QuranColors.Muted,
-                                fontSize = 9.sp,
-                                fontWeight = if (bar.isToday) FontWeight.Black else FontWeight.Bold,
-                                maxLines = 1,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.width(barWidth),
-                            )
+                        Spacer(Modifier.width(PulseChartHorizontalPadding))
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            bars.forEach { bar ->
+                                Text(
+                                    text = bar.label,
+                                    color = if (bar.isMissed) MissedBarRed else palette.muted,
+                                    fontSize = 9.sp,
+                                    fontWeight = if (bar.isToday) FontWeight.Black else FontWeight.Bold,
+                                    maxLines = 1,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.width(pulseBarSlotWidth(bar.isToday)),
+                                )
+                            }
                         }
+                        Spacer(Modifier.width(PulseChartHorizontalPadding))
                     }
                 }
             }

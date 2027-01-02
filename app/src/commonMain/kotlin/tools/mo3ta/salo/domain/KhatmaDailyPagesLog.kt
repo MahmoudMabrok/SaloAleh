@@ -26,10 +26,11 @@ data class KhatmaDailyLogEntry(
     val isMissed: Boolean,
     val dateLabel: String,
     val pagesLabel: String,
-    /** Compact page list when [hasPageDetail]; null for legacy days with count only. */
-    val pageDetailCompact: String? = null,
+    /** Full page list for the expanded row (ranges / صفحات …). */
     val pageDetailFull: String? = null,
     val hasPageDetail: Boolean = false,
+    /** Count present but no per-day page log (installs before per-day storage). */
+    val pageDetailLegacy: Boolean = false,
 )
 
 data class KhatmaDailyPagesLogSummary(
@@ -127,9 +128,10 @@ fun buildKhatmaDailyPagesLog(
                     } else {
                         formatKhatmaNewPagesCountLabel(pages)
                     },
-                    pageDetailCompact = pageDetailForDay(dailyPageNumbers[listCursor], compact = true),
-                    pageDetailFull = pageDetailForDay(dailyPageNumbers[listCursor], compact = false),
-                    hasPageDetail = !(dailyPageNumbers[listCursor].orEmpty().isEmpty()),
+                    pageDetailFull = pageDetailForDay(dailyPageNumbers[listCursor]),
+                    hasPageDetail = dailyPageNumbers[listCursor].orEmpty().isNotEmpty(),
+                    pageDetailLegacy = pages > 0 &&
+                        dailyPageNumbers[listCursor].orEmpty().isEmpty(),
                 ),
             )
         }
@@ -354,10 +356,10 @@ internal fun buildKhatmaDailyPageSegments(pages: Set<Int>): List<String> {
     return segments
 }
 
-private fun pageDetailForDay(pages: Set<Int>?, compact: Boolean): String? {
+private fun pageDetailForDay(pages: Set<Int>?): String? {
     val set = pages?.filter { it in 1..KHATMA_PAGE_COUNT }?.toSet().orEmpty()
     if (set.isEmpty()) return null
-    return formatKhatmaDailyPageRanges(set, maxParts = if (compact) 2 else Int.MAX_VALUE)
+    return formatKhatmaDailyPageRanges(set)
 }
 
 internal fun compressSortedPageRanges(sorted: List<Int>): List<IntRange> {
