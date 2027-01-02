@@ -22,6 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tools.mo3ta.salo.TestApplication
+import tools.mo3ta.salo.ui.PrMediaScreenshotPaths
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApplication::class, qualifiers = "ar-w411dp-h1400dp-xhdpi")
@@ -29,15 +30,13 @@ import tools.mo3ta.salo.TestApplication
 @OptIn(ExperimentalTestApi::class)
 class SettingsDailyGoalHapticScreenshotTest {
 
-    private fun repoRoot(): File = File(System.getProperty("user.dir")!!).parentFile!!
-
     private fun capture(activity: ComponentActivity?, name: String) {
         val decor = activity?.window?.decorView ?: return
         val bitmap = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
         Canvas(bitmap).let { decor.draw(it) }
-        val outDir = File(repoRoot(), "docs/screenshots/settings")
-        outDir.mkdirs()
-        File(outDir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(PrMediaScreenshotPaths.outputDir(), "$name.png").outputStream().use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
     }
 
     @Test
