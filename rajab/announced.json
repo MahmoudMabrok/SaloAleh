@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2027-01-02T05",
+  "lastFcmHourKey": "2027-01-02T08",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -71,19 +71,47 @@
     "qiyamLayl:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2027-01-01": 1798835310543,
     "sadaqah:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2027-01-01": 1798835310543,
     "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2027-01-02": 1798847373503,
-    "salawat1000:7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9:2027-01-02": 1798859425499
+    "salawat1000:7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9:2027-01-02": 1798859425499,
+    "adhkarSabah:8d3ed75b0a88eabbb2595c4f8232d5b5da462e1391994dd4dd140bc5089ea542:2027-01-02": 1798871491781,
+    "adhkarSabah:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2027-01-02": 1798871491781,
+    "adhkarSabah:ef717ac2dc048a0dda7fdeea7d40f48a2c16aa7463fab53fa67fe18132d3ae29:2027-01-02": 1798871491781,
+    "baqara:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:2027-01-02": 1798871491781,
+    "khatmaWird:ef717ac2dc048a0dda7fdeea7d40f48a2c16aa7463fab53fa67fe18132d3ae29:2027-01-02": 1798871491781,
+    "salawat1000:9107f1684b30be89b2261f36c64980e74948f8d4f3cde86b4e7201535e45657b:2027-01-02": 1798871491781,
+    "salawat1000:988ff796718f60764b50a4cee44a9849c84922349c06b91decd6bada8c73b9f6:2027-01-02": 1798871491781
   },
   "namesSentThisHour": [
-    "نور\") 🌷"
+    "ذاكرة لله,",
+    "اللهم أشفي والدي",
+    "أم مـاريـة🩷\"))..",
+    "غفر الله لابيها.. 💜",
+    "أم مـاريـة🩷\"))..",
+    "اللهم أشفي والدي",
+    "سلفيه وأفتخر"
   ],
   "namesSentByWird": {
+    "adhkarSabah": [
+      "ذاكرة لله,",
+      "اللهم أشفي والدي",
+      "أم مـاريـة🩷\")).."
+    ],
+    "baqara": [
+      "غفر الله لابيها.. 💜"
+    ],
+    "khatmaWird": [
+      "أم مـاريـة🩷\")).."
+    ],
     "salawat1000": [
-      "نور\") 🌷"
+      "اللهم أشفي والدي",
+      "سلفيه وأفتخر"
     ]
   },
   "wirdFcmSentThisHour": {
+    "adhkarSabah": true,
+    "baqara": true,
+    "khatmaWird": true,
     "salawat1000": true
   },
-  "namesSentHourKey": "2027-01-02T05",
-  "updatedAt": "2027-01-02T03:10:24.054Z"
+  "namesSentHourKey": "2027-01-02T08",
+  "updatedAt": "2027-01-02T06:31:30.531Z"
 }

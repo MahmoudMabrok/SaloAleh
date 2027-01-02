@@ -1,20 +1,38 @@
 {
-  "generatedAt": "2027-01-02T03:10:24.054Z",
+  "generatedAt": "2027-01-02T06:31:30.531Z",
   "cairoDate": "2027-01-02",
   "counts": {
-    "khatmaWird": 0,
-    "baqara": 0,
-    "salawat1000": 2,
-    "adhkarSabah": 0,
+    "khatmaWird": 1,
+    "baqara": 1,
+    "salawat1000": 4,
+    "adhkarSabah": 3,
     "adhkarMasa": 0,
     "sadaqah": 0,
     "silatRahim": 0,
     "qiyamLayl": 0
   },
   "finishers": {
-    "khatmaWird": [],
-    "baqara": [],
+    "khatmaWird": [
+      {
+        "name": "أم مـاريـة🩷\"))..",
+        "country": "EG"
+      }
+    ],
+    "baqara": [
+      {
+        "name": "غفر الله لابيها.. 💜",
+        "country": "EG"
+      }
+    ],
     "salawat1000": [
+      {
+        "name": "اللهم أشفي والدي",
+        "country": "LY"
+      },
+      {
+        "name": "سلفيه وأفتخر",
+        "country": "EG"
+      },
       {
         "name": "نور\") 🌷",
         "country": "EG"
@@ -24,13 +42,31 @@
         "country": "EG"
       }
     ],
-    "adhkarSabah": [],
+    "adhkarSabah": [
+      {
+        "name": "ذاكرة لله,",
+        "country": "TN"
+      },
+      {
+        "name": "اللهم أشفي والدي",
+        "country": "LY"
+      },
+      {
+        "name": "أم مـاريـة🩷\"))..",
+        "country": "EG"
+      }
+    ],
     "adhkarMasa": [],
     "sadaqah": [],
     "silatRahim": [],
     "qiyamLayl": []
   },
-  "khatmaFinishers": [],
+  "khatmaFinishers": [
+    {
+      "name": "أم مـاريـة🩷\"))..",
+      "country": "EG"
+    }
+  ],
   "sadaqaCommunity": {
     "todayAmount": 0,
     "monthAmount": 700,
