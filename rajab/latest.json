@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2027-01-01T23:49:32.059Z",
+  "generatedAt": "2027-01-02T03:10:24.054Z",
   "cairoDate": "2027-01-02",
   "counts": {
     "khatmaWird": 0,
     "baqara": 0,
-    "salawat1000": 1,
+    "salawat1000": 2,
     "adhkarSabah": 0,
     "adhkarMasa": 0,
     "sadaqah": 0,
@@ -15,6 +15,10 @@
     "khatmaWird": [],
     "baqara": [],
     "salawat1000": [
+      {
+        "name": "نور\") 🌷",
+        "country": "EG"
+      },
       {
         "name": "سهير",
         "country": "EG"

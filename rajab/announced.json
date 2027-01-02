@@ -1,5 +1,5 @@
 {
-  "lastFcmHourKey": "2027-01-02T01",
+  "lastFcmHourKey": "2027-01-02T05",
   "ledger": {
     "khatma:187fd58d0668670c2478e0337aa70a1873e3ead80e8c43c03ee1eebc359849a8:1:2026-12-02:2026-12-17": 1797508710562,
     "khatma:960b4f4da2101eaca41f894fb1679409536bdacc24995e501d9a913cb9089972:1:2026-12-09:2026-12-18": 1797629317051,
@@ -70,19 +70,20 @@
     "baqara:7f62a88bae793cb27ea1fd46726220288eeb56463cc73aa0da52549f948d7d25:2027-01-01": 1798835310543,
     "qiyamLayl:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2027-01-01": 1798835310543,
     "sadaqah:09a8aaec760ae3a9626dbe2037dbe5e2b9f6543a099ba40f377d99dd8e4184c9:2027-01-01": 1798835310543,
-    "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2027-01-02": 1798847373503
+    "salawat1000:c2f47956533f0de3c7d40a970fb8d0694187ed56f46c7b29e248d1b7b3f9240c:2027-01-02": 1798847373503,
+    "salawat1000:7312bb535d95264110d98bbe513b33bf7895da6e7245a6ce223ca0a9c4c1ded9:2027-01-02": 1798859425499
   },
   "namesSentThisHour": [
-    "سهير"
+    "نور\") 🌷"
   ],
   "namesSentByWird": {
     "salawat1000": [
-      "سهير"
+      "نور\") 🌷"
     ]
   },
   "wirdFcmSentThisHour": {
     "salawat1000": true
   },
-  "namesSentHourKey": "2027-01-02T01",
-  "updatedAt": "2027-01-01T23:49:32.059Z"
+  "namesSentHourKey": "2027-01-02T05",
+  "updatedAt": "2027-01-02T03:10:24.054Z"
 }
