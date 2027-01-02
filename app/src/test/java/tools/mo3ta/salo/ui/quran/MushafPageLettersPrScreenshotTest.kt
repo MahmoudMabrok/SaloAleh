@@ -165,27 +165,43 @@ class MushafPageLettersPrScreenshotTest {
     @Test
     fun milestoneNoLetterChip() = runAndroidComposeUiTest<ComponentActivity> {
         runBlocking(Dispatchers.Default) {
-            GlobalContext.get().get<MushafReaderPreferences>().darkPaper = true
+            val prefs = GlobalContext.get().get<MushafReaderPreferences>()
+            prefs.darkPaper = true
+            prefs.pageCurl = false
         }
+        val colors = mushafColors(darkPaper = true)
         setContent {
             KoinContext {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     Box(
                         Modifier
                             .width(411.dp)
-                            .height(200.dp)
-                            .background(mushafColors(darkPaper = true).paper),
+                            .height(780.dp)
+                            .background(colors.paper),
                     ) {
+                        MushafReaderBody(
+                            startPage = 1,
+                            showSettingsChrome = false,
+                            tapTurnOnboardingOverride = false,
+                            pageLettersIntroOverride = false,
+                            modifier = Modifier.fillMaxSize(),
+                        )
                         MushafPageCreditToast(
                             feedback = MushafPageCreditFeedback.DailyMilestone(5),
                             visible = true,
                             darkPaper = true,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 20.dp),
                         )
                     }
                 }
             }
         }
         waitForIdle()
+        mainClock.advanceTimeBy(2_000)
+        waitForIdle()
+        onNodeWithTag(MUSHAF_PAGE_CREDIT_TOAST_TAG).assertIsDisplayed()
         onNodeWithText("أحسنت! ٥ صفحات، بداية مباركة", substring = false).assertIsDisplayed()
         captureDecor("mushaf-milestone-five-only.png")
     }
