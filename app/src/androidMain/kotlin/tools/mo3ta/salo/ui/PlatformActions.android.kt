@@ -110,21 +110,36 @@ actual fun performDailyGoalCompletionHaptic(pulseCount: Int) {
     if (pulseCount < 1) return
     val context = AndroidAppContext.get()
     val timings = dailyGoalHapticWaveformTimings(pulseCount)
-    val vibrator = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+    val amplitudes = dailyGoalHapticWaveformAmplitudes(timings.size)
+    val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         val manager = context.getSystemService(android.os.VibratorManager::class.java)
         manager?.defaultVibrator
     } else {
         @Suppress("DEPRECATION")
-        context.getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+        context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
     }
-    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-        val amplitudes = IntArray(timings.size) { index ->
-            if (index == 0) 0 else android.os.VibrationEffect.DEFAULT_AMPLITUDE
+    if (vibrator == null || !vibrator.hasVibrator()) return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val effect = android.os.VibrationEffect.createWaveform(timings, amplitudes, -1)
+        when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
+                val attrs = android.os.VibrationAttributes.Builder()
+                    .setUsage(android.os.VibrationAttributes.USAGE_NOTIFICATION)
+                    .build()
+                vibrator.vibrate(effect, attrs)
+            }
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> {
+                val audioAttrs = android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+                vibrator.vibrate(effect, audioAttrs)
+            }
+            else -> vibrator.vibrate(effect)
         }
-        vibrator?.vibrate(android.os.VibrationEffect.createWaveform(timings, amplitudes, -1))
     } else {
         @Suppress("DEPRECATION")
-        vibrator?.vibrate(timings, -1)
+        vibrator.vibrate(timings, -1)
     }
 }
 
@@ -140,6 +155,17 @@ internal fun dailyGoalHapticWaveformTimings(pulseCount: Int): LongArray {
         repeat(n) { pulse ->
             arr[i++] = pulseMs
             if (pulse < n - 1) arr[i++] = pulseMs
+        }
+    }
+}
+
+/** Amplitudes aligned with [dailyGoalHapticWaveformTimings]: 0 on initial delay and pause segments. */
+internal fun dailyGoalHapticWaveformAmplitudes(segmentCount: Int): IntArray {
+    return IntArray(segmentCount) { index ->
+        when {
+            index == 0 -> 0
+            index % 2 == 1 -> android.os.VibrationEffect.DEFAULT_AMPLITUDE
+            else -> 0
         }
     }
 }
