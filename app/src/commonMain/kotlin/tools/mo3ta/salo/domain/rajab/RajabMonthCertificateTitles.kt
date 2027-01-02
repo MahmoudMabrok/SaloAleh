@@ -50,5 +50,10 @@ fun formatRajabMonthGregorianRangeLine(hijriYear: Int, hijriMonth: Int): String 
     val first = HijriCalendarPlatform.hijriToGregorian(HijriParts(hijriYear, hijriMonth, 1))
     val days = HijriCalendarPlatform.daysInHijriMonth(hijriYear, hijriMonth)
     val last = HijriCalendarPlatform.hijriToGregorian(HijriParts(hijriYear, hijriMonth, days))
-    return "${formatGregorianDateLine(first)} ، ${formatGregorianDateLine(last)}"
+    return buildString {
+        append("من ")
+        append(formatGregorianDateLine(first))
+        append(" إلى ")
+        append(formatGregorianDateLine(last))
+    }
 }

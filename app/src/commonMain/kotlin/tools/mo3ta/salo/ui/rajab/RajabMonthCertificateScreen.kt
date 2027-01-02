@@ -21,7 +21,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,6 +38,7 @@ import tools.mo3ta.salo.generated.resources.daily_wird_share
 import tools.mo3ta.salo.generated.resources.rajab_month_certificate_close
 import tools.mo3ta.salo.generated.resources.rajab_month_certificate_show_sadaqa_total
 import tools.mo3ta.salo.ui.PlatformBackHandler
+import tools.mo3ta.salo.ui.settings.SettingsGreenSwitch
 
 object RajabMonthCertificateTags {
     const val SCREEN = "rajab_month_certificate_screen"
@@ -91,13 +91,9 @@ fun RajabMonthCertificateScreen(
                         color = RajabUiTheme.titleText(),
                         fontWeight = FontWeight.Medium,
                     )
-                    Switch(
+                    SettingsGreenSwitch(
                         checked = showSadaqaTotal,
                         onCheckedChange = onShowSadaqaTotalChange,
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = RajabUiTheme.accent(),
-                        ),
                     )
                 }
             }

@@ -1,6 +1,8 @@
 package tools.mo3ta.salo.ui.rajab
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -246,6 +248,8 @@ fun RajabMonthCertificateShareCaptureSurface(
 ) {
     Box(
         modifier = modifier
+            .width(400.dp)
+            .background(RajabUiTheme.cardSurface())
             .testTag(RajabMonthCertificateCardTags.SHARE_CAPTURE_ROOT)
             .rajabOffscreenShareBitmapCapture(
                 graphicsLayer = graphicsLayer,
@@ -267,7 +271,7 @@ internal fun Modifier.rajabOffscreenShareBitmapCapture(
     .layout { measurable, _ ->
         val widthPx = 400.dp.roundToPx()
         val placeable = measurable.measure(Constraints.fixedWidth(widthPx))
-        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+        layout(widthPx, placeable.height) { placeable.place(0, 0) }
     }
     .graphicsLayer { this.alpha = alpha }
     .drawWithContent {

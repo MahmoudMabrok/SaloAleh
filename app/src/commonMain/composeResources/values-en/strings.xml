@@ -234,7 +234,7 @@
     <string name="rajab_month_certificate_closing">May Allah accept your good deeds</string>
     <string name="rajab_month_certificate_share_text">My %1$s deeds certificate in %2$s.\n%3$s</string>
     <string name="rajab_past_month_certificate_button">Rajab month certificate</string>
-    <string name="rajab_month_certificate_locked_hint">Opens in the last days of %1$s</string>
+    <string name="rajab_month_certificate_locked_hint">Opens in the last 3 days of %1$s</string>
     <string name="rajab_month_certificate_show_sadaqa_total">Show charity total</string>
     <string name="shaban_works_locked_opens_hijri">Opens on %1$s</string>
     <string name="shaban_khatma_title">Qurʾān khatma in Shaʿbān</string>
