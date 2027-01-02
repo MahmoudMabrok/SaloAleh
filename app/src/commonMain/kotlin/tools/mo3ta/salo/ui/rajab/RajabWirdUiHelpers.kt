@@ -1,9 +1,10 @@
 package tools.mo3ta.salo.ui.rajab
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
@@ -60,6 +63,9 @@ import tools.mo3ta.salo.generated.resources.rajab_month_certificate_wird_name
 import tools.mo3ta.salo.generated.resources.rajab_wird_title_qiyam
 import tools.mo3ta.salo.ui.components.DailyWirdShareCard
 import tools.mo3ta.salo.ui.shareBitmap
+
+/** Fixed width for Rajab month-certificate share bitmaps (card + capture must match). */
+internal val RajabMonthCertificateShareWidth = 400.dp
 
 @Composable
 fun rajabWirdCertificateLabel(wirdId: RajabWirdId): String =
@@ -246,34 +252,50 @@ fun RajabMonthCertificateShareCaptureSurface(
     visibleForScreenshot: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        modifier = modifier
-            .width(400.dp)
-            .background(RajabUiTheme.cardSurface())
-            .testTag(RajabMonthCertificateCardTags.SHARE_CAPTURE_ROOT)
-            .rajabOffscreenShareBitmapCapture(
-                graphicsLayer = graphicsLayer,
-                alpha = if (visibleForScreenshot) 1f else 0.002f,
-            ),
-    ) {
-        RajabMonthCertificateCard(
-            snapshot = snapshot,
-            sharerDisplayName = sharerDisplayName,
-            showSadaqaTotal = showSadaqaTotal,
-        )
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(
+            modifier = modifier
+                .testTag(RajabMonthCertificateCardTags.SHARE_CAPTURE_ROOT)
+                .rajabOffscreenShareBitmapCapture(
+                    graphicsLayer = graphicsLayer,
+                    widthDp = RajabMonthCertificateShareWidth,
+                    alpha = if (visibleForScreenshot) 1f else 0.002f,
+                ),
+        ) {
+            RajabMonthCertificateCard(
+                snapshot = snapshot,
+                sharerDisplayName = sharerDisplayName,
+                showSadaqaTotal = showSadaqaTotal,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
 internal fun Modifier.rajabOffscreenShareBitmapCapture(
     graphicsLayer: GraphicsLayer,
     alpha: Float = 0.002f,
+    widthDp: androidx.compose.ui.unit.Dp = 400.dp,
 ): Modifier = this
-    .layout { measurable, _ ->
-        val widthPx = 400.dp.roundToPx()
-        val placeable = measurable.measure(Constraints.fixedWidth(widthPx))
-        layout(widthPx, placeable.height) { placeable.place(0, 0) }
+    .width(widthDp)
+    .layout { measurable, constraints ->
+        val widthPx = widthDp.roundToPx()
+        val placeable = measurable.measure(
+            Constraints(
+                minWidth = widthPx,
+                maxWidth = widthPx,
+                minHeight = 0,
+                maxHeight = constraints.maxHeight,
+            ),
+        )
+        layout(widthPx, placeable.height) {
+            placeable.place(0, 0)
+        }
     }
-    .graphicsLayer { this.alpha = alpha }
+    .graphicsLayer {
+        this.alpha = alpha
+        clip = false
+    }
     .drawWithContent {
         graphicsLayer.record { this@drawWithContent.drawContent() }
         drawContent()

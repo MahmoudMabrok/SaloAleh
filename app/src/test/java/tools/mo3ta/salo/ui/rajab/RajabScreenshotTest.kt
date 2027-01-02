@@ -414,11 +414,23 @@ class RajabScreenshotTest {
         dark: Boolean,
         cropTag: String? = null,
         maxHeightPx: Int = 2_400,
+        wrapInScreenshotTheme: Boolean = true,
         afterIdle: AndroidComposeUiTest<ComponentActivity>.() -> Unit = {},
         content: @Composable () -> Unit,
     ) = runAndroidComposeUiTest<ComponentActivity> {
         activity!!.applyNightMode(dark)
-        setContent { RajabScreenshotTheme(dark = dark, content = content) }
+        setContent {
+            if (wrapInScreenshotTheme) {
+                RajabScreenshotTheme(dark = dark, content = content)
+            } else {
+                val scheme = if (dark) darkColorScheme() else lightColorScheme()
+                MaterialTheme(colorScheme = scheme) {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        content()
+                    }
+                }
+            }
+        }
         waitForIdle()
         if (cropTag != null) {
             ensureWindowFitsTag(cropTag)
@@ -1790,6 +1802,7 @@ class RajabScreenshotTest {
             dark = true,
             cropTag = RajabMonthCertificateCardTags.SHARE_CAPTURE_ROOT,
             maxHeightPx = 3_600,
+            wrapInScreenshotTheme = false,
             afterIdle = {
                 onNodeWithTag(RajabMonthCertificateCardTags.SADAQA_LINE).assertDoesNotExist()
             },
