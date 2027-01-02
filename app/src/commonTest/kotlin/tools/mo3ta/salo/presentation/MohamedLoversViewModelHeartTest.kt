@@ -69,6 +69,8 @@ class MohamedLoversViewModelHeartTest {
             override fun get() = "EG"
         }
         val premiumStore = PremiumStore(MapSettings())
+        val dailyGoalStore = DailyGoalStore(MapSettings())
+        val settingsStore = NotificationSettingsStore(MapSettings())
         val repo = MohamedLoversRepository(
             FakeMohamedLoversFirebaseApi(),
             networkTime,

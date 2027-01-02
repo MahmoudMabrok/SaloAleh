@@ -4,6 +4,9 @@ import com.russhwolf.settings.MapSettings
 import tools.mo3ta.salo.analytics.NoOpAnalyticsManager
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
+import tools.mo3ta.salo.data.engagement.DailyGoalStore
+import tools.mo3ta.salo.data.notification.NotificationSettingsStore
 import tools.mo3ta.salo.data.firebase.FirestoreMirror
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.MushafLastPageReader
@@ -47,6 +50,10 @@ class QuranChallengeViewModelKhatmaTest {
                 object : CountryCodeProvider {
                     override fun get(): String = "EG"
                 },
+            ),
+            dailyGoalHaptic = DailyGoalHapticFeedback(
+                NotificationSettingsStore(settings),
+                DailyGoalStore(settings),
             ),
         )
 

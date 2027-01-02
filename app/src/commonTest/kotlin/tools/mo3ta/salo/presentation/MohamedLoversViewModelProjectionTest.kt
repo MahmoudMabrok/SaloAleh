@@ -61,6 +61,8 @@ class MohamedLoversViewModelProjectionTest {
             override fun get() = "EG"
         }
         val premiumStore = PremiumStore(MapSettings())
+        val dailyGoalStore = DailyGoalStore(MapSettings())
+        val settingsStore = NotificationSettingsStore(MapSettings())
         val repo = MohamedLoversRepository(fake, networkTime, sessionStore, countryCode, premiumStore)
         return MohamedLoversViewModel(
             repository = repo,

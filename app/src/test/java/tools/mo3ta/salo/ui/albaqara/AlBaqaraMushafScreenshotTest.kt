@@ -36,6 +36,9 @@ import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeFirebaseClient
 import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeStore
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
+import tools.mo3ta.salo.data.engagement.DailyGoalStore
+import tools.mo3ta.salo.data.notification.NotificationSettingsStore
 import tools.mo3ta.salo.data.firebase.FirestoreMirror
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
@@ -115,6 +118,10 @@ class AlBaqaraMushafScreenshotTest {
             khatmaStore = KhatmaStore(MapSettings()),
             quranReadActivityStore = QuranReadActivityStore(MapSettings()),
             mushafMilestoneStore = QuranMushafMilestoneStore(MapSettings()),
+            dailyGoalHaptic = DailyGoalHapticFeedback(
+                NotificationSettingsStore(MapSettings()),
+                DailyGoalStore(MapSettings()),
+            ),
         )
     }
 

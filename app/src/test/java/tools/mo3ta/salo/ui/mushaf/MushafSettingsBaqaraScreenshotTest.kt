@@ -107,6 +107,10 @@ class MushafSettingsBaqaraScreenshotTest {
             khatmaStore = KhatmaStore(MapSettings()),
             quranReadActivityStore = QuranReadActivityStore(MapSettings()),
             mushafMilestoneStore = QuranMushafMilestoneStore(MapSettings()),
+            dailyGoalHaptic = tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback(
+                tools.mo3ta.salo.data.notification.NotificationSettingsStore(MapSettings()),
+                tools.mo3ta.salo.data.engagement.DailyGoalStore(MapSettings()),
+            ),
         )
     }
 

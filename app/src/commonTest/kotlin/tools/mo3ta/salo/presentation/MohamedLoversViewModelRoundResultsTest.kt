@@ -74,7 +74,7 @@ class MohamedLoversViewModelRoundResultsTest {
         val sessionStore = MohamedLoversSessionStore(MapSettings())
         val dailyGoalStore = DailyGoalStore(MapSettings())
         val settingsStore = NotificationSettingsStore(MapSettings())
-        return buildViewModel(provider, remote, fakeApi, sessionStore)
+        return buildViewModel(provider, remote, fakeApi, sessionStore, dailyGoalStore, settingsStore)
     }
 
     private fun buildViewModel(
@@ -82,6 +82,8 @@ class MohamedLoversViewModelRoundResultsTest {
         remote: FakeRoundResultsRemote,
         fakeApi: FakeMohamedLoversFirebaseApi,
         sessionStore: MohamedLoversSessionStore,
+        dailyGoalStore: DailyGoalStore,
+        settingsStore: NotificationSettingsStore,
     ): MohamedLoversViewModel {
         val repo = MohamedLoversRepository(
             fakeApi,
@@ -207,7 +209,7 @@ class MohamedLoversViewModelRoundResultsTest {
         val sessionStore = MohamedLoversSessionStore(MapSettings())
         val dailyGoalStore = DailyGoalStore(MapSettings())
         val settingsStore = NotificationSettingsStore(MapSettings())
-        val vm = buildViewModel(provider, remote, fakeApi, sessionStore)
+        val vm = buildViewModel(provider, remote, fakeApi, sessionStore, dailyGoalStore, settingsStore)
         advanceTimeBy(1)
         assertTrue(vm.state.value.showRoundEndResults)
         assertEquals("2026-11-06", vm.state.value.roundResultsOverlayRound)
