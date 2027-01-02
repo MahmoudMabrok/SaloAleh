@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.Test
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
@@ -198,6 +199,13 @@ android {
     lint {
         error += "HardcodedText"
     }
+}
+
+tasks.withType<Test>().configureEach {
+    systemProperty(
+        "robolectric.dependency.repo.url",
+        "https://maven.aliyun.com/repository/central",
+    )
 }
 
 // On-demand modules cannot depend on a compileOnly library. This annotation

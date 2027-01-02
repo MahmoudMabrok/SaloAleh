@@ -51,6 +51,7 @@ internal fun MushafReaderSettingsPanel(
     var divisionMarks by remember(revision) { mutableStateOf(prefs.divisionMarks) }
     var pageNumberSize by remember(revision) { mutableStateOf(prefs.pageNumberSize) }
     var frameSpacing by remember(revision) { mutableStateOf(prefs.frameSpacing) }
+    var showPageLetters by remember(revision) { mutableStateOf(prefs.showPageLettersAfterCredit) }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -96,6 +97,11 @@ internal fun MushafReaderSettingsPanel(
                 onDivisionMarks = { checked ->
                     divisionMarks = checked
                     prefs.divisionMarks = checked
+                },
+                showPageLettersAfterCredit = showPageLetters,
+                onShowPageLettersAfterCredit = { checked ->
+                    showPageLetters = checked
+                    prefs.showPageLettersAfterCredit = checked
                 },
                 textSize = textSize,
                 onTextSize = { size -> prefs.textSize = size },

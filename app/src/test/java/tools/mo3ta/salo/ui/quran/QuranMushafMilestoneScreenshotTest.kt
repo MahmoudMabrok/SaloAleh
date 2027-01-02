@@ -105,10 +105,11 @@ class QuranMushafMilestoneScreenshotTest {
     }
 
     @Test
-    fun mushafPageCredit_wellDone_dark() = runToastShot(
-        fileName = "mushaf-page-credit-welldone-dark.png",
-        feedback = MushafPageCreditFeedback.WellDone,
-        assertText = "أحسنت",
+    fun mushafPageCredit_letters_dark() = runToastShot(
+        fileName = "mushaf-page-credit-letters-dark.png",
+        feedback = MushafPageCreditFeedback.PageLetters(pageLetters = 139, todayLetters = 139),
+        assertText = "أحسنت، ١٣٩ حرفًا، واليوم ١٣٩",
+        widthDp = 411,
     )
 
     @Test

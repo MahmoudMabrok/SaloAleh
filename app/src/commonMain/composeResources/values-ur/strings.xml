@@ -480,6 +480,11 @@
     <string name="quran_page_prompt_invalid">۱ سے ۶۰۴ کے درمیان صفحہ لکھیں</string>
     <string name="quran_mushaf_close">مصحف بند کریں</string>
     <string name="mushaf_page_credited">شاباش</string>
+    <string name="mushaf_page_credit_letters_with_today">شاباش، %1$s، اور آج %2$s</string>
+    <string name="mushaf_page_letters_intro_title">نئی خصوصیت</string>
+    <string name="mushaf_page_letters_intro_body">ہر صفحے کے بعد آپ کو اس صفحے کے حروف اور آج کا مجموعہ دکھائیں گے۔ مصحف کی ترتیبات سے بند کر سکتے ہیں۔</string>
+    <string name="mushaf_page_letters_intro_settings">مصحف کی ترتیبات</string>
+    <string name="mushaf_page_letters_intro_ok">ٹھیک ہے</string>
     <string name="quran_daily_goal">روزانہ ہدف: %1$d صفحات</string>
     <string name="quran_progress_count">%1$d / %2$d</string>
     <string name="quran_rewards_title">قرآن پڑھنے کے فضائل</string>
@@ -1029,6 +1034,8 @@
     <string name="settings_mushaf_spread_subtitle">چوڑی اسکرین پر صفحہ اور اس کا جوڑا ساتھ</string>
     <string name="settings_mushaf_marks">حزب کے نشان</string>
     <string name="settings_mushaf_marks_subtitle">فریم کے حاشیے میں جزء، حزب اور سجدہ</string>
+    <string name="settings_mushaf_page_letters">ہر صفحے کے بعد حروف کی تعداد</string>
+    <string name="settings_mushaf_page_letters_subtitle">صفحہ مکمل ہونے پر مختصر پیغام</string>
     <string name="settings_mushaf_page_number">صفحہ نمبر کا سائز</string>
     <string name="settings_mushaf_page_number_subtitle">فریم کے دائرے کے اندر نمبر کا سائز</string>
     <string name="settings_mushaf_page_number_compact">چھوٹا</string>

@@ -66,6 +66,7 @@ import tools.mo3ta.salo.generated.resources.mushaf_reader_settings_cd
 import tools.mo3ta.salo.data.quran.MushafLastPagePrefs
 import tools.mo3ta.salo.data.quran.MushafLineSpacing
 import tools.mo3ta.salo.data.quran.MushafReaderPreferences
+import tools.mo3ta.salo.data.quran.MushafPageLettersIntroStore
 import tools.mo3ta.salo.data.quran.MushafTapTurnOnboardingStore
 import tools.mo3ta.salo.data.quran.MushafTextSize
 import tools.mo3ta.salo.data.quran.PageDwellCounter
@@ -142,7 +143,11 @@ actual fun QuranMushafReader(
         if (!creditToastVisible) return@LaunchedEffect
         val feedback = creditToast ?: return@LaunchedEffect
         val generation = creditToastGeneration
-        val holdMs = if (feedback is MushafPageCreditFeedback.DailyMilestone) 3_500L else 2_200L
+        val holdMs = when (feedback) {
+            is MushafPageCreditFeedback.DailyMilestone -> 3_500L
+            is MushafPageCreditFeedback.PageLetters -> 2_800L
+            else -> 2_200L
+        }
         delay(holdMs)
         if (generation == creditToastGeneration) {
             creditToastVisible = false
@@ -240,10 +245,25 @@ internal fun MushafReaderBody(
     fillViewport: Boolean = false,
     /** When null, uses [MushafTapTurnOnboardingStore]; when set, forces show/hide (screenshots). */
     tapTurnOnboardingOverride: Boolean? = null,
+    /** When null, uses [MushafPageLettersIntroStore]; when set, forces show/hide (screenshots). */
+    pageLettersIntroOverride: Boolean? = null,
 ) {
     val onboardingStore: MushafTapTurnOnboardingStore = koinInject()
+    val lettersIntroStore: MushafPageLettersIntroStore = koinInject()
     var showTapTurnOnboarding by remember(tapTurnOnboardingOverride) {
         mutableStateOf(tapTurnOnboardingOverride ?: onboardingStore.shouldShow())
+    }
+    var showPageLettersIntro by remember(pageLettersIntroOverride, showTapTurnOnboarding) {
+        mutableStateOf(
+            pageLettersIntroOverride
+                ?: (lettersIntroStore.shouldShow() && !showTapTurnOnboarding),
+        )
+    }
+    LaunchedEffect(showTapTurnOnboarding, pageLettersIntroOverride) {
+        if (pageLettersIntroOverride != null) return@LaunchedEffect
+        if (!showTapTurnOnboarding && lettersIntroStore.shouldShow()) {
+            showPageLettersIntro = true
+        }
     }
     val prefsRevision by prefs.revisionFlow.collectAsState()
     val pageCurl by prefs.pageCurlFlow.collectAsState()
@@ -318,6 +338,18 @@ internal fun MushafReaderBody(
                             showTapTurnOnboarding = false
                         },
                         modifier = Modifier.fillMaxSize(),
+                    )
+                }
+                if (showPageLettersIntro) {
+                    MushafPageLettersIntroOverlay(
+                        darkPaper = darkPaper,
+                        onOpenSettings = { showSettingsSheet = true },
+                        onDismiss = {
+                            if (pageLettersIntroOverride == null) {
+                                lettersIntroStore.markSeen()
+                            }
+                            showPageLettersIntro = false
+                        },
                     )
                 }
             }

@@ -5,6 +5,7 @@ import tools.mo3ta.salo.data.billing.ProductRegistry
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.community.ExperiencesIntroStore
 import tools.mo3ta.salo.data.onboarding.OnboardingStore
+import tools.mo3ta.salo.data.quran.MushafPageLettersIntroStore
 import tools.mo3ta.salo.data.home.RankStripPulseStore
 
 /**
@@ -64,6 +65,8 @@ class LocalAccountReset(private val settings: Settings) {
             "mushaf_page_curl",
             "mushaf_spread",
             "mushaf_division_marks",
+            "mushaf_page_letters_chip",
+            MushafPageLettersIntroStore.KEY_SEEN,
             "tenDays_autoPlayTakbeer",
             // One-shot "already seen" flags — kept so a restore does not replay every promo,
             // tooltip and announcement the user has already dismissed on this device.
