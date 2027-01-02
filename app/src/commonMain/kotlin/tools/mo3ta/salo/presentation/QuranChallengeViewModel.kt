@@ -15,7 +15,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
-import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.domain.ChallengeManualCap
 import tools.mo3ta.salo.domain.ChallengeType
 import tools.mo3ta.salo.domain.QuranLeaderboardEntry
@@ -48,7 +47,6 @@ class QuranChallengeViewModel(
     private val mushafMilestoneStore: QuranMushafMilestoneStore,
     private val rajabKhatmaReportStore: RajabKhatmaReportStore,
     private val rajabCompletionsClient: RajabCompletionsFirebaseClient,
-    private val dailyGoalHaptic: DailyGoalHapticFeedback,
 ) : ViewModel() {
 
     private val rajabKhatmaReporter = RajabKhatmaCompletionReporter(
@@ -167,7 +165,6 @@ class QuranChallengeViewModel(
     }
 
     private fun publishPageCount(today: LocalDate, before: Int, updated: Int) {
-        dailyGoalHaptic.onCountIncreased(before, updated, QURAN_CHALLENGE_DAILY_GOAL)
         touchQuranRead()
         maybeRecordWin(today, updated)
         // Celebrate once when today's goal is first reached, not on every extra page.
@@ -216,7 +213,6 @@ class QuranChallengeViewModel(
         }
         val before = store.todayCount(today)
         val updated = store.addToday(today, plan.challengeCount, cap)
-        dailyGoalHaptic.onCountIncreased(before, updated, QURAN_CHALLENGE_DAILY_GOAL)
         val applied = (updated - before).coerceAtLeast(0)
         val mark = khatmaStore.markPages(today, plan.pages.take(applied))
         if (applied > 0) touchQuranRead()
@@ -268,7 +264,6 @@ class QuranChallengeViewModel(
         val today = today()
         val before = store.todayCount(today)
         val updated = store.addToday(today, count, manualCapToday(today))
-        dailyGoalHaptic.onCountIncreased(before, updated, QURAN_CHALLENGE_DAILY_GOAL)
         maybeRecordWin(today, updated)
         val crossedMilestone = before < QURAN_CHALLENGE_DAILY_GOAL && updated >= QURAN_CHALLENGE_DAILY_GOAL
         val milestone = QURAN_CHALLENGE_DAILY_GOAL

@@ -17,7 +17,6 @@ import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeFirebaseClient
 import tools.mo3ta.salo.data.albaqara.AlBaqaraChallengeStore
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
-import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.data.quran.KhatmaStore
 import tools.mo3ta.salo.data.quran.QuranChallengeFirebaseClient
 import tools.mo3ta.salo.data.quran.QuranChallengeStore
@@ -43,7 +42,6 @@ class AlBaqaraChallengeViewModel(
     private val khatmaStore: KhatmaStore,
     private val quranReadActivityStore: QuranReadActivityStore,
     private val mushafMilestoneStore: QuranMushafMilestoneStore,
-    private val dailyGoalHaptic: DailyGoalHapticFeedback,
 ) : ViewModel() {
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
@@ -170,9 +168,7 @@ class AlBaqaraChallengeViewModel(
 
     private fun recordBaqaraReading(showCelebration: Boolean, closeMushaf: Boolean) {
         val today = today()
-        val before = store.todayCount(today)
         val updated = store.incrementToday(today)
-        dailyGoalHaptic.onCountIncreased(before, updated, ALBAQARA_CHALLENGE_DAILY_GOAL)
         baqaraRecordedThisMushafSession = true
         _state.update {
             it.copy(

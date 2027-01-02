@@ -277,14 +277,14 @@ val appModule = module {
     viewModel { params -> GroupDetailViewModel(get(), get(), params.get()) }
     viewModel { DhikrChallengeViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { IstighfarChallengeViewModel(get(), get(), get(), get(), get(), get()) }
-    viewModel { AlBaqaraChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { AlBaqaraChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { ZabadChallengeViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { GharsChallengeViewModel(get(), get(), get(), get(), get(), get()) }
     single { RajabKhatmaReportStore(get()) }
     single { RajabCompletionsFirebaseClient(get(), get()) } bind RajabWirdCompletionsWriter::class
     viewModel {
         QuranChallengeViewModel(
-            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
         )
     }
     viewModel { AlfHasanaChallengeViewModel(get(), get(), get(), get(), get(), get()) }

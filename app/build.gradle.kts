@@ -206,10 +206,3 @@ configurations.matching { it.name.contains("compileOnly", ignoreCase = true) }.c
     exclude(group = "com.google.j2objc", module = "j2objc-annotations")
 }
 
-/** Robolectric fetches SDK jars at test runtime; Google mirror avoids Maven Central 429s. */
-tasks.withType<Test>().configureEach {
-    systemProperty(
-        "robolectric.dependency.repo.url",
-        "https://maven-central.storage-download.googleapis.com/maven2",
-    )
-}
