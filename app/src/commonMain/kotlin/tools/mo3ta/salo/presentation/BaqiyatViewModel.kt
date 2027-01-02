@@ -21,6 +21,7 @@ import tools.mo3ta.salo.data.baqiyat.BaqiyatFirebaseClient
 import tools.mo3ta.salo.data.baqiyat.BaqiyatStore
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.BAQIYAT_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.BaqiyatLeaderboardEntry
@@ -33,6 +34,7 @@ class BaqiyatViewModel(
     private val sessionStore: MohamedLoversSessionStore,
     private val countryCodeProvider: CountryCodeProvider,
     private val challengeBadgeStore: ChallengeBadgeStore,
+    private val dailyGoalHaptic: DailyGoalHapticFeedback,
 ) : ViewModel() {
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
@@ -108,7 +110,9 @@ class BaqiyatViewModel(
 
     fun onCycleTap() {
         val today = today()
+        val before = store.todayCount(today)
         val updated = store.incrementToday(today)
+        dailyGoalHaptic.onCountIncreased(before, updated, BAQIYAT_CHALLENGE_DAILY_GOAL)
         maybeRecordWin(today, updated)
         _cycleSerial.update { it + 1 }
         val crossedGoal = updated == BAQIYAT_CHALLENGE_DAILY_GOAL
@@ -140,6 +144,7 @@ class BaqiyatViewModel(
         val today = today()
         val before = store.todayCount(today)
         val updated = store.addToday(today, count, manualCapToday(today))
+        dailyGoalHaptic.onCountIncreased(before, updated, BAQIYAT_CHALLENGE_DAILY_GOAL)
         maybeRecordWin(today, updated)
         _cycleSerial.update { it + 1 }
         val crossedGoal = before < BAQIYAT_CHALLENGE_DAILY_GOAL && updated >= BAQIYAT_CHALLENGE_DAILY_GOAL

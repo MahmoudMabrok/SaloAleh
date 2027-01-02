@@ -15,6 +15,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.domain.ChallengeManualCap
 import tools.mo3ta.salo.domain.ChallengeType
 import tools.mo3ta.salo.domain.IstighfarLeaderboardEntry
@@ -29,6 +30,7 @@ class IstighfarChallengeViewModel(
     private val sessionStore: MohamedLoversSessionStore,
     private val countryCodeProvider: CountryCodeProvider,
     private val challengeBadgeStore: ChallengeBadgeStore,
+    private val dailyGoalHaptic: DailyGoalHapticFeedback,
 ) : ViewModel() {
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
@@ -106,7 +108,9 @@ class IstighfarChallengeViewModel(
 
     fun onIstighfarTap() {
         val today = today()
+        val before = store.todayCount(today)
         val updated = store.incrementToday(today)
+        dailyGoalHaptic.onCountIncreased(before, updated, ISTIGHFAR_CHALLENGE_DAILY_GOAL)
         maybeRecordWin(today, updated)
         val isMilestone = updated == ISTIGHFAR_CHALLENGE_DAILY_GOAL
         _state.update {
@@ -139,6 +143,7 @@ class IstighfarChallengeViewModel(
         val today = today()
         val before = store.todayCount(today)
         val updated = store.addToday(today, count, manualCapToday(today))
+        dailyGoalHaptic.onCountIncreased(before, updated, ISTIGHFAR_CHALLENGE_DAILY_GOAL)
         maybeRecordWin(today, updated)
         val crossedGoal = before < ISTIGHFAR_CHALLENGE_DAILY_GOAL && updated >= ISTIGHFAR_CHALLENGE_DAILY_GOAL
         val milestone = ISTIGHFAR_CHALLENGE_DAILY_GOAL

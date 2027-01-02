@@ -15,6 +15,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.data.hawqala.HawqalaChallengeFirebaseClient
 import tools.mo3ta.salo.data.hawqala.HawqalaChallengeStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
@@ -36,6 +37,7 @@ class HawqalaChallengeViewModel(
     private val sessionStore: MohamedLoversSessionStore,
     private val countryCodeProvider: CountryCodeProvider,
     private val challengeBadgeStore: ChallengeBadgeStore,
+    private val dailyGoalHaptic: DailyGoalHapticFeedback,
 ) : ViewModel() {
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
@@ -126,6 +128,7 @@ class HawqalaChallengeViewModel(
         val today = today()
         val before = _todayCount.value
         val updated = store.incrementToday(today)
+        dailyGoalHaptic.onCountIncreased(before, updated, HAWQALA_CHALLENGE_DAILY_GOAL)
         _todayCount.value = updated
         _lifetimeCount.value = store.lifetimeCount()
         maybeRecordWin(today, updated)
@@ -155,6 +158,7 @@ class HawqalaChallengeViewModel(
         val today = today()
         val before = store.todayCount(today)
         val updated = store.addToday(today, count, manualCapToday(today))
+        dailyGoalHaptic.onCountIncreased(before, updated, HAWQALA_CHALLENGE_DAILY_GOAL)
         _todayCount.value = updated
         _lifetimeCount.value = store.lifetimeCount()
         maybeRecordWin(today, updated)

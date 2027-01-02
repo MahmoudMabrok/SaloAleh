@@ -21,6 +21,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.time.computeFinalMinutesTick
 import tools.mo3ta.salo.domain.RoundScoreMaskGate
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.engagement.EngagementStore
 import tools.mo3ta.salo.data.engagement.OsmaBadgeCoordinator
@@ -70,6 +71,7 @@ class MohamedLoversViewModel(
     private val engagementStore: EngagementStore,
     private val hadithStore: DailyHadithStore,
     private val dailyGoalStore: DailyGoalStore,
+    private val dailyGoalHaptic: DailyGoalHapticFeedback,
     private val roundStreakStore: RoundStreakStore,
     private val settingsStore: NotificationSettingsStore,
     private val sessionStore: MohamedLoversSessionStore,
@@ -306,6 +308,7 @@ class MohamedLoversViewModel(
         val heart = addHeartTap(nowMs)
         val pending = repository.registerLocalTap(roundKey, 1)
         val today = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
+        val salawatBefore = dailyGoalStore.todayProgress(today)
         val wasComplete = dailyGoalStore.isGoalComplete(today)
         dailyGoalStore.recordTap(today, 1)
         val isNowComplete = dailyGoalStore.isGoalComplete(today)
@@ -314,6 +317,7 @@ class MohamedLoversViewModel(
         // The daily-goal tap progress is the single source of truth for today's competition count:
         // it drives the rank strip and daily badge, and is what we publish for the daily leaderboard.
         val rawTaps = dailyGoalStore.todayProgress(today)
+        dailyGoalHaptic.onSalawatCountIncreased(salawatBefore, rawTaps, today)
         val badgeDelta = noteDailyBadgeProgress(today, rawTaps)
         // The server badge is NOT written here. Flushing pushes the pending score first and
         // then reconciles the badge (see flushPendingSession -> publishDailyBadgeIfChanged), so
@@ -571,8 +575,10 @@ class MohamedLoversViewModel(
         val streakSnap = roundStreakStore.snapshot(today)
         // Extension salawat count toward today's competition total (and thus the daily leaderboard,
         // which now publishes the daily-goal progress) just like taps and manual entries do.
+        val salawatBefore = dailyGoalStore.todayProgress(today)
         dailyGoalStore.recordTap(today, count)
         val todayTotal = dailyGoalStore.todayProgress(today)
+        dailyGoalHaptic.onSalawatCountIncreased(salawatBefore, todayTotal, today)
         val badgeDelta = noteDailyBadgeProgress(today, todayTotal)
         _state.update {
             it.copy(
@@ -688,11 +694,13 @@ class MohamedLoversViewModel(
         val heart = addHeartTap(nowMs, applied)
         repository.registerLocalTap(roundKey, applied)
         val pending = repository.getPendingSession(roundKey)
+        val salawatBefore = dailyGoalStore.todayProgress(today)
         dailyGoalStore.recordTap(today, applied)
         val prevStreak = state.value.roundStreak
         val streakResult = roundStreakStore.recordActivity(roundKey, today)
         val streakSnap = roundStreakStore.snapshot(today)
         val todayTotal = dailyGoalStore.todayProgress(today)
+        dailyGoalHaptic.onSalawatCountIncreased(salawatBefore, todayTotal, today)
         val badgeDelta = noteDailyBadgeProgress(today, todayTotal)
         _state.update {
             it.copy(

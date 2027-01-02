@@ -1033,6 +1033,8 @@
     <string name="settings_hadith_on_open_subtitle">Show a hadith about the virtue of sending blessings upon the Prophet ﷺ</string>
     <string name="settings_show_rank">Show your rank</string>
     <string name="settings_show_rank_subtitle">Display your competition rank on the main screen</string>
+    <string name="settings_daily_goal_haptic">Vibrate on daily goal</string>
+    <string name="settings_daily_goal_haptic_subtitle">Short pulses when you complete or repeat a daily goal while counting without looking at the screen</string>
     <string name="settings_challenges_layout_label">Challenges screen layout</string>
     <string name="settings_challenges_layout_list">List</string>
     <string name="settings_challenges_layout_grid">Grid</string>

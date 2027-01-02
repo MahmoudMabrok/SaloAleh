@@ -1004,6 +1004,8 @@
     <string name="settings_hadith_on_open_subtitle">显示关于祝福先知 ﷺ 的美德的圣训</string>
     <string name="settings_show_rank">显示你的排名</string>
     <string name="settings_show_rank_subtitle">在主屏幕上显示你的竞赛排名</string>
+    <string name="settings_daily_goal_haptic">达成每日目标时振动</string>
+    <string name="settings_daily_goal_haptic_subtitle">不看屏幕计数时，每完成或重复一次每日目标会短振提示</string>
     <string name="settings_challenges_layout_label">挑战页布局</string>
     <string name="settings_challenges_layout_list">列表</string>
     <string name="settings_challenges_layout_grid">网格</string>

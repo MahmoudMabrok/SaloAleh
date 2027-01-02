@@ -17,6 +17,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import tools.mo3ta.salo.data.billing.PremiumStore
 import tools.mo3ta.salo.data.country.CountryCodeProvider
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.engagement.EngagementStore
 import tools.mo3ta.salo.data.engagement.RoundStreakStore
@@ -71,7 +72,9 @@ class MohamedLoversViewModelRoundResultsTest {
         fakeApi: FakeMohamedLoversFirebaseApi = FakeMohamedLoversFirebaseApi(),
     ): MohamedLoversViewModel {
         val sessionStore = MohamedLoversSessionStore(MapSettings())
-        return buildViewModel(provider, remote, fakeApi, sessionStore)
+        val dailyGoalStore = DailyGoalStore(MapSettings())
+        val settingsStore = NotificationSettingsStore(MapSettings())
+        return buildViewModel(provider, remote, fakeApi, sessionStore, dailyGoalStore, settingsStore)
     }
 
     private fun buildViewModel(
@@ -79,6 +82,8 @@ class MohamedLoversViewModelRoundResultsTest {
         remote: FakeRoundResultsRemote,
         fakeApi: FakeMohamedLoversFirebaseApi,
         sessionStore: MohamedLoversSessionStore,
+        dailyGoalStore: DailyGoalStore,
+        settingsStore: NotificationSettingsStore,
     ): MohamedLoversViewModel {
         val repo = MohamedLoversRepository(
             fakeApi,
@@ -92,9 +97,10 @@ class MohamedLoversViewModelRoundResultsTest {
             repository = repo,
             engagementStore = EngagementStore(MapSettings()),
             hadithStore = DailyHadithStore(MapSettings()),
-            dailyGoalStore = DailyGoalStore(MapSettings()),
+            dailyGoalStore = dailyGoalStore,
+            dailyGoalHaptic = DailyGoalHapticFeedback(settingsStore, dailyGoalStore),
             roundStreakStore = RoundStreakStore(MapSettings()),
-            settingsStore = NotificationSettingsStore(MapSettings()),
+            settingsStore = settingsStore,
             sessionStore = sessionStore,
             premiumStore = PremiumStore(MapSettings()),
             heartStore = HeartStore(MapSettings()),
@@ -201,7 +207,9 @@ class MohamedLoversViewModelRoundResultsTest {
         )
         val fakeApi = FakeMohamedLoversFirebaseApi()
         val sessionStore = MohamedLoversSessionStore(MapSettings())
-        val vm = buildViewModel(provider, remote, fakeApi, sessionStore)
+        val dailyGoalStore = DailyGoalStore(MapSettings())
+        val settingsStore = NotificationSettingsStore(MapSettings())
+        val vm = buildViewModel(provider, remote, fakeApi, sessionStore, dailyGoalStore, settingsStore)
         advanceTimeBy(1)
         assertTrue(vm.state.value.showRoundEndResults)
         assertEquals("2026-11-06", vm.state.value.roundResultsOverlayRound)
