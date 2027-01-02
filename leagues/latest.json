@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "roundId": "2027-01-08",
-  "updatedAt": "2027-01-02T08:58:44+02:00",
+  "updatedAt": "2027-01-02T15:39:20+02:00",
   "closed": false,
   "promoteCount": 5,
   "relegateCount": 5,
@@ -2864,6 +2864,54 @@
       "divisionId": "baraka-0"
     },
     "fb424ebbe66032a9059ade43baa332ceb79ea8e515e6cdf9dc8156aa05a7c214": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "0f92983571ca27913649706b6d4500fa542c5f8cd35d2cccfcc1fb26a22d89b9": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "116c3429bd59a520ace9029943c559d0d60b26e9117552c6bc4e2c314fbdfcfc": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "1b99a74775c5f3f85cd7e6dcefc811221c6fdbd10213238134435bcad674ab94": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "36a3dd8eb913ea37462e50a253e7fbfd85d7af51921fc477c40aaaa5c801cdf8": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "3d197e671721ea82a23903dddd7371e24cdbc41a239c10c8cb9047d217c1c747": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "75ba5c04c4c4add84224b91c1254ad6612121af807b404b8bad86cdfb1195841": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "9bc1c2282d838253372fcaaccd49a6b03ff845c73ef518896b15e541e5bab0a6": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "aa6bcb542a75f1830e4e55b6721eea6be9b2ad8111e3f8a11838b66dc93f98bb": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "d23ad3dc47aca665bae615e6798d1cd9b963c4102b02ddf4ed2a0349c238f97d": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "d48375a9759961636c0d458dd538a24f5d6e23900453c1ad86de6b4cb1bea580": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "eb56bbaac75883ef5f909923c987d0cbc12a99b2ba1e86a45fd8132052e250da": {
+      "tier": "baraka",
+      "divisionId": "baraka-0"
+    },
+    "fabf7ef4d4b33bbef61f74ce5281074eff9d2308950966937101301c6e75478c": {
       "tier": "baraka",
       "divisionId": "baraka-0"
     }
