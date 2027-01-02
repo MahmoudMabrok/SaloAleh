@@ -122,6 +122,7 @@ fun SettingsScreen(
     var eveningEnabled by remember { mutableStateOf(store.eveningEnabled) }
     var hadithOnStartup by remember { mutableStateOf(hadithStore.showOnStartup) }
     var showRankChip by remember { mutableStateOf(store.showRankChip) }
+    var dailyGoalHapticEnabled by remember { mutableStateOf(store.dailyGoalCompletionHapticEnabled) }
     var serverRemindersEnabled by remember { mutableStateOf(store.serverRemindersEnabled) }
     var leaderboardNotifsEnabled by remember { mutableStateOf(store.leaderboardNotifsEnabled) }
     var rajabKhatmaCelebrationsEnabled by remember { mutableStateOf(store.rajabKhatmaCelebrationsEnabled) }
@@ -245,6 +246,15 @@ fun SettingsScreen(
                 onToggle = { checked ->
                     showRankChip = checked
                     store.showRankChip = checked
+                },
+            )
+            SettingToggleRow(
+                label = stringResource(Res.string.settings_daily_goal_haptic),
+                subtitle = stringResource(Res.string.settings_daily_goal_haptic_subtitle),
+                checked = dailyGoalHapticEnabled,
+                onToggle = { checked ->
+                    dailyGoalHapticEnabled = checked
+                    store.dailyGoalCompletionHapticEnabled = checked
                 },
             )
             ChallengesLayoutSettingRow(

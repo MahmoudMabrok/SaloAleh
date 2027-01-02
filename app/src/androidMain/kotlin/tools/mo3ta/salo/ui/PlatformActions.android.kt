@@ -106,6 +106,44 @@ actual fun performSuccessHaptic() {
     activity.window?.decorView?.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
 }
 
+actual fun performDailyGoalCompletionHaptic(pulseCount: Int) {
+    if (pulseCount < 1) return
+    val context = AndroidAppContext.get()
+    val timings = dailyGoalHapticWaveformTimings(pulseCount)
+    val vibrator = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        val manager = context.getSystemService(android.os.VibratorManager::class.java)
+        manager?.defaultVibrator
+    } else {
+        @Suppress("DEPRECATION")
+        context.getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+    }
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+        val amplitudes = IntArray(timings.size) { index ->
+            if (index == 0) 0 else android.os.VibrationEffect.DEFAULT_AMPLITUDE
+        }
+        vibrator?.vibrate(android.os.VibrationEffect.createWaveform(timings, amplitudes, -1))
+    } else {
+        @Suppress("DEPRECATION")
+        vibrator?.vibrate(timings, -1)
+    }
+}
+
+/** Visible for tests — alternating on/off segments in milliseconds. */
+internal fun dailyGoalHapticWaveformTimings(pulseCount: Int): LongArray {
+    val n = pulseCount.coerceIn(1, tools.mo3ta.salo.domain.DAILY_GOAL_HAPTIC_MAX_PULSES)
+    val pulseMs = tools.mo3ta.salo.domain.DAILY_GOAL_HAPTIC_PULSE_MS
+    // [delay, vibrate, pause, vibrate, pause, … vibrate]
+    val segments = 1 + n * 2 - 1
+    return LongArray(segments).also { arr ->
+        arr[0] = 0L
+        var i = 1
+        repeat(n) { pulse ->
+            arr[i++] = pulseMs
+            if (pulse < n - 1) arr[i++] = pulseMs
+        }
+    }
+}
+
 actual fun getStoreUrl(): String {
     val packageName = AndroidAppContext.get().packageName
     return "https://play.google.com/store/apps/details?id=$packageName"

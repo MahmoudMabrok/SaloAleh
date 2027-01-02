@@ -17,6 +17,7 @@ import tools.mo3ta.salo.data.alfhasana.AlfHasanaChallengeFirebaseClient
 import tools.mo3ta.salo.data.alfhasana.AlfHasanaChallengeStore
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
 import tools.mo3ta.salo.domain.ALF_HASANA_CHALLENGE_DAILY_GOAL
 import tools.mo3ta.salo.domain.AlfHasanaLeaderboardEntry
@@ -36,6 +37,7 @@ class AlfHasanaChallengeViewModel(
     private val sessionStore: MohamedLoversSessionStore,
     private val countryCodeProvider: CountryCodeProvider,
     private val challengeBadgeStore: ChallengeBadgeStore,
+    private val dailyGoalHaptic: DailyGoalHapticFeedback,
 ) : ViewModel() {
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
@@ -126,6 +128,7 @@ class AlfHasanaChallengeViewModel(
         val today = today()
         val before = _todayCount.value
         val updated = store.incrementToday(today)
+        dailyGoalHaptic.onCountIncreased(before, updated, ALF_HASANA_CHALLENGE_DAILY_GOAL)
         _todayCount.value = updated
         _lifetimeCount.value = store.lifetimeCount()
         maybeRecordWin(today, updated)
@@ -155,6 +158,7 @@ class AlfHasanaChallengeViewModel(
         val today = today()
         val before = store.todayCount(today)
         val updated = store.addToday(today, count, manualCapToday(today))
+        dailyGoalHaptic.onCountIncreased(before, updated, ALF_HASANA_CHALLENGE_DAILY_GOAL)
         _todayCount.value = updated
         _lifetimeCount.value = store.lifetimeCount()
         maybeRecordWin(today, updated)

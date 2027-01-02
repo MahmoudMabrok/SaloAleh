@@ -38,6 +38,7 @@ import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
 import tools.mo3ta.salo.data.engagement.ChallengesHubCommunityCache
 import tools.mo3ta.salo.data.engagement.ChallengesLayoutStore
 import tools.mo3ta.salo.data.engagement.ChallengesOrderStore
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.engagement.EngagementStore
 import tools.mo3ta.salo.data.engagement.OsmaBadgeCoordinator
@@ -179,6 +180,7 @@ val appModule = module {
     single { UpdateChecker(get(), get()) }
     single { EngagementStore(get()) }
     single { DailyGoalStore(get()) }
+    single { DailyGoalHapticFeedback(get(), get()) }
     single { RoundStreakStore(get()) }
     single { OsmaBadgeStore(get()) }
     single { OsmaBadgeCoordinator(get(), get(), get(), get(), get(), get()) }
@@ -273,15 +275,15 @@ val appModule = module {
     single { AhlAlfadlStore(get()) }
     single<AhlAlfadlRemote> { AhlAlfadlRemoteDataSource(get()) }
     single { AhlAlfadlRepository(get(), get()) }
-    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { MohamedLoversViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { GroupsListViewModel(get(), get()) }
     viewModel { GroupsRankingViewModel(get(), get()) }
     viewModel { params -> GroupDetailViewModel(get(), get(), params.get()) }
-    viewModel { DhikrChallengeViewModel(get(), get(), get(), get(), get()) }
-    viewModel { IstighfarChallengeViewModel(get(), get(), get(), get(), get()) }
+    viewModel { DhikrChallengeViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { IstighfarChallengeViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { AlBaqaraChallengeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { ZabadChallengeViewModel(get(), get(), get(), get(), get()) }
-    viewModel { GharsChallengeViewModel(get(), get(), get(), get(), get()) }
+    viewModel { ZabadChallengeViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { GharsChallengeViewModel(get(), get(), get(), get(), get(), get()) }
     single { RajabKhatmaReportStore(get()) }
     single { RajabCompletionsFirebaseClient(get(), get()) } bind RajabWirdCompletionsWriter::class
     viewModel {
@@ -289,10 +291,10 @@ val appModule = module {
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
         )
     }
-    viewModel { AlfHasanaChallengeViewModel(get(), get(), get(), get(), get()) }
-    viewModel { KalimatChallengeViewModel(get(), get(), get(), get(), get()) }
-    viewModel { HawqalaChallengeViewModel(get(), get(), get(), get(), get()) }
-    viewModel { BaqiyatViewModel(get(), get(), get(), get(), get()) }
+    viewModel { AlfHasanaChallengeViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { KalimatChallengeViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { HawqalaChallengeViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { BaqiyatViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { AchievementsViewModel(get(), get(), get(), get(), get()) }
     viewModel { AccountBackupViewModel(get()) }
     viewModel {
@@ -334,7 +336,7 @@ val appModule = module {
     viewModel {
         RajabPrepViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
-    viewModel { RajabAdhkarViewModel(get(), get()) }
+    viewModel { RajabAdhkarViewModel(get(), get(), get()) }
     single { FeaturedAppsStore(get()) }
     single { FeaturedAppsRemoteDataSource(get()) }
     single { FeaturedAppsRepository(get(), get()) }

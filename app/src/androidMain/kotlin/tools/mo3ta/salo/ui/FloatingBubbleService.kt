@@ -39,6 +39,7 @@ import kotlinx.datetime.todayIn
 import org.koin.android.ext.android.inject
 import tools.mo3ta.salo.data.dhikr.DhikrChallengeStore
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.data.engagement.DailyGoalStore
 import tools.mo3ta.salo.data.istighfar.IstighfarChallengeStore
 import tools.mo3ta.salo.data.zabad.ZabadChallengeStore
@@ -111,6 +112,7 @@ class FloatingBubbleService : Service() {
     private val sessionStore: MohamedLoversSessionStore by inject()
     private val repository: MohamedLoversRepository by inject()
     private val dailyGoalStore: DailyGoalStore by inject()
+    private val dailyGoalHaptic: DailyGoalHapticFeedback by inject()
     private val dhikrStore: DhikrChallengeStore by inject()
     private val istighfarStore: IstighfarChallengeStore by inject()
     private val zabadStore: ZabadChallengeStore by inject()
@@ -815,8 +817,14 @@ class FloatingBubbleService : Service() {
                     pushStrictTap()
                     return
                 }
+                val salawatBefore = dailyGoalStore.todayProgress(today)
                 val pending = sessionStore.incrementPendingClick(roundKey, 1)
                 dailyGoalStore.recordTap(today, 1)
+                dailyGoalHaptic.onSalawatCountIncreased(
+                    salawatBefore,
+                    dailyGoalStore.todayProgress(today),
+                    today,
+                )
                 bubbleView.updateCount(pending.clickCount)
                 bubbleView.animateTap()
                 analyticsManager.logAction(
@@ -824,20 +832,34 @@ class FloatingBubbleService : Service() {
                     mapOf("count" to pending.clickCount.toString(), "type" to bubbleType.id),
                 )
             }
-            BubbleType.DHIKR ->
-                recordChallengeTap(dhikrStore.incrementToday(today), ChallengeType.DHIKR, today)
-            BubbleType.ISTIGHFAR ->
-                recordChallengeTap(istighfarStore.incrementToday(today), ChallengeType.ISTIGHFAR, today)
-            BubbleType.ZABAD ->
-                recordChallengeTap(zabadStore.incrementToday(today), ChallengeType.ZABAD, today)
-            BubbleType.GHARS ->
-                recordChallengeTap(gharsStore.incrementToday(today), ChallengeType.GHARS, today)
-            BubbleType.ALF_HASANA ->
-                recordChallengeTap(alfHasanaStore.incrementToday(today), ChallengeType.ALF_HASANA, today)
-            BubbleType.KALIMAT ->
-                recordChallengeTap(kalimatStore.incrementToday(today), ChallengeType.KALIMAT, today)
-            BubbleType.HAWQALA ->
-                recordChallengeTap(hawqalaStore.incrementToday(today), ChallengeType.HAWQALA, today)
+            BubbleType.DHIKR -> {
+                val before = dhikrStore.todayCount(today)
+                recordChallengeTap(before, dhikrStore.incrementToday(today), ChallengeType.DHIKR, today)
+            }
+            BubbleType.ISTIGHFAR -> {
+                val before = istighfarStore.todayCount(today)
+                recordChallengeTap(before, istighfarStore.incrementToday(today), ChallengeType.ISTIGHFAR, today)
+            }
+            BubbleType.ZABAD -> {
+                val before = zabadStore.todayCount(today)
+                recordChallengeTap(before, zabadStore.incrementToday(today), ChallengeType.ZABAD, today)
+            }
+            BubbleType.GHARS -> {
+                val before = gharsStore.todayCount(today)
+                recordChallengeTap(before, gharsStore.incrementToday(today), ChallengeType.GHARS, today)
+            }
+            BubbleType.ALF_HASANA -> {
+                val before = alfHasanaStore.todayCount(today)
+                recordChallengeTap(before, alfHasanaStore.incrementToday(today), ChallengeType.ALF_HASANA, today)
+            }
+            BubbleType.KALIMAT -> {
+                val before = kalimatStore.todayCount(today)
+                recordChallengeTap(before, kalimatStore.incrementToday(today), ChallengeType.KALIMAT, today)
+            }
+            BubbleType.HAWQALA -> {
+                val before = hawqalaStore.todayCount(today)
+                recordChallengeTap(before, hawqalaStore.incrementToday(today), ChallengeType.HAWQALA, today)
+            }
         }
     }
 
@@ -865,7 +887,8 @@ class FloatingBubbleService : Service() {
         }
     }
 
-    private fun recordChallengeTap(updated: Int, challenge: ChallengeType, today: LocalDate) {
+    private fun recordChallengeTap(before: Int, updated: Int, challenge: ChallengeType, today: LocalDate) {
+        dailyGoalHaptic.onCountIncreased(before, updated, challenge.dailyGoal)
         // Crossing the daily goal earns (idempotently) that challenge's achievement badge.
         if (updated >= challenge.dailyGoal) challengeBadgeStore.recordWin(challenge, today)
         bubbleView.updateCount(updated)

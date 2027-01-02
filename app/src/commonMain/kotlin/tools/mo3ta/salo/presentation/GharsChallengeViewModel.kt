@@ -15,6 +15,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.data.ghars.GharsChallengeFirebaseClient
 import tools.mo3ta.salo.data.ghars.GharsChallengeStore
 import tools.mo3ta.salo.data.session.MohamedLoversSessionStore
@@ -30,6 +31,7 @@ class GharsChallengeViewModel(
     private val sessionStore: MohamedLoversSessionStore,
     private val countryCodeProvider: CountryCodeProvider,
     private val challengeBadgeStore: ChallengeBadgeStore,
+    private val dailyGoalHaptic: DailyGoalHapticFeedback,
 ) : ViewModel() {
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
@@ -111,7 +113,9 @@ class GharsChallengeViewModel(
 
     fun onGharsTap() {
         val today = today()
+        val before = store.todayCount(today)
         val updated = store.incrementToday(today)
+        dailyGoalHaptic.onCountIncreased(before, updated, GHARS_CHALLENGE_DAILY_GOAL)
         maybeRecordWin(today, updated)
         val completedAGrove = updated % GHARS_GROVE_SIZE == 0 && updated > 0
         _state.update {
@@ -166,6 +170,7 @@ class GharsChallengeViewModel(
         val today = today()
         val before = store.todayCount(today)
         val updated = store.addToday(today, count, manualCapToday(today))
+        dailyGoalHaptic.onCountIncreased(before, updated, GHARS_CHALLENGE_DAILY_GOAL)
         maybeRecordWin(today, updated)
         val crossedGrove = updated / GHARS_GROVE_SIZE > before / GHARS_GROVE_SIZE
         _state.update {

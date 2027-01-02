@@ -1009,6 +1009,8 @@
     <string name="settings_hadith_on_open_subtitle">نبی ﷺ پر درود بھیجنے کی فضیلت کے بارے میں حدیث دکھائیں</string>
     <string name="settings_show_rank">اپنی درجہ بندی دکھائیں</string>
     <string name="settings_show_rank_subtitle">مرکزی اسکرین پر مقابلے میں اپنی درجہ بندی دکھائیں</string>
+    <string name="settings_daily_goal_haptic">روزانہ ہدف پر وائبریشن</string>
+    <string name="settings_daily_goal_haptic_subtitle">اسکرین نہ دیکھتے ہوئے گنتی کرتے وقت روزانہ ہدف مکمل یا دہرانے پر مختصر وائبریشن</string>
     <string name="settings_challenges_layout_label">چیلنجز اسکرین کی شکل</string>
     <string name="settings_challenges_layout_list">فہرست</string>
     <string name="settings_challenges_layout_grid">گرڈ</string>

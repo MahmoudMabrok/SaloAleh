@@ -11,6 +11,7 @@ import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.rajab.RajabAdhkarCatalog
 import tools.mo3ta.salo.data.rajab.RajabAdhkarItem
 import tools.mo3ta.salo.data.rajab.RajabAdhkarPeriod
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.data.rajab.RajabAdhkarStore
 
 data class RajabAdhkarUiState(
@@ -25,6 +26,7 @@ data class RajabAdhkarUiState(
 class RajabAdhkarViewModel(
     private val store: RajabAdhkarStore,
     private val rajabPrepViewModel: RajabPrepViewModel,
+    private val dailyGoalHaptic: DailyGoalHapticFeedback,
 ) : ViewModel() {
 
     private val today get() = Clock.System.todayIn(TimeZone.of("Africa/Cairo"))
@@ -47,7 +49,12 @@ class RajabAdhkarViewModel(
     }
 
     fun tapDhikr(itemId: String) {
+        val item = _state.value.items.firstOrNull { it.id == itemId }
+            ?: RajabAdhkarCatalog.forPeriod(_state.value.period).firstOrNull { it.id == itemId }
+        val target = item?.targetCount ?: return
+        val before = store.count(today, itemId)
         store.increment(today, itemId)
+        dailyGoalHaptic.onCountIncreased(before, before + 1, target)
         refreshCounts()
         rajabPrepViewModel.refresh()
     }

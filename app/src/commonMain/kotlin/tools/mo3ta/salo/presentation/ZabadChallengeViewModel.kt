@@ -15,6 +15,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import tools.mo3ta.salo.data.country.CountryCodeProvider
 import tools.mo3ta.salo.data.engagement.ChallengeBadgeStore
+import tools.mo3ta.salo.data.engagement.DailyGoalHapticFeedback
 import tools.mo3ta.salo.domain.ChallengeManualCap
 import tools.mo3ta.salo.domain.ChallengeType
 import tools.mo3ta.salo.domain.ZabadLeaderboardEntry
@@ -29,6 +30,7 @@ class ZabadChallengeViewModel(
     private val sessionStore: MohamedLoversSessionStore,
     private val countryCodeProvider: CountryCodeProvider,
     private val challengeBadgeStore: ChallengeBadgeStore,
+    private val dailyGoalHaptic: DailyGoalHapticFeedback,
 ) : ViewModel() {
 
     private val cairoZone = TimeZone.of("Africa/Cairo")
@@ -100,7 +102,9 @@ class ZabadChallengeViewModel(
 
     fun onZabadTap() {
         val today = today()
+        val before = store.todayCount(today)
         val updated = store.incrementToday(today)
+        dailyGoalHaptic.onCountIncreased(before, updated, ZABAD_CHALLENGE_DAILY_GOAL)
         maybeRecordWin(today, updated)
         val completedRound = updated > 0 && updated % ZABAD_CHALLENGE_DAILY_GOAL == 0
         val crossedGoal = updated == ZABAD_CHALLENGE_DAILY_GOAL
@@ -138,6 +142,7 @@ class ZabadChallengeViewModel(
         val today = today()
         val before = store.todayCount(today)
         val updated = store.addToday(today, count, manualCapToday(today))
+        dailyGoalHaptic.onCountIncreased(before, updated, ZABAD_CHALLENGE_DAILY_GOAL)
         maybeRecordWin(today, updated)
         val completedRound = updated / ZABAD_CHALLENGE_DAILY_GOAL > before / ZABAD_CHALLENGE_DAILY_GOAL
         val crossedGoal = before < ZABAD_CHALLENGE_DAILY_GOAL && updated >= ZABAD_CHALLENGE_DAILY_GOAL

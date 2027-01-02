@@ -86,6 +86,16 @@ actual fun performSuccessHaptic() {
     // UIImpactFeedbackGenerator — optional polish on iOS; skip when UIKit path unavailable.
 }
 
+actual fun performDailyGoalCompletionHaptic(pulseCount: Int) {
+    if (pulseCount < 1) return
+    val capped = pulseCount.coerceAtMost(tools.mo3ta.salo.domain.DAILY_GOAL_HAPTIC_MAX_PULSES)
+    val generator = platform.UIKit.UIImpactFeedbackGenerator(
+        platform.UIKit.UIImpactFeedbackStyle.UIImpactFeedbackStyleMedium,
+    )
+    generator.prepare()
+    repeat(capped) { generator.impactOccurred() }
+}
+
 actual fun getStoreUrl(): String =
     "https://apps.apple.com/us/app/%D8%B5%D9%84%D9%88%D8%A7-%D8%B9%D9%84%D9%8A%D9%87/id6749495873"
 

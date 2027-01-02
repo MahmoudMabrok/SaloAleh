@@ -76,6 +76,14 @@ class NotificationSettingsStore(private val settings: Settings) {
         get() = settings.getBoolean(KEY_TOP_BAR_TOOLTIPS_SHOWN, false)
         set(v) = settings.putBoolean(KEY_TOP_BAR_TOOLTIPS_SHOWN, v)
 
+    /**
+     * Short vibration pattern when a challenge (or main salawat daily goal) reaches another full
+     * multiple of its daily target while counting.
+     */
+    var dailyGoalCompletionHapticEnabled: Boolean
+        get() = settings.getBoolean(KEY_DAILY_GOAL_HAPTIC, true)
+        set(v) = settings.putBoolean(KEY_DAILY_GOAL_HAPTIC, v)
+
     private companion object {
         const val KEY_DAILY_ENABLED = "notif_daily_enabled"
         const val KEY_FRIDAY_ENABLED = "notif_friday_enabled"
@@ -89,5 +97,6 @@ class NotificationSettingsStore(private val settings: Settings) {
         const val KEY_USE_DAILY_LEADERBOARD = "use_daily_leaderboard"
         const val KEY_DAILY_LB_PROMO_SHOWN = "daily_lb_promo_shown"
         const val KEY_TOP_BAR_TOOLTIPS_SHOWN = "top_bar_tooltips_shown"
+        const val KEY_DAILY_GOAL_HAPTIC = "daily_goal_completion_haptic_enabled"
     }
 }

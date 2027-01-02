@@ -9,6 +9,12 @@ expect fun shareText(text: String)
 
 /** Light success tap — attest, dhikr completion, etc. No-op when unavailable. */
 expect fun performSuccessHaptic()
+
+/**
+ * Distinct pattern for daily-goal completion: [pulseCount] short pulses (120ms on / 120ms off each).
+ * No-op when unavailable or pulseCount is below 1.
+ */
+expect fun performDailyGoalCompletionHaptic(pulseCount: Int)
 expect fun getStoreUrl(): String
 expect fun canScheduleExactAlarms(): Boolean
 expect fun areNotificationsEnabled(): Boolean
