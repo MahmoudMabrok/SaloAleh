@@ -537,6 +537,8 @@
     <string name="khatma_daily_log_encourage_champion">坚持有福，愿主保佑你的努力</string>
     <string name="khatma_daily_log_legend_read">已读</string>
     <string name="khatma_daily_log_legend_missed">未阅读</string>
+    <string name="khatma_daily_log_pages_legacy">此更新前未记录页码</string>
+    <string name="khatma_daily_log_panel_missed">未记录阅读</string>
     <string name="khatma_progress_big">%1$d</string>
     <string name="khatma_progress_of">共 %1$d 页</string>
     <string name="khatma_juz_label">卷</string>
